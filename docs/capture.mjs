@@ -1,4 +1,4 @@
-import { detectArrow } from './vision.mjs';
+import { detectArrow, imageToEngineAngle } from './vision.mjs';
 // Screenshot OCR runs entirely in the browser. Regions are editable and stored locally.
 const fields = [
   ['course', 'สนาม', 'text'], ['hole', 'หมายเลขหลุม', 'number'], ['par', 'Par', 'number'],
@@ -24,6 +24,25 @@ let worker;
 let thaiWorker;
 let busy = false;
 let generation = 0;
+let detectedWindDegrees = null;
+
+function renderWindAudit() {
+  const format = value => value === null ? '—' : `${value.toFixed(1)}°`;
+  document.querySelector('#wind-image-angle').textContent = format(detectedWindDegrees);
+  document.querySelector('#wind-engine-toward').textContent = format(imageToEngineAngle(detectedWindDegrees, 'toward'));
+  document.querySelector('#wind-engine-from').textContent = format(imageToEngineAngle(detectedWindDegrees, 'from'));
+  const input = form.elements.angle;
+  document.querySelector('#wind-engine-active').textContent = input.validity.valid && Number.isFinite(input.valueAsNumber)
+    ? format(((input.valueAsNumber % 360) + 360) % 360) : '—';
+}
+form.elements.angle.addEventListener('input', renderWindAudit);
+for (const id of ['angle-minus', 'angle-plus', 'preset']) {
+  document.getElementById(id).addEventListener('click', renderWindAudit);
+}
+for (const type of ['pointerdown', 'pointermove']) {
+  document.querySelector('#dial').addEventListener(type, renderWindAudit);
+}
+form.addEventListener('submit', renderWindAudit);
 
 for (const [key, label] of fields) selection.add(new Option(label, key));
 try {
@@ -73,6 +92,8 @@ async function loadImage(file) {
     canvas.width = image.width;
     canvas.height = image.height;
     candidates.clear();
+    detectedWindDegrees = null;
+    renderWindAudit();
     renderResults();
     draw();
     status.textContent = `ภาพ ${image.width} × ${image.height} พร้อมกำหนดกรอบ`;
@@ -91,6 +112,7 @@ document.addEventListener('paste', e => {
 selection.addEventListener('change', showRegion);
 for (const el of [...Object.values(inputs), filter]) el.addEventListener('input', () => {
   candidates.delete(selection.value);
+  if (selection.value === 'windDirection') { detectedWindDegrees = null; renderWindAudit(); }
   renderResults();
   draw();
 });
@@ -113,6 +135,8 @@ document.querySelector('#roi-preset').addEventListener('click', () => {
     currentAim: { x: 92.87599, y: 30.45923, w: 5.54090, h: 3.74883, filter: 'white' },
   };
   candidates.clear();
+  detectedWindDegrees = null;
+  renderWindAudit();
   renderResults();
   try {
     localStorage.setItem(storageKey, JSON.stringify(regions));
@@ -125,6 +149,7 @@ document.querySelector('#roi-save').addEventListener('click', () => {
   if (!validRegion(r)) { status.textContent = 'กรอบต้องอยู่ภายในภาพและมีขนาดมากกว่า 0'; return; }
   regions[selection.value] = r;
   candidates.delete(selection.value);
+  if (selection.value === 'windDirection') { detectedWindDegrees = null; renderWindAudit(); }
   renderResults();
   try {
     localStorage.setItem(storageKey, JSON.stringify(regions));
@@ -141,6 +166,7 @@ function point(e) {
 canvas.addEventListener('pointerdown', e => {
   if (!bitmap || !e.isPrimary || e.button !== 0) return;
   candidates.delete(selection.value);
+  if (selection.value === 'windDirection') { detectedWindDegrees = null; renderWindAudit(); }
   renderResults();
   dragStart = point(e);
   canvas.setPointerCapture(e.pointerId);
@@ -181,6 +207,7 @@ async function readCapture() {
   busy = true;
   const currentGeneration = generation;
   for (const [key] of configured) candidates.delete(key);
+  if (configured.some(([key]) => key === 'windDirection')) { detectedWindDegrees = null; renderWindAudit(); }
   renderResults();
   const source = document.createElement('canvas');
   source.width = canvas.width;
@@ -212,6 +239,8 @@ async function readCapture() {
       if (key === 'windDirection') {
         const pixels = cropped.getContext('2d').getImageData(0, 0, cropped.width, cropped.height);
         const arrow = detectArrow(pixels);
+        detectedWindDegrees = arrow ? arrow.imageDegrees : null;
+        renderWindAudit();
         candidates.set(key, { text: arrow ? `มุมภาพ ${arrow.imageDegrees.toFixed(1)}° (ยังไม่ปรับเทียบทิศลม)` : '', confidence: null });
         continue;
       }
@@ -299,6 +328,7 @@ document.querySelector('#capture-apply').addEventListener('click', () => {
 });
 renderResults();
 showRegion();
+renderWindAudit();
 
 let liveStream = null;
 let liveTimer = null;

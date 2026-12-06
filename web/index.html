@@ -115,7 +115,13 @@
       </div>
       <p class="hint">ลากกรอบบนภาพ หรือระบุพิกัดเป็นเปอร์เซ็นต์ กรอบจะบันทึกในเบราว์เซอร์ของอุปกรณ์นี้ กรอบเริ่มต้นอิงภาพ 1895 × 1065 และต้องตรวจตำแหน่งก่อนใช้</p>
       <div class="history-actions"><button type="button" id="roi-preset">ใช้กรอบเริ่มต้นจากภาพอ้างอิง</button><button type="button" id="roi-save">บันทึกกรอบ</button><button type="button" id="capture-read">อ่านกรอบที่บันทึก</button><button type="button" id="live-start">Start แชร์หน้าต่าง</button><button type="button" id="live-stop" disabled>Stop</button><button type="button" id="live-manual" disabled>Manual Capture</button><button type="button" id="capture-apply">ใช้ค่าที่ตรวจสอบแล้ว</button></div>
-      <p class="hint">เลือกหน้าต่างเกมในหน้าต่างขออนุญาตของเบราว์เซอร์ ระบบไม่สามารถยืนยันชื่อหน้าต่างที่เลือกได้ ใช้ HTTPS บน Chrome หรือ Edge</p><p id="capture-status" role="status" class="hint">ยังไม่มีภาพ</p>
+      <p class="hint">เลือกหน้าต่างเกมในหน้าต่างขออนุญาตของเบราว์เซอร์ ระบบไม่สามารถยืนยันชื่อหน้าต่างที่เลือกได้ ใช้ HTTPS บน Chrome หรือ Edge</p><div class="wind-audit" aria-live="polite">
+        <p>มุมลูกศรในภาพ <strong id="wind-image-angle">—</strong></p>
+        <p>มุมที่ตั้งให้ Engine <strong id="wind-engine-active">—</strong> <span class="hint">(ค่าที่ตั้งเอง)</span></p>
+        <p>ค่าทดลองถ้าลูกศรชี้ทิศที่ลมพัดไป <strong id="wind-engine-toward">—</strong></p>
+        <p>ค่าทดลองถ้าลูกศรชี้ทิศที่ลมพัดมา <strong id="wind-engine-from">—</strong></p>
+        <p class="hint">ค่าทดลองสมมติด้านบนภาพตรงแนวพิน และด้านขวาภาพตรงแกนขวาของโมเดล ยังต้องตรวจในเกมก่อนใช้ ไม่ส่งค่าทดลองเข้า Engine อัตโนมัติ</p>
+      </div><p id="capture-status" role="status" class="hint">ยังไม่มีภาพ</p>
       <div class="table-wrap"><table><thead><tr><th>ช่อง</th><th>สถานะ</th><th>OCR confidence</th><th>ค่าที่อ่าน / แก้ไข</th></tr></thead><tbody id="capture-results"></tbody></table></div>
       <p class="hint">Confidence เป็นคะแนนดิบจาก Tesseract ไม่ใช่ความน่าจะเป็นที่ผ่านการปรับเทียบ มุมลูกศรที่แสดงเป็นมุมในภาพ ยังไม่ได้ปรับเทียบกับองศาลมในเกมและไม่ถูกนำไปคำนวณ</p>
     </section>

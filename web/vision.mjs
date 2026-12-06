@@ -36,3 +36,12 @@ export function detectArrow(image) {
   return { imageDegrees: (Math.atan2(ux, -uy) * 180 / Math.PI + 360) % 360, contrast };
 }
 
+
+// Image degrees increase clockwise from screen-up. The engine's positive angle
+// rotates toward negative X, so the two coordinate systems have opposite signs.
+// This conversion assumes screen-up aligns with +Z and screen-right with +X.
+export function imageToEngineAngle(imageDegrees, arrowMeaning) {
+  if (!Number.isFinite(imageDegrees) || !['toward', 'from'].includes(arrowMeaning)) return null;
+  const reversed = arrowMeaning === 'from' ? 180 : 0;
+  return ((reversed - imageDegrees) % 360 + 360) % 360;
+}
