@@ -6,10 +6,12 @@
   <meta name="theme-color" content="#101b18">
   <title>PangyaXlab Dunk Calculator</title>
   <link rel="stylesheet" href="./style.css">
+  <script defer src="./ocr-assets/tesseract.min.js"></script>
   <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./capture.mjs"></script>
 </head>
 <body>
-  <header class="top"><div class="shell brand"><span class="mark" aria-hidden="true">⛳</span><span>Pangya<span class="green">Xlab</span></span><span class="version">V1.1.1</span></div></header>
+  <header class="top"><div class="shell brand"><span class="mark" aria-hidden="true">⛳</span><span>Pangya<span class="green">Xlab</span></span><span class="version">V1.2 ทดลอง</span></div></header>
   <main class="shell">
     <div class="intro">
       <div><p class="eyebrow">NORMAL DUNK · 1W</p><h1>Dunk Calculator</h1><p class="sub">คำนวณแรงตีและทิศเล็งจากจุดตกแรกของลูก</p></div>
@@ -96,6 +98,25 @@
       <div class="history-actions"><h2>Shot History และผลเปรียบเทียบ</h2><button id="export" type="button">Export JSON</button><label class="import-button">Import JSON<input id="import" type="file" accept="application/json,.json"></label></div>
       <p id="history-status" class="hint" role="status"></p>
       <div class="table-wrap"><table><thead><tr><th>ข้อมูลช็อต</th><th>แรง / เล็งที่แนะนำ</th><th>แรง / เล็งจริง</th><th>ตัดระนาบจำลอง X / Z</th><th>จุดจริง X / Z และชนิด</th><th>Error X / Z / รวม</th><th>ผลและความครบถ้วน</th><th></th></tr></thead><tbody id="history"></tbody></table></div>
+    </section>
+
+    <section class="card capture">
+      <h2>อ่านภาพหน้าจอ · ทดลอง</h2>
+      <p class="hint">อัปโหลดหรือวางภาพด้วย Ctrl+V จากนั้นกำหนดกรอบแต่ละช่อง ค่า OCR ต้องตรวจสอบก่อนนำไปใช้</p>
+      <label>เลือก Screenshot <input id="capture-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <canvas id="capture-canvas" aria-label="ภาพหน้าจอสำหรับเลือกตำแหน่ง OCR"></canvas>
+      <div class="fields">
+        <label>ช่องที่อ่าน<select id="capture-field"></select></label>
+        <label>X (%)<input id="roi-x" type="number" min="0" max="99.9" step="0.1"></label>
+        <label>Y (%)<input id="roi-y" type="number" min="0" max="99.9" step="0.1"></label>
+        <label>กว้าง (%)<input id="roi-w" type="number" min="0.1" max="100" step="0.1"></label>
+        <label>สูง (%)<input id="roi-h" type="number" min="0.1" max="100" step="0.1"></label>
+      </div>
+      <p class="hint">ลากกรอบบนภาพ หรือระบุพิกัดเป็นเปอร์เซ็นต์ กรอบจะบันทึกในเบราว์เซอร์ของอุปกรณ์นี้ กรอบเริ่มต้นอิงภาพ 1907 × 1063 และต้องตรวจตำแหน่งก่อนใช้</p>
+      <div class="history-actions"><button type="button" id="roi-preset">ใช้กรอบเริ่มต้นจากภาพอ้างอิง</button><button type="button" id="roi-save">บันทึกกรอบ</button><button type="button" id="capture-read">อ่านกรอบที่บันทึก</button><button type="button" id="capture-apply">ใช้ค่าที่ตรวจสอบแล้ว</button></div>
+      <p id="capture-status" role="status" class="hint">ยังไม่มีภาพ</p>
+      <div class="table-wrap"><table><thead><tr><th>ช่อง</th><th>สถานะ</th><th>OCR confidence</th><th>ค่าที่อ่าน / แก้ไข</th></tr></thead><tbody id="capture-results"></tbody></table></div>
+      <p class="hint">Confidence เป็นคะแนนดิบจาก Tesseract ไม่ใช่ความน่าจะเป็นที่ผ่านการปรับเทียบ ทิศลูกศรลมและความสัมพันธ์กับมุมเล็งยังต้องตรวจสอบจากเกม</p>
     </section>
     <footer>โมเดลอ้างอิงจาก <a href="https://github.com/Acrisio-Filho/SuperSS-Dev/tree/2ee616bac394814754a814099d27fa54d2836d9d/Smart%20Calculator%20App">SuperSS-Dev Smart Calculator</a> · <a href="./LICENSE">MIT License</a></footer>
   </main>

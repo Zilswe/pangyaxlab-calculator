@@ -83,3 +83,6 @@ footer { padding: 20px 0 max(20px, env(safe-area-inset-bottom)); font-size: 12px
 table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 13px; }
 th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); }
+.capture { margin-top: 18px; }
+#capture-canvas { display: block; width: 100%; height: auto; margin: 12px 0; background: #101b18; touch-action: none; }
+.capture .fields { margin-top: 12px; }
