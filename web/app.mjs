@@ -1,4 +1,5 @@
 import { PROFILE, CASE_001, solve, simulate, windVector } from './physics.mjs';
+import { SCHEMA_VERSION, ENGINE_VERSION, inputValid, migrateShot, errors, completeness } from './history.mjs';
 
 const form = document.querySelector('#calculator');
 const fields = form.elements;
@@ -234,25 +235,13 @@ const shotForm = document.querySelector('#shot-form');
 const historyBody = document.querySelector('#history');
 const historyStatus = document.querySelector('#history-status');
 let shots = [];
-
-function validShot(shot) {
-  const numericInput = ['distance', 'elevation', 'wind', 'angle', 'ground', 'slope', 'spin', 'curve', 'range', 'power', 'powerShot'];
-  return shot && typeof shot.id === 'string' && shot.id.length <= 100 &&
-    typeof shot.created === 'string' && Number.isFinite(Date.parse(shot.created)) &&
-    shot.input && numericInput.every(key => Number.isFinite(shot.input[key])) &&
-    shot.input.distance > 0 && shot.input.range > 0 && shot.input.ground > 0 &&
-    [0, 10].includes(shot.input.powerShot) &&
-    Number.isFinite(shot.actualPower) && shot.actualPower >= 0 &&
-    Number.isFinite(shot.actualAim) &&
-    (shot.actualLanding === null || (Number.isFinite(shot.actualLanding) && shot.actualLanding >= 0)) &&
-    ['unknown', 'hole', 'miss'].includes(shot.outcome) &&
-    (shot.predictedLanding === null || Number.isFinite(shot.predictedLanding)) &&
-    ((shot.predictedPower === null && shot.predictedAim === null) ||
-      (Number.isFinite(shot.predictedPower) && Number.isFinite(shot.predictedAim))) &&
-    typeof shot.predictedReachable === 'boolean';
-}
+let historyReadable = true;
 
 function saveShots(next) {
+  if (!historyReadable) {
+    historyStatus.textContent = 'ข้อมูลเดิมอ่านไม่ได้ จึงระงับการเขียนเพื่อรักษาข้อมูลเดิม';
+    return false;
+  }
   try {
     localStorage.setItem(historyKey, JSON.stringify(next));
     shots = next;
@@ -277,16 +266,17 @@ function renderShots() {
     const row = historyBody.insertRow();
     const v = shot.input;
     const powerMode = v.powerShot ? 'Power Shot' : 'Normal';
-    const measured = shot.actualLanding === null ? 'ไม่ระบุ' : `${shot.actualLanding.toFixed(2)} y`;
-    const predicted = shot.predictedLanding === null ? 'ไม่มีวิถีถึงระดับหลุม' : `${shot.predictedLanding.toFixed(2)} y`;
-    const difference = shot.actualLanding === null || shot.predictedLanding === null
-      ? '—' : `${(shot.actualLanding - shot.predictedLanding).toFixed(2)} y`;
+    const display = value => value === null ? '—' : `${value.toFixed(2)} y`;
+    const err = errors(shot);
+    const reference = ({ unspecified: 'ไม่ระบุระดับ', ground: 'ตกพื้น', 'hole-plane': 'ระนาบปากหลุม' })[shot.actualReference];
     const cells = [
-      `${new Date(shot.created).toLocaleString('th-TH')} · ${v.distance}y · ${v.elevation}m · ลม ${v.wind} @ ${v.angle}° · ไม้ ${v.range}y · ${powerMode}`,
+      `${new Date(shot.created).toLocaleString('th-TH')} · ${v.distance}y · ${v.elevation}m · ลม ${v.wind} @ ${v.angle}° · ไม้ ${v.range}y · ${powerMode} · ${shot.course || 'ไม่ระบุสนาม'} · หลุม ${shot.hole ?? '—'} · ${shot.notes || '—'} · Engine ${shot.engineVersion} / Schema ${shot.schemaVersion}`,
       shot.predictedPower === null ? 'ไม่พบคำตอบ' : `${shot.predictedPower.toFixed(2)} y · ${shot.predictedAim.toFixed(3)}°${shot.predictedReachable ? '' : ' (เกิน 100%)'}`,
       `${shot.actualPower} y · ${shot.actualAim}°`,
-      predicted, measured, difference,
-      ({ unknown: 'ไม่ระบุ', hole: 'ลงหลุม', miss: 'ไม่ลงหลุม' })[shot.outcome],
+      `${display(shot.predictedLandingX)} / ${display(shot.predictedLandingZ)}`,
+      `${display(shot.actualLandingX)} / ${display(shot.actualLandingZ)} · ${reference}`,
+      `${display(err.x)} / ${display(err.z)} / ${display(err.total)}`,
+      `${({ unknown: 'ไม่ระบุ', hole: 'ลงหลุม', miss: 'ไม่ลงหลุม' })[shot.outcome]} · ${completeness(shot)}`,
     ];
     for (const value of cells) row.insertCell().textContent = value;
     const remove = document.createElement('button');
@@ -302,10 +292,11 @@ function renderShots() {
 
 try {
   const stored = JSON.parse(localStorage.getItem(historyKey) || '[]');
-  if (!Array.isArray(stored) || !stored.every(validShot)) throw new Error('invalid');
-  shots = stored;
+  if (!Array.isArray(stored)) throw new Error('invalid');
+  shots = stored.map(migrateShot);
 } catch {
-  historyStatus.textContent = 'อ่านประวัติไม่ได้ โปรดตรวจข้อมูลในเบราว์เซอร์';
+  historyReadable = false;
+  historyStatus.textContent = 'อ่านประวัติไม่ได้ จึงระงับการเขียนเพื่อรักษาข้อมูลเดิม';
 }
 renderShots();
 
@@ -316,26 +307,50 @@ shotForm.addEventListener('submit', event => {
   input.angle = angle360(input.angle);
   const actualPower = shotForm.elements.actualPower.valueAsNumber;
   const actualAim = shotForm.elements.actualAim.valueAsNumber;
-  const actualLanding = shotForm.elements.actualLanding.value === '' ? null : shotForm.elements.actualLanding.valueAsNumber;
+  const readOptional = name => shotForm.elements[name].value === '' ? null : shotForm.elements[name].valueAsNumber;
+  const actualLandingX = readOptional('actualLandingX');
+  const actualLandingZ = readOptional('actualLandingZ');
+  const actualReference = shotForm.elements.actualReference.value;
+  if (actualPower > input.range + input.powerShot) {
+    historyStatus.textContent = 'แรงตีจริงเกินระยะเต็มไม้ในโหมดที่เลือก';
+    shotForm.elements.actualPower.focus();
+    return;
+  }
+  if ((actualLandingX !== null || actualLandingZ !== null) && actualReference === 'unspecified') {
+    historyStatus.textContent = 'เลือกชนิดจุดจริงเมื่อกรอกพิกัด X หรือ Z';
+    return;
+  }
+  if (!inputValid(input)) {
+    historyStatus.textContent = 'ตรวจสอบช่วงค่าข้อมูลช็อตก่อนบันทึก';
+    return;
+  }
   const recommendation = solve(input);
   const landing = simulate(input, actualPower / (input.range + input.powerShot), -actualAim * Math.PI / 180);
   const shot = {
     id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-    created: new Date().toISOString(), input, actualPower, actualAim, actualLanding,
-    outcome: shotForm.elements.outcome.value,
-    predictedLanding: landing ? landing.z / 3.2 : null,
+    created: new Date().toISOString(), input, actualPower, actualAim, actualLandingX, actualLandingZ,
+    actualReference, outcome: shotForm.elements.outcome.value,
+    course: shotForm.elements.course.value, hole: readOptional('hole'), notes: shotForm.elements.notes.value,
+    schemaVersion: SCHEMA_VERSION, sourceSchemaVersion: SCHEMA_VERSION, engineVersion: ENGINE_VERSION,
+    predictedLandingX: landing ? landing.x / 3.2 : null,
+    predictedLandingZ: landing ? landing.z / 3.2 : null,
     predictedPower: recommendation.shotPower ?? null,
     predictedAim: recommendation.aimDegrees ?? null,
     predictedReachable: recommendation.reachable,
   };
-  if (validShot(shot) && saveShots([...shots, shot])) {
-    historyStatus.textContent = 'บันทึกช็อตแล้ว';
-    shotForm.reset();
+  try {
+    migrateShot(shot);
+    if (saveShots([...shots, shot])) {
+      historyStatus.textContent = 'บันทึกช็อตแล้ว';
+      shotForm.reset();
+    }
+  } catch {
+    historyStatus.textContent = 'ข้อมูลไม่ถูกต้อง โปรดตรวจสอบข้อมูลก่อนบันทึก';
   }
 });
 
 document.querySelector('#export').addEventListener('click', () => {
-  const file = new Blob([JSON.stringify({ version: 1, shots }, null, 2)], { type: 'application/json' });
+  const file = new Blob([JSON.stringify({ version: 2, schemaVersion: SCHEMA_VERSION, engineVersion: ENGINE_VERSION, shots }, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url;
@@ -350,10 +365,11 @@ document.querySelector('#import').addEventListener('change', async event => {
   try {
     if (file.size > 5 * 1024 * 1024) throw new Error('size');
     const data = JSON.parse(await file.text());
-    if (data.version !== 1 || !Array.isArray(data.shots) || !data.shots.every(validShot)) throw new Error('format');
+    if (![1, 2].includes(data.version) || !Array.isArray(data.shots)) throw new Error('format');
+    const imported = data.shots.map(migrateShot);
     const existing = new Set(shots.map(shot => shot.id));
     const additions = [];
-    for (const shot of data.shots) {
+    for (const shot of imported) {
       if (!existing.has(shot.id)) {
         existing.add(shot.id);
         additions.push(shot);

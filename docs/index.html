@@ -9,7 +9,7 @@
   <script type="module" src="./app.mjs"></script>
 </head>
 <body>
-  <header class="top"><div class="shell brand"><span class="mark" aria-hidden="true">⛳</span><span>Pangya<span class="green">Xlab</span></span><span class="version">V1.1</span></div></header>
+  <header class="top"><div class="shell brand"><span class="mark" aria-hidden="true">⛳</span><span>Pangya<span class="green">Xlab</span></span><span class="version">V1.1.1</span></div></header>
   <main class="shell">
     <div class="intro">
       <div><p class="eyebrow">NORMAL DUNK · 1W</p><h1>Dunk Calculator</h1><p class="sub">คำนวณแรงตีและทิศเล็งจากจุดตกแรกของลูก</p></div>
@@ -82,15 +82,20 @@
         <div class="fields">
           <label>แรงตีจริง <span>y บนแถบ</span><input name="actualPower" type="number" min="0" step="any" required></label>
           <label>มุมเล็งจริง <span>° ซ้ายเป็นลบ ขวาเป็นบวก</span><input name="actualAim" type="number" step="any" required></label>
-          <label>ระยะตกครั้งแรกจริง <span>y จากจุดตี เว้นว่างได้</span><input name="actualLanding" type="number" min="0" step="any"></label>
+          <label>จุดจริง X <span>y ซ้ายลบ ขวาบวก เว้นว่างได้</span><input name="actualLandingX" type="number" step="any"></label>
+          <label>จุดจริง Z <span>y จากจุดตี เว้นว่างได้</span><input name="actualLandingZ" type="number" min="0" step="any"></label>
+          <label>ชนิดจุดจริง<select name="actualReference"><option value="unspecified">ไม่ระบุ</option><option value="ground">จุดตกพื้นครั้งแรก</option><option value="hole-plane">จุดตัดระนาบระดับปากหลุม</option></select></label>
+          <label>สนาม<input name="course" type="text" maxlength="100"></label>
+          <label>หมายเลขหลุม<input name="hole" type="number" min="1" max="18" step="1"></label>
+          <label>หมายเหตุ<input name="notes" type="text" maxlength="1000"></label>
           <label>ผลการตีจริง<select name="outcome"><option value="unknown">ไม่ระบุ</option><option value="hole">ลงหลุม</option><option value="miss">ไม่ลงหลุม</option></select></label>
         </div>
-        <p class="hint">การเปรียบเทียบใช้แรงและมุมจริงที่ระบุจำลองซ้ำ ระยะตกจริงต้องวัดตามแนวระยะจากจุดตีในระดับหลุม</p>
+        <p class="hint">ผลจำลองคือจุดตัดระนาบระดับปากหลุมขณะลูกกำลังลง จุดตกพื้นจริงอาจอยู่คนละระดับ คำนวณ Error เมื่อข้อมูลจริงวัดที่ระนาบปากหลุมเท่านั้น</p>
         <button class="primary" type="submit">บันทึกช็อต</button>
       </form>
       <div class="history-actions"><h2>Shot History และผลเปรียบเทียบ</h2><button id="export" type="button">Export JSON</button><label class="import-button">Import JSON<input id="import" type="file" accept="application/json,.json"></label></div>
       <p id="history-status" class="hint" role="status"></p>
-      <div class="table-wrap"><table><thead><tr><th>ข้อมูลช็อต</th><th>แรง / เล็งที่แนะนำ</th><th>แรง / เล็งจริง</th><th>จุดตกจำลอง</th><th>จุดตกจริง</th><th>จริง − จำลอง</th><th>ผล</th><th></th></tr></thead><tbody id="history"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>ข้อมูลช็อต</th><th>แรง / เล็งที่แนะนำ</th><th>แรง / เล็งจริง</th><th>ตัดระนาบจำลอง X / Z</th><th>จุดจริง X / Z และชนิด</th><th>Error X / Z / รวม</th><th>ผลและความครบถ้วน</th><th></th></tr></thead><tbody id="history"></tbody></table></div>
     </section>
     <footer>โมเดลอ้างอิงจาก <a href="https://github.com/Acrisio-Filho/SuperSS-Dev/tree/2ee616bac394814754a814099d27fa54d2836d9d/Smart%20Calculator%20App">SuperSS-Dev Smart Calculator</a> · <a href="./LICENSE">MIT License</a></footer>
   </main>
