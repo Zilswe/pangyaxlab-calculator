@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101b18">
+  <title>PangyaXlab Dunk Calculator</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="top"><div class="shell brand"><span class="mark" aria-hidden="true">⛳</span><span>Pangya<span class="green">Xlab</span></span><span class="version">V1.0</span></div></header>
+  <main class="shell">
+    <div class="intro">
+      <div><p class="eyebrow">NORMAL DUNK · 1W</p><h1>Dunk Calculator</h1><p class="sub">คำนวณแรงตีและทิศเล็งจากจุดตกแรกของลูก</p></div>
+      <button type="button" id="preset" class="secondary">โหลด Test Case 001</button>
+    </div>
+    <form id="calculator" class="layout">
+      <div class="controls">
+        <section class="card">
+          <div class="section-title"><h2>ข้อมูลช็อต</h2><span id="context">Blue Lagoon · หลุม 2 · Par 3</span></div>
+          <div class="fields">
+            <label>ระยะถึงหลุม <span>y</span><input name="distance" type="number" min="0.01" max="1000" step="any" inputmode="decimal" required></label>
+            <label>ความสูงต่างระดับ <span>m</span><input name="elevation" type="number" min="-300" max="300" step="any" required></label>
+            <label>สภาพพื้น <span>%</span><input name="ground" type="number" min="1" max="100" step="any" inputmode="decimal" required></label>
+            <label>ความเอียงลูก <span>ช่อง</span><input name="slope" type="number" min="-30" max="30" step="any" required></label>
+            <label>สปินที่ใช้<input name="spin" type="number" min="-30" max="30" step="any" required></label>
+            <label>เคิร์ฟที่ใช้<input name="curve" type="number" min="-30" max="30" step="any" required></label>
+          </div>
+          <label>รูปแบบแรงตี<select name="powerShot"><option value="0">Normal · ระยะตามโปรไฟล์</option><option value="10">Power Shot · ระยะโปรไฟล์ +10y</option></select></label>
+        </section>
+        <section class="card">
+          <div class="section-title"><h2>ทิศทางลม</h2></div>
+          <div class="wind">
+            <div id="dial" class="dial" aria-hidden="true"><span class="north">0°</span><span class="east">270°</span><span class="south">180°</span><span class="west">90°</span><div id="needle" class="needle"></div><div class="hub"></div></div>
+            <div class="wind-fields">
+              <label>แรงลม <span>หน่วยในเกม</span><input name="wind" type="number" min="0" max="30" step="any" inputmode="decimal" required></label>
+              <label>มุมลม <span>°</span><input name="angle" type="number" step="any" inputmode="decimal" required></label>
+              <p class="hint" id="wind-description">0° ลมส่ง · 180° ลมต้าน</p>
+            </div>
+          </div>
+        </section>
+        <details class="card profile">
+          <summary><strong>โปรไฟล์ตัวละคร</strong><span id="profile-summary">Kooh · 1W · 257 y</span></summary>
+          <div class="fields">
+            <label>ตัวละคร<input name="character" type="text" maxlength="40" required></label>
+            <label>ระยะเต็มไม้ 1W <span>y</span><input name="range" type="number" min="100" max="400" step="any" inputmode="decimal" required></label>
+            <label>Power<input name="power" type="number" min="0" max="100" step="1" inputmode="numeric" required></label>
+            <label>Control<input name="control" type="number" min="0" max="100" step="1" inputmode="numeric" required></label>
+            <label>Accuracy<input name="accuracy" type="number" min="0" max="100" step="1" inputmode="numeric" required></label>
+            <label>Spin Stat<input name="spinStat" type="number" min="0" max="100" step="1" inputmode="numeric" required></label>
+            <label>Curve Stat<input name="curveStat" type="number" min="0" max="100" step="1" inputmode="numeric" required></label>
+          </div>
+          <p class="hint" id="profile-note"></p>
+        </details>
+        <button class="primary" type="submit">คำนวณจุดตกแรก <span aria-hidden="true">→</span></button>
+      </div>
+      <section class="card result" aria-labelledby="result-heading">
+        <div class="section-title"><h2 id="result-heading">ผลการคำนวณ</h2><span id="result-state" class="state"></span></div>
+        <div aria-live="polite">
+          <p id="message" class="message"></p>
+          <p id="diagnostic" class="hint" hidden>ค่าจำลองที่แรงเกิน 100% สำหรับวิเคราะห์ระยะ</p>
+          <div class="metrics">
+            <div><span>Power</span><strong id="percent">—</strong></div>
+            <div><span>Shot Power</span><strong id="shot-power">—</strong></div>
+            <div><span>Aim Correction</span><strong id="correction">—</strong><small id="direction"></small></div>
+          </div>
+          <dl><div><dt>Carry ที่แรง 100%</dt><dd id="carry">—</dd></div><div><dt>HWI จากลม</dt><dd id="hwi">—</dd></div></dl>
+        </div>
+        <figure>
+          <figcaption>วิถีลูกจากด้านข้าง <span>ระยะ y · ความสูง m</span></figcaption>
+          <canvas id="trajectory" role="img" aria-label="กราฟวิถีลูกจากด้านข้าง"></canvas>
+        </figure>
+        <p class="hint">แบบจำลองใช้ระดับปากหลุมเป็นระนาบตก ไม่รวมภูมิประเทศระหว่างทาง ผลจาก PangyaXlab ในเกมจริงยังไม่ได้ยืนยัน</p>
+      </section>
+    </form>
+    <footer>โมเดลอ้างอิงจาก <a href="https://github.com/Acrisio-Filho/SuperSS-Dev/tree/2ee616bac394814754a814099d27fa54d2836d9d/Smart%20Calculator%20App">SuperSS-Dev Smart Calculator</a> · <a href="./LICENSE">MIT License</a></footer>
+  </main>
+</body>
+</html>
