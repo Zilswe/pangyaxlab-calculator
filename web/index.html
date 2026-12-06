@@ -9,7 +9,7 @@
   <script type="module" src="./app.mjs"></script>
 </head>
 <body>
-  <header class="top"><div class="shell brand"><span class="mark" aria-hidden="true">⛳</span><span>Pangya<span class="green">Xlab</span></span><span class="version">V1.0</span></div></header>
+  <header class="top"><div class="shell brand"><span class="mark" aria-hidden="true">⛳</span><span>Pangya<span class="green">Xlab</span></span><span class="version">V1.1</span></div></header>
   <main class="shell">
     <div class="intro">
       <div><p class="eyebrow">NORMAL DUNK · 1W</p><h1>Dunk Calculator</h1><p class="sub">คำนวณแรงตีและทิศเล็งจากจุดตกแรกของลูก</p></div>
@@ -36,7 +36,7 @@
             <div class="wind-fields">
               <label>แรงลม <span>หน่วยในเกม</span><input name="wind" type="number" min="0" max="30" step="any" inputmode="decimal" required></label>
               <label>มุมลม <span>°</span><input name="angle" type="number" step="any" inputmode="decimal" required></label>
-              <p class="hint" id="wind-description">0° ลมส่ง · 180° ลมต้าน</p>
+              <div class="angle-buttons"><button type="button" id="angle-minus" aria-label="ลดมุมลม 0.1 องศา">− 0.1°</button><button type="button" id="angle-plus" aria-label="เพิ่มมุมลม 0.1 องศา">+ 0.1°</button></div><p class="hint" id="wind-description">0° ลมส่ง · 180° ลมต้าน</p>
             </div>
           </div>
         </section>
@@ -65,7 +65,7 @@
             <div><span>Shot Power</span><strong id="shot-power">—</strong></div>
             <div><span>Aim Correction</span><strong id="correction">—</strong><small id="direction"></small></div>
           </div>
-          <dl><div><dt>Carry ที่แรง 100%</dt><dd id="carry">—</dd></div><div><dt>HWI จากลม</dt><dd id="hwi">—</dd></div></dl>
+          <dl><div><dt>ระยะชดเชยด้านข้าง</dt><dd id="lateral">—</dd></div><div><dt>จำนวนครั้งกดเล็ง</dt><dd>ยังไม่ได้ปรับเทียบ</dd></div><div><dt>Carry ที่แรง 100%</dt><dd id="carry">—</dd></div><div><dt>HWI จากลม</dt><dd id="hwi">—</dd></div></dl>
         </div>
         <figure>
           <figcaption>วิถีลูกจากด้านข้าง <span>ระยะ y · ความสูง m</span></figcaption>
@@ -74,6 +74,24 @@
         <p class="hint">แบบจำลองใช้ระดับปากหลุมเป็นระนาบตก ไม่รวมภูมิประเทศระหว่างทาง ผลจาก PangyaXlab ในเกมจริงยังไม่ได้ยืนยัน</p>
       </section>
     </form>
+
+    <section class="card calibration">
+      <h2>Calibration Mode</h2>
+      <p class="hint">บันทึกข้อมูลที่วัดได้จริง ผลจำลองยังไม่ผ่านการปรับเทียบกับเกม</p>
+      <form id="shot-form">
+        <div class="fields">
+          <label>แรงตีจริง <span>y บนแถบ</span><input name="actualPower" type="number" min="0" step="any" required></label>
+          <label>มุมเล็งจริง <span>° ซ้ายเป็นลบ ขวาเป็นบวก</span><input name="actualAim" type="number" step="any" required></label>
+          <label>ระยะตกครั้งแรกจริง <span>y จากจุดตี เว้นว่างได้</span><input name="actualLanding" type="number" min="0" step="any"></label>
+          <label>ผลการตีจริง<select name="outcome"><option value="unknown">ไม่ระบุ</option><option value="hole">ลงหลุม</option><option value="miss">ไม่ลงหลุม</option></select></label>
+        </div>
+        <p class="hint">การเปรียบเทียบใช้แรงและมุมจริงที่ระบุจำลองซ้ำ ระยะตกจริงต้องวัดตามแนวระยะจากจุดตีในระดับหลุม</p>
+        <button class="primary" type="submit">บันทึกช็อต</button>
+      </form>
+      <div class="history-actions"><h2>Shot History และผลเปรียบเทียบ</h2><button id="export" type="button">Export JSON</button><label class="import-button">Import JSON<input id="import" type="file" accept="application/json,.json"></label></div>
+      <p id="history-status" class="hint" role="status"></p>
+      <div class="table-wrap"><table><thead><tr><th>ข้อมูลช็อต</th><th>แรง / เล็งที่แนะนำ</th><th>แรง / เล็งจริง</th><th>จุดตกจำลอง</th><th>จุดตกจริง</th><th>จริง − จำลอง</th><th>ผล</th><th></th></tr></thead><tbody id="history"></tbody></table></div>
+    </section>
     <footer>โมเดลอ้างอิงจาก <a href="https://github.com/Acrisio-Filho/SuperSS-Dev/tree/2ee616bac394814754a814099d27fa54d2836d9d/Smart%20Calculator%20App">SuperSS-Dev Smart Calculator</a> · <a href="./LICENSE">MIT License</a></footer>
   </main>
 </body>
