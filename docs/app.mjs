@@ -247,8 +247,9 @@ function validShot(shot) {
     (shot.actualLanding === null || (Number.isFinite(shot.actualLanding) && shot.actualLanding >= 0)) &&
     ['unknown', 'hole', 'miss'].includes(shot.outcome) &&
     (shot.predictedLanding === null || Number.isFinite(shot.predictedLanding)) &&
-    (shot.predictedPower === null || Number.isFinite(shot.predictedPower)) &&
-    (shot.predictedAim === null || Number.isFinite(shot.predictedAim));
+    ((shot.predictedPower === null && shot.predictedAim === null) ||
+      (Number.isFinite(shot.predictedPower) && Number.isFinite(shot.predictedAim))) &&
+    typeof shot.predictedReachable === 'boolean';
 }
 
 function saveShots(next) {
