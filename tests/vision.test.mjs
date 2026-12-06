@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { detectArrow, parsePowerIndicator, resolveDisplayedRange } from '../docs/vision.mjs';
+import { detectArrow } from '../docs/vision.mjs';
 
 function arrow(direction) {
   const width = 120, height = 120, data = new Uint8ClampedArray(width * height * 4);
@@ -31,11 +31,3 @@ test('uncolored frame does not invent a direction', () => {
   assert.equal(detectArrow({ width: 100, height: 100, data: new Uint8ClampedArray(40000) }), null);
 });
 
-test('indicator and range stay paired', () => {
-  assert.equal(parsePowerIndicator('1 PS'), 'active');
-  assert.equal(parsePowerIndicator('PS'), 'normal');
-  assert.equal(parsePowerIndicator('1 P5'), null);
-  assert.equal(resolveDisplayedRange(267, 'active', 10), 257);
-  assert.equal(resolveDisplayedRange(257, 'normal', 0), 257);
-  assert.equal(resolveDisplayedRange(267, null, 10), null);
-});

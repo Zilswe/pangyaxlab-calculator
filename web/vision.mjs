@@ -36,15 +36,3 @@ export function detectArrow(image) {
   return { imageDegrees: (Math.atan2(ux, -uy) * 180 / Math.PI + 360) % 360, contrast };
 }
 
-export function parsePowerIndicator(text) {
-  const normalized = text.trim().replace(/\s+/g, '').toUpperCase();
-  if (normalized === '1PS') return 'active';
-  if (normalized === 'PS') return 'normal';
-  return null;
-}
-
-export function resolveDisplayedRange(displayedRange, mode, powerBonus) {
-  if (!Number.isFinite(displayedRange) || !['active', 'normal'].includes(mode) ||
-      !Number.isFinite(powerBonus) || powerBonus < 0) return null;
-  return displayedRange - (mode === 'active' ? powerBonus : 0);
-}
