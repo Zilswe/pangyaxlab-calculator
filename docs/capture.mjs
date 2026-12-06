@@ -1,6 +1,7 @@
+import { detectArrow, parsePowerIndicator, resolveDisplayedRange } from './vision.mjs';
 // Screenshot OCR runs entirely in the browser. Regions are editable and stored locally.
 const fields = [
-  ['course', 'สนาม', 'text'], ['hole', 'หมายเลขหลุม', 'number'],
+  ['course', 'สนาม', 'text'], ['hole', 'หมายเลขหลุม', 'number'], ['par', 'Par', 'number'],
   ['distance', 'ระยะหลุม (y)', 'number'], ['elevation', 'ความสูง (m)', 'number'],
   ['club', 'ประเภทไม้', 'text'], ['range', 'ระยะไม้ (y)', 'number'],
   ['wind', 'แรงลม', 'number'], ['windDirection', 'ทิศทางลม', 'text'],
@@ -89,12 +90,13 @@ for (const el of Object.values(inputs)) el.addEventListener('input', () => {
   renderResults();
   draw();
 });
-// Provisional visual regions from the supplied 1907 × 1063 reference.
+// Provisional visual regions from the supplied Power Shot 1895 × 1065 reference.
 // They are an editable starting point, not a validated screen-layout detector.
 document.querySelector('#roi-preset').addEventListener('click', () => {
   regions = {
     course: { x: 0.4, y: 3.8, w: 6.5, h: 2.6 },
     hole: { x: 7.2, y: 3.8, w: 3.6, h: 2.6 },
+    par: { x: 11.4, y: 3.8, w: 3.4, h: 2.6 },
     distance: { x: 46.7, y: 12, w: 7, h: 3.6 },
     elevation: { x: 50.6, y: 9, w: 5.7, h: 3.2 },
     club: { x: 0.6, y: 78.6, w: 4, h: 3.6 },
@@ -102,6 +104,8 @@ document.querySelector('#roi-preset').addEventListener('click', () => {
     wind: { x: 96.0, y: 91.5, w: 3, h: 3.5 },
     currentAim: { x: 89.4, y: 31, w: 8.5, h: 3.6 },
     lateral: { x: 89.7, y: 34.6, w: 8, h: 2.9 },
+    powerShot: { x: 46.8, y: 88.0, w: 4.1, h: 3.7 },
+    windDirection: { x: 91.5, y: 81.2, w: 8.0, h: 14.4 },
   };
   candidates.clear();
   renderResults();
@@ -195,6 +199,12 @@ document.querySelector('#capture-read').addEventListener('click', async () => {
       cropped.height = Math.max(1, Math.round(r.h / 100 * source.height));
       cropped.getContext('2d').drawImage(source, r.x / 100 * source.width, r.y / 100 * source.height,
         r.w / 100 * source.width, r.h / 100 * source.height, 0, 0, cropped.width, cropped.height);
+      if (key === 'windDirection') {
+        const pixels = cropped.getContext('2d').getImageData(0, 0, cropped.width, cropped.height);
+        const arrow = detectArrow(pixels);
+        candidates.set(key, { text: arrow ? `มุมภาพ ${arrow.imageDegrees.toFixed(1)}° (ยังไม่ปรับเทียบทิศลม)` : '', confidence: null });
+        continue;
+      }
       const result = await worker.recognize(cropped);
       if (currentGeneration !== generation) break;
       candidates.set(key, { text: result.data.text.trim(), confidence: result.data.confidence });
@@ -210,7 +220,7 @@ document.querySelector('#capture-read').addEventListener('click', async () => {
 });
 
 document.querySelector('#capture-apply').addEventListener('click', () => {
-  const mapping = { distance: 'distance', elevation: 'elevation', range: 'range', wind: 'wind', spin: 'spin', curve: 'curve' };
+  const mapping = { distance: 'distance', elevation: 'elevation', wind: 'wind', spin: 'spin', curve: 'curve' };
   let applied = 0;
   for (const [key, target] of Object.entries(mapping)) {
     const raw = candidates.get(key)?.text?.trim();
@@ -223,6 +233,25 @@ document.querySelector('#capture-apply').addEventListener('click', () => {
     if (!field.validity.valid || !Number.isFinite(field.valueAsNumber)) { field.value = previous; continue; }
     field.dispatchEvent(new Event('input', { bubbles: true }));
     applied++;
+  }
+  // Apply range and power mode as a pair, so 267 in Power Shot does not become
+  // a 267-yard base range plus a second Power Shot bonus.
+  const indicator = parsePowerIndicator(candidates.get('powerShot')?.text || '');
+  const rangeText = candidates.get('range')?.text?.trim();
+  const rangeMatch = rangeText?.match(/^(\d+(?:\.\d+)?)\s*(?:y|yd)?$/i);
+  if (indicator && rangeMatch) {
+    const modeValue = indicator === 'active' ? '10' : '0';
+    const powerBonus = Number(modeValue);
+    const normalRange = resolveDisplayedRange(Number(rangeMatch[1]), indicator, powerBonus);
+    const rangeField = form.elements.range;
+    const previous = rangeField.value;
+    rangeField.value = String(normalRange);
+    if (rangeField.validity.valid && Number.isFinite(rangeField.valueAsNumber)) {
+      form.elements.powerShot.value = modeValue;
+      rangeField.dispatchEvent(new Event('input', { bubbles: true }));
+      form.elements.powerShot.dispatchEvent(new Event('input', { bubbles: true }));
+      applied += 2;
+    } else rangeField.value = previous;
   }
   const shotForm = document.querySelector('#shot-form');
   for (const [key, target] of [['course', 'course'], ['hole', 'hole'], ['currentAim', 'actualAim']]) {
