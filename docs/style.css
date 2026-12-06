@@ -72,3 +72,14 @@ footer { padding: 20px 0 max(20px, env(safe-area-inset-bottom)); font-size: 12px
 @media (max-width: 365px) { .shell { padding-left: 12px; padding-right: 12px; } .card { padding: 12px; } .wind { gap: 10px; } }
 
 @media (min-width: 681px) { .shell { max-width: 900px; } .card { padding: 14px; } .intro { padding: 18px 0; } }
+.angle-buttons, .history-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.angle-buttons button, .history-actions button, .import-button, td button { background: #24382c; color: #d8efd6; border: 1px solid #526c59; border-radius: 8px; padding: 8px; cursor: pointer; }
+.calibration { margin-top: 18px; }
+.calibration form { display: grid; gap: 12px; margin-top: 12px; }
+.history-actions { margin-top: 24px; }
+.history-actions h2 { margin-right: auto; }
+.import-button input { display: block; max-width: 180px; font-size: 12px; height: auto; }
+.table-wrap { overflow-x: auto; margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 13px; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); }
