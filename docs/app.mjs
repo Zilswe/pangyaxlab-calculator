@@ -1,4 +1,4 @@
-import { PROFILE, CASE_001, solve, windVector } from './physics.mjs';
+import { PROFILE, CASE_001, solve, simulate, windVector } from './physics.mjs';
 
 const form = document.querySelector('#calculator');
 const fields = form.elements;
@@ -67,9 +67,9 @@ function updateDial(event) {
   const x = event.clientX - rect.left - rect.width / 2;
   const y = event.clientY - rect.top - rect.height / 2;
   if (Math.hypot(x, y) < 6) return;
-  fields.angle.value = angle360(Math.round(Math.atan2(-x, -y) * 180 / Math.PI));
-  markDirty();
+  fields.angle.value = angle360(Math.round(Math.atan2(-x, -y) * 1800 / Math.PI) / 10);
   showWind();
+  scheduleCalculation();
 }
 
 dial.addEventListener('pointerdown', event => {
@@ -159,6 +159,7 @@ function calculate() {
   setText('correction', result.aimPB === undefined ? '—' : `${Math.abs(result.aimPB).toFixed(2)} PB`);
   const direction = Math.abs(result.aimPB) < 0.005 ? 'เล็งตรง' : result.aimPB < 0 ? 'เล็งซ้าย' : 'เล็งขวา';
   setText('direction', result.aimPB === undefined ? '' : `${direction} · ${Math.abs(result.aimDegrees).toFixed(2)}°`);
+  setText('lateral', result.aimPB === undefined ? '—' : `${Math.abs(result.aimPB * 0.2167).toFixed(3)} y · ${direction} (ยังไม่ปรับเทียบ)`);
   setText('carry', result.carry === null ? 'ไม่พบวิถีถึงระดับหลุม' : `${result.carry.toFixed(2)} y`);
   setText('hwi', result.hwi == null ? '—' : `${result.hwi.toFixed(3)} y/หน่วยลมด้านข้าง`);
   graph = { input, reachable: result.reachable, path: result.path ?? [] };
@@ -170,7 +171,7 @@ function markDirty() {
   setText('result-state', 'รอคำนวณ');
   setText('message', 'ค่าเปลี่ยนแล้ว กดคำนวณจุดตกแรกเพื่ออัปเดต');
   document.querySelector('#diagnostic').hidden = true;
-  for (const id of ['percent', 'shot-power', 'correction', 'carry', 'hwi']) setText(id, '—');
+  for (const id of ['percent', 'shot-power', 'correction', 'carry', 'hwi', 'lateral']) setText(id, '—');
   setText('direction', '');
   graph = undefined;
   draw();
@@ -188,14 +189,22 @@ form.addEventListener('invalid', event => {
 }, true);
 form.addEventListener('submit', event => {
   event.preventDefault();
+  clearTimeout(calculationTimer);
   calculate();
 });
 form.addEventListener('input', event => {
   if (event.target.name in PROFILE) updateProfile();
   if (event.target.name === 'powerShot') markDirty();
   if (event.target.name === 'wind' || event.target.name === 'angle') showWind();
-  markDirty();
+  scheduleCalculation();
 });
+for (const [id, step] of [['angle-minus', -0.1], ['angle-plus', 0.1]]) {
+  document.getElementById(id).addEventListener('click', () => {
+    fields.angle.value = (Math.round(angle360((fields.angle.valueAsNumber || 0) + step) * 10) / 10 % 360).toFixed(1);
+    showWind();
+    scheduleCalculation();
+  });
+}
 document.querySelector('#preset').addEventListener('click', () => {
   fill({ ...PROFILE, ...CASE_001 });
   fields.powerShot.value = '0';
@@ -203,9 +212,155 @@ document.querySelector('#preset').addEventListener('click', () => {
   calculate();
 });
 
+let calculationTimer;
+function scheduleCalculation() {
+  markDirty();
+  clearTimeout(calculationTimer);
+  calculationTimer = setTimeout(() => {
+    if (form.checkValidity()) calculate();
+    else setText('message', 'ตรวจสอบข้อมูลที่กรอกก่อนคำนวณ');
+  }, 180);
+}
+
 loadProfile();
 fill(CASE_001);
 updateProfile();
 calculate();
 if ('ResizeObserver' in window) new ResizeObserver(draw).observe(canvas);
 else window.addEventListener('resize', draw);
+
+const historyKey = 'pangyaxlab.shots.v1';
+const shotForm = document.querySelector('#shot-form');
+const historyBody = document.querySelector('#history');
+const historyStatus = document.querySelector('#history-status');
+let shots = [];
+
+function validShot(shot) {
+  const numericInput = ['distance', 'elevation', 'wind', 'angle', 'ground', 'slope', 'spin', 'curve', 'range', 'power', 'powerShot'];
+  return shot && typeof shot.id === 'string' && shot.id.length <= 100 &&
+    typeof shot.created === 'string' && Number.isFinite(Date.parse(shot.created)) &&
+    shot.input && numericInput.every(key => Number.isFinite(shot.input[key])) &&
+    shot.input.distance > 0 && shot.input.range > 0 && shot.input.ground > 0 &&
+    [0, 10].includes(shot.input.powerShot) &&
+    Number.isFinite(shot.actualPower) && shot.actualPower >= 0 &&
+    Number.isFinite(shot.actualAim) &&
+    (shot.actualLanding === null || (Number.isFinite(shot.actualLanding) && shot.actualLanding >= 0)) &&
+    ['unknown', 'hole', 'miss'].includes(shot.outcome) &&
+    (shot.predictedLanding === null || Number.isFinite(shot.predictedLanding)) &&
+    (shot.predictedPower === null || Number.isFinite(shot.predictedPower)) &&
+    (shot.predictedAim === null || Number.isFinite(shot.predictedAim));
+}
+
+function saveShots(next) {
+  try {
+    localStorage.setItem(historyKey, JSON.stringify(next));
+    shots = next;
+    renderShots();
+    return true;
+  } catch {
+    historyStatus.textContent = 'บันทึกไม่สำเร็จ โปรดตรวจพื้นที่จัดเก็บของเบราว์เซอร์';
+    return false;
+  }
+}
+
+function renderShots() {
+  historyBody.replaceChildren();
+  if (!shots.length) {
+    const row = historyBody.insertRow();
+    const cell = row.insertCell();
+    cell.colSpan = 8;
+    cell.textContent = 'ยังไม่มีช็อตที่บันทึก';
+    return;
+  }
+  for (const shot of [...shots].reverse()) {
+    const row = historyBody.insertRow();
+    const v = shot.input;
+    const powerMode = v.powerShot ? 'Power Shot' : 'Normal';
+    const measured = shot.actualLanding === null ? 'ไม่ระบุ' : `${shot.actualLanding.toFixed(2)} y`;
+    const predicted = shot.predictedLanding === null ? 'ไม่มีวิถีถึงระดับหลุม' : `${shot.predictedLanding.toFixed(2)} y`;
+    const difference = shot.actualLanding === null || shot.predictedLanding === null
+      ? '—' : `${(shot.actualLanding - shot.predictedLanding).toFixed(2)} y`;
+    const cells = [
+      `${new Date(shot.created).toLocaleString('th-TH')} · ${v.distance}y · ${v.elevation}m · ลม ${v.wind} @ ${v.angle}° · ไม้ ${v.range}y · ${powerMode}`,
+      shot.predictedPower === null ? 'ไม่พบคำตอบ' : `${shot.predictedPower.toFixed(2)} y · ${shot.predictedAim.toFixed(3)}°${shot.predictedReachable ? '' : ' (เกิน 100%)'}`,
+      `${shot.actualPower} y · ${shot.actualAim}°`,
+      predicted, measured, difference,
+      ({ unknown: 'ไม่ระบุ', hole: 'ลงหลุม', miss: 'ไม่ลงหลุม' })[shot.outcome],
+    ];
+    for (const value of cells) row.insertCell().textContent = value;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'ลบ';
+    remove.setAttribute('aria-label', 'ลบช็อตนี้');
+    remove.addEventListener('click', () => {
+      if (saveShots(shots.filter(item => item.id !== shot.id))) historyStatus.textContent = 'ลบช็อตแล้ว';
+    });
+    row.insertCell().append(remove);
+  }
+}
+
+try {
+  const stored = JSON.parse(localStorage.getItem(historyKey) || '[]');
+  if (!Array.isArray(stored) || !stored.every(validShot)) throw new Error('invalid');
+  shots = stored;
+} catch {
+  historyStatus.textContent = 'อ่านประวัติไม่ได้ โปรดตรวจข้อมูลในเบราว์เซอร์';
+}
+renderShots();
+
+shotForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  const input = { ...read(PROFILE), ...read(CASE_001), powerShot: Number(fields.powerShot.value) };
+  input.angle = angle360(input.angle);
+  const actualPower = shotForm.elements.actualPower.valueAsNumber;
+  const actualAim = shotForm.elements.actualAim.valueAsNumber;
+  const actualLanding = shotForm.elements.actualLanding.value === '' ? null : shotForm.elements.actualLanding.valueAsNumber;
+  const recommendation = solve(input);
+  const landing = simulate(input, actualPower / (input.range + input.powerShot), -actualAim * Math.PI / 180);
+  const shot = {
+    id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    created: new Date().toISOString(), input, actualPower, actualAim, actualLanding,
+    outcome: shotForm.elements.outcome.value,
+    predictedLanding: landing ? landing.z / 3.2 : null,
+    predictedPower: recommendation.shotPower ?? null,
+    predictedAim: recommendation.aimDegrees ?? null,
+    predictedReachable: recommendation.reachable,
+  };
+  if (validShot(shot) && saveShots([...shots, shot])) {
+    historyStatus.textContent = 'บันทึกช็อตแล้ว';
+    shotForm.reset();
+  }
+});
+
+document.querySelector('#export').addEventListener('click', () => {
+  const file = new Blob([JSON.stringify({ version: 1, shots }, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'pangyaxlab-shots.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+document.querySelector('#import').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 5 * 1024 * 1024) throw new Error('size');
+    const data = JSON.parse(await file.text());
+    if (data.version !== 1 || !Array.isArray(data.shots) || !data.shots.every(validShot)) throw new Error('format');
+    const existing = new Set(shots.map(shot => shot.id));
+    const additions = [];
+    for (const shot of data.shots) {
+      if (!existing.has(shot.id)) {
+        existing.add(shot.id);
+        additions.push(shot);
+      }
+    }
+    if (saveShots([...shots, ...additions])) historyStatus.textContent = `นำเข้า ${additions.length} ช็อตแล้ว`;
+  } catch {
+    historyStatus.textContent = 'นำเข้าไม่สำเร็จ ตรวจรูปแบบ JSON และขนาดไฟล์ไม่เกิน 5 MB';
+  }
+  event.target.value = '';
+});
