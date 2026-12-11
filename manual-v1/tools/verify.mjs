@@ -3,6 +3,28 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { calculate } from '../calculator.mjs';
 import { excel } from '../excel.mjs';
+import { dialDirection, directionForAngle, pointAngle, windFromDirection } from '../geometry.mjs';
+
+test('wind dial preserves its clockwise coordinates and selects the Excel column', () => {
+  for (const [x, y, direction, angle, windSide, crosswind] of [
+    [0, -1, 0, 0, 'VF', false], [1, 0, 90, 90, 'VF', true],
+    [0, 1, 180, 0, 'VB', false], [-1, 0, 270, 90, 'VF', true],
+  ]) {
+    assert.equal(pointAngle(x, y), direction);
+    assert.deepEqual(windFromDirection(direction), { angle, windSide, crosswind });
+  }
+  for (const [direction, expected] of [[89.9, 'VF'], [90.1, 'VB'], [269.9, 'VB'], [270.1, 'VF']]) {
+    assert.deepEqual(windFromDirection(direction), { angle: 89.9, windSide: expected, crosswind: false });
+  }
+});
+
+test('typed 15.9° maps back to the last dial quadrant without changing the Excel angle', () => {
+  for (const [quadrant, expected] of [15.9, 164.1, 195.9, 344.1].entries()) {
+    assert.equal(directionForAngle(quadrant, 15.9), expected);
+    assert.equal(windFromDirection(expected).angle, 15.9);
+  }
+  assert.equal(dialDirection(359.96), 0);
+});
 
 const cells = JSON.parse(readFileSync(new URL('../280-8.json', import.meta.url)));
 const cached = JSON.parse(readFileSync(new URL('./excel-cache.json', import.meta.url)));
