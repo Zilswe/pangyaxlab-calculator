@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PangyaXlab Manual Calculator</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script></head>
+<body><main><h1>PangyaXlab Manual Calculator</h1>
+<div class="layout"><form id="shot" class="card">
+<h2>ข้อมูลช็อต</h2><div class="grid">
+<label>ช็อต<select name="shot"><option value="dunk">Dunk</option><option value="toma">Tomahawk</option></select></label>
+<label>โหมดไม้<select name="mode"><option value="normal">Normal</option><option value="power">Power Shot</option></select></label>
+<label>ระยะไม้ Normal (y)<input type="number" inputmode="decimal" name="normal" value="281" step="any" required></label>
+<label>ระยะไม้ Power Shot (y)<input type="number" inputmode="decimal" name="power" value="299" step="any" required></label>
+<label>โบนัสการ์ด Power Shot (y)<input type="number" inputmode="decimal" name="card" value="8" step="any" required></label>
+<label>คอลัมน์ลมใน Excel<select name="windSide"><option value="">เลือก VF / VB</option><option>VF</option><option>VB</option></select></label>
+<label>ระยะหลุม (y)<input type="number" inputmode="decimal" name="distance" step="any" required></label>
+<label>ความสูง (m)<input type="number" inputmode="decimal" name="elevation" step="any" required></label>
+<label>ความเร็วลม<input type="number" inputmode="decimal" name="wind" step="any" required></label>
+<label>มุมลมใน Excel (0–90°)<input type="number" inputmode="decimal" name="angle" step="any" min="0" max="90" required></label>
+</div>
+<p class="hint">Dunk Normal 280y หรือ 286y · Tomahawk Power Shot 298y หรือ 320y พร้อมการ์ด 8y · พื้น 100% · ความเอียงลูก 0</p>
+<div class="buttons"><button type="submit">คำนวณ</button><button type="button" id="example">โหลดตัวอย่าง Excel</button></div>
+<output id="result" aria-live="polite">ยังไม่มีสูตรที่ตรวจสอบแล้วสำหรับ Kooh 281/299y</output>
+</form>
+<section class="card"><h2>วงวัดมุมลม PC V3</h2>
+<canvas id="dial" width="424" height="424" aria-label="สเกลมุมลม 0 ถึง 90 องศาในแต่ละด้าน"></canvas>
+<label>มุมหน้าปัด <output id="degrees">0°</output><input id="direction" type="range" min="0" max="359.9" step="0.1" value="0"></label>
+<button type="button" id="use-angle">ใช้มุม 0–90° ในช่อง Excel</button>
+<p class="hint">ลากบนวงหรือใช้แถบเลื่อน ทิศเต็มวัดตามเข็มจากด้านบน เลือก VF/VB ด้วยตนเองตามคอลัมน์ที่ต้องการใน Excel</p>
+</section></div></main></body></html>
