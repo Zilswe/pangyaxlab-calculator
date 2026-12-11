@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibration Report · PangyaXlab</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./calibration-report.mjs"></script>
+</head>
+<body>
+<main class="calibration-report">
+<a href="./index.html">กลับไปเครื่องคำนวณ</a>
+<h1>Calibration Report</h1>
+<p>1W Normal 285y · Power Shot 295y + การ์ด 8y = 303y</p>
+<p class="hint">ค่าจริงมาจากรายงานของผู้เล่น ผลคำนวณใช้ workbook 280y และ 286y เพื่อเปรียบเทียบ ความเชื่อมั่นในการนำไปใช้กับ 285y ยังต่ำ และยังไม่มีช็อต Power Shot 303y ในชุดนี้</p>
+<p id="report-status" role="status">กำลังโหลดชุดอ้างอิง Excel…</p>
+<div id="shot-comparisons"></div>
+<section id="sweep" class="card" hidden aria-labelledby="sweep-title">
+<h2 id="sweep-title">Shot #002 · ทดลองเปลี่ยนมุมลม</h2>
+<p class="hint">คงฝั่ง VF ตามสมมติฐานจากภาพ ช่วง 15°–30° คือช่วงทดลอง ความไม่แน่นอนของมุมจริงยังวัดไม่ได้</p>
+<label>มุมลม VF <output id="sweep-angle">25.0°</output><input id="sweep-control" type="range" min="15" max="30" step="0.1" value="25"></label>
+<div id="sweep-selected"></div>
+<ul id="sweep-findings"></ul>
+<details>
+<summary>ดูผลครบ 151 มุมต่อโปรไฟล์</summary>
+<div id="sweep-all"></div>
+</details>
+</section>
+<section class="card">
+<h2>สิ่งที่ควรตรวจต่อ</h2>
+<p>วัดมุมและฝั่งลมจากภาพเดียวกับข้อมูลก่อนตี แล้วบันทึก Caliper, Spin, มุมเล็ง และระยะด้านข้างพร้อมกัน ข้อมูลจากช็อตซ้ำที่มุมลมต่างกันจะช่วยแยกผลของมุมลม ตารางไม้ และตัวคูณแปลง PB/4</p>
+<p class="hint">เส้นทางสูตรและผลตรวจอิสระอยู่ในรายงาน <a href="./CALIBRATION-285.md">Calibration 285y</a></p>
+</section>
+</main>
+</body>
+</html>

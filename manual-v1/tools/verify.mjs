@@ -9,6 +9,37 @@ import { formatPB4 } from '../result-format.mjs';
 import { clubReferences, createClubProfiles, currentOneWood, shotMode } from '../club-profiles.mjs';
 import { estimateAim } from '../estimated-aim.mjs';
 import { backtestProfiles, runStudy } from './profile-backtest.mjs';
+import { calibrationReferences, closestAim, compareCalibration, reportedShots, sweepShotTwo } from '../calibration-study.mjs';
+
+test('calibration report reference outputs agree with Calc for both shots', () => {
+  const rows = JSON.parse(readFileSync(new URL('./calibration-calc.json', import.meta.url)));
+  assert.equal(rows.length, 18);
+  for (const ref of calibrationReferences) {
+    const c = JSON.parse(readFileSync(new URL(`../${ref.workbook}.json`, import.meta.url)));
+    for (const row of rows.filter(row => row.normal === ref.normal)) {
+      const shot = reportedShots[row.shotIndex];
+      const { model, delta } = compareCalibration(c, ref, shot, row.angle);
+      for (const [metric, expected] of Object.entries(row.expected)) {
+        assert.ok(Math.abs(model[metric] - expected) < 1e-9, `${ref.name} ${row.angle} ${metric}`);
+      }
+      assert.equal(delta.caliper, model.caliper - shot.actual.caliper);
+      assert.equal(delta.aimDegrees, model.aimDegrees - shot.actual.aimDegrees);
+      assert.equal(delta.lateralYards, model.lateralYards - shot.actual.lateralYards);
+    }
+  }
+});
+
+test('every VF sweep point is covered and constant Caliper cannot identify the angle', () => {
+  for (const [index, ref] of calibrationReferences.entries()) {
+    const c = JSON.parse(readFileSync(new URL(`../${ref.workbook}.json`, import.meta.url)));
+    const rows = sweepShotTwo(c, ref);
+    assert.deepEqual(rows.map(row => row.angle), Array.from({ length: 151 }, (_, i) => (150 + i) / 10));
+    assert.equal(new Set(rows.map(row => row.model.caliper)).size, 1);
+    assert.equal(closestAim(rows, 0.35).angle, [16.4, 17.1][index]);
+    assert.equal(closestAim(rows, 0.49).angle, [23.3, 24.3][index]);
+    if (index === 0) assert.equal(closestAim(rows, 0.49, 'excelAim').angle, 23.2);
+  }
+});
 
 test('profile backtesting excludes the held profile, endpoints and invalid workbook results', () => {
   const rows = [[280, 10], [286, 12], [290, 20]].map(([normal, pb]) => ({

@@ -2,6 +2,23 @@ const { chromium, webkit, devices } = require('playwright');
 const assert = require('node:assert/strict');
 const testURL = process.env.TEST_URL || 'http://127.0.0.1:3012/';
 
+async function verifyCalibrationReport(browser, profile) {
+  const page = await browser.newPage(profile);
+  await page.goto(testURL);
+  await page.getByRole('link', { name: /Calibration Report/ }).click();
+  await page.getByRole('heading', { name: 'Calibration Report', exact: true }).waitFor();
+  const cards = page.locator('#shot-comparisons section');
+  await cards.first().getByText('264.5', { exact: true }).waitFor();
+  await cards.last().getByText('ประมาณจากภาพ', { exact: false }).waitFor();
+  assert.equal(await cards.count(), 2);
+  await page.locator('#sweep-control').fill('16.4');
+  await page.locator('#sweep-selected').getByText('0.349', { exact: true }).waitFor();
+  await page.getByText('ดูผลครบ 151 มุมต่อโปรไฟล์').click();
+  assert.equal(await page.locator('#sweep-all tbody tr').count(), 302);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.close();
+}
+
 async function verifyActualProfile(browser, profile) {
   const page = await browser.newPage(profile);
   await page.goto(testURL);
@@ -314,6 +331,7 @@ async function verify(engine, options, profile) {
     await verifyActualProfile(browser, profile);
     await verifyPB4(browser, profile);
     await verifyEstimatedAim(browser, profile);
+    await verifyCalibrationReport(browser, profile);
     await verifyHistory(browser, profile);
     console.log('PASS', engine.name(), process.env.DEVICE || 'iPhone emulation');
   } finally { await browser.close(); }

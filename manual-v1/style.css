@@ -34,3 +34,12 @@
 .aim-metrics dt { color: #c2d6c8; font-size: .86rem; }
 .aim-metrics dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .aim-metrics strong { color: #b9efa1; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+
+.calibration-report a, .calibration-link { color: #b9efa1; }
+.calibration-report .card { margin: 16px 0; }
+.calibration-scroll { max-width: 100%; overflow-x: auto; }
+.calibration-scroll table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.calibration-scroll caption { text-align: left; color: #c2d6c8; padding: 8px 0; }
+.calibration-scroll th, .calibration-scroll td { border-bottom: 1px solid #466458; padding: 8px; text-align: right; white-space: nowrap; }
+.calibration-scroll th:first-child, .calibration-scroll td:first-child { text-align: left; }
+.calibration-report summary { cursor: pointer; padding: 10px 0; }

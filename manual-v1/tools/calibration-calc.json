@@ -1,0 +1,20 @@
+[
+  {"normal": 280, "shotIndex": 0, "angle": 34.4, "expected": {"pb4": 2.25237048146127, "pb": 9.00948192584508, "percent": 94.4411484766646, "caliper": 264.444444444444, "spin": 11, "excelAim": 0.750592504460915}},
+  {"normal": 280, "shotIndex": 1, "angle": 15, "expected": {"pb4": 0.953646445677954, "pb": 3.81458578271182, "percent": 91.3058767755438, "caliper": 255.888888888888, "spin": 10, "excelAim": 0.322124528600993}},
+  {"normal": 280, "shotIndex": 1, "angle": 16.4, "expected": {"pb4": 1.04048260256967, "pb": 4.16193041027868, "percent": 91.3125372008371, "caliper": 255.888888888888, "spin": 11, "excelAim": 0.351456212508629}},
+  {"normal": 280, "shotIndex": 1, "angle": 17.1, "expected": {"pb4": 1.08368686598557, "pb": 4.33474746394228, "percent": 91.3160840491875, "caliper": 255.888888888888, "spin": 11, "excelAim": 0.366049831610838}},
+  {"normal": 280, "shotIndex": 1, "angle": 23.1, "expected": {"pb4": 1.44720989039423, "pb": 5.7888395615769, "percent": 91.3523209530755, "caliper": 255.888888888888, "spin": 11, "excelAim": 0.488841337209119}},
+  {"normal": 280, "shotIndex": 1, "angle": 23.3, "expected": {"pb4": 1.45909279799966, "pb": 5.83637119199862, "percent": 91.3537062472655, "caliper": 255.888888888888, "spin": 11, "excelAim": 0.492855168569952}},
+  {"normal": 280, "shotIndex": 1, "angle": 24.3, "expected": {"pb4": 1.51825556212584, "pb": 6.07302224850335, "percent": 91.3608015218658, "caliper": 255.888888888888, "spin": 11, "excelAim": 0.512839280702126}},
+  {"normal": 280, "shotIndex": 1, "angle": 25, "expected": {"pb4": 1.55941339321944, "pb": 6.23765357287776, "percent": 91.3659347956971, "caliper": 255.888888888888, "spin": 11, "excelAim": 0.52674165196283}},
+  {"normal": 280, "shotIndex": 1, "angle": 30, "expected": {"pb4": 1.84672683673242, "pb": 7.38690734692968, "percent": 91.4065171129614, "caliper": 255.888888888888, "spin": 11, "excelAim": 0.62379093890958}},
+  {"normal": 286, "shotIndex": 0, "angle": 34.4, "expected": {"pb4": 2.15325862694538, "pb": 8.61303450778151, "percent": 92.7962606169387, "caliper": 265.344444444444, "spin": 11}},
+  {"normal": 286, "shotIndex": 1, "angle": 15, "expected": {"pb4": 0.918808592877602, "pb": 3.67523437151041, "percent": 89.6647393234273, "caliper": 256.605555555555, "spin": 11}},
+  {"normal": 286, "shotIndex": 1, "angle": 16.4, "expected": {"pb4": 1.00246691811057, "pb": 4.00986767244226, "percent": 89.67120891015, "caliper": 256.605555555555, "spin": 11}},
+  {"normal": 286, "shotIndex": 1, "angle": 17.1, "expected": {"pb4": 1.04408953866873, "pb": 4.17635815467492, "percent": 89.6746540295813, "caliper": 256.605555555555, "spin": 11}},
+  {"normal": 286, "shotIndex": 1, "angle": 23.1, "expected": {"pb4": 1.39428728698808, "pb": 5.57714914795234, "percent": 89.7098475164454, "caliper": 256.605555555555, "spin": 11}},
+  {"normal": 286, "shotIndex": 1, "angle": 23.3, "expected": {"pb4": 1.40573402144322, "pb": 5.62293608577286, "percent": 89.7111927739561, "caliper": 256.605555555555, "spin": 11}},
+  {"normal": 286, "shotIndex": 1, "angle": 24.3, "expected": {"pb4": 1.46272452524853, "pb": 5.85089810099412, "percent": 89.7180828152347, "caliper": 256.605555555555, "spin": 11}},
+  {"normal": 286, "shotIndex": 1, "angle": 25, "expected": {"pb4": 1.50237053182964, "pb": 6.00948212731857, "percent": 89.7230674285047, "caliper": 256.605555555555, "spin": 11}},
+  {"normal": 286, "shotIndex": 1, "angle": 30, "expected": {"pb4": 1.77911378050482, "pb": 7.11645512201928, "percent": 89.7624691777637, "caliper": 256.605555555555, "spin": 11}}
+]

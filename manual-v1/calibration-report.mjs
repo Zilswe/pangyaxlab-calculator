@@ -1,0 +1,100 @@
+import { calibrationReferences, closestAim, compareCalibration, reportedShots, sweepShotTwo } from './calibration-study.mjs';
+
+const status = document.querySelector('#report-status');
+const comparisons = document.querySelector('#shot-comparisons');
+const sweep = document.querySelector('#sweep');
+
+function element(tag, text) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function table(captionText, columns, rows) {
+  const wrapper = element('div');
+  wrapper.className = 'calibration-scroll';
+  wrapper.tabIndex = 0;
+  wrapper.setAttribute('role', 'region');
+  wrapper.setAttribute('aria-label', captionText);
+  const grid = element('table');
+  const thead = element('thead');
+  const head = element('tr');
+  for (const label of columns) {
+    const th = element('th', label);
+    th.scope = 'col';
+    head.append(th);
+  }
+  thead.append(head);
+  const body = element('tbody');
+  for (const values of rows) {
+    const row = element('tr');
+    for (const value of values) row.append(element('td', value));
+    body.append(row);
+  }
+  grid.append(element('caption', captionText), thead, body);
+  wrapper.append(grid);
+  return wrapper;
+}
+
+const fixed = (value, digits) => Number.isFinite(value) ? value.toFixed(digits) : '—';
+const signed = (value, digits) => (value > 0 ? '+' : '') + fixed(value, digits);
+const comparisonHeaders = ['ข้อมูล', 'Power %', 'Caliper (y)', 'PB', 'PB/4', 'มุม Excel (°)',
+  'Estimated Aim (°)', 'ระยะข้าง (y)', 'Spin', 'Δ Caliper (y)', 'Δ มุม (°)', 'Δ ระยะข้าง (y)'];
+
+function comparisonRow(label, result) {
+  if (result.error) return [label, result.error, ...Array(comparisonHeaders.length - 2).fill('—')];
+  const { model, delta } = result;
+  return [label, fixed(model.percent, 2), fixed(model.caliper, 2), fixed(model.pb, 4), fixed(model.pb4, 2),
+    fixed(model.excelAim, 3), fixed(model.aimDegrees, 3), fixed(model.lateralYards, 3), fixed(model.spin, 0),
+    signed(delta.caliper, 3), signed(delta.aimDegrees, 3), signed(delta.lateralYards, 3)];
+}
+
+async function render() {
+  const books = await Promise.all(calibrationReferences.map(async reference => {
+    const response = await fetch(`./${reference.workbook}.json`);
+    if (!response.ok) throw new Error('Reference unavailable');
+    return response.json();
+  }));
+  for (const shot of reportedShots) {
+    const block = element('section');
+    block.className = 'card';
+    const detail = `${shot.distance}y · ${shot.elevation.toFixed(2)}m · ลม ${shot.wind} · ${shot.angle}° ${shot.windSide}`;
+    const actual = ['ผู้เล่นรายงาน · 285y', '—', fixed(shot.actual.caliper, 1), '—', '—', '—',
+      fixed(shot.actual.aimDegrees, 2), fixed(shot.actual.lateralYards, 1), fixed(shot.actual.spin, 0), '—', '—', '—'];
+    const rows = calibrationReferences.map((reference, i) =>
+      comparisonRow(reference.name, compareCalibration(books[i], reference, shot)));
+    block.append(element('h2', `Shot #${shot.id} · ${shot.result}`), element('p', detail),
+      element('p', `มุมลม: ${shot.angleSource} · ทิศเล็งจริง: ${shot.actual.direction ?? 'ไม่ได้ระบุ'}`),
+      table('Δ = ผลคำนวณลบค่าที่ผู้เล่นรายงาน', comparisonHeaders, [actual, ...rows]));
+    comparisons.append(block);
+  }
+
+  const results = calibrationReferences.map((reference, i) => sweepShotTwo(books[i], reference));
+  const control = document.querySelector('#sweep-control');
+  const selected = document.querySelector('#sweep-selected');
+  const selectedAngle = document.querySelector('#sweep-angle');
+  const findings = document.querySelector('#sweep-findings');
+  const all = document.querySelector('#sweep-all');
+  const renderSelection = () => {
+    const angle = control.valueAsNumber;
+    selectedAngle.textContent = `${angle.toFixed(1)}°`;
+    const index = Math.round(angle * 10) - 150;
+    selected.replaceChildren(table(`ผลที่มุม ${angle.toFixed(1)}° VF`, comparisonHeaders,
+      results.map((rows, i) => comparisonRow(calibrationReferences[i].name, rows[index]))));
+  };
+  for (const [i, rows] of results.entries()) {
+    const closest = closestAim(rows, 0.35);
+    const oldSuggestion = closestAim(rows, 0.49);
+    if (closest && oldSuggestion) {
+      findings.append(element('li', `${calibrationReferences[i].name} · Estimated Aim ใกล้ 0.35° ที่มุมลม ${closest.angle.toFixed(1)}° และใกล้ 0.49° ที่ ${oldSuggestion.angle.toFixed(1)}°`));
+    }
+    all.append(table(calibrationReferences[i].name, comparisonHeaders, rows.map(row =>
+      comparisonRow(`${row.angle.toFixed(1)}°`, row))));
+  }
+  control.addEventListener('input', renderSelection);
+  renderSelection();
+  sweep.hidden = false;
+  status.hidden = true;
+}
+
+render().catch(() => { status.textContent = 'เปิดรายงานไม่ได้ เพราะโหลดชุดอ้างอิง Excel ไม่สำเร็จ'; });

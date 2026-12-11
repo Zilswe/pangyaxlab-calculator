@@ -57,3 +57,5 @@ BROWSER=webkit DEVICE=ipad node manual-v1/tools/browser.cjs
 เปิดเซิร์ฟเวอร์ข้อแรกก่อนชุด browser และติดตั้ง Playwright พร้อม Chromium หรือ WebKit ตามคำสั่งที่ใช้ รายละเอียดสูตรและการตรวจทั้ง 19 ไฟล์อยู่ใน [รายงาน Excel](EXCEL-REVIEW.md)
 
 สำหรับ Dunk Special 280/8 ดูเงื่อนไข Spin 10/11 และตารางเปรียบเทียบ VF/VB ใน [รายงาน Dunk Auto Spin](DUNK-AUTO-SPIN.md)
+
+เปิด [Calibration Report](calibration-report.html) จากหน้าเครื่องคำนวณเพื่อเทียบช็อตจริง 285y กับโปรไฟล์ Excel 280y/286y และทดลองเปลี่ยนมุมลม #002 ทีละ 0.1° รายละเอียดเซลล์ สูตร และข้อจำกัดอยู่ใน [รายงาน Calibration 285y](CALIBRATION-285.md)
