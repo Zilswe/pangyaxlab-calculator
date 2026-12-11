@@ -88,7 +88,7 @@ export function workbookFor({ club = '1W', shot, mode, normal, power, card }) {
     if (normal === 280) return '280-8';
     if (normal === 286) return '286-6';
   }
-  if (card === 8) {
+  if (shot === 'toma' && card === 8) {
     if (normal === 280 && power === 298) return '280-8';
     if (normal === 302 && power === 320) return '302-8';
   }

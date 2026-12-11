@@ -8,6 +8,77 @@ import { createInputHistory } from '../history-store.mjs';
 import { formatPB4 } from '../result-format.mjs';
 import { clubReferences, createClubProfiles, currentOneWood, shotMode } from '../club-profiles.mjs';
 import { estimateAim } from '../estimated-aim.mjs';
+import { backtestProfiles, runStudy } from './profile-backtest.mjs';
+
+test('profile backtesting excludes the held profile, endpoints and invalid workbook results', () => {
+  const rows = [[280, 10], [286, 12], [290, 20]].map(([normal, pb]) => ({
+    family: 'legacy', shot: 'dunk', side: 'VF', normal, inputs: [230.83, -3.1, 4, 34.4],
+    result: { pb, pb4: pb / 4, percent: 94, caliper: 260, spin: 11 },
+  }));
+  const [first, interior, last] = backtestProfiles(rows, 'normal');
+  assert.equal(first.compared, 0);
+  assert.equal(last.compared, 0);
+  assert.equal(interior.compared, 1);
+  assert.deepEqual(interior.summary.pb, { mae: 4, max: 4 });
+  const broken = { ...rows[2], result: { ...rows[2].result, caliper: '#VALUE!' } };
+  assert.equal(backtestProfiles([rows[0], rows[1], broken], 'normal')[1].compared, 0);
+});
+
+test('independently recalculated fixtures preserve coverage and reproduce numeric holdout errors', () => {
+  const rows = JSON.parse(readFileSync(new URL('./profile-backtest-calc.json', import.meta.url)));
+  assert.equal(rows.length, 208);
+  const study = runStudy(rows);
+  const dunk = study['legacy Dunk'].find(fold => fold.range === 286);
+  const toma = study['legacy Tomahawk CC'].find(fold => fold.range === 302);
+  assert.equal(dunk.compared, 8);
+  assert.equal(toma.compared, 8);
+  assert.equal(dunk.spinMatched, 4);
+  assert.equal(dunk.spinCompared, 6);
+  assert.ok(Math.abs(dunk.summary.percent.max - 0.1161) < 0.00005);
+  assert.ok(Math.abs(toma.summary.caliper.max - 0.6389) < 0.00005);
+  assert.equal(study['legacy Tomahawk same +8y (includes different formula at 356y)'][1].compared, 0);
+});
+
+test('backtest workbook rows agree with the app for existing 1W profiles', () => {
+  const rows = JSON.parse(readFileSync(new URL('./profile-backtest-calc.json', import.meta.url)));
+  const books = Object.fromEntries(['280-8', '286-6', '302-8'].map(id => [id,
+    JSON.parse(readFileSync(new URL(`../${id}.json`, import.meta.url)))]));
+  let compared = 0;
+  for (const row of rows.filter(row => row.family === 'legacy')) {
+    const { normal, power, card, shot, side, inputs: [distance, elevation, wind, angle] } = row;
+    const input = { club: '1W', mode: shotMode(shot), normal, power, card, shot, windSide: side,
+      distance, elevation, wind, angle };
+    const id = workbookFor(input);
+    if (!id) continue;
+    const answer = calculate(books[id], input);
+    assert.equal(answer.error, undefined);
+    assert.ok(Math.abs(answer.percent - row.result.percent) < 1e-9);
+    assert.ok(Math.abs(answer.power - row.result.caliper) < 1e-9);
+    assert.ok(Math.abs(answer.pb - row.result.pb) < 1e-9);
+    compared++;
+  }
+  assert.equal(compared, 32);
+});
+
+test('1W 302/320 Tomahawk tables cannot be selected for a Dunk shot', () => {
+  const input = { club: '1W', normal: 302, power: 320, card: 8 };
+  assert.equal(workbookFor({ ...input, shot: 'dunk', mode: 'normal' }), null);
+  assert.equal(workbookFor({ ...input, shot: 'toma', mode: 'power' }), '302-8');
+});
+
+test('285y Hole-in-One confirms wind fold and geometry without supplying shot power', () => {
+  const wind = windFromDirection(145.6);
+  assert.equal(wind.angle, 34.4);
+  assert.equal(wind.windSide, 'VB');
+  assert.equal((Math.atan2(2.7, 230.83) * 180 / Math.PI).toFixed(3), '0.670');
+  const input = { ...currentOneWood, club: '1W', shot: 'dunk', mode: 'normal',
+    distance: 230.83, elevation: -3.1, wind: 4, angle: wind.angle, windSide: wind.windSide };
+  const sheet = JSON.parse(readFileSync(new URL('../280-8.json', import.meta.url)));
+  const reference = calculate(sheet, { ...input, ...clubReferences['1W'] });
+  assert.equal(reference.percent.toFixed(2), '94.44');
+  assert.equal(workbookFor(input), null);
+  assert.equal(calculate(sheet, input).percent, undefined);
+});
 
 test('PB/4 divides the raw PB and rounds the quotient to two decimals', () => {
   assert.equal(formatPB4(8), '2.00');
