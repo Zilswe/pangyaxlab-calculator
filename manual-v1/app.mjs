@@ -5,6 +5,7 @@ import { formatPB4 } from './result-format.mjs';
 import { clubProfileFields, clubReferences, createClubProfiles, currentOneWood, powerShotRange, shotMode, totalToPowerBonus } from './club-profiles.mjs';
 import { estimateAim } from './estimated-aim.mjs';
 import { attachExperimental } from './experimental-ui.mjs';
+import { gaugePowerPercent } from './calibration-metrics.mjs';
 
 const form = document.querySelector('#shot');
 const output = document.querySelector('#result');
@@ -26,6 +27,16 @@ function loadWorkbook(name) {
 }
 const experimentalPanel = document.querySelector('#experimental');
 const updateExperimental = attachExperimental(experimentalPanel, loadWorkbook);
+const gaugeYards = document.querySelector('#gauge-yards');
+const gaugePercent = document.querySelector('#gauge-percent');
+
+function refreshGaugePower() {
+  const percent = gaugePowerPercent(gaugeYards.valueAsNumber, form.elements.normal.valueAsNumber);
+  gaugePercent.textContent = percent !== null ? `${percent.toFixed(2)}%` :
+    gaugeYards.value || gaugeYards.validity.badInput ? 'กรอกระยะเกจตั้งแต่ 0 ถึงระยะ Normal' : '—';
+}
+
+gaugeYards.addEventListener('input', refreshGaugePower);
 const numeric = [...clubProfileFields, 'distance', 'elevation', 'wind'];
 const shotFields = ['distance', 'elevation', 'wind', 'normal', 'power', 'card'];
 const clubInput = form.elements.club;
@@ -74,6 +85,7 @@ function showEstimatedAim(answer, data) {
 }
 
 async function refreshResult() {
+  refreshGaugePower();
   const current = ++revision;
   const wind = windFromDirection(direction);
   const actual = Object.fromEntries(new FormData(form));
@@ -132,7 +144,7 @@ function setReference(active) {
 }
 
 form.addEventListener('input', event => {
-  if (event.target.closest('#calibration-controls')) return;
+  if (event.target === gaugeYards || event.target.closest('#calibration-controls')) return;
   const field = event.target.name;
   if (field === 'club') {
     closeHistory();

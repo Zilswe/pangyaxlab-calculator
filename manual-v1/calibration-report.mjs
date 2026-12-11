@@ -1,3 +1,4 @@
+import { compareGauge } from './calibration-metrics.mjs';
 import { aimMethods, engineMethods, studyExperimentalAim, studySpecialAim } from './aim-calibration-study.mjs';
 import { analyzeObservation, observations } from './calibration-observations.mjs';
 import { calibrationReferences, closestAim, compareCalibration, reportedShots, sweepShotTwo } from './calibration-study.mjs';
@@ -77,6 +78,39 @@ function renderAimEvaluation(source, study) {
   return [table(`${source} · Leave-One-Out ที่มุมลมตามรายงาน`, columns, nominal), details];
 }
 
+function renderEngineCards(study) {
+  if (!study.engine) return [element('p', 'ข้อมูล Engine 285y ไม่ครบสำหรับประเมิน')];
+  const corrected = new Map(study.engine.combined.folds.map(fold => [fold.id, fold]));
+  return study.engine.original.folds.map(before => {
+    const shot = observations.find(row => row.id === before.id);
+    const after = corrected.get(before.id);
+    const { actual } = before;
+    const gauge = compareGauge(before.caliper, actual.caliper, shot.normal);
+    const card = element('section');
+    card.className = 'card';
+    const list = element('dl');
+    list.className = 'aim-metrics';
+    const values = [
+      ['ระยะเกจจริง', `${fixed(actual.caliper, 2)}y`],
+      ['Power % เทียบสเกลเกจจริง', `${fixed(gauge?.measuredPercent, 2)}%`],
+      ['Power % จาก Engine', `${fixed(before.percent, 2)}%`],
+      ['Spin จาก Engine', before.spin],
+      ['Caliper ก่อน → หลัง (y)', `${fixed(before.caliper, 3)} → ${fixed(after.caliper, 3)}`],
+      ['Δ Caliper ก่อน → หลัง (y)', `${signed(gauge?.caliperError, 3)} → ${signed(after.caliperError, 3)}`],
+      ['มุมก่อน → หลัง / จริง (°)', `${fixed(before.angle, 3)} → ${fixed(after.angle, 3)} / ${fixed(actual.aimDegrees, 2)}`],
+      ['ข้างก่อน → หลัง / จริง (y)', `${fixed(before.lateral, 3)} → ${fixed(after.lateral, 3)} / ${fixed(actual.lateralYards, 1)}`],
+    ];
+    for (const [label, value] of values) {
+      const pair = element('div');
+      pair.append(element('dt', label), element('dd', value));
+      list.append(pair);
+    }
+    card.append(element('h4', `Shot #${before.id} · Estimated`), list,
+      element('p', `${shot.angle}° ${shot.windSide} · ${shot.angleSource} · ทิศเล็งจริง ${actual.direction ?? 'ไม่ได้ระบุ'}`));
+    return card;
+  });
+}
+
 function renderEngineEvaluation(study) {
   if (!study.engine) return [element('p', 'ข้อมูล Engine 285y ไม่ครบสำหรับประเมิน')];
   const metrics = score => [fixed(score?.mae, 3), fixed(score?.max, 3)];
@@ -132,6 +166,7 @@ async function render() {
     `Shot 004 · หน้าปัด ${reference004.dial}° · Special ${reported004.normal}y แรงตี ${reported004.percent.toFixed(2)}% · PB ${reported004.pb.toFixed(3)} · PB/4 ที่ผู้ใช้รายงาน ${reported004.pb4} · Spin อ้างอิง ${reported004.spin} · Spin จริงยังไม่ยืนยัน · ${reference004.result}`));
   const sources = new Map(calibrationReferences.map((reference, index) => [reference.workbook, books[index]]));
   const experimentalStudy = await studyExperimentalAim(name => Promise.resolve(sources.get(name)));
+  document.querySelector('#engine-shot-cards').append(...renderEngineCards(experimentalStudy));
   document.querySelector('#engine-calibration-results').append(...renderEngineEvaluation(experimentalStudy));
   document.querySelector('#aim-model-results').append(
     ...renderAimEvaluation('Special 280y', studySpecialAim(books[0])),

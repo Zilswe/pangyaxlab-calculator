@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PangyaXlab Manual Calculator</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script></head>
-<body><main><h1>PangyaXlab Manual Calculator</h1>
+<title>PangyaXlab Manual Calculator V1.5</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script></head>
+<body><main><h1>PangyaXlab Manual Calculator V1.5</h1>
 <div class="layout"><form id="shot" class="card">
 <h2>ข้อมูลช็อต</h2><div class="grid">
 <label>ช็อต<select name="shot"><option value="dunk">Dunk</option><option value="toma">Tomahawk</option></select></label>
@@ -18,6 +18,10 @@
 <label>มุมลมใน Excel (0–90°)<input type="number" inputmode="decimal" name="angle" step="0.1" min="0" max="90" value="0.0" required></label>
 </div>
 <p id="actual-profile" class="hint"></p>
+<div id="normal-gauge" class="gauge-entry">
+<label>ระยะเกจจริงที่อ่านจากเกม (y)<input id="gauge-yards" type="number" inputmode="decimal" min="0" step="any"></label>
+<p class="hint">Power % เทียบสเกล Normal ของไม้ที่เลือก <output id="gauge-percent" for="gauge-yards" aria-live="polite">—</output></p>
+</div>
 <p id="club-reference" class="hint" aria-live="polite"></p>
 <div class="buttons"><button type="submit">คำนวณ</button><button type="button" id="current-1w">ใช้ 1W ปัจจุบัน 285/303y</button><button type="button" id="reference" aria-pressed="false">เทียบชุด Excel Special</button><button type="button" id="example">โหลดตัวอย่าง Excel</button></div>
 <output id="result" aria-live="polite">Estimated · ยังไม่มีสูตรยืนยันสำหรับ 1W 285/303y</output>
@@ -40,7 +44,19 @@
 <label class="experimental-toggle"><input type="checkbox" id="experimental-toggle" autocomplete="off"> เปิดผลคำนวณทดลอง</label>
 <div id="experimental-content" hidden>
 <p id="experimental-status" class="hint" role="status"></p>
-<output id="experimental-result" class="experimental-metrics" hidden></output>
+<div id="experimental-result" hidden>
+<dl class="aim-metrics">
+<div><dt>Power % จากสูตร</dt><dd><strong id="experimental-power"></strong></dd></div>
+<div><dt>Caliper ก่อนปรับ</dt><dd><strong id="experimental-caliper"></strong></dd></div>
+<div><dt>Caliper เทียบสเกล Normal</dt><dd id="experimental-gauge-power"></dd></div>
+<div><dt>มุมเล็งก่อนปรับ</dt><dd><strong id="experimental-before-aim"></strong> <span id="experimental-before-side"></span></dd></div>
+<div><dt>ระยะข้างก่อนปรับ</dt><dd id="experimental-lateral"></dd></div>
+<div><dt>Spin จากสูตร</dt><dd id="experimental-spin"></dd></div>
+<div><dt>PB/4 · PB</dt><dd id="experimental-pb"></dd></div>
+<div><dt>ความเชื่อมั่น</dt><dd>Estimated · หลักฐานจำกัด</dd></div>
+</dl>
+<p id="experimental-sources" class="hint"></p>
+</div>
 <div id="calibration-controls" hidden>
 <h3>ค่าปรับการเล็งและ Caliper</h3>
 <p id="calibration-scope" class="hint"></p>
@@ -49,9 +65,11 @@
 <label>Caliper Offset (y)<input id="caliper-offset" type="number" inputmode="text" step="0.05" value="0.00"></label>
 <label>ทิศเล็ง (กำหนดเอง)<select id="experimental-aim-side"><option value="">ยังไม่ได้เลือก</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
 </div>
+<label class="experimental-toggle"><input type="checkbox" id="aim-offset-toggle" autocomplete="off"> ใช้ Aim Offset (ทดลอง)</label>
+<label id="aim-offset-field" hidden>Aim Offset ระยะด้านข้าง (y)<input id="aim-offset" type="number" inputmode="text" step="0.01" value="0.00" disabled></label>
 <p>หลังปรับ</p>
 <output id="calibration-result" aria-live="polite"></output>
-<p class="hint">ค่าเริ่มต้น 1.000 และ 0.00y · ค่าปรับมีผลต่อมุม ระยะข้าง และ Caliper เท่านั้น</p>
+<p class="hint">ค่าปรับเริ่มต้นเป็นกลาง · Aim Offset เพิ่มหรือลดขนาดระยะด้านข้างโดยคงทิศเล็งที่เลือก</p>
 <p class="hint">เทียบ Excel ที่ไม้ 286y ได้ 4 กรณี · MAE แรงตี 0.079 จุด %, Caliper 0.038y, PB/4 0.022 · <a class="calibration-link" href="./UNIVERSAL-ENGINE.md">ผล Backtesting และข้อจำกัด</a></p>
 </div>
 </div>

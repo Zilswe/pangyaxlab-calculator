@@ -1,3 +1,4 @@
+import { compareGauge, gaugePowerPercent } from '../calibration-metrics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -164,4 +165,55 @@ test('Engine 285y reports direct Shot 004 predictions and held-out Caliper corre
   assert.equal(Number(corrected.caliper.toFixed(3)), 264.828);
   assert.ok(engine.caliper.caliper.mae > engine.original.caliper.mae);
   assert.ok(engine.caliper.caliper.max < engine.original.caliper.max);
+});
+
+test('normal gauge conversion uses the active club denominator and keeps signed differences', () => {
+  assert.equal(gaugePowerPercent(265.1, 285).toFixed(2), '93.02');
+  assert.equal(gaugePowerPercent(265.1, 286).toFixed(2), '92.69');
+  assert.equal(gaugePowerPercent(0, 285), 0);
+  assert.equal(gaugePowerPercent(285, 285), 100);
+  for (const [gauge, normal] of [[NaN, 285], [-1, 285], [286, 285], [265, 0], [265, Infinity]]) {
+    assert.equal(gaugePowerPercent(gauge, normal), null);
+  }
+  assert.equal(compareGauge(262.8194, 262.9, 285).caliperError.toFixed(3), '-0.081');
+  assert.equal(compareGauge(265.1944, 265.10, 285).percentagePointError.toFixed(3), '0.033');
+});
+
+test('Aim Offset is opt-in, keeps prior settings compatible and never changes direction or Spin', async () => {
+  const answer = await calculateExperimental(load, { ...sample, aimSide: 'right' });
+  const data = new Map();
+  const storage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) };
+  const key = calibrationKey(sample, answer.spin);
+  data.set(key, JSON.stringify({ multiplier: 1, offset: 0 }));
+  const store = createCalibrationAdjustments(storage);
+  const original = applyCalibration(answer, sample, store.load(key));
+  assert.deepEqual(original, applyCalibration(answer, sample,
+    { multiplier: 1, offset: 0, aimOffset: -0.3, useAimOffset: false }));
+  const adjustment = { multiplier: 1, offset: 0, aimOffset: -0.3, useAimOffset: true };
+  assert.ok(store.save(key, adjustment));
+  assert.equal(store.save(key, { ...adjustment, aimOffset: -0.301 }), false);
+  const reopened = createCalibrationAdjustments(storage);
+  assert.deepEqual(reopened.load(key), adjustment);
+  for (const [other, spin] of [[{ normal: 286 }, 11], [{ windSide: 'VF' }, 11], [{}, 10],
+    [{ club: '2W' }, 11], [{ shot: 'toma', mode: 'power' }, 11]]) {
+    assert.equal(reopened.load(calibrationKey({ ...sample, ...other }, spin)).useAimOffset, undefined);
+  }
+  const reduced = applyCalibration(answer, sample, adjustment);
+  assert.equal(reduced.caliper, original.caliper);
+  assert.equal(reduced.lateralYards, original.lateralYards - 0.3);
+  assert.ok(reduced.aimDegrees < original.aimDegrees);
+  assert.equal(applyCalibration(answer, sample, { ...adjustment, aimOffset: -4 }).aimDegrees, 0);
+  assert.equal(answer.spin, 11);
+  assert.equal(answer.aim.side, 'right');
+});
+
+test('all four shot IDs use the reported gauge, active wind sector and unchanged predicted Spin', async () => {
+  assert.deepEqual(observations.map(shot => [shot.id, shot.actual.caliper, shot.angle, shot.windSide]),
+    [['001', 264.5, 34.4, 'VB'], ['002', 256, 23.3, 'VF'], ['003', 262.9, 82.8, 'VB'], ['004', 265.1, 17.4, 'VB']]);
+  for (const [dial, angle, windSide] of [[34.4, 34.4, 'VF'], [145.6, 34.4, 'VB'],
+    [197.4, 17.4, 'VB'], [342.6, 17.4, 'VF']]) {
+    assert.deepEqual(windFromDirection(dial), { angle, windSide, crosswind: false });
+  }
+  const results = await Promise.all(observations.map(shot => calculateExperimental(load, shot)));
+  assert.deepEqual(results.map(result => result.spin), [11, 11, 11, 10]);
 });

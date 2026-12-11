@@ -14,7 +14,9 @@ function stepValid(value, scale) {
 }
 
 function validAdjustments(value) {
-  return value && value.multiplier >= 0 && stepValid(value.multiplier, 1000) && stepValid(value.offset, 20);
+  return value && value.multiplier >= 0 && stepValid(value.multiplier, 1000) && stepValid(value.offset, 20) &&
+    (value.aimOffset === undefined || stepValid(value.aimOffset, 100)) &&
+    (value.useAimOffset === undefined || typeof value.useAimOffset === 'boolean');
 }
 
 export function createCalibrationAdjustments(storage) {
@@ -42,7 +44,8 @@ export function createCalibrationAdjustments(storage) {
 export function applyCalibration(estimate, input, adjustment) {
   if (!validAdjustments(adjustment) || !estimate.aim) return null;
   const caliper = estimate.caliper + adjustment.offset;
-  const lateralYards = estimate.aim.lateralYards * adjustment.multiplier;
+  const aimOffset = adjustment.useAimOffset ? adjustment.aimOffset ?? 0 : 0;
+  const lateralYards = Math.max(0, estimate.aim.lateralYards * adjustment.multiplier + aimOffset);
   if (!(caliper > 0 && caliper <= (input.mode === 'normal' ? input.normal : input.power)) ||
       !Number.isFinite(lateralYards)) return null;
   return { caliper, lateralYards, aimDegrees: Math.atan2(lateralYards, input.distance) * 180 / Math.PI };
