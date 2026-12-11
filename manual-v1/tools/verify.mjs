@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { calculate, workbookFor } from '../calculator.mjs';
+import { calculate, calculateWorkbook, workbookFor } from '../calculator.mjs';
 import { excel } from '../excel.mjs';
 import { dialDirection, directionForAngle, pointAngle, windFromDirection } from '../geometry.mjs';
 import { createInputHistory } from '../history-store.mjs';
 import { formatPB4 } from '../result-format.mjs';
-import { clubReferences, createClubProfiles, currentOneWood, shotMode } from '../club-profiles.mjs';
+import { clubReferences, createClubProfiles, currentOneWood, powerShotRange, shotMode, totalToPowerBonus } from '../club-profiles.mjs';
 import { estimateAim } from '../estimated-aim.mjs';
 import { backtestProfiles, runStudy } from './profile-backtest.mjs';
 import { calibrationReferences, closestAim, compareCalibration, reportedShots, sweepShotTwo } from '../calibration-study.mjs';
@@ -215,13 +215,13 @@ test('club-specific defaults and saved edits remain separate after reopening', (
   const data = new Map();
   const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
   const profiles = createClubProfiles(storage);
-  assert.deepEqual(profiles.load('1W'), { normal: 285, power: 303, card: 8 });
+  assert.deepEqual(profiles.load('1W'), { normal: 285, power: 303, card: 8, powerBonus: 10 });
   profiles.save('1W', { normal: '282', power: '299' });
   profiles.save('2W', { normal: '261', power: '279' });
   const reopened = createClubProfiles(storage);
-  assert.deepEqual(reopened.load('1W'), { normal: '282', power: '299', card: '8' });
-  assert.deepEqual(reopened.load('2W'), { normal: '261', power: '279', card: '8' });
-  assert.deepEqual(reopened.load('3W'), clubReferences['3W']);
+  assert.deepEqual(reopened.load('1W'), { normal: '282', power: 299, card: '8', powerBonus: '9' });
+  assert.deepEqual(reopened.load('2W'), { normal: '261', power: 279, card: '8', powerBonus: '10' });
+  assert.deepEqual(reopened.load('3W'), { ...clubReferences['3W'], powerBonus: 10 });
 });
 
 test('2W and 3W reject incompatible profiles, range and broken source cells', () => {
@@ -404,3 +404,19 @@ for (const { wind, angle, VF, VB } of spinSweep.cases) {
     }
   });
 }
+
+test('old totals migrate to the correct bonus, then recalculate from independent fields', () => {
+  const data = new Map([['pangyaxlab.manual.clubProfile.v1:1W', '{"normal":"285","power":"304","card":"8"}']]);
+  const storage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) };
+  const profiles = createClubProfiles(storage);
+  assert.equal(profiles.load('1W').powerBonus, 11);
+  profiles.save('1W', { normal: 286 });
+  assert.equal(profiles.load('1W').power, 305);
+  profiles.save('1W', { powerBonus: 10, card: 6 });
+  assert.equal(createClubProfiles(storage).load('1W').power, 302);
+  profiles.save('1W', { normal: '' });
+  assert.equal(profiles.load('1W').normal, 286);
+  assert.ok(Number.isNaN(powerShotRange({ normal: 285, powerBonus: -1, card: 8 })));
+  assert.ok(Number.isNaN(powerShotRange({ normal: 285.5, powerBonus: 10, card: 8 })));
+  assert.ok(Number.isNaN(totalToPowerBonus({ normal: 285, power: 290, card: 8 })));
+});

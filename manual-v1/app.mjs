@@ -2,8 +2,9 @@ import { calculate, workbookFor } from './calculator.mjs';
 import { dialDirection, directionForAngle, pointAngle, quadrantAngle, polar, windFromDirection } from './geometry.mjs';
 import { attachInputHistory } from './input-history.mjs';
 import { formatPB4 } from './result-format.mjs';
-import { clubProfileFields, clubReferences, createClubProfiles, currentOneWood, shotMode } from './club-profiles.mjs';
+import { clubProfileFields, clubReferences, createClubProfiles, currentOneWood, powerShotRange, shotMode, totalToPowerBonus } from './club-profiles.mjs';
 import { estimateAim } from './estimated-aim.mjs';
+import { attachExperimental } from './experimental-ui.mjs';
 
 const form = document.querySelector('#shot');
 const output = document.querySelector('#result');
@@ -23,7 +24,10 @@ function loadWorkbook(name) {
   }));
   return workbooks.get(name).catch(() => { workbooks.delete(name); return null; });
 }
+const experimentalPanel = document.querySelector('#experimental');
+const updateExperimental = attachExperimental(experimentalPanel, loadWorkbook);
 const numeric = [...clubProfileFields, 'distance', 'elevation', 'wind'];
+const shotFields = ['distance', 'elevation', 'wind', 'normal', 'power', 'card'];
 const clubInput = form.elements.club;
 const shotInput = form.elements.shot;
 const referenceStatus = document.querySelector('#club-reference');
@@ -74,17 +78,20 @@ async function refreshResult() {
   const wind = windFromDirection(direction);
   const actual = Object.fromEntries(new FormData(form));
   for (const field of numeric) actual[field] = form.elements[field].valueAsNumber;
+  actual.power = powerShotRange(actual);
   actual.angle = wind.angle;
   actual.windSide = windOverride.value || wind.windSide;
   const data = usingReference ? { ...actual, ...clubReferences[actual.club] } : actual;
   const name = workbookFor(data);
   updateReference(actual, data, name);
+  updateExperimental(actual, !usingReference && !name,
+    ['distance', 'elevation', 'wind', 'normal'].every(key => Number.isFinite(actual[key])) && angleInput.validity.valid);
   if (!name) {
     const error = calculate(null, data).error;
     showStatus(!usingReference && data.mode === shotMode(data.shot) ? `Estimated · ${error}` : error);
     return;
   }
-  if (numeric.some(field => !Number.isFinite(data[field])) || !angleInput.validity.valid) {
+  if (shotFields.some(field => !Number.isFinite(data[field])) || !angleInput.validity.valid) {
     showStatus('กรอกข้อมูลให้ครบและใส่มุม Excel 0–90° (ทศนิยม 1 ตำแหน่ง)');
     return;
   }
@@ -125,6 +132,7 @@ function setReference(active) {
 }
 
 form.addEventListener('input', event => {
+  if (event.target.closest('#calibration-controls')) return;
   const field = event.target.name;
   if (field === 'club') {
     closeHistory();
@@ -133,9 +141,16 @@ form.addEventListener('input', event => {
     currentClubButton.hidden = clubInput.value !== '1W';
   } else if (field === 'shot') {
     form.elements.mode.value = shotMode(shotInput.value);
-  } else if (clubProfileFields.includes(field) && !event.target.validity.badInput) {
+  } else if (clubProfileFields.includes(field)) {
     setReference(false);
-    profiles.save(clubInput.value, { [field]: event.target.value });
+    const values = Object.fromEntries(clubProfileFields.map(name => [name, form.elements[name].value]));
+    if (field === 'power') {
+      values.powerBonus = totalToPowerBonus(values);
+      form.elements.powerBonus.value = Number.isFinite(values.powerBonus) ? values.powerBonus : '';
+    }
+    const total = powerShotRange(values);
+    if (field !== 'power') form.elements.power.value = Number.isFinite(total) ? total : '';
+    profiles.save(clubInput.value, values);
   }
   if (event.target === angleInput && angleInput.validity.valid) {
     updateDirection(directionForAngle(editQuadrant, angleInput.valueAsNumber), true);
@@ -166,7 +181,7 @@ referenceButton.addEventListener('click', () => {
 currentClubButton.addEventListener('click', () => {
   setReference(false);
   profiles.save('1W', currentOneWood);
-  setFields(currentOneWood);
+  setFields(profiles.load('1W'));
   refreshResult();
 });
 

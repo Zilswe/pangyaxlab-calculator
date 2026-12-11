@@ -38,6 +38,10 @@ function readOptionalMarker(read, cell) {
 
 export function calculate(cells, input) {
   const workbook = workbookFor(input);
+  return calculateWorkbook(cells, input, workbook);
+}
+
+export function calculateWorkbook(cells, input, workbook) {
   const base = cellsByShot[input.shot];
   if (!base || input.mode !== shotMode(input.shot)) {
     return { error: 'เลือก Dunk แบบ Normal หรือ Tomahawk แบบ Power Shot' };
@@ -45,6 +49,8 @@ export function calculate(cells, input) {
   if (!workbook) return { error: 'ยังไม่มีสูตรที่ตรวจสอบแล้วสำหรับชุดระยะไม้และโบนัสนี้' };
   const shot = workbook === '280-8-woods' ? { ...woodShots[input.club][input.shot], sheet: 'CC' }
     : workbook === '286-6' ? { ...base, pinRange: [87.2, 263],
+    outputs: [['I4','I5','I3','I6'], ['J4','J5','J3','J6']] }
+    : workbook === '302-8-dunk' ? { ...base, pinRange: [45.3, 270.7],
     outputs: [['I4','I5','I3','I6'], ['J4','J5','J3','J6']] }
     : workbook === '302-8' ? { ...base, pinRange: [255.29, 322.2],
       outputs: [['E4','E5','E3','E6'], ['F4','F5','F3','F6']] } : base;

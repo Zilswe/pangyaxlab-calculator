@@ -43,3 +43,10 @@
 .calibration-scroll th, .calibration-scroll td { border-bottom: 1px solid #466458; padding: 8px; text-align: right; white-space: nowrap; }
 .calibration-scroll th:first-child, .calibration-scroll td:first-child { text-align: left; }
 .calibration-report summary { cursor: pointer; padding: 10px 0; }
+
+#experimental { border-top: 1px solid #466458; margin-top: 18px; padding-top: 14px; }
+.experimental-toggle { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.experimental-toggle input { width: 1.25rem; min-height: auto; height: 1.25rem; margin: 0; }
+.experimental-metrics:not([hidden]) { display: block; white-space: pre-line; line-height: 1.55; }
+#calibration-controls h3 { font-size: 1rem; margin-bottom: 4px; }
+#calibration-result { font-weight: 700; color: #b9efa1; }

@@ -7,9 +7,10 @@
 <label>ช็อต<select name="shot"><option value="dunk">Dunk</option><option value="toma">Tomahawk</option></select></label>
 <label>ไม้<select name="club"><option>1W</option><option>2W</option><option>3W</option></select></label>
 <label>โหมดไม้<select name="mode"><option value="normal">Normal</option><option value="power">Power Shot</option></select></label>
-<label>ระยะไม้จริง Normal (y)<input type="number" inputmode="decimal" name="normal" value="285" step="any" required></label>
-<label>ระยะไม้จริง Power Shot รวมการ์ด (y)<input type="number" inputmode="decimal" name="power" value="303" step="any" required></label>
-<label>โบนัสการ์ด Power Shot (y)<input type="number" inputmode="decimal" name="card" value="8" step="any" required></label>
+<label>ระยะไม้จริง Normal (y)<input type="number" inputmode="decimal" name="normal" value="285" min="1" step="1" required></label>
+<label>โบนัส Power Shot (y)<input type="number" inputmode="numeric" name="powerBonus" value="10" min="0" step="1" required></label>
+<label>โบนัสการ์ด Power Shot (y)<input type="number" inputmode="decimal" name="card" value="8" min="0" step="1" required></label>
+<label>Power Shot รวม (y) · แก้ยอดรวมเพื่อปรับโบนัส Power Shot<input type="number" inputmode="numeric" name="power" value="303" min="1" step="1" required></label>
 <label>คอลัมน์ลมใน Excel<select name="windSide"><option value="">อัตโนมัติจากเข็ม</option><option value="VF">กำหนดเอง · VF — ลมส่ง</option><option value="VB">กำหนดเอง · VB — ลมต้าน</option></select></label>
 <label>ระยะหลุม (y)<input type="number" inputmode="decimal" name="distance" step="any" required></label>
 <label>ความสูง (m)<input type="number" inputmode="text" name="elevation" step="any" required></label>
@@ -33,6 +34,27 @@
 </dl>
 <label>ทิศเล็ง (กำหนดเอง)<select name="aimSide"><option value="">ยังไม่ได้เลือก</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
 <p class="hint">ประมาณค่าจากช็อตสอบเทียบ #001 เพียงหนึ่งช็อต เลือกซ้ายหรือขวาตามที่ต้องการสำหรับช็อตอื่น</p>
+</section>
+<section id="experimental" aria-labelledby="experimental-title" hidden>
+<h2 id="experimental-title">โหมดทดลอง · Estimated</h2>
+<label class="experimental-toggle"><input type="checkbox" id="experimental-toggle" autocomplete="off"> เปิดผลคำนวณทดลอง</label>
+<div id="experimental-content" hidden>
+<p id="experimental-status" class="hint" role="status"></p>
+<output id="experimental-result" class="experimental-metrics" hidden></output>
+<div id="calibration-controls" hidden>
+<h3>ค่าปรับการเล็งและ Caliper</h3>
+<p id="calibration-scope" class="hint"></p>
+<div class="grid">
+<label>Aim Multiplier<input id="aim-multiplier" type="number" inputmode="decimal" min="0" step="0.001" value="1.000"></label>
+<label>Caliper Offset (y)<input id="caliper-offset" type="number" inputmode="text" step="0.05" value="0.00"></label>
+<label>ทิศเล็ง (กำหนดเอง)<select id="experimental-aim-side"><option value="">ยังไม่ได้เลือก</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
+</div>
+<p>หลังปรับ</p>
+<output id="calibration-result" aria-live="polite"></output>
+<p class="hint">ค่าเริ่มต้น 1.000 และ 0.00y · ค่าปรับมีผลต่อมุม ระยะข้าง และ Caliper เท่านั้น</p>
+<p class="hint">เทียบ Excel ที่ไม้ 286y ได้ 4 กรณี · MAE แรงตี 0.079 จุด %, Caliper 0.038y, PB/4 0.022 · <a class="calibration-link" href="./UNIVERSAL-ENGINE.md">ผล Backtesting และข้อจำกัด</a></p>
+</div>
+</div>
 </section>
 </form>
 <section class="card"><h2>วงวัดมุมลม PC V3</h2>

@@ -94,6 +94,7 @@ def compile_book(path, model):
             'dunk3': [['I20','I21','I19','I22'], ['J20','J21','J19','J22']],
         },
         '286-6': {'dunk': [['I4','I5','I3','I6'], ['J4','J5','J3','J6']]},
+        '302-8-dunk': {'dunk': [['I4','I5','I3','I6'], ['J4','J5','J3','J6']]},
         '302-8': {'toma': [['E4','E5','E3','E6'], ['F4','F5','F3','F6']]},
     }[model]
     for groups in outputs.values():
@@ -112,6 +113,6 @@ if __name__ == '__main__':
     cli = argparse.ArgumentParser()
     cli.add_argument('workbook', type=Path)
     cli.add_argument('output', type=Path)
-    cli.add_argument('--model', choices=['280-8', '280-8-woods', '286-6', '302-8'], default='280-8')
+    cli.add_argument('--model', choices=['280-8', '280-8-woods', '286-6', '302-8', '302-8-dunk'], default='280-8')
     args = cli.parse_args()
     args.output.write_text(json.dumps(compile_book(args.workbook, args.model), ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

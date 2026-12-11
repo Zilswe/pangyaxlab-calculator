@@ -1,3 +1,4 @@
+import { analyzeObservation, observations } from './calibration-observations.mjs';
 import { calibrationReferences, closestAim, compareCalibration, reportedShots, sweepShotTwo } from './calibration-study.mjs';
 
 const status = document.querySelector('#report-status');
@@ -55,6 +56,22 @@ async function render() {
     if (!response.ok) throw new Error('Reference unavailable');
     return response.json();
   }));
+  const shotRows = observations.map(shot => {
+    const analysis = analyzeObservation(books[0], shot);
+    const { actual } = shot;
+    return [shot.id, `${shot.angle.toFixed(1)}° ${shot.windSide} · ลม ${shot.wind}`,
+      `${shot.distance}y / ${shot.elevation.toFixed(2)}m`,
+      actual.spin ?? '—', actual.direction ?? 'ไม่ได้ระบุ',
+      fixed(actual.caliper, 2), fixed(actual.aimDegrees, 2), fixed(actual.lateralYards, 1),
+      analysis?.referenceMatches ? 'ตรงตามการปัด' : 'ตรวจซ้ำ',
+      signed(analysis?.delta.caliper, 3), signed(analysis?.delta.aimDegrees, 3), signed(analysis?.delta.lateralYards, 3),
+      fixed(analysis?.multiplier, 3), signed(analysis?.offset, 3)];
+  });
+  document.querySelector('#calibration-observations').append(
+    table('ค่าจริงเทียบ Special 280/+8 · Δ = ผลอ้างอิงลบค่าจริง',
+      ['Shot', 'มุมและลม', 'ระยะ / สูง', 'Spin จริง', 'ทิศเล็งจริง', 'Caliper จริง (y)', 'มุมจริง (°)', 'ข้างจริง (y)',
+        'Caliper/PB อ้างอิง', 'Δ Caliper (y)', 'Δ มุม (°)', 'Δ ข้าง (y)', 'ตัวคูณรายช็อต', 'Offset รายช็อต (y)'], shotRows),
+    element('p', 'Shot 003 ใช้ข้อมูลที่ผู้เล่นรายงาน บางช่องในภาพถูกบัง จึงใช้ตรวจความสอดคล้องและไม่นำค่าปรับไปใช้โดยอัตโนมัติ'));
   for (const shot of reportedShots) {
     const block = element('section');
     block.className = 'card';

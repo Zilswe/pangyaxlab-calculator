@@ -2,6 +2,66 @@ const { chromium, webkit, devices } = require('playwright');
 const assert = require('node:assert/strict');
 const testURL = process.env.TEST_URL || 'http://127.0.0.1:3012/';
 
+
+async function verifyUniversal(browser, profile) {
+  const page = await browser.newPage(profile);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(testURL);
+  const field = name => page.locator(`[name=${name}]`);
+  const type = async values => {
+    for (const [name, value] of Object.entries(values)) await field(name).fill(value);
+  };
+  assert.equal(await field('powerBonus').inputValue(), '10');
+  await type({ normal: '286' });
+  assert.equal(await field('power').inputValue(), '304');
+  await type({ powerBonus: '11', card: '6' });
+  assert.equal(await field('power').inputValue(), '303');
+  await page.locator('#current-1w').click();
+  assert.equal(await field('normal').inputValue(), '285');
+  assert.equal(await field('card').inputValue(), '8');
+
+  const result = page.locator('#experimental-result');
+  const toggle = page.locator('#experimental-toggle');
+  const status = page.locator('#experimental-status');
+  const adjusted = page.locator('#calibration-result');
+  const multiplier = page.locator('#aim-multiplier');
+  await type({ distance: '230.83', elevation: '-3.10', wind: '4', angle: '34.4' });
+  await field('windSide').selectOption('VB');
+  await result.waitFor({ state: 'hidden' });
+  await toggle.check();
+  await result.filter({ hasText: /93\.07%.*265\.19y.*PB\/4 2\.17.*Spin 11/s }).waitFor();
+  await page.locator('#experimental-aim-side').selectOption('left');
+  await multiplier.fill('0.900');
+  await page.locator('#caliper-offset').fill('-0.65');
+  await adjusted.filter({ hasText: /264\.54y.*0\.65° ซ้าย.*2\.60y/ }).waitFor();
+  await field('windSide').selectOption('VF');
+  await page.locator('#calibration-scope').filter({ hasText: /VF/ }).waitFor();
+  assert.equal(await multiplier.inputValue(), '1.000');
+  await field('windSide').selectOption('VB');
+  await page.locator('#calibration-scope').filter({ hasText: /VB/ }).waitFor();
+  assert.equal(await multiplier.inputValue(), '0.900');
+
+  await page.reload();
+  await type({ distance: '230.83', elevation: '-3.10', wind: '4', angle: '34.4' });
+  await field('windSide').selectOption('VB');
+  await toggle.check();
+  await adjusted.filter({ hasText: /264\.54y/ }).waitFor();
+  assert.equal(await multiplier.inputValue(), '0.900');
+  await field('shot').selectOption('toma');
+  await status.filter({ hasText: /303y/ }).waitFor();
+  await result.waitFor({ state: 'hidden' });
+  await field('shot').selectOption('dunk');
+  await type({ normal: '303' });
+  await status.filter({ hasText: /280–302y/ }).waitFor();
+  await type({ normal: '280' });
+  await page.locator('#experimental').waitFor({ state: 'hidden' });
+  await page.locator('#result').filter({ hasText: /94\.44%/ }).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
 async function verifyCalibrationReport(browser, profile) {
   const page = await browser.newPage(profile);
   await page.goto(testURL);
@@ -11,6 +71,10 @@ async function verifyCalibrationReport(browser, profile) {
   await cards.first().getByText('264.5', { exact: true }).waitFor();
   await cards.last().getByText('ประมาณจากภาพ', { exact: false }).waitFor();
   assert.equal(await cards.count(), 2);
+  const observations = page.locator('#calibration-observations tbody tr');
+  assert.equal(await observations.count(), 3);
+  await observations.nth(1).getByText(/23.3° VF/).waitFor();
+  await observations.last().getByText('ตรงตามการปัด').waitFor();
   await page.locator('#sweep-control').fill('16.4');
   await page.locator('#sweep-selected').getByText('0.349', { exact: true }).waitFor();
   await page.getByText('ดูผลครบ 151 มุมต่อโปรไฟล์').click();
@@ -332,6 +396,7 @@ async function verify(engine, options, profile) {
     await verifyPB4(browser, profile);
     await verifyEstimatedAim(browser, profile);
     await verifyCalibrationReport(browser, profile);
+    await verifyUniversal(browser, profile);
     await verifyHistory(browser, profile);
     console.log('PASS', engine.name(), process.env.DEVICE || 'iPhone emulation');
   } finally { await browser.close(); }
