@@ -28,3 +28,9 @@
   overflow-wrap: anywhere;
 }
 .history-row span { color: #c2d6c8; font-size: .75rem; font-weight: normal; }
+
+#estimated-aim { border-top: 1px solid #466458; margin-top: 18px; padding-top: 14px; }
+.aim-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; }
+.aim-metrics dt { color: #c2d6c8; font-size: .86rem; }
+.aim-metrics dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.aim-metrics strong { color: #b9efa1; font-size: 1.4rem; font-variant-numeric: tabular-nums; }

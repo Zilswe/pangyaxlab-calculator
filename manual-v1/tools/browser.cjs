@@ -2,6 +2,31 @@ const { chromium, webkit, devices } = require('playwright');
 const assert = require('node:assert/strict');
 const testURL = process.env.TEST_URL || 'http://127.0.0.1:3012/';
 
+async function verifyEstimatedAim(browser, profile) {
+  const page = await browser.newPage(profile);
+  await page.goto(testURL);
+  await page.locator('#example').click();
+  const field = name => page.locator(`[name=${name}]`);
+  const aim = page.locator('#estimated-aim');
+  for (const [name, value] of Object.entries({ distance: '227.73', elevation: '-3.65', wind: '4', angle: '64.9' })) {
+    await field(name).fill(value);
+  }
+  await field('windSide').selectOption('VB');
+  await aim.filter({ hasText: /1\.16°.*ซ้าย.*4\.6y.*3\.45.*92\.82%.*Estimated/s }).waitFor();
+  await field('aimSide').selectOption('right');
+  await aim.locator('#aim-direction').filter({ hasText: 'ขวา' }).waitFor();
+  await field('windSide').selectOption('VF');
+  await aim.locator('#aim-pb4').filter({ hasText: '3.38' }).waitFor();
+  assert.equal(await aim.locator('#aim-direction').innerText(), 'ขวา');
+  await field('aimSide').selectOption('');
+  await aim.locator('#aim-direction').filter({ hasText: 'เลือกซ้ายหรือขวา' }).waitFor();
+  assert.ok(await aim.evaluate(element => element.scrollWidth <= element.clientWidth));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await field('distance').fill('0');
+  await aim.waitFor({ state: 'hidden' });
+  await page.close();
+}
+
 async function verifyClubs(browser, profile) {
   const page = await browser.newPage(profile);
   const errors = [];
@@ -40,12 +65,14 @@ async function verifyClubs(browser, profile) {
     assert.match(await page.locator('#club-reference').innerText(), /Special 280\/8/);
     await page.locator('#example').click();
     await expectResult(`${tomaVF}%`);
+    await page.locator('#aim-power').filter({ hasText: `${tomaVF}%` }).waitFor();
     await field('windSide').selectOption('VB');
     await expectResult(`${tomaVB}%`);
     await field('shot').selectOption('dunk');
     assert.equal(await field('mode').inputValue(), 'normal');
     await page.locator('#example').click();
     await expectResult(`${dunkVF}%`);
+    await page.locator('#aim-power').filter({ hasText: `${dunkVF}%` }).waitFor();
     await field('windSide').selectOption('VB');
     await expectResult(`${dunkVB}%`);
     await field('shot').selectOption('toma');
@@ -258,6 +285,7 @@ async function verify(engine, options, profile) {
     assert.deepEqual(errors, []);
     await verifyClubs(browser, profile);
     await verifyPB4(browser, profile);
+    await verifyEstimatedAim(browser, profile);
     await verifyHistory(browser, profile);
     console.log('PASS', engine.name(), process.env.DEVICE || 'iPhone emulation');
   } finally { await browser.close(); }

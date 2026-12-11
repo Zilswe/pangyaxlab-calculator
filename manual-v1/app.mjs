@@ -3,9 +3,17 @@ import { dialDirection, directionForAngle, pointAngle, quadrantAngle, polar, win
 import { attachInputHistory } from './input-history.mjs';
 import { formatPB4 } from './result-format.mjs';
 import { clubProfileFields, clubReferences, createClubProfiles, shotMode } from './club-profiles.mjs';
+import { estimateAim } from './estimated-aim.mjs';
 
 const form = document.querySelector('#shot');
 const output = document.querySelector('#result');
+const aimPanel = document.querySelector('#estimated-aim');
+const aimAngle = document.querySelector('#aim-angle');
+const aimDirection = document.querySelector('#aim-direction');
+const aimLateral = document.querySelector('#aim-lateral');
+const aimPB4 = document.querySelector('#aim-pb4');
+const aimPower = document.querySelector('#aim-power');
+const aimDefault = form.elements.aimSide.options[0];
 const workbooks = new Map();
 function loadWorkbook(name) {
   if (!workbooks.has(name)) workbooks.set(name, fetch('./' + name + '.json').then(response => {
@@ -36,6 +44,25 @@ const windStatus = document.querySelector('#wind-status');
 const sideLabels = { VF: 'VF — ลมส่ง', VB: 'VB — ลมต้าน' };
 let revision = 0;
 
+function showStatus(message) {
+  output.textContent = message;
+  aimPanel.hidden = true;
+}
+
+function showEstimatedAim(answer, data) {
+  const aim = estimateAim(answer.pb, data);
+  aimPanel.hidden = !aim;
+  if (!aim) return;
+
+  const directionLabel = aim.side === 'left' ? 'ซ้าย' : 'ขวา';
+  aimDefault.textContent = aim.calibrationMatch ? 'ซ้าย · ค่าเริ่มต้น #001' : 'ยังไม่ได้เลือก';
+  aimAngle.textContent = `${aim.aimDegrees.toFixed(2)}°`;
+  aimDirection.textContent = aim.lateralYards === 0 ? 'ตรงพิน' : aim.side ? directionLabel : 'เลือกซ้ายหรือขวา';
+  aimLateral.textContent = `${aim.lateralYards.toFixed(1)}y`;
+  aimPB4.textContent = formatPB4(answer.pb);
+  aimPower.textContent = `${answer.percent.toFixed(2)}%`;
+}
+
 async function refreshResult() {
   const current = ++revision;
   const wind = windFromDirection(direction);
@@ -46,19 +73,20 @@ async function refreshResult() {
   const name = workbookFor(data);
   updateReference(name);
   if (!name) {
-    output.textContent = calculate(null, data).error;
+    showStatus(calculate(null, data).error);
     return;
   }
   if (!form.matches(':valid')) {
-    output.textContent = 'กรอกข้อมูลให้ครบและใส่มุม Excel 0–90° (ทศนิยม 1 ตำแหน่ง)';
+    showStatus('กรอกข้อมูลให้ครบและใส่มุม Excel 0–90° (ทศนิยม 1 ตำแหน่ง)');
     return;
   }
-  if (!workbooks.has(name)) output.textContent = 'กำลังโหลดชุดสูตร…';
+  if (!workbooks.has(name)) showStatus('กำลังโหลดชุดสูตร…');
   const workbook = await loadWorkbook(name);
   if (revision !== current) return;
-  if (!workbook) { output.textContent = 'โหลดชุดสูตรไม่ได้ โปรดเปิดผ่านเว็บเซิร์ฟเวอร์'; return; }
+  if (!workbook) { showStatus('โหลดชุดสูตรไม่ได้ โปรดเปิดผ่านเว็บเซิร์ฟเวอร์'); return; }
   const answer = calculate(workbook, data);
-  output.textContent = answer.error || [
+  if (answer.error) { showStatus(answer.error); return; }
+  output.textContent = [
     `แรงตี ${answer.percent.toFixed(2)}% · Caliper ${answer.power.toFixed(2)}y`,
     `PB/4 ${formatPB4(answer.pb)}`,
     `ค่าชดเชย ${answer.pb.toFixed(3)} PB`,
@@ -66,6 +94,7 @@ async function refreshResult() {
     answer.left === undefined || answer.right === undefined ? '' : `จุดเล็งตามคอลัมน์ Excel <<< ${answer.left.toFixed(1)} / >>> ${answer.right.toFixed(1)}`,
     answer.spin === undefined ? 'ชุดสูตรนี้ไม่มีค่า Spin ที่ตรวจสอบได้' : `Spin ที่สูตรเลือก ${answer.spin}`,
   ].filter(Boolean).join('\n');
+  showEstimatedAim(answer, data);
 }
 
 function updateReference(name) {

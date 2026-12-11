@@ -20,6 +20,18 @@
 <div class="buttons"><button type="submit">คำนวณ</button><button type="button" id="reference">ใช้ระยะไม้ Special</button><button type="button" id="example">โหลดตัวอย่าง Excel</button></div>
 <output id="result" aria-live="polite">ยังไม่มีสูตรที่ตรวจสอบแล้วสำหรับ Kooh 281/299y</output>
 <p class="hint">PB/4 = ค่าช่องกรีนสำหรับอ้างอิงตำแหน่งในเกม</p>
+<section id="estimated-aim" aria-labelledby="estimated-aim-title" hidden>
+<h2 id="estimated-aim-title">ตำแหน่งเล็งในเกม — Estimated Aim</h2>
+<dl class="aim-metrics">
+<div><dt>มุมเล็ง</dt><dd><strong id="aim-angle"></strong> <span id="aim-direction"></span></dd></div>
+<div><dt>ระยะด้านข้าง</dt><dd><strong id="aim-lateral"></strong></dd></div>
+<div><dt>PB/4</dt><dd><strong id="aim-pb4"></strong></dd></div>
+<div><dt>แรงตี</dt><dd><strong id="aim-power"></strong></dd></div>
+<div><dt>สถานะ</dt><dd>Estimated</dd></div>
+</dl>
+<label>ทิศเล็ง (กำหนดเอง)<select name="aimSide"><option value="">ยังไม่ได้เลือก</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
+<p class="hint">ประมาณค่าจากช็อตสอบเทียบ #001 เพียงหนึ่งช็อต เลือกซ้ายหรือขวาตามที่ต้องการสำหรับช็อตอื่น</p>
+</section>
 </form>
 <section class="card"><h2>วงวัดมุมลม PC V3</h2>
 <canvas id="dial" width="424" height="424" aria-label="สเกลมุมลม 0 ถึง 90 องศาในแต่ละด้าน"></canvas>

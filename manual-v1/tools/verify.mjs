@@ -7,6 +7,7 @@ import { dialDirection, directionForAngle, pointAngle, windFromDirection } from 
 import { createInputHistory } from '../history-store.mjs';
 import { formatPB4 } from '../result-format.mjs';
 import { clubReferences, createClubProfiles, shotMode } from '../club-profiles.mjs';
+import { estimateAim } from '../estimated-aim.mjs';
 
 test('PB/4 divides the raw PB and rounds the quotient to two decimals', () => {
   assert.equal(formatPB4(8), '2.00');
@@ -67,6 +68,34 @@ test('typed 15.9° maps back to the last dial quadrant without changing the Exce
 });
 
 const cells = JSON.parse(readFileSync(new URL('../280-8.json', import.meta.url)));
+test('calibration #001 uses the raw workbook PB and shows the reported reference direction', () => {
+  const input = { ...clubReferences['1W'], club: '1W', shot: 'dunk', mode: 'normal',
+    distance: 227.73, elevation: -3.65, wind: 4, angle: 64.9, windSide: 'VB' };
+  const answer = calculate(cells, input);
+  assert.equal(answer.error, undefined);
+  assert.ok(Math.abs(answer.pb / 4 - 3.45417464782654) < 1e-9); // LibreOffice output for Calculadora!J2
+  assert.equal(answer.percent.toFixed(2), '92.82');
+  const aim = estimateAim(answer.pb, input);
+  assert.equal(aim.side, 'left');
+  assert.equal(aim.calibrationMatch, true);
+  assert.ok(aim.lateralYards > 4.6); // Using displayed PB/4 would give exactly 4.6.
+  assert.equal(aim.lateralYards.toFixed(1), '4.6');
+  assert.equal(aim.aimDegrees.toFixed(2), '1.16');
+  assert.equal(estimateAim(answer.pb, { ...input, aimSide: 'right' }).side, 'right');
+});
+
+test('estimation does not infer a direction from VF/VB or the sign of PB', () => {
+  for (const windSide of ['VF', 'VB']) {
+    const input = { distance: 245, windSide };
+    const aim = estimateAim(-13.8, input);
+    assert.equal(aim.side, null);
+    assert.equal(aim.lateralYards, estimateAim(13.8, input).lateralYards);
+    assert.equal(estimateAim(-13.8, { ...input, aimSide: 'left' }).side, 'left');
+  }
+  assert.equal(estimateAim(0, { distance: 227.73 }).aimDegrees, 0);
+  assert.equal(estimateAim(3, { distance: 0 }), null);
+  assert.equal(estimateAim(NaN, { distance: 227.73 }), null);
+});
 const woodCells = JSON.parse(readFileSync(new URL('../280-8-woods.json', import.meta.url)));
 const woodCases = JSON.parse(readFileSync(new URL('./woods-calc-cache.json', import.meta.url)));
 for (const { club, shot, side, expected, ...input } of woodCases) {
