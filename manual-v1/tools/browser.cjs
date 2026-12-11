@@ -1,5 +1,92 @@
 const { chromium, webkit, devices } = require('playwright');
 const assert = require('node:assert/strict');
+const testURL = process.env.TEST_URL || 'http://127.0.0.1:3012/';
+
+async function verifyHistory(browser, profile) {
+  const page = await browser.newPage(profile);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(testURL);
+  await page.locator('#example').click();
+  const elevation = page.locator('[name=elevation]');
+  const distance = page.locator('[name=distance]');
+  const history = page.locator('#input-history');
+  const recent = history.getByRole('region', { name: 'ประวัติล่าสุด' });
+  const frequent = history.getByRole('region', { name: 'เลขที่ใช้บ่อย' });
+  const use = (section, value) => section.locator(`[data-use="${value}"]`);
+  const activate = locator => profile.hasTouch ? locator.tap() : locator.click();
+  const saved = field => page.evaluate(name => JSON.parse(localStorage.getItem(
+    `pangyaxlab.manual.inputHistory.v1:${name}`)), field);
+
+  for (const field of ['normal', 'power', 'card', 'distance', 'elevation', 'wind', 'angle']) {
+    assert.equal(await saved(field), null);
+  }
+  await activate(elevation);
+  await history.getByText('ยังไม่มีประวัติในช่องนี้').waitFor();
+  await elevation.fill('-2');
+  assert.equal(await saved('elevation'), null);
+  await elevation.fill('-2.20');
+  assert.equal(await saved('elevation'), null);
+  await elevation.press('Enter');
+  assert.equal((await saved('elevation'))[0].count, 1);
+  await elevation.fill('1.46');
+  await distance.focus();
+  assert.equal((await saved('elevation'))[0].value, '1.46');
+  await distance.fill('243');
+  await elevation.focus();
+  assert.equal((await saved('distance'))[0].value, '243');
+  await elevation.fill('-2');
+  assert.equal(await use(recent, '1.46').count(), 0);
+  await activate(use(recent, '-2.20'));
+  assert.equal(await elevation.inputValue(), '-2.20');
+  assert.equal((await saved('elevation'))[0].count, 2);
+  await page.getByText(/95\.84%.*268\.33y/).waitFor();
+
+  await elevation.fill('-2.20');
+  await activate(use(recent, '-2.20'));
+  assert.equal((await saved('elevation'))[0].count, 3);
+  await elevation.fill('0.5');
+  await elevation.press('Enter');
+
+  const angle = page.locator('[name=angle]');
+  const dial = page.locator('#direction');
+  await dial.fill('164.1');
+  assert.equal(await saved('angle'), null);
+  await angle.fill('15.8');
+  await angle.press('Enter');
+  await dial.fill('175');
+  await activate(angle);
+  await activate(use(recent, '15.8'));
+  assert.equal(await dial.inputValue(), '164.2');
+  assert.equal(await page.locator('#wind-status').innerText(), 'VB — ลมต้าน');
+  assert.equal((await saved('angle'))[0].count, 2);
+
+  await page.reload();
+  await activate(elevation);
+  assert.equal(await frequent.locator('[data-use]').first().getAttribute('data-use'), '-2.20');
+  assert.equal(await recent.locator('[data-use]').first().getAttribute('data-use'), '0.5');
+  await activate(recent.getByRole('button', { name: 'ลบ -2.20 จากประวัติ' }));
+  assert.equal(await history.locator('[data-use="-2.20"]').count(), 0);
+  assert.equal((await saved('distance'))[0].value, '243');
+
+  // Model the visual viewport shrinking around the field when an on-screen keyboard opens.
+  const fits = await page.evaluate(() => {
+    const field = document.querySelector('[name=elevation]').getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const top = Math.max(0, field.top - 130);
+    const bottom = field.bottom + 12;
+    Object.defineProperties(viewport, {
+      offsetTop: { value: top },
+      height: { value: bottom - top },
+    });
+    viewport.dispatchEvent(new Event('resize'));
+    const popover = document.querySelector('#input-history').getBoundingClientRect();
+    return popover.top >= top && popover.bottom <= bottom && popover.width <= viewport.width;
+  });
+  assert.ok(fits, 'history fits the visual viewport when the keyboard is open');
+  assert.deepEqual(errors, []);
+  await page.close();
+}
 
 async function verify(engine, options, profile) {
   const browser = await engine.launch(options);
@@ -7,7 +94,7 @@ async function verify(engine, options, profile) {
     const page = await browser.newPage(profile);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto('http://127.0.0.1:3012/');
+    await page.goto(testURL);
     const field = name => page.locator('[name="' + name + '"]');
     assert.equal(await field('normal').inputValue(), '281');
     assert.equal(await field('power').inputValue(), '299');
@@ -71,11 +158,13 @@ async function verify(engine, options, profile) {
     assert.equal(await windStatus.innerText(), 'VB — ลมต้าน');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(errors, []);
-    console.log('PASS', engine.name(), profile.isMobile ? 'mobile emulation' : 'desktop');
+    await verifyHistory(browser, profile);
+    console.log('PASS', engine.name(), process.env.DEVICE || 'iPhone emulation');
   } finally { await browser.close(); }
 }
 
 const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
 verify(engine, engine === chromium ? { executablePath: '/usr/bin/chromium', args: ['--no-sandbox'] } : {},
-  process.env.DEVICE === 'desktop' ? { viewport: { width: 1280, height: 800 } } : devices['iPhone 15 Pro Max'])
+  process.env.DEVICE === 'desktop' ? { viewport: { width: 1280, height: 800 } }
+    : devices[process.env.DEVICE === 'ipad' ? 'iPad Pro 11 landscape' : 'iPhone 15 Pro Max'])
   .catch(error => { console.error(error); process.exitCode = 1; });

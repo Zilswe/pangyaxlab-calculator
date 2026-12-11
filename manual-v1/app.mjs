@@ -1,5 +1,6 @@
 import { calculate, workbookFor } from './calculator.mjs';
 import { dialDirection, directionForAngle, pointAngle, quadrantAngle, polar, windFromDirection } from './geometry.mjs';
+import { attachInputHistory } from './input-history.mjs';
 
 const form = document.querySelector('#shot');
 const output = document.querySelector('#result');
@@ -129,3 +130,4 @@ canvas.addEventListener('pointermove', event => {
 range.addEventListener('input', () => updateDirection(range.valueAsNumber));
 draw();
 updateWindStatus();
+attachInputHistory(form, [...numeric, 'angle']);

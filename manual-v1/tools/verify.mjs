@@ -4,6 +4,37 @@ import { readFileSync } from 'node:fs';
 import { calculate } from '../calculator.mjs';
 import { excel } from '../excel.mjs';
 import { dialDirection, directionForAngle, pointAngle, windFromDirection } from '../geometry.mjs';
+import { createInputHistory } from '../history-store.mjs';
+
+test('input history persists numbers by field and orders usage and recency independently', () => {
+  const data = new Map();
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  const history = createInputHistory(storage, () => 1000);
+  history.record('elevation', '-2.2');
+  history.record('elevation', '-2.20');
+  history.record('elevation', '0.5');
+  history.record('distance', '-2.20');
+  const restored = createInputHistory(storage);
+  const { frequent, recent } = restored.lists('elevation');
+  assert.deepEqual(frequent.map(entry => [entry.value, entry.count]), [['-2.20', 2], ['0.5', 1]]);
+  assert.deepEqual(recent.map(entry => entry.value), ['0.5', '-2.20']);
+  assert.ok(recent[0].lastUsed > recent[1].lastUsed);
+  assert.deepEqual(restored.lists('elevation', '-2.').recent.map(entry => entry.value), ['-2.20']);
+  restored.remove('elevation', '-2.2');
+  assert.deepEqual(history.lists('elevation').recent.map(entry => entry.value), ['0.5']);
+  assert.equal(history.lists('distance').recent[0].value, '-2.20');
+});
+
+test('input history ignores invalid drafts and remains usable when localStorage writes fail', () => {
+  const history = createInputHistory({ getItem: () => null, setItem: () => { throw new Error('quota'); } });
+  for (const value of ['', '-', 'Infinity', 'abc']) history.record('wind', value);
+  assert.equal(history.lists('wind').recent.length, 0);
+  history.record('wind', '4');
+  history.record('wind', '4');
+  assert.equal(history.lists('wind').frequent[0].count, 2);
+  history.remove('wind', '4');
+  assert.equal(history.lists('wind').recent.length, 0);
+});
 
 test('wind dial preserves its clockwise coordinates and selects the Excel column', () => {
   for (const [x, y, direction, angle, windSide, crosswind] of [
