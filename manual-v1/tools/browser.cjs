@@ -15,10 +15,15 @@ async function verify(engine, options, profile) {
     await page.getByRole('button', { name: 'โหลดตัวอย่าง Excel' }).click();
     await calc.click();
     await page.getByText(/96.58%.*270.67y/).waitFor();
+    await field('normal').fill('281');
+    await field('power').fill('299');
+    await calc.click();
+    await page.getByText(/ยังไม่มีสูตรที่ตรวจสอบแล้วสำหรับชุดระยะไม้/).waitFor();
     await field('shot').selectOption('toma');
     await page.getByRole('button', { name: 'โหลดตัวอย่าง Excel' }).click();
     await calc.click();
     await page.getByText(/81.47%.*243.37y/).waitFor();
+    await field('normal').fill('281');
     await field('power').fill('299');
     await calc.click();
     await page.getByText(/ยังไม่มีสูตรที่ตรวจสอบแล้วสำหรับชุดระยะไม้/).waitFor();

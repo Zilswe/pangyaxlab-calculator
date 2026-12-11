@@ -38,6 +38,14 @@ test('unsupported club range, card, shot mode, distance and side are blocked', (
     assert.ok(calculate(cells, { ...baseline, ...altered }).error);
   }
 });
+for (const [shot, mode] of [['dunk', 'normal'], ['toma', 'power']]) {
+  test('Kooh 281/299 is blocked for ' + shot + ' in both wind directions', () => {
+    for (const windSide of ['VF', 'VB']) {
+      const answer = calculate(cells, { ...input, shot, mode, windSide, normal: 281, power: 299 });
+      assert.deepEqual(answer, { error: 'ยังไม่มีสูตรที่ตรวจสอบแล้วสำหรับชุดระยะไม้และโบนัสนี้' });
+    }
+  });
+}
 test('Excel IF is lazy and approximate lookup handles an exact boundary', () => {
   const read = excel({
     A: ['call','IF',[['value', false],['ref','missing'],['value',4]]],
@@ -65,4 +73,23 @@ for (const [id, normal, power, card, shot, mode, columns] of [
       assert.equal(answer.left, undefined);
     });
   }
+}
+
+const recalculated = JSON.parse(readFileSync(new URL('./recalculated-cases.json', import.meta.url)));
+const formulaSets = Object.fromEntries(['280-8', '286-6', '302-8'].map(id => [
+  id, JSON.parse(readFileSync(new URL('../' + id + '.json', import.meta.url))),
+]));
+for (const { model, input, expected } of recalculated) {
+  test(`recalculated ${model} ${input.shot} ${input.distance}y ${input.windSide}`, () => {
+    const answer = calculate(formulaSets[model], input);
+    if (expected.pb === '#DIV/0!') {
+      assert.deepEqual(answer, { error: 'สูตร Excel ให้ข้อผิดพลาดสำหรับข้อมูลชุดนี้' });
+      return;
+    }
+    assert.equal(answer.error, undefined);
+    for (const [key, value] of Object.entries(expected)) {
+      assert.equal(typeof value, 'number', key);
+      assert.ok(Math.abs(answer[key] - value) < 1e-9, key);
+    }
+  });
 }
