@@ -1,4 +1,4 @@
-import { aimMethods, studyExperimentalAim, studySpecialAim } from './aim-calibration-study.mjs';
+import { aimMethods, engineMethods, studyExperimentalAim, studySpecialAim } from './aim-calibration-study.mjs';
 import { analyzeObservation, observations } from './calibration-observations.mjs';
 import { calibrationReferences, closestAim, compareCalibration, reportedShots, sweepShotTwo } from './calibration-study.mjs';
 
@@ -77,6 +77,33 @@ function renderAimEvaluation(source, study) {
   return [table(`${source} · Leave-One-Out ที่มุมลมตามรายงาน`, columns, nominal), details];
 }
 
+function renderEngineEvaluation(study) {
+  if (!study.engine) return [element('p', 'ข้อมูล Engine 285y ไม่ครบสำหรับประเมิน')];
+  const metrics = score => [fixed(score?.mae, 3), fixed(score?.max, 3)];
+  const rows = Object.entries(engineMethods).map(([key, { label }]) => {
+    const score = study.engine[key];
+    return [label, ...metrics(score?.caliper), ...metrics(score?.angle), ...metrics(score?.lateral), '—', '—'];
+  });
+  const combined = new Map(study.engine.combined?.folds.map(fold => [fold.id, fold]));
+  const beforeAfter = study.engine.original.folds.map(before => {
+    const after = combined.get(before.id);
+    const { actual } = before;
+    return [before.id, fixed(before.percent, 2), fixed(before.spin, 0),
+      fixed(actual.caliper, 2), fixed(before.caliper, 3), fixed(after?.caliper, 3),
+      fixed(actual.aimDegrees, 2), fixed(before.angle, 3), fixed(after?.angle, 3),
+      fixed(actual.lateralYards, 1), fixed(before.lateral, 3), fixed(after?.lateral, 3)];
+  });
+  return [
+    table('Engine V1.4 · คะแนน Leave-One-Shot-Out', ['แบบจำลอง', 'MAE Caliper (y)', 'สูงสุด Caliper (y)',
+      'MAE มุม (°)', 'สูงสุดมุม (°)', 'MAE ข้าง (y)', 'สูงสุดข้าง (y)', 'MAE แรงตี (จุด %)', 'สูงสุดแรงตี (จุด %)'], rows),
+    table('Engine 285y · ก่อนปรับ / หลังปรับแบบ Combined / ค่าจริง', [
+      'Shot', 'แรงตี Engine (%)', 'Spin Engine',
+      'Caliper จริง (y)', 'ก่อน (y)', 'หลัง (y)', 'มุมจริง (°)', 'ก่อน (°)', 'หลัง (°)',
+      'ข้างจริง (y)', 'ก่อน (y)', 'หลัง (y)',
+    ], beforeAfter),
+  ];
+}
+
 async function render() {
   const books = await Promise.all(calibrationReferences.map(async reference => {
     const response = await fetch(`./${reference.workbook}.json`);
@@ -105,6 +132,7 @@ async function render() {
     `Shot 004 · หน้าปัด ${reference004.dial}° · Special ${reported004.normal}y แรงตี ${reported004.percent.toFixed(2)}% · PB ${reported004.pb.toFixed(3)} · PB/4 ที่ผู้ใช้รายงาน ${reported004.pb4} · Spin อ้างอิง ${reported004.spin} · Spin จริงยังไม่ยืนยัน · ${reference004.result}`));
   const sources = new Map(calibrationReferences.map((reference, index) => [reference.workbook, books[index]]));
   const experimentalStudy = await studyExperimentalAim(name => Promise.resolve(sources.get(name)));
+  document.querySelector('#engine-calibration-results').append(...renderEngineEvaluation(experimentalStudy));
   document.querySelector('#aim-model-results').append(
     ...renderAimEvaluation('Special 280y', studySpecialAim(books[0])),
     ...renderAimEvaluation('Experimental 285y', experimentalStudy));

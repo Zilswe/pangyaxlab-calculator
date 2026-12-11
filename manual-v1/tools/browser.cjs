@@ -76,6 +76,10 @@ async function verifyCalibrationReport(browser, profile) {
   await observations.nth(1).getByText(/23.3° VF/).waitFor();
   await observations.last().getByText('ตรงตามการปัด').waitFor();
   await observations.last().getByText('265.10', { exact: true }).waitFor();
+  const comparison = page.locator('#engine-calibration-results');
+  await comparison.getByText('Baseline Engine V1.4', { exact: true }).waitFor();
+  await comparison.getByRole('row').filter({ hasText: /004/ }).getByText('92.94', { exact: true }).waitFor();
+  await comparison.getByRole('row').filter({ hasText: /004/ }).getByText('264.828', { exact: true }).waitFor();
   const models = page.locator('#aim-model-results');
   await models.getByText('0.142', { exact: true }).waitFor();
   await models.getByText('0.131', { exact: true }).waitFor();

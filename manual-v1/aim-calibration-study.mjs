@@ -77,17 +77,50 @@ export function studySpecialAim(special) {
   return studyAngles(shots, sweepShotTwo(special, calibrationReferences[0]).map(row => row.model?.lateralYards));
 }
 
+export const engineMethods = {
+  original: { aim: 'original', adjustCaliper: false, label: 'Baseline Engine V1.4' },
+  multiplier: { aim: 'multiplier', adjustCaliper: false, label: 'Aim Multiplier' },
+  offset: { aim: 'offset', adjustCaliper: false, label: 'Aim Offset' },
+  caliper: { aim: 'original', adjustCaliper: true, label: 'Caliper Offset' },
+  combined: { aim: 'offset', adjustCaliper: true, label: 'Combined · Aim Offset + Caliper Offset' },
+};
+
+function evaluateEngine(rows, aimScores) {
+  if (!aimScores || rows.some(row => !Number.isFinite(row.caliper) || !Number.isFinite(row.actual.caliper))) return null;
+  const caliperOffsets = rows.map((_, index) => mean(rows.filter((_, i) => i !== index)
+    .map(row => row.actual.caliper - row.caliper)));
+  return Object.fromEntries(Object.entries(engineMethods).map(([key, { aim, adjustCaliper }]) => {
+    const aimScore = aimScores[aim];
+    if (!aimScore) return [key, null];
+    const folds = aimScore.folds.map((fold, index) => {
+      const row = rows[index];
+      const offset = adjustCaliper ? caliperOffsets[index] : 0;
+      const caliper = row.caliper + offset;
+      return {
+        ...fold, caliper, caliperOffset: offset, caliperError: caliper - row.actual.caliper,
+        percent: row.percent, spin: row.spin, actual: row.actual,
+      };
+    });
+    return [key, { folds, lateral: aimScore.lateral, angle: aimScore.angle,
+      caliper: summarize(folds.map(fold => fold.caliperError)) }];
+  }));
+}
+
 export async function studyExperimentalAim(loadWorkbook) {
   const workbooks = new Map();
   const loadOnce = name => {
     if (!workbooks.has(name)) workbooks.set(name, loadWorkbook(name));
     return workbooks.get(name);
   };
-  const lateral = async shot => (await calculateExperimental(loadOnce, shot)).aim?.lateralYards;
+  const estimate = shot => calculateExperimental(loadOnce, shot);
   const angleShot = observations.find(shot => shot.id === '002');
   const [shots, candidates] = await Promise.all([
-    Promise.all(observations.map(async shot => ({ ...shot, lateral: await lateral(shot) }))),
-    Promise.all(shotTwoAngles.map(angle => lateral({ ...angleShot, angle }))),
+    Promise.all(observations.map(async shot => {
+      const result = await estimate(shot);
+      return { ...shot, lateral: result.aim?.lateralYards, caliper: result.caliper, percent: result.percent, spin: result.spin };
+    })),
+    Promise.all(shotTwoAngles.map(async angle => (await estimate({ ...angleShot, angle })).aim?.lateralYards)),
   ]);
-  return studyAngles(shots, candidates);
+  const study = studyAngles(shots, candidates);
+  return { ...study, engine: evaluateEngine(shots, study.nominal) };
 }

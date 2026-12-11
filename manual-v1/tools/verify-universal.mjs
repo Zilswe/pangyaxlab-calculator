@@ -148,3 +148,20 @@ test('aim comparison covers all four shots and excludes unsupported angular scen
     assert.ok(study.sensitivity.offset.lateralMae[1] > study.nominal.offset.lateral.mae);
   }
 });
+
+test('Engine 285y reports direct Shot 004 predictions and held-out Caliper corrections', async () => {
+  const { engine } = await studyExperimentalAim(load);
+  const baseline = engine.original.folds.find(fold => fold.id === '004');
+  const corrected = engine.combined.folds.find(fold => fold.id === '004');
+  assert.deepEqual([baseline.caliper, baseline.percent, baseline.angle, baseline.lateral, baseline.spin]
+    .map(n => Number(n.toFixed(4))), [265.1944, 92.9423, 0.2842, 1.145, 10]);
+  const training = engine.original.folds.filter(fold => fold.id !== '004');
+  const expectedOffset = -training.reduce((sum, fold) => sum + fold.caliperError, 0) / training.length;
+  assert.equal(corrected.caliperOffset, expectedOffset);
+  assert.equal(corrected.percent, baseline.percent);
+  assert.equal(corrected.spin, baseline.spin);
+  assert.equal(corrected.actual.spin, undefined);
+  assert.equal(Number(corrected.caliper.toFixed(3)), 264.828);
+  assert.ok(engine.caliper.caliper.mae > engine.original.caliper.mae);
+  assert.ok(engine.caliper.caliper.max < engine.original.caliper.max);
+});
