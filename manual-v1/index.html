@@ -7,8 +7,8 @@
 <label>ช็อต<select name="shot"><option value="dunk">Dunk</option><option value="toma">Tomahawk</option></select></label>
 <label>ไม้<select name="club"><option>1W</option><option>2W</option><option>3W</option></select></label>
 <label>โหมดไม้<select name="mode"><option value="normal">Normal</option><option value="power">Power Shot</option></select></label>
-<label>ระยะไม้ Normal (y)<input type="number" inputmode="decimal" name="normal" value="281" step="any" required></label>
-<label>ระยะไม้ Power Shot (y)<input type="number" inputmode="decimal" name="power" value="299" step="any" required></label>
+<label>ระยะไม้จริง Normal (y)<input type="number" inputmode="decimal" name="normal" value="285" step="any" required></label>
+<label>ระยะไม้จริง Power Shot รวมการ์ด (y)<input type="number" inputmode="decimal" name="power" value="303" step="any" required></label>
 <label>โบนัสการ์ด Power Shot (y)<input type="number" inputmode="decimal" name="card" value="8" step="any" required></label>
 <label>คอลัมน์ลมใน Excel<select name="windSide"><option value="">อัตโนมัติจากเข็ม</option><option value="VF">กำหนดเอง · VF — ลมส่ง</option><option value="VB">กำหนดเอง · VB — ลมต้าน</option></select></label>
 <label>ระยะหลุม (y)<input type="number" inputmode="decimal" name="distance" step="any" required></label>
@@ -16,9 +16,10 @@
 <label>ความเร็วลม<input type="number" inputmode="decimal" name="wind" step="any" required></label>
 <label>มุมลมใน Excel (0–90°)<input type="number" inputmode="decimal" name="angle" step="0.1" min="0" max="90" value="0.0" required></label>
 </div>
+<p id="actual-profile" class="hint"></p>
 <p id="club-reference" class="hint" aria-live="polite"></p>
-<div class="buttons"><button type="submit">คำนวณ</button><button type="button" id="reference">ใช้ระยะไม้ Special</button><button type="button" id="example">โหลดตัวอย่าง Excel</button></div>
-<output id="result" aria-live="polite">ยังไม่มีสูตรที่ตรวจสอบแล้วสำหรับ Kooh 281/299y</output>
+<div class="buttons"><button type="submit">คำนวณ</button><button type="button" id="current-1w">ใช้ 1W ปัจจุบัน 285/303y</button><button type="button" id="reference" aria-pressed="false">เทียบชุด Excel Special</button><button type="button" id="example">โหลดตัวอย่าง Excel</button></div>
+<output id="result" aria-live="polite">Estimated · ยังไม่มีสูตรยืนยันสำหรับ 1W 285/303y</output>
 <p class="hint">PB/4 = ค่าช่องกรีนสำหรับอ้างอิงตำแหน่งในเกม</p>
 <section id="estimated-aim" aria-labelledby="estimated-aim-title" hidden>
 <h2 id="estimated-aim-title">ตำแหน่งเล็งในเกม — Estimated Aim</h2>
@@ -27,7 +28,7 @@
 <div><dt>ระยะด้านข้าง</dt><dd><strong id="aim-lateral"></strong></dd></div>
 <div><dt>PB/4</dt><dd><strong id="aim-pb4"></strong></dd></div>
 <div><dt>แรงตี</dt><dd><strong id="aim-power"></strong></dd></div>
-<div><dt>สถานะ</dt><dd>Estimated</dd></div>
+<div><dt>สถานะ</dt><dd id="aim-status">Estimated</dd></div>
 </dl>
 <label>ทิศเล็ง (กำหนดเอง)<select name="aimSide"><option value="">ยังไม่ได้เลือก</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
 <p class="hint">ประมาณค่าจากช็อตสอบเทียบ #001 เพียงหนึ่งช็อต เลือกซ้ายหรือขวาตามที่ต้องการสำหรับช็อตอื่น</p>

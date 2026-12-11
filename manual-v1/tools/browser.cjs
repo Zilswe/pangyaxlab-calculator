@@ -2,6 +2,33 @@ const { chromium, webkit, devices } = require('playwright');
 const assert = require('node:assert/strict');
 const testURL = process.env.TEST_URL || 'http://127.0.0.1:3012/';
 
+async function verifyActualProfile(browser, profile) {
+  const page = await browser.newPage(profile);
+  await page.goto(testURL);
+  const field = name => page.locator(`[name=${name}]`);
+  const result = page.locator('#result');
+  await page.locator('#example').click();
+  const actual = page.locator('#actual-profile');
+  await actual.filter({ hasText: /285y.*295y.*8y.*303y/ }).waitFor();
+  for (const [shot, referenceRange] of [['dunk', /Normal 280y/], ['toma', /Power Shot 298y/]]) {
+    await field('shot').selectOption(shot);
+    await page.locator('#club-reference').filter({ hasText: referenceRange }).waitFor();
+    await result.filter({ hasText: /ผลเทียบ Excel.*PB\/4/s }).waitFor();
+    await page.locator('#aim-status').filter({ hasText: /Estimated.*Excel/ }).waitFor();
+    await page.locator('#reference').click();
+    await result.filter({ hasText: /Estimated.*ยังไม่มีสูตร/ }).waitFor();
+    assert.doesNotMatch(await result.innerText(), /Caliper|PB\/4/);
+    await page.locator('#estimated-aim').waitFor({ state: 'hidden' });
+    await page.locator('#reference').click();
+  }
+  assert.equal(await field('normal').inputValue(), '285');
+  assert.equal(await field('power').inputValue(), '303');
+  await page.reload();
+  await actual.filter({ hasText: /285y.*295y.*8y.*303y/ }).waitFor();
+  assert.equal(await page.locator('#reference').getAttribute('aria-pressed'), 'false');
+  await page.close();
+}
+
 async function verifyEstimatedAim(browser, profile) {
   const page = await browser.newPage(profile);
   await page.goto(testURL);
@@ -87,7 +114,7 @@ async function verifyClubs(browser, profile) {
   await field('club').selectOption('2W');
   assert.equal(await field('normal').inputValue(), '262');
   await page.reload();
-  assert.equal(await field('normal').inputValue(), '280');
+  assert.equal(await field('normal').inputValue(), '285');
   for (const [club, value] of [['2W', '262'], ['3W', '241']]) {
     await field('club').selectOption(club);
     assert.equal(await field('normal').inputValue(), value);
@@ -221,8 +248,8 @@ async function verify(engine, options, profile) {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(testURL);
     const field = name => page.locator('[name="' + name + '"]');
-    assert.equal(await field('normal').inputValue(), '281');
-    assert.equal(await field('power').inputValue(), '299');
+    assert.equal(await field('normal').inputValue(), '285');
+    assert.equal(await field('power').inputValue(), '303');
     const range = page.locator('#direction');
     const windStatus = page.locator('#wind-status');
     await page.getByRole('button', { name: 'โหลดตัวอย่าง Excel' }).click();
@@ -284,6 +311,7 @@ async function verify(engine, options, profile) {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(errors, []);
     await verifyClubs(browser, profile);
+    await verifyActualProfile(browser, profile);
     await verifyPB4(browser, profile);
     await verifyEstimatedAim(browser, profile);
     await verifyHistory(browser, profile);

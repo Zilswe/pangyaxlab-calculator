@@ -7,7 +7,8 @@ export const clubReferences = {
 export const clubProfileFields = ['normal', 'power', 'card'];
 export const shotMode = shot => shot === 'toma' ? 'power' : 'normal';
 
-const defaults = { ...clubReferences, '1W': { normal: 281, power: 299, card: 8 } };
+export const currentOneWood = { normal: 285, power: 303, card: 8 };
+const defaults = { ...clubReferences, '1W': currentOneWood };
 const keyFor = club => `pangyaxlab.manual.clubProfile.v1:${club}`;
 
 export function createClubProfiles(storage) {

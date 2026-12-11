@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { calculate } from '../calculator.mjs';
+import { calculate, workbookFor } from '../calculator.mjs';
 import { excel } from '../excel.mjs';
 import { dialDirection, directionForAngle, pointAngle, windFromDirection } from '../geometry.mjs';
 import { createInputHistory } from '../history-store.mjs';
 import { formatPB4 } from '../result-format.mjs';
-import { clubReferences, createClubProfiles, shotMode } from '../club-profiles.mjs';
+import { clubReferences, createClubProfiles, currentOneWood, shotMode } from '../club-profiles.mjs';
 import { estimateAim } from '../estimated-aim.mjs';
 
 test('PB/4 divides the raw PB and rounds the quotient to two decimals', () => {
@@ -113,7 +113,8 @@ test('club-specific defaults and saved edits remain separate after reopening', (
   const data = new Map();
   const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
   const profiles = createClubProfiles(storage);
-  profiles.save('1W', { normal: '282' });
+  assert.deepEqual(profiles.load('1W'), { normal: 285, power: 303, card: 8 });
+  profiles.save('1W', { normal: '282', power: '299' });
   profiles.save('2W', { normal: '261', power: '279' });
   const reopened = createClubProfiles(storage);
   assert.deepEqual(reopened.load('1W'), { normal: '282', power: '299', card: '8' });
@@ -192,6 +193,15 @@ test('unsupported club range, card, shot mode, distance and side are blocked', (
   }
 });
 for (const [shot, mode] of [['dunk', 'normal'], ['toma', 'power']]) {
+  test(`1W 285/295+8 has no verified ${shot} profile for either Excel wind side`, () => {
+    assert.equal(currentOneWood.power - currentOneWood.card, 295);
+    for (const windSide of ['VF', 'VB']) {
+      const actual = { ...input, ...currentOneWood, club: '1W', shot, mode, windSide };
+      assert.equal(workbookFor(actual), null);
+      assert.deepEqual(calculate(cells, actual), { error: 'ยังไม่มีสูตรที่ตรวจสอบแล้วสำหรับชุดระยะไม้และโบนัสนี้' });
+      assert.equal(workbookFor({ ...actual, ...clubReferences['1W'] }), '280-8');
+    }
+  });
   test('Kooh 281/299 is blocked for ' + shot + ' in both wind directions', () => {
     for (const windSide of ['VF', 'VB']) {
       const answer = calculate(cells, { ...input, shot, mode, windSide, normal: 281, power: 299 });

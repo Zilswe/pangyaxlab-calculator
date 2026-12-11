@@ -2,7 +2,7 @@ import { calculate, workbookFor } from './calculator.mjs';
 import { dialDirection, directionForAngle, pointAngle, quadrantAngle, polar, windFromDirection } from './geometry.mjs';
 import { attachInputHistory } from './input-history.mjs';
 import { formatPB4 } from './result-format.mjs';
-import { clubProfileFields, clubReferences, createClubProfiles, shotMode } from './club-profiles.mjs';
+import { clubProfileFields, clubReferences, createClubProfiles, currentOneWood, shotMode } from './club-profiles.mjs';
 import { estimateAim } from './estimated-aim.mjs';
 
 const form = document.querySelector('#shot');
@@ -13,6 +13,7 @@ const aimDirection = document.querySelector('#aim-direction');
 const aimLateral = document.querySelector('#aim-lateral');
 const aimPB4 = document.querySelector('#aim-pb4');
 const aimPower = document.querySelector('#aim-power');
+const aimStatus = document.querySelector('#aim-status');
 const aimDefault = form.elements.aimSide.options[0];
 const workbooks = new Map();
 function loadWorkbook(name) {
@@ -26,6 +27,10 @@ const numeric = [...clubProfileFields, 'distance', 'elevation', 'wind'];
 const clubInput = form.elements.club;
 const shotInput = form.elements.shot;
 const referenceStatus = document.querySelector('#club-reference');
+const actualStatus = document.querySelector('#actual-profile');
+const referenceButton = document.querySelector('#reference');
+const currentClubButton = document.querySelector('#current-1w');
+let usingReference = false;
 const profiles = createClubProfiles({
   getItem: key => window.localStorage.getItem(key),
   setItem: (key, value) => window.localStorage.setItem(key, value),
@@ -61,22 +66,25 @@ function showEstimatedAim(answer, data) {
   aimLateral.textContent = `${aim.lateralYards.toFixed(1)}y`;
   aimPB4.textContent = formatPB4(answer.pb);
   aimPower.textContent = `${answer.percent.toFixed(2)}%`;
+  aimStatus.textContent = usingReference ? 'Estimated · สำหรับชุด Excel ที่เลือกเทียบ' : 'Estimated';
 }
 
 async function refreshResult() {
   const current = ++revision;
   const wind = windFromDirection(direction);
-  const data = Object.fromEntries(new FormData(form));
-  for (const field of numeric) data[field] = form.elements[field].valueAsNumber;
-  data.angle = wind.angle;
-  data.windSide = windOverride.value || wind.windSide;
+  const actual = Object.fromEntries(new FormData(form));
+  for (const field of numeric) actual[field] = form.elements[field].valueAsNumber;
+  actual.angle = wind.angle;
+  actual.windSide = windOverride.value || wind.windSide;
+  const data = usingReference ? { ...actual, ...clubReferences[actual.club] } : actual;
   const name = workbookFor(data);
-  updateReference(name);
+  updateReference(actual, data, name);
   if (!name) {
-    showStatus(calculate(null, data).error);
+    const error = calculate(null, data).error;
+    showStatus(!usingReference && data.mode === shotMode(data.shot) ? `Estimated · ${error}` : error);
     return;
   }
-  if (!form.matches(':valid')) {
+  if (numeric.some(field => !Number.isFinite(data[field])) || !angleInput.validity.valid) {
     showStatus('กรอกข้อมูลให้ครบและใส่มุม Excel 0–90° (ทศนิยม 1 ตำแหน่ง)');
     return;
   }
@@ -87,6 +95,7 @@ async function refreshResult() {
   const answer = calculate(workbook, data);
   if (answer.error) { showStatus(answer.error); return; }
   output.textContent = [
+    usingReference ? 'ผลเทียบ Excel · ใช้ระยะของชุดอ้างอิง' : '',
     `แรงตี ${answer.percent.toFixed(2)}% · Caliper ${answer.power.toFixed(2)}y`,
     `PB/4 ${formatPB4(answer.pb)}`,
     `ค่าชดเชย ${answer.pb.toFixed(3)} PB`,
@@ -97,22 +106,35 @@ async function refreshResult() {
   showEstimatedAim(answer, data);
 }
 
-function updateReference(name) {
-  const club = clubInput.value;
-  const reference = clubReferences[club];
-  referenceStatus.textContent = name
-    ? `${club} · ${sourceLabels[name]} · พื้น 100% · ความเอียงลูกและกรีน 0`
-    : `${club} · ระยะอ้างอิง Special ${reference.normal}y Normal / ${reference.power}y Power Shot · การ์ด +${reference.card}y`;
+function updateReference(actual, data, name) {
+  const { club, normal, power, card } = actual;
+  actualStatus.textContent = [normal, power, card].every(Number.isFinite)
+    ? `ไม้จริง ${club} · Normal ${normal}y · Power Shot ${power - card}y + การ์ด ${card}y = ${power}y`
+    : `ไม้จริง ${club} · กรอกระยะไม้และโบนัสการ์ด`;
+  if (name) {
+    referenceStatus.textContent = `โปรไฟล์ Excel · ${sourceLabels[name]} · ${club} · ${data.shot === 'dunk' ? `Normal ${data.normal}y` : `Power Shot ${data.power}y รวมการ์ด +${data.card}y`}`;
+    return;
+  }
+  referenceStatus.textContent = 'ยังไม่มีตารางยืนยันสำหรับค่าที่เลือก ผลเทียบชุด Excel Special จะระบุโปรไฟล์อ้างอิงแยกจากไม้จริง';
+}
+
+function setReference(active) {
+  usingReference = active;
+  referenceButton.setAttribute('aria-pressed', String(active));
+  referenceButton.textContent = active ? 'กลับไปใช้ระยะไม้จริง' : 'เทียบชุด Excel Special';
 }
 
 form.addEventListener('input', event => {
   const field = event.target.name;
   if (field === 'club') {
     closeHistory();
+    setReference(false);
     setFields(profiles.load(clubInput.value));
+    currentClubButton.hidden = clubInput.value !== '1W';
   } else if (field === 'shot') {
     form.elements.mode.value = shotMode(shotInput.value);
   } else if (clubProfileFields.includes(field) && !event.target.validity.badInput) {
+    setReference(false);
     profiles.save(clubInput.value, { [field]: event.target.value });
   }
   if (event.target === angleInput && angleInput.validity.valid) {
@@ -132,14 +154,19 @@ document.querySelector('#example').addEventListener('click', () => {
   const shot = shotInput.value;
   const woodDunk = shot === 'dunk' && club !== '1W';
   const example = woodDunk ? { distance: 182, elevation: 2.2, wind: 4 } : { distance: 242.35, elevation: 1.46, wind: 5 };
-  setFields({ ...clubReferences[club], ...example, windSide: '', mode: shotMode(shot) });
+  setReference(true);
+  setFields({ ...example, windSide: '', mode: shotMode(shot) });
   updateDirection(woodDunk ? 10 : 1.6);
 });
-document.querySelector('#reference').addEventListener('click', () => {
-  const club = clubInput.value;
-  const reference = clubReferences[club];
-  profiles.save(club, reference);
-  setFields({ ...reference, mode: shotMode(shotInput.value) });
+referenceButton.addEventListener('click', () => {
+  setReference(!usingReference);
+  form.elements.mode.value = shotMode(shotInput.value);
+  refreshResult();
+});
+currentClubButton.addEventListener('click', () => {
+  setReference(false);
+  profiles.save('1W', currentOneWood);
+  setFields(currentOneWood);
   refreshResult();
 });
 
