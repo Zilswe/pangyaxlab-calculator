@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XLAB · ห้องทดลองข้อมูลภาพ</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#10201e;color:#e8f3ec}
+body{max-width:1000px;margin:auto;padding:20px}h1{font-size:1.7rem}p{line-height:1.6;color:#bfd4c9}
+.card{background:#1b302a;padding:18px;border:1px solid #476659;border-radius:12px;margin:16px 0}
+button,input,select{font:inherit;color:inherit;background:#10201e;border:1px solid #668b79;border-radius:6px;padding:8px;max-width:100%}
+button{cursor:pointer;min-height:44px}label{display:block;margin:10px 0}table{border-collapse:collapse;min-width:800px;width:100%}
+td,th{text-align:left;border-bottom:1px solid #476659;padding:7px;vertical-align:top}td input,td select{width:100%}
+.scroll{overflow-x:auto}.status{color:#d4f3bd}.small{font-size:.9rem}.notice{border-left:4px solid #efc46f;padding-left:12px}
+</style>
+<script defer src="./vendor/tesseract.min.js"></script><script type="module" src="./lab.mjs"></script>
+</head>
+<body><h1>ห้องทดลองข้อมูลภาพ</h1>
+<p class="notice">ทดลองกับไฟล์ภาพอ้างอิงที่ผู้ใช้จัดเตรียม ข้อกำหนดเกมอนุญาตเครื่องคิดเลขที่พิมพ์ข้อมูลเอง และห้ามตัวช่วยที่แสดงคำแนะนำบนเกมหรือดึงค่าจากเกมอัตโนมัติ</p>
+<section class="card"><h2>ภาพตัวอย่างแบบออฟไลน์</h2>
+<p class="small">เลือกไฟล์ภาพที่มีอยู่ในเครื่อง ผล OCR เป็นข้อมูลสังเกตที่ยังไม่ยืนยันและไม่ถูกส่งเข้าเครื่องคำนวณ ภาพจะประมวลผลในเบราว์เซอร์</p>
+<label>ภาพ PNG / JPEG <input id="image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<button id="read" type="button">ทดลองอ่านภาพ</button>
+<p class="small">ROI อิงภาพอ้างอิง 1895 × 1067 และปรับตามสัดส่วนภาพ หน้าจอที่มีเค้าโครงหรือสัดส่วนต่างกันต้องปรับ ROI ในซอร์สก่อนทดสอบ</p>
+<p id="status" class="status" role="status">ยังไม่ได้เลือกภาพ</p></section>
+<section class="card"><h2>ข้อมูลและแหล่งที่มา</h2>
+<p class="small">กรอกค่าด้วยตนเอง หรือเลือก “สมมติฐาน” อย่างชัดเจน ค่ามุมจากลูกศรเป็นมุมบนภาพและยังไม่ได้ปรับเทียบกับ Engine</p>
+<div class="scroll"><table><thead><tr><th>ช่อง</th><th>ค่าที่ผู้ใช้ระบุ</th><th>ประเภทค่า</th><th>หลักฐานการปรับเทียบ</th><th>ภาพตัวอย่าง · ยังไม่ยืนยัน</th></tr></thead><tbody id="fields"></tbody></table></div>
+<p id="validation" class="status" role="status"></p>
+<p>โปรไฟล์ Kooh ตั้งต้นตามข้อมูลที่ยืนยัน · 1W Normal 281y · Power Shot 299y (281 + 10 + 8) · สมมติ Ball Slope = 0</p>
+<button type="button" id="calculate">คำนวณจากค่าที่ระบุเอง</button>
+<p id="calculation" class="status" role="status">กรอกทุกช่องก่อนคำนวณ</p>
+</section></body></html>
