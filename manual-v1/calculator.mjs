@@ -11,6 +11,15 @@ const cellsByShot = {
 
 const inRange = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
 
+function readOptionalMarker(read, cell) {
+  try {
+    const value = read(cell);
+    return Number.isFinite(value) ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function calculate(cells, input) {
   const workbook = workbookFor(input);
   const base = cellsByShot[input.shot];
@@ -35,11 +44,16 @@ export function calculate(cells, input) {
   try {
     const adjustedPin = read(shot.sheet + '!' + shot.pins[index]);
     if (!inRange(adjustedPin, ...shot.pinRange)) return { error: 'ระยะหลังปรับลมและความสูงอยู่นอกช่วงตาราง' };
-    const [percent, power, pb, fourth, right, aim, originalSpin] = shot.outputs[index].map(cell => read('Calculadora!' + cell));
     const hasMarkers = workbook === '280-8';
+    const dunkMarkers = hasMarkers && input.shot === 'dunk';
+    const [percent, power, pb, fourth, right, aim, originalSpin] = shot.outputs[index].map((cell, outputIndex) => {
+      const address = 'Calculadora!' + cell;
+      return dunkMarkers && outputIndex >= 3 && outputIndex <= 5 ? readOptionalMarker(read, address) : read(address);
+    });
     const left = hasMarkers ? fourth : undefined;
     const spin = hasMarkers ? originalSpin : fourth;
-    if (!inRange(percent, ...shot.percentRange) || ![power, pb].every(Number.isFinite) || (hasMarkers && ![left, right, aim].every(Number.isFinite))) {
+    if (!inRange(percent, ...shot.percentRange) || ![power, pb].every(Number.isFinite) ||
+        (hasMarkers && !dunkMarkers && ![left, right, aim].every(Number.isFinite))) {
       return { error: 'สูตร Excel ให้ค่านอกช่วงที่รองรับ' };
     }
     return { percent, power, pb, left, right, aim, spin, workbook };

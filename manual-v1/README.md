@@ -32,3 +32,5 @@ BROWSER=webkit node manual-v1/tools/browser.cjs
 ```
 
 เปิดเซิร์ฟเวอร์ข้อแรกก่อนชุด browser และติดตั้ง Playwright พร้อม Chromium หรือ WebKit ตามคำสั่งที่ใช้ รายละเอียดสูตรและการตรวจทั้ง 19 ไฟล์อยู่ใน [รายงาน Excel](EXCEL-REVIEW.md)
+
+สำหรับ Dunk Special 280/8 ดูเงื่อนไข Spin 10/11 และตารางเปรียบเทียบ VF/VB ใน [รายงาน Dunk Auto Spin](DUNK-AUTO-SPIN.md)

@@ -15,6 +15,18 @@ async function verify(engine, options, profile) {
     await page.getByRole('button', { name: 'โหลดตัวอย่าง Excel' }).click();
     await calc.click();
     await page.getByText(/96.58%.*270.67y/).waitFor();
+    await field('angle').fill('5.1');
+    await calc.click();
+    await page.getByText(/Spin ที่สูตรเลือก 10/).waitFor();
+    await field('angle').fill('5.2');
+    await calc.click();
+    await page.getByText(/Spin ที่สูตรเลือก 11/).waitFor();
+    await field('wind').fill('9');
+    await field('angle').fill('90');
+    await calc.click();
+    await page.getByText(/98\.00%.*274\.56y/).waitFor();
+    await page.getByText(/Spin ที่สูตรเลือก 11/).waitFor();
+    assert.equal(await page.getByText(/จุดเล็งตามคอลัมน์ Excel/).count(), 0);
     await field('normal').fill('281');
     await field('power').fill('299');
     await calc.click();

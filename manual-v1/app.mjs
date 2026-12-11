@@ -33,7 +33,7 @@ form.addEventListener('submit', async event => {
     `แรงตี ${answer.percent.toFixed(2)}% · Caliper ${answer.power.toFixed(2)}y`,
     `ค่าชดเชย ${answer.pb.toFixed(3)} PB · ชุดสูตร ${answer.workbook}`,
     answer.aim === undefined ? '' : `ค่าองศาชดเชย Excel ${answer.aim.toFixed(4)}`,
-    answer.left === undefined ? '' : `จุดเล็งตามคอลัมน์ Excel <<< ${answer.left.toFixed(1)} / >>> ${answer.right.toFixed(1)}`,
+    answer.left === undefined || answer.right === undefined ? '' : `จุดเล็งตามคอลัมน์ Excel <<< ${answer.left.toFixed(1)} / >>> ${answer.right.toFixed(1)}`,
     answer.spin === undefined ? 'Tomahawk ใช้สูตรในชีต CC โดยไม่มีช่อง Spin ที่ตรวจสอบได้' : `Spin ที่สูตรเลือก ${answer.spin}`,
   ].filter(Boolean).join('\n');
 });

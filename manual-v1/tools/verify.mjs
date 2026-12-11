@@ -93,3 +93,49 @@ for (const { model, input, expected } of recalculated) {
     }
   });
 }
+
+test('Dunk Spin uses strict lower and upper remainder cutoffs for VF and VB', () => {
+  const upper = 20 / 72 - 0.08;
+  for (const [remainder, spin] of [
+    [0.079999, 11], [0.08, 10], [upper, 10], [upper + 0.000001, 11],
+  ]) {
+    const read = excel(cells, { 'DUNK_1W!M15': remainder, 'DUNK_1W!N15': remainder });
+    assert.equal(read('DUNK_1W!H19'), spin);
+    assert.equal(read('DUNK_1W!H20'), spin);
+  }
+});
+
+const spinSweep = JSON.parse(readFileSync(new URL('./dunk-spin-calc.json', import.meta.url)));
+for (const { wind, angle, VF, VB } of spinSweep.cases) {
+  test(`Dunk auto spin at wind ${wind}, angle ${angle}° matches workbook`, () => {
+    const shotInput = { ...input, distance: spinSweep.distance, elevation: spinSweep.elevation,
+      shot: 'dunk', mode: 'normal', wind, angle };
+    const read = excel(cells, { 'Calculadora!B1': shotInput.distance, 'Calculadora!B2': shotInput.elevation,
+      'Calculadora!B3': wind, 'Calculadora!B4': angle });
+    for (const [windSide, expected, column, remainder, pin] of [
+      ['VF', VF, 'I', 'M15', 'J13'], ['VB', VB, 'J', 'N15', 'J14'],
+    ]) {
+      for (const [key, address] of Object.entries({ percent: `Calculadora!${column}4`,
+        pb: `Calculadora!${column}3`, power: `Calculadora!${column}5`, spin: `Calculadora!${column}6`,
+        remainder: `DUNK_1W!${remainder}`, adjustedPin: `DUNK_1W!${pin}` })) {
+        if (typeof expected[key] === 'number') {
+          assert.ok(Math.abs(read(address) - expected[key]) < 1e-9, `${windSide} ${key}`);
+        } else {
+          assert.throws(() => read(address), undefined, `${windSide} ${key} workbook error`);
+        }
+      }
+      const answer = calculate(cells, { ...shotInput, windSide });
+      if (expected.adjustedPin < 42 || expected.adjustedPin > 250.35 ||
+          expected.percent < 15 || expected.percent > 100 || typeof expected.power !== 'number') {
+        assert.ok(answer.error, `${windSide} out of range`);
+        assert.equal(answer.spin, undefined);
+        continue;
+      }
+      assert.equal(answer.error, undefined, windSide);
+      assert.equal(answer.spin, expected.spin, windSide);
+      for (const key of ['percent', 'pb', 'power']) {
+        assert.ok(Math.abs(answer[key] - expected[key]) < 1e-9, `${windSide} ${key}`);
+      }
+    }
+  });
+}
