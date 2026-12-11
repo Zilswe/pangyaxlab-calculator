@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PangyaXlab V1.6 — Shot Validation</title><link rel="stylesheet" href="./style.css">
+<style>
+.validation{max-width:1000px;margin:auto;padding:1rem}.validation .card{margin:1rem 0;padding:1rem}
+.validation label{display:block;margin:.5rem 0}.validation input,.validation select,.validation textarea{width:100%;box-sizing:border-box;padding:.6rem;background:#10271f;color:#fff;border:1px solid #739789;border-radius:6px}
+.validation button{margin:.25rem;padding:.65rem}.validation table{width:100%;border-collapse:collapse;min-width:720px}
+.validation th,.validation td{padding:.6rem;text-align:left;border-bottom:1px solid #456057}.validation .scroll{overflow-x:auto}
+.validation .note{opacity:.85}.validation .buttons{display:flex;flex-wrap:wrap}.validation output{display:block;white-space:pre-wrap}
+</style></head><body><main class="validation">
+<h1>PangyaXlab V1.6 — Shot Validation</h1>
+<p><a href="./index.html">กลับเครื่องคำนวณ</a></p>
+<p class="note">บันทึกผลจากการเล่นด้วยตนเอง ไม่อ่านข้อมูลจากเกมอัตโนมัติ ไม่แก้สูตร Excel และไม่ปรับสูตรตามข้อมูลที่ใช้ทดสอบ</p>
+<section class="card"><h2>บันทึกช็อต</h2><form id="record"><div class="grid">
+<label>ชุดข้อมูล<select name="split"><option value="train">Calibration / Train</option><option value="holdout">Validation / Holdout</option></select></label>
+<label>รหัสช็อต<input name="shotId" required placeholder="เช่น BL-005"></label>
+<label>ไม้<select name="club"><option>1W</option><option>2W</option><option>3W</option></select></label>
+<label>ช็อต<select name="shotType"><option value="dunk">Dunk</option><option value="toma">Tomahawk</option></select></label>
+<label>ระยะไม้ Normal (y)<input name="normal" type="number" step="any" value="285" required></label>
+<label>ระยะ Power Shot รวมการ์ด (y)<input name="power" type="number" step="any" value="303" required></label>
+<label>Spin ที่สูตรกำหนด<input name="spin" type="number" step="1" required></label>
+<label>ระยะหลุม (y)<input name="distance" type="number" step="any" required></label>
+<label>ความสูง (m)<input name="elevation" type="number" step="any" required></label>
+<label>ความเร็วลม<input name="windSpeed" type="number" step="any" required></label>
+<label>ทิศเข็มลม 0–360° (ถ้าทราบ)<input name="windDirection" type="number" min="0" max="360" step="any"></label>
+<label>ความแม่นยำของทิศลม<select name="windQuality"><option value="measured">อ่านค่าชัดเจน</option><option value="estimated">ประมาณจากภาพ</option><option value="unknown">ไม่ทราบ</option></select></label>
+<label>VF/VB<select name="windSide"><option value="VF">VF</option><option value="VB">VB</option><option value="unknown">ไม่ทราบ</option></select></label>
+<label>Caliper ที่โปรแกรมทำนาย (y)<input name="predCaliper" type="number" step="any"></label>
+<label>แรงตีที่โปรแกรมทำนาย (%)<input name="predPower" type="number" step="any"></label>
+<label>มุมเล็งที่โปรแกรมทำนาย (°)<input name="predAim" type="number" step="any"></label>
+<label>ด้านที่โปรแกรมทำนาย<select name="predSide"><option value="unknown">ไม่ทราบ</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
+<label>ระยะด้านข้างที่โปรแกรมทำนาย (y)<input name="predLateral" type="number" step="any"></label>
+<label>เกจที่ใช้ตีจริง (y)<input name="actualGauge" type="number" step="any"></label>
+<label>แรงตีจริง (%) — กรอกเมื่อวัดได้<input name="actualPower" type="number" step="any"></label>
+<label>มุมเล็งจริง (°)<input name="actualAim" type="number" step="any"></label>
+<label>ด้านที่เล็งจริง<select name="actualSide"><option value="unknown">ไม่ทราบ</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
+<label>ระยะด้านข้างจริง (y)<input name="actualLateral" type="number" step="any"></label>
+<label>ผลตี<select name="outcome"><option value="in">ลงหลุม</option><option value="miss">ไม่ลง</option><option value="unknown">ไม่ทราบ</option></select></label>
+<label>ทิศที่พลาด<select name="missSide"><option value="unknown">ไม่ทราบ</option><option value="left">ซ้าย</option><option value="right">ขวา</option><option value="short">สั้น</option><option value="long">ยาว</option></select></label>
+</div><label>หมายเหตุ<textarea name="notes" rows="2" placeholder="เช่น มุมลมกะจากลูกศร / แรงตีอ่านจากเกจ"></textarea></label>
+<div class="buttons"><button type="submit">บันทึกช็อต</button><button type="reset">ล้างช่องกรอก</button></div></form><output id="status" role="status"></output></section>
+<section class="card"><h2>ผลตรวจสอบที่แยกจากชุด Calibration</h2><div id="summary"></div><p class="note">ค่าคลาดเคลื่อนมุมและระยะข้างใช้เฉพาะช็อตที่ลงหลุมและมีค่าจริงครบ ช็อตพลาดไม่ถือว่าค่าที่เล็งคือคำตอบที่ถูกต้อง ค่าเกจจริงไม่เท่ากับ Caliper โดยอัตโนมัติ</p></section>
+<section class="card"><h2>ประวัติและส่งออก</h2><div class="buttons"><button type="button" id="json">ส่งออก JSON</button><button type="button" id="csv">ส่งออก CSV</button><label>นำเข้า JSON<input id="import" type="file" accept="application/json,.json"></label></div><div class="scroll"><table><thead><tr><th>Shot</th><th>ชุด</th><th>ไม้</th><th>หลุม</th><th>มุมทำนาย → จริง</th><th>เกจจริง</th><th>ผล</th><th>จัดการ</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</main><script type="module" src="./shot-validation.mjs"></script></body></html>
