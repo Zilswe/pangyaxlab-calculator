@@ -5,6 +5,14 @@ import { calculate } from '../calculator.mjs';
 import { excel } from '../excel.mjs';
 import { dialDirection, directionForAngle, pointAngle, windFromDirection } from '../geometry.mjs';
 import { createInputHistory } from '../history-store.mjs';
+import { formatPB4 } from '../result-format.mjs';
+
+test('PB/4 divides the raw PB and rounds the quotient to two decimals', () => {
+  assert.equal(formatPB4(8), '2.00');
+  assert.equal(formatPB4(2.5799), '0.64');
+  assert.equal(formatPB4(2.58), '0.65');
+  assert.equal(formatPB4(-2.58), '-0.65');
+});
 
 test('input history persists numbers by field and orders usage and recency independently', () => {
   const data = new Map();
@@ -58,6 +66,19 @@ test('typed 15.9° maps back to the last dial quadrant without changing the Exce
 });
 
 const cells = JSON.parse(readFileSync(new URL('../280-8.json', import.meta.url)));
+test('Dunk PB/4 matches the recalculated Special workbook in VF and VB', () => {
+  const shot = { shot: 'dunk', mode: 'normal', normal: 280, power: 298, card: 8,
+    distance: 230.83, elevation: 3.1, wind: 4, angle: 10 };
+  for (const [windSide, expected, displayed] of [
+    ['VF', 0.649774581791123, '0.65'], // Calculadora!I2
+    ['VB', 0.681415386034092, '0.68'], // Calculadora!J2
+  ]) {
+    const answer = calculate(cells, { ...shot, windSide });
+    assert.equal(answer.error, undefined);
+    assert.ok(Math.abs(answer.pb / 4 - expected) < 1e-9, windSide);
+    assert.equal(formatPB4(answer.pb), displayed);
+  }
+});
 const cached = JSON.parse(readFileSync(new URL('./excel-cache.json', import.meta.url)));
 const input = {
   distance: cached.B1, elevation: cached.B2, wind: cached.B3, angle: cached.B4,

@@ -1,6 +1,7 @@
 import { calculate, workbookFor } from './calculator.mjs';
 import { dialDirection, directionForAngle, pointAngle, quadrantAngle, polar, windFromDirection } from './geometry.mjs';
 import { attachInputHistory } from './input-history.mjs';
+import { formatPB4 } from './result-format.mjs';
 
 const form = document.querySelector('#shot');
 const output = document.querySelector('#result');
@@ -38,6 +39,7 @@ async function refreshResult() {
   const answer = calculate(workbook, data);
   output.textContent = answer.error || [
     `แรงตี ${answer.percent.toFixed(2)}% · Caliper ${answer.power.toFixed(2)}y`,
+    `PB/4 ${formatPB4(answer.pb)}`,
     `ค่าชดเชย ${answer.pb.toFixed(3)} PB · ชุดสูตร ${answer.workbook}`,
     answer.aim === undefined ? '' : `ค่าองศาชดเชย Excel ${answer.aim.toFixed(4)}`,
     answer.left === undefined || answer.right === undefined ? '' : `จุดเล็งตามคอลัมน์ Excel <<< ${answer.left.toFixed(1)} / >>> ${answer.right.toFixed(1)}`,

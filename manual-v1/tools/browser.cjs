@@ -2,6 +2,33 @@ const { chromium, webkit, devices } = require('playwright');
 const assert = require('node:assert/strict');
 const testURL = process.env.TEST_URL || 'http://127.0.0.1:3012/';
 
+async function verifyPB4(browser, profile) {
+  const page = await browser.newPage(profile);
+  await page.goto(testURL);
+  await page.locator('#example').click();
+  const field = name => page.locator(`[name=${name}]`);
+  const result = page.locator('#result');
+  await field('distance').fill('230.83');
+  await field('elevation').fill('3.1');
+  await field('wind').fill('4');
+  await field('angle').fill('10');
+  await result.filter({ hasText: /PB\/4 0\.65.*2\.599 PB/s }).waitFor();
+  await field('windSide').selectOption('VB');
+  await result.filter({ hasText: /PB\/4 0\.68.*2\.726 PB/s }).waitFor();
+  await page.getByText('PB/4 = ค่าช่องกรีนสำหรับอ้างอิงตำแหน่งในเกม', { exact: true }).waitFor();
+  assert.ok(await result.evaluate(element => element.scrollWidth <= element.clientWidth));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+  await field('normal').fill('286');
+  await field('distance').fill('180');
+  await field('elevation').fill('0');
+  await field('wind').fill('0');
+  await field('angle').fill('0');
+  await result.filter({ hasText: /สูตร Excel ให้ข้อผิดพลาด/ }).waitFor();
+  assert.doesNotMatch(await result.innerText(), /PB\/4/);
+  await page.close();
+}
+
 async function verifyHistory(browser, profile) {
   const page = await browser.newPage(profile);
   const errors = [];
@@ -140,9 +167,9 @@ async function verify(engine, options, profile) {
     await page.getByRole('button', { name: 'โหลดตัวอย่าง Excel' }).click();
     await page.getByText(/81.47%.*243.37y/).waitFor();
     await field('angle').fill('15.9');
-    await page.getByText(/3\.478 PB/).waitFor();
+    await page.locator('#result').filter({ hasText: /PB\/4 0\.87.*3\.478 PB/s }).waitFor();
     await range.fill('164.1');
-    await page.getByText(/3\.618 PB/).waitFor();
+    await page.locator('#result').filter({ hasText: /PB\/4 0\.90.*3\.618 PB/s }).waitFor();
     await field('normal').fill('281');
     await field('power').fill('299');
     await page.getByText(/ยังไม่มีสูตรที่ตรวจสอบแล้วสำหรับชุดระยะไม้/).waitFor();
@@ -158,6 +185,7 @@ async function verify(engine, options, profile) {
     assert.equal(await windStatus.innerText(), 'VB — ลมต้าน');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(errors, []);
+    await verifyPB4(browser, profile);
     await verifyHistory(browser, profile);
     console.log('PASS', engine.name(), process.env.DEVICE || 'iPhone emulation');
   } finally { await browser.close(); }
