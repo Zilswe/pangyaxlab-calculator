@@ -1,3 +1,4 @@
+import { aimMethods, studyExperimentalAim, studySpecialAim } from './aim-calibration-study.mjs';
 import { analyzeObservation, observations } from './calibration-observations.mjs';
 import { calibrationReferences, closestAim, compareCalibration, reportedShots, sweepShotTwo } from './calibration-study.mjs';
 
@@ -50,6 +51,32 @@ function comparisonRow(label, result) {
     signed(delta.caliper, 3), signed(delta.aimDegrees, 3), signed(delta.lateralYards, 3)];
 }
 
+function renderAimEvaluation(source, study) {
+  const columns = ['แบบจำลอง', 'จำนวนช็อต', 'MAE ข้าง (y)', 'สูงสุดข้าง (y)', 'MAE มุม (°)', 'สูงสุดมุม (°)'];
+  const each = callback => Object.entries(aimMethods).map(([key, label]) => callback(label, key));
+  const nominal = each((label, key) => {
+    const score = study.nominal?.[key];
+    return [label, score?.folds.length ?? 0, fixed(score?.lateral.mae, 3), fixed(score?.lateral.max, 3),
+      fixed(score?.angle.mae, 3), fixed(score?.angle.max, 3)];
+  });
+  const interval = values => values?.map(value => fixed(value, 3)).join('–') ?? '—';
+  const sensitivity = each((label, key) => {
+    const score = study.sensitivity[key];
+    return [label, score?.count ?? 0, interval(score?.lateralMae), interval(score?.lateralMax),
+      interval(score?.angleMae), interval(score?.angleMax)];
+  });
+  const details = element('details');
+  const residuals = each((label, key) => [label, ...observations.map(shot => {
+    const fold = study.nominal?.[key]?.folds.find(row => row.id === shot.id);
+    return signed(fold?.lateralError, 3);
+  })]);
+  details.append(element('summary', `ดูผลคลาดเคลื่อนรายช็อต · ${source}`),
+    table('ค่าคลาดเคลื่อนด้านข้าง (y) · ค่าทำนายลบค่าจริง', ['แบบจำลอง', ...observations.map(shot => shot.id)], residuals),
+    table('ช่วงของคะแนนเมื่อกวาดมุม Shot 002 · คอลัมน์จำนวนคือจำนวนมุมที่ทดสอบ',
+      ['แบบจำลอง', 'จำนวนมุม', ...columns.slice(2)], sensitivity));
+  return [table(`${source} · Leave-One-Out ที่มุมลมตามรายงาน`, columns, nominal), details];
+}
+
 async function render() {
   const books = await Promise.all(calibrationReferences.map(async reference => {
     const response = await fetch(`./${reference.workbook}.json`);
@@ -72,6 +99,15 @@ async function render() {
       ['Shot', 'มุมและลม', 'ระยะ / สูง', 'Spin จริง', 'ทิศเล็งจริง', 'Caliper จริง (y)', 'มุมจริง (°)', 'ข้างจริง (y)',
         'Caliper/PB อ้างอิง', 'Δ Caliper (y)', 'Δ มุม (°)', 'Δ ข้าง (y)', 'ตัวคูณรายช็อต', 'Offset รายช็อต (y)'], shotRows),
     element('p', 'Shot 003 ใช้ข้อมูลที่ผู้เล่นรายงาน บางช่องในภาพถูกบัง จึงใช้ตรวจความสอดคล้องและไม่นำค่าปรับไปใช้โดยอัตโนมัติ'));
+  const reference004 = observations.find(shot => shot.id === '004');
+  const reported004 = reference004.reference;
+  document.querySelector('#calibration-observations').append(element('p',
+    `Shot 004 · หน้าปัด ${reference004.dial}° · Special ${reported004.normal}y แรงตี ${reported004.percent.toFixed(2)}% · PB ${reported004.pb.toFixed(3)} · PB/4 ที่ผู้ใช้รายงาน ${reported004.pb4} · Spin อ้างอิง ${reported004.spin} · Spin จริงยังไม่ยืนยัน · ${reference004.result}`));
+  const sources = new Map(calibrationReferences.map((reference, index) => [reference.workbook, books[index]]));
+  const experimentalStudy = await studyExperimentalAim(name => Promise.resolve(sources.get(name)));
+  document.querySelector('#aim-model-results').append(
+    ...renderAimEvaluation('Special 280y', studySpecialAim(books[0])),
+    ...renderAimEvaluation('Experimental 285y', experimentalStudy));
   for (const shot of reportedShots) {
     const block = element('section');
     block.className = 'card';

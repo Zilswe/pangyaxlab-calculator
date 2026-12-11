@@ -72,9 +72,15 @@ async function verifyCalibrationReport(browser, profile) {
   await cards.last().getByText('ประมาณจากภาพ', { exact: false }).waitFor();
   assert.equal(await cards.count(), 2);
   const observations = page.locator('#calibration-observations tbody tr');
-  assert.equal(await observations.count(), 3);
+  assert.equal(await observations.count(), 4);
   await observations.nth(1).getByText(/23.3° VF/).waitFor();
   await observations.last().getByText('ตรงตามการปัด').waitFor();
+  await observations.last().getByText('265.10', { exact: true }).waitFor();
+  const models = page.locator('#aim-model-results');
+  await models.getByText('0.142', { exact: true }).waitFor();
+  await models.getByText('0.131', { exact: true }).waitFor();
+  await models.getByText('ดูผลคลาดเคลื่อนรายช็อต · Experimental 285y', { exact: true }).click();
+  assert.equal(await models.getByText('144', { exact: true }).count(), 4);
   await page.locator('#sweep-control').fill('16.4');
   await page.locator('#sweep-selected').getByText('0.349', { exact: true }).waitFor();
   await page.getByText('ดูผลครบ 151 มุมต่อโปรไฟล์').click();

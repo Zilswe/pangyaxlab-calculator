@@ -32,9 +32,10 @@ export function compareCalibration(cells, reference, shot, angle = shot.angle) {
   return { angle, model, delta };
 }
 
+export const shotTwoAngles = Array.from({ length: 151 }, (_, index) => (150 + index) / 10);
+
 export function sweepShotTwo(cells, reference) {
-  return Array.from({ length: 151 }, (_, index) => compareCalibration(cells, reference,
-    reportedShots[1], (150 + index) / 10));
+  return shotTwoAngles.map(angle => compareCalibration(cells, reference, reportedShots[1], angle));
 }
 
 export function closestAim(rows, degrees, metric = 'aimDegrees') {

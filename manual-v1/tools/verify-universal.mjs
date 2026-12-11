@@ -5,6 +5,8 @@ import { calculateWorkbook, workbookFor } from '../calculator.mjs';
 import { calculateExperimental, blendSameSpin, estimatePlan } from '../universal-engine.mjs';
 import { analyzeObservation, observations } from '../calibration-observations.mjs';
 import { applyCalibration, calibrationKey, createCalibrationAdjustments } from '../calibration-adjustments.mjs';
+import { windFromDirection } from '../geometry.mjs';
+import { evaluateAimModels, studyExperimentalAim, studySpecialAim } from '../aim-calibration-study.mjs';
 import { runUniversalBacktest } from './universal-backtest.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
@@ -74,7 +76,7 @@ test('LOPO reports exclusions, agreement failures and error metrics for each str
 test('calibration observations preserve provenance and reported Special values', async () => {
   const book = await load('280-8');
   assert.deepEqual(observations.map(shot => [shot.angle, shot.actual.spin, shot.actual.direction]),
-    [[34.4, undefined, 'ซ้าย'], [23.3, 11, undefined], [82.8, undefined, 'ขวา']]);
+    [[34.4, undefined, 'ซ้าย'], [23.3, 11, undefined], [82.8, undefined, 'ขวา'], [17.4, undefined, 'ขวา']]);
   for (const shot of observations) {
     const result = analyzeObservation(book, shot);
     assert.equal(result.referenceMatches, true);
@@ -105,4 +107,44 @@ test('calibration persists independently by range, shot, Spin and wind column', 
   assert.equal(adjusted.lateralYards, answer.aim.lateralYards * 0.801);
   assert.ok(adjusted.aimDegrees < answer.aim.aimDegrees);
   assert.equal(applyCalibration(answer, sample, { multiplier: 1, offset: 30 }), null);
+});
+
+test('Shot 004 verifies the dial and keeps rounded and unrounded references distinct', async () => {
+  const shot = observations.find(row => row.id === '004');
+  assert.deepEqual(windFromDirection(shot.dial), { angle: 17.4, windSide: 'VB', crosswind: false });
+  assert.equal(shot.actual.spin, undefined);
+  const { model, delta } = analyzeObservation(await load('280-8'), shot);
+  assert.equal(Number(model.percent.toFixed(2)), shot.reference.percent);
+  assert.equal(model.spin, shot.reference.spin);
+  assert.equal(shot.reference.pb4, shot.reference.pb / 4);
+  assert.equal(model.pb4, model.pb / 4);
+  assert.notEqual(model.pb4, shot.reference.pb4);
+  assert.equal(Number(delta.lateralYards.toFixed(3)), 0.388);
+});
+
+test('aim Leave-One-Out fits only training shots and rejects mixed club ranges', () => {
+  const rows = [1, 2, 3, 4].map((lateral, index) => ({
+    ...sample, id: String(index + 1), lateral,
+    actual: { lateralYards: 2 * lateral + 1, aimDegrees: 0 },
+  }));
+  const result = evaluateAimModels(rows);
+  assert.equal(result.affine.lateral.max, 0);
+  assert.deepEqual(result.affine.folds[0].parameters, { multiplier: 2, offset: 1 });
+  const edited = rows.map((row, index) => index === 0 ? { ...row, actual: { lateralYards: 30, aimDegrees: 0 } } : row);
+  assert.deepEqual(evaluateAimModels(edited).affine.folds[0].parameters, result.affine.folds[0].parameters);
+  assert.equal(evaluateAimModels(rows.map((row, index) => index === 0 ? { ...row, normal: 286 } : row)), null);
+});
+
+test('aim comparison covers all four shots and excludes unsupported angular scenarios', async () => {
+  const special = studySpecialAim(await load('280-8'));
+  const experimental = await studyExperimentalAim(load);
+  assert.equal(special.scenarioCount, 151);
+  assert.equal(experimental.scenarioCount, 144);
+  const expected = [[0.4521, 0.4404, 0.1417, 0.2429], [0.3170, 0.4448, 0.1315, 0.2492]];
+  for (const [index, study] of [special, experimental].entries()) {
+    assert.deepEqual(Object.values(study.nominal).map(score => Number(score.lateral.mae.toFixed(4))), expected[index]);
+    assert.deepEqual(study.nominal.offset.folds.map(fold => fold.id), ['001', '002', '003', '004']);
+    assert.ok(study.sensitivity.offset.lateralMae[0] < study.nominal.offset.lateral.mae);
+    assert.ok(study.sensitivity.offset.lateralMae[1] > study.nominal.offset.lateral.mae);
+  }
 });
