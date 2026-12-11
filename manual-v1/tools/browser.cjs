@@ -2,6 +2,77 @@ const { chromium, webkit, devices } = require('playwright');
 const assert = require('node:assert/strict');
 const testURL = process.env.TEST_URL || 'http://127.0.0.1:3012/';
 
+async function verifyClubs(browser, profile) {
+  const page = await browser.newPage(profile);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(testURL);
+  const field = name => page.locator(`[name=${name}]`);
+  const result = page.locator('#result');
+  const expectResult = hasText => result.filter({ hasText }).waitFor();
+
+  await field('shot').selectOption('toma');
+  assert.equal(await field('mode').inputValue(), 'power');
+  await expectResult(/ยังไม่มีสูตร/);
+  for (const [name, value] of Object.entries({ distance: '242.35', elevation: '1.46', wind: '5', angle: '1.6' })) {
+    await field(name).fill(value);
+  }
+  await page.locator('h1').click();
+  await page.locator('#reference').click();
+  await expectResult(/81\.47%.*243\.37y/);
+  assert.equal(await field('distance').inputValue(), '242.35');
+  await field('distance').fill('230.83');
+  await expectResult(/นอกช่วง/);
+  for (const [name, value] of Object.entries({ distance: '285', elevation: '0', wind: '9', angle: '90' })) {
+    await field(name).fill(value);
+  }
+  await expectResult(/94\.90%.*283\.10y.*PB\/4 9\.14/s);
+  assert.doesNotMatch(await result.innerText(), /จุดเล็งตามคอลัมน์ Excel/);
+  await page.locator('h1').click();
+
+  for (const [club, normal, power, tomaVF, tomaVB, dunkVF, dunkVB] of [
+    ['2W', '260', '278', '84.50', '87.16', '82.59', '84.43'],
+    ['3W', '240', '258', '88.72', '92.43', '86.93', '89.31'],
+  ]) {
+    await field('club').selectOption(club);
+    assert.equal(await field('normal').inputValue(), normal);
+    assert.equal(await field('power').inputValue(), power);
+    assert.match(await page.locator('#club-reference').innerText(), /Special 280\/8/);
+    await page.locator('#example').click();
+    await expectResult(`${tomaVF}%`);
+    await field('windSide').selectOption('VB');
+    await expectResult(`${tomaVB}%`);
+    await field('shot').selectOption('dunk');
+    assert.equal(await field('mode').inputValue(), 'normal');
+    await page.locator('#example').click();
+    await expectResult(`${dunkVF}%`);
+    await field('windSide').selectOption('VB');
+    await expectResult(`${dunkVB}%`);
+    await field('shot').selectOption('toma');
+  }
+
+  await field('club').selectOption('2W');
+  await field('normal').fill('262');
+  await expectResult(/ยังไม่มีสูตร/);
+  await field('club').selectOption('3W');
+  assert.equal(await field('normal').inputValue(), '240');
+  await field('normal').fill('241');
+  await field('club').selectOption('2W');
+  assert.equal(await field('normal').inputValue(), '262');
+  await page.reload();
+  assert.equal(await field('normal').inputValue(), '280');
+  for (const [club, value] of [['2W', '262'], ['3W', '241']]) {
+    await field('club').selectOption(club);
+    assert.equal(await field('normal').inputValue(), value);
+    await field('normal').click();
+    assert.deepEqual(await page.locator('#input-history [data-use]').evaluateAll(items =>
+      [...new Set(items.map(item => item.dataset.use))]), [value]);
+  }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
 async function verifyPB4(browser, profile) {
   const page = await browser.newPage(profile);
   await page.goto(testURL);
@@ -185,6 +256,7 @@ async function verify(engine, options, profile) {
     assert.equal(await windStatus.innerText(), 'VB — ลมต้าน');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(errors, []);
+    await verifyClubs(browser, profile);
     await verifyPB4(browser, profile);
     await verifyHistory(browser, profile);
     console.log('PASS', engine.name(), process.env.DEVICE || 'iPhone emulation');

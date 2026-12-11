@@ -6,6 +6,7 @@ import { excel } from '../excel.mjs';
 import { dialDirection, directionForAngle, pointAngle, windFromDirection } from '../geometry.mjs';
 import { createInputHistory } from '../history-store.mjs';
 import { formatPB4 } from '../result-format.mjs';
+import { clubReferences, createClubProfiles, shotMode } from '../club-profiles.mjs';
 
 test('PB/4 divides the raw PB and rounds the quotient to two decimals', () => {
   assert.equal(formatPB4(8), '2.00');
@@ -66,6 +67,55 @@ test('typed 15.9° maps back to the last dial quadrant without changing the Exce
 });
 
 const cells = JSON.parse(readFileSync(new URL('../280-8.json', import.meta.url)));
+const woodCells = JSON.parse(readFileSync(new URL('../280-8-woods.json', import.meta.url)));
+const woodCases = JSON.parse(readFileSync(new URL('./woods-calc-cache.json', import.meta.url)));
+for (const { club, shot, side, expected, ...input } of woodCases) {
+  test(`${club} ${shot} ${side} ${input.distance}y matches the recalculated Special workbook`, () => {
+    const answer = calculate(woodCells, { ...clubReferences[club], ...input, club, shot,
+      mode: shotMode(shot), windSide: side });
+    assert.equal(answer.error, undefined);
+    for (const [key, value] of Object.entries(expected)) {
+      assert.ok(Math.abs(answer[key] - value) < 1e-9, key);
+    }
+  });
+}
+
+test('club-specific defaults and saved edits remain separate after reopening', () => {
+  const data = new Map();
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  const profiles = createClubProfiles(storage);
+  profiles.save('1W', { normal: '282' });
+  profiles.save('2W', { normal: '261', power: '279' });
+  const reopened = createClubProfiles(storage);
+  assert.deepEqual(reopened.load('1W'), { normal: '282', power: '299', card: '8' });
+  assert.deepEqual(reopened.load('2W'), { normal: '261', power: '279', card: '8' });
+  assert.deepEqual(reopened.load('3W'), clubReferences['3W']);
+});
+
+test('2W and 3W reject incompatible profiles, range and broken source cells', () => {
+  const baseline = { club: '2W', shot: 'toma', mode: 'power', ...clubReferences['2W'],
+    distance: 242.35, elevation: 1.46, wind: 5, angle: 1.6, windSide: 'VF' };
+  assert.match(calculate(woodCells, { ...baseline, club: '3W' }).error, /ยังไม่มีสูตร/);
+  assert.match(calculate(woodCells, { ...baseline, normal: 280, power: 298 }).error, /ยังไม่มีสูตร/);
+  assert.match(calculate(woodCells, { ...baseline, card: 6 }).error, /ยังไม่มีสูตร/);
+  assert.match(calculate(woodCells, { ...baseline, distance: 210 }).error, /นอกช่วง/);
+  assert.match(calculate(woodCells, { ...baseline, distance: 227.48 }).error, /หลังปรับ.*นอกช่วง/);
+  const brokenCells = { ...woodCells, 'Calculadora!E12': ['binary', '/', ['value', 1], ['value', 0]] };
+  assert.match(calculate(brokenCells, baseline).error, /สูตร Excel ให้ข้อผิดพลาด/);
+});
+
+test('Special 1W Tomahawk keeps verified core output when optional aim markers are invalid', () => {
+  const shot = { club: '1W', shot: 'toma', mode: 'power', ...clubReferences['1W'],
+    distance: 285, elevation: 0, wind: 9, angle: 90 };
+  for (const windSide of ['VF', 'VB']) {
+    const answer = calculate(cells, { ...shot, windSide });
+    assert.equal(answer.error, undefined);
+    assert.ok(Math.abs(answer.pb - 36.5665845733115) < 1e-9);
+    assert.equal(answer.left, undefined);
+    assert.equal(answer.right, undefined);
+    assert.equal(formatPB4(answer.pb), '9.14');
+  }
+});
 test('Dunk PB/4 matches the recalculated Special workbook in VF and VB', () => {
   const shot = { shot: 'dunk', mode: 'normal', normal: 280, power: 298, card: 8,
     distance: 230.83, elevation: 3.1, wind: 4, angle: 10 };

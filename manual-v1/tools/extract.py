@@ -87,6 +87,12 @@ def compile_book(path, model):
         return key
     outputs = {
         '280-8': OUTPUTS,
+        '280-8-woods': {
+            'toma2': [['E13','E14','E12'], ['F13','F14','F12']],
+            'dunk2': [['I13','I14','I12','I15'], ['J13','J14','J12','J15']],
+            'toma3': [['E20','E21','E19'], ['F20','F21','F19']],
+            'dunk3': [['I20','I21','I19','I22'], ['J20','J21','J19','J22']],
+        },
         '286-6': {'dunk': [['I4','I5','I3','I6'], ['J4','J5','J3','J6']]},
         '302-8': {'toma': [['E4','E5','E3','E6'], ['F4','F5','F3','F6']]},
     }[model]
@@ -106,6 +112,6 @@ if __name__ == '__main__':
     cli = argparse.ArgumentParser()
     cli.add_argument('workbook', type=Path)
     cli.add_argument('output', type=Path)
-    cli.add_argument('--model', choices=['280-8', '286-6', '302-8'], default='280-8')
+    cli.add_argument('--model', choices=['280-8', '280-8-woods', '286-6', '302-8'], default='280-8')
     args = cli.parse_args()
     args.output.write_text(json.dumps(compile_book(args.workbook, args.model), ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

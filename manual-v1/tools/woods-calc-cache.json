@@ -1,0 +1,18 @@
+[
+  {"club": "2W", "shot": "dunk", "side": "VF", "distance": 182, "elevation": 2.2, "wind": 4, "angle": 10, "expected": {"pb": 1.82244737317184, "percent": 82.590174017885, "power": 215.222222222222, "spin": 10}},
+  {"club": "2W", "shot": "dunk", "side": "VB", "distance": 182, "elevation": 2.2, "wind": 4, "angle": 10, "expected": {"pb": 1.88412436608447, "percent": 84.4294114245729, "power": 219.555555555555, "spin": 11}},
+  {"club": "3W", "shot": "dunk", "side": "VF", "distance": 182, "elevation": 2.2, "wind": 4, "angle": 10, "expected": {"pb": 2.28105441494654, "percent": 86.9303268939532, "power": 208.666666666667, "spin": 11}},
+  {"club": "3W", "shot": "dunk", "side": "VB", "distance": 182, "elevation": 2.2, "wind": 4, "angle": 10, "expected": {"pb": 2.37953075668728, "percent": 89.3096043186047, "power": 214.666666666667, "spin": 10}},
+  {"club": "2W", "shot": "dunk", "side": "VF", "distance": 205, "elevation": -2, "wind": 3, "angle": 35, "expected": {"pb": 6.07623333428486, "percent": 89.3484186933006, "power": 232.555555555555, "spin": 10}},
+  {"club": "2W", "shot": "dunk", "side": "VB", "distance": 205, "elevation": -2, "wind": 3, "angle": 35, "expected": {"pb": 6.25800786548826, "percent": 90.819869476365, "power": 236.166666666666, "spin": 11}},
+  {"club": "3W", "shot": "dunk", "side": "VF", "distance": 205, "elevation": -2, "wind": 3, "angle": 35, "expected": {"pb": 7.55865579981476, "percent": 94.2601953804517, "power": 226.666666666667, "spin": 10}},
+  {"club": "3W", "shot": "dunk", "side": "VB", "distance": 205, "elevation": -2, "wind": 3, "angle": 35, "expected": {"pb": 7.84116318909143, "percent": 96.266752962292, "power": 231.333333333333, "spin": 10}},
+  {"club": "2W", "shot": "toma", "side": "VF", "distance": 242.35, "elevation": 1.46, "wind": 5, "angle": 1.6, "expected": {"pb": 0.445815244904738, "percent": 84.5003232019975, "power": 235.526777777778}},
+  {"club": "2W", "shot": "toma", "side": "VB", "distance": 242.35, "elevation": 1.46, "wind": 5, "angle": 1.6, "expected": {"pb": 0.47004790834335, "percent": 87.1632509215297, "power": 242.476777777778}},
+  {"club": "3W", "shot": "toma", "side": "VF", "distance": 242.35, "elevation": 1.46, "wind": 5, "angle": 1.6, "expected": {"pb": 0.551207380682432, "percent": 88.71859438992, "power": 229.333333333333}},
+  {"club": "3W", "shot": "toma", "side": "VB", "distance": 242.35, "elevation": 1.46, "wind": 5, "angle": 1.6, "expected": {"pb": 0.588994575266162, "percent": 92.4325614998776, "power": 238.65}},
+  {"club": "2W", "shot": "toma", "side": "VF", "distance": 241, "elevation": -1.2, "wind": 3, "angle": 30, "expected": {"pb": 4.8102931871456, "percent": 83.7220697382508, "power": 233.210111111111}},
+  {"club": "2W", "shot": "toma", "side": "VB", "distance": 241, "elevation": -1.2, "wind": 3, "angle": 30, "expected": {"pb": 4.94715207568141, "percent": 85.1535713049961, "power": 237.071222222222}},
+  {"club": "3W", "shot": "toma", "side": "VF", "distance": 241, "elevation": -1.2, "wind": 3, "angle": 30, "expected": {"pb": 5.96480772401002, "percent": 88.2139058482084, "power": 227.9}},
+  {"club": "3W", "shot": "toma", "side": "VB", "distance": 241, "elevation": -1.2, "wind": 3, "angle": 30, "expected": {"pb": 6.17613535424787, "percent": 90.1700235152574, "power": 232.916666666667}}
+]

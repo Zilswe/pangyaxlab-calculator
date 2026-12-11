@@ -1,6 +1,6 @@
 import { createInputHistory } from './history-store.mjs';
 
-export function attachInputHistory(form, fields) {
+export function attachInputHistory(form, fields, keyFor = input => input.name) {
   // Access storage inside the adapter so blocked storage still permits in-page use.
   const history = createInputHistory({
     getItem: key => window.localStorage.getItem(key),
@@ -15,6 +15,7 @@ export function attachInputHistory(form, fields) {
   for (const input of inputs) input.setAttribute('aria-controls', panel.id);
 
   let active;
+  let activeKey;
   let draft;
 
   function placePanel() {
@@ -40,7 +41,7 @@ export function attachInputHistory(form, fields) {
   }
 
   function render(query = '') {
-    const { frequent, recent } = history.lists(active.name, query);
+    const { frequent, recent } = history.lists(activeKey, query);
     panel.replaceChildren();
     panel.hidden = false;
     if (!recent.length) {
@@ -83,6 +84,7 @@ export function attachInputHistory(form, fields) {
     if (active === input && !panel.hidden) return;
     if (active !== input) {
       active = input;
+      activeKey = keyFor(input);
       draft = undefined;
     }
     panel.setAttribute('aria-label', `ประวัติตัวเลข · ${input.labels[0].textContent.trim()}`);
@@ -91,7 +93,7 @@ export function attachInputHistory(form, fields) {
 
   function commit() {
     if (draft !== undefined && active.validity.valid && active.value === draft) {
-      history.record(active.name, draft);
+      history.record(activeKey, draft);
     }
     draft = undefined;
   }
@@ -133,13 +135,13 @@ export function attachInputHistory(form, fields) {
     if (!active || !button) return;
     const input = active;
     if (button.dataset.remove !== undefined) {
-      history.remove(input.name, button.dataset.remove);
+      history.remove(activeKey, button.dataset.remove);
       if (document.activeElement === button) input.focus({ preventScroll: true });
       render(draft ?? '');
       return;
     }
     input.value = button.dataset.use;
-    if (input.validity.valid) history.record(input.name, input.value);
+    if (input.validity.valid) history.record(activeKey, input.value);
     draft = undefined;
     close();
     input.blur();
@@ -166,4 +168,5 @@ export function attachInputHistory(form, fields) {
   window.addEventListener('scroll', placePanel, { passive: true });
   window.visualViewport?.addEventListener('resize', placePanel);
   window.visualViewport?.addEventListener('scroll', placePanel);
+  return () => { if (active) close(); };
 }

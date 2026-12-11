@@ -32,3 +32,20 @@
 | Excel 320_8 - My_ChoppeR - Renewal Spin20.xlsm | My_ChoppeR | Tomahawk 338.0 / Tomahawk 1w Sp7; Dunk Sp20 320.0 / Dunk 1w Sp20; Dunk Sp30 320 / Dunk 1w Sp30 | E6=88.78161398, F6=88.78161398, I6=101.7815212, J6=101.7815212 | มี |
 | Excel 338_8 - My_ChoppeR - Renewal Spin20.xlsm | My_ChoppeR_338sc | Tomahawk 356 / Tomahawk 1w Sp7; Dunk Sp20 338 / Dunk 1w Sp20; Dunk Sp20_v2 338 / Dunk 1w Sp20; Dunk Sp30 338 / Dunk 1w Sp30 | E6=82.40581938908342, F6=82.40581938908342, I6=95.46771528446622, J6=95.46771528446622 | มี |
 | Excel 342_8 - My_ChoppeR - Renewal Spin20.xlsm | My_ChoppeR | Tomahawk 360 / Tomahawk 1w Sp7; Dunk Sp20 342 / Dunk 1w Sp20; Dunk Sp30 342 / Dunk 1w Sp30 | E6=False, F6=False, I6=96.67740771450437, J6=96.67740771450437 | มี |
+
+## 2W / 3W จาก Special 280/8
+
+Special 280/8 มีตารางของแต่ละไม้ในชีต `CC` และตาราง Caliper แยกคอลัมน์ ชุด `280-8-woods.json` ถอดเฉพาะเซลล์และการอ้างอิงของ 2W กับ 3W จากไฟล์นี้ด้วย `tools/extract.py --model 280-8-woods` ส่วน Ultimate และ Renewal มีโครงสูตรหลายไม้ของตนเองและยังไม่ได้เปิดใช้สำหรับ 2W/3W
+
+| ช็อต | ระยะหลังชดเชย VF/VB | ผลใน Calculadora | Caliper | ช่วงระยะหลา |
+| --- | --- | --- | --- | --- |
+| 2W Dunk Normal 260y | `CC!J83:J84` | `I12:J15` | `H183:H363` | 125.12–234.10 |
+| 2W Tomahawk Power Shot 278y | `CC!J47:J48` | `E12:F14` | `I291:I363` | 227.48–286.01 |
+| 3W Dunk Normal 240y | `CC!J101:J102` | `I19:J22` | `K183:K363` | 118.15–216.97 |
+| 3W Tomahawk Power Shot 258y | `CC!J65:J66` | `E19:F21` | `L291:L363` | 216.20–270.19 |
+
+ระยะเต็มไม้ตรวจจาก `Caliper!H363/I363` สำหรับ 2W และ `K363/L363` สำหรับ 3W ส่วน Power Shot ทั้งสองชุดรวมการ์ด +8y แอปใช้ช่วงระยะจากจุดอ้างอิงใน `CC` ตรวจทั้งระยะก่อนและหลังชดเชย และจำกัด Dunk 60–100% กับ Tomahawk 80–100% หากออกนอกช่วงหรือค่าแรงตีหรือ PB จากเซลล์หลักผิดพลาด เว็บจะแสดงคำเตือน
+
+ทดสอบสำเนา workbook ด้วย LibreOffice Calc โดยแก้เฉพาะ `Calculadora!B1:B7` และเก็บผลใน [ชุดเทียบผล VF/VB](tools/woods-calc-cache.json) รวม 16 กรณีจาก 2 อินพุตต่อชุด ความต่างสูงสุดของผลแรงตี, Caliper และ PB ต่ำกว่า `1e-9` ต่อค่า และ Spin ของ Dunk ตรงกันทุกกรณีที่ทดสอบ
+
+ทำซ้ำบนเว็บที่เผยแพร่แล้วพบว่า Tomahawk เริ่มด้วยโหมด Normal และเมื่อเปลี่ยนเป็น Power Shot โปรไฟล์ Kooh 281/299y ยังไม่มีสูตรอ้างอิง ตัวอย่าง Special 280/298y ที่ 242.35y คำนวณได้ ส่วน 230.83y ต่ำกว่าช่วงของชุด 298y อีกกรณีคือ 285y ลม 9 มุม 90° ซึ่งเว็บเดิมระงับผลทั้งหมดเพราะ `Calculadora!E6:E7/F6:F7` ให้ `#VALUE!` ผล PB, % และ Caliper จาก workbook ยังเป็นตัวเลข จึงแสดงผลที่คำนวณได้และเว้นเฉพาะจุดเล็งเสริมที่ผิดพลาด
