@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PangyaXlab V4.8 · Dunk จากภาพ</title>
+<title>PangyaXlab V4.9 · Dunk จากภาพ</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../dashboard.css">
 <link rel="stylesheet" href="./prototype.css">
@@ -11,7 +11,7 @@
 </head>
 <body>
 <main>
-<h1>PangyaXlab V4.8 · Dunk จากภาพ</h1>
+<h1>PangyaXlab V4.9 · Dunk จากภาพ</h1>
 <section aria-label="ภาพและข้อมูลช็อต">
 <label class="upload-label">เลือกภาพเกม <input id="photo" type="file" accept="image/*"></label>
 <p id="selected-photo"></p>
@@ -64,6 +64,7 @@
 </section>
 <form id="shot-record" hidden>
 <h2>ผลยิงจริง</h2>
+<p id="aim-comparison"></p>
 <div class="form-grid">
 <label>ผลยิง<select name="outcome" required><option value="">เลือกผล</option><option value="holed">ลงหลุม</option><option value="missed">ไม่ลงหลุม</option><option value="left">พลาดซ้าย</option><option value="right">พลาดขวา</option><option value="short">สั้น</option><option value="long">ยาว</option><option value="unknown">ไม่ทราบสาเหตุ</option></select></label>
 <label id="record-candidate" hidden>กรณีที่ใช้เทียบ<select name="candidate"></select></label>
@@ -72,7 +73,12 @@
 <label>Caliper จริง (y)<input name="caliper" type="number" min=".01" max="999" step="any"></label>
 <label>Power จริง (%)<input name="power" type="number" min="0" max="100" step="any"></label>
 <label>Spin จริง<input name="spin" type="number" min="0" max="30" step="1"></label>
-<label>มุมเล็งจริง (°)<input name="aim" type="number" min="0" max="180" step="any"></label>
+<div><label>มุมเล็งจริง (°)<input name="aim" type="number" min="0" max="180" step="any" inputmode="decimal"></label>
+<button id="aim-minus" type="button" aria-label="ลดมุมเล็งจริง 0.01 องศา">−0.01°</button>
+<button id="aim-plus" type="button" aria-label="เพิ่มมุมเล็งจริง 0.01 องศา">+0.01°</button></div>
+<label>ช่วงที่ยิงลง ต่ำสุด (°)<input name="aimMin" type="number" min="0" max="180" step="any" inputmode="decimal"></label>
+<label>ช่วงที่ยิงลง สูงสุด (°)<input name="aimMax" type="number" min="0" max="180" step="any" inputmode="decimal"></label>
+<label>ทิศของช่วงที่ยิงลง<select name="rangeSide"><option value="">ไม่ทราบ</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
 <label>ทิศเล็งจริง<select name="side"><option value="">ไม่ทราบ</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
 <label>ระยะข้างจริง (y)<input name="lateral" type="number" min="0" max="999" step="any"></label>
 </div>
@@ -101,6 +107,18 @@
 <label>นำเข้าประวัติ JSON หรือ CSV <input id="import-shots" type="file" accept=".json,.csv"></label>
 <p id="learning-status" role="status"></p>
 <ul id="recent-shots"></ul>
+<details id="field-validation">
+<summary>ผลทดสอบภาคสนาม #006</summary>
+<p id="sample-006-aggregate"></p>
+<p id="sample-006-reference"></p>
+</details>
+<details id="wind-pair">
+<summary>เทียบมุมลูกศรลมก่อนและหลังเปลี่ยนการเล็งหรือกล้อง</summary>
+<p>ใช้ช็อตเดิม เปลี่ยนเฉพาะมุมเล็งหรือเฉพาะกล้องครั้งละอย่าง</p>
+<label>ภาพก่อน <input id="wind-before" type="file" accept="image/*"></label>
+<label>ภาพหลัง <input id="wind-after" type="file" accept="image/*"></label>
+<p id="wind-pair-result" role="status"></p>
+</details>
 </details>
 </main>
 </body>

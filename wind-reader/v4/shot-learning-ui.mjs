@@ -1,9 +1,16 @@
+import { createRealAnalyzer } from '../real-regression.mjs';
+import { aimStep, compareWindImages, lateralFromAim } from './aim-precision.mjs';
+import { sample006 } from './field-validation.mjs';
 import { calibrationProposal, createShotLearning, exportShots, importShots } from './shot-learning.mjs';
 
 const byId = id => document.getElementById(id);
 const outcomeLabel = { holed: 'ลงหลุม', missed: 'ไม่ลงหลุม', left: 'พลาดซ้าย', right: 'พลาดขวา',
   short: 'สั้น', long: 'ยาว', unknown: 'ไม่ทราบสาเหตุ' };
 const optionalNumber = input => Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : null;
+const sideLabel = { left: 'ซ้าย', right: 'ขวา' };
+const aimText = (aim, side, lateral) => aim == null ? '—'
+  : `${aim.toFixed(2)}°${side ? ' ' + sideLabel[side] : ''}${lateral == null ? '' : ` / ${lateral.toFixed(2)}y`}`;
+const rangeText = range => range ? `${range.min.toFixed(2)}–${range.max.toFixed(2)}° ${sideLabel[range.side]}` : '';
 const metricNames = { caliper: 'Caliper (y)', spin: 'Spin', aim: 'ขนาดมุมเล็ง (°)' };
 
 export function initShotLearning(applyProfile) {
@@ -13,6 +20,7 @@ export function initShotLearning(applyProfile) {
   const open = byId('open-shot-record');
   const status = byId('learning-status');
   let snapshot;
+  setupFieldValidation();
 
   const profileSelection = () => [profileForm.elements.club.value, profileForm.elements.normal.valueAsNumber];
   function formatProposal(proposal) {
@@ -45,7 +53,13 @@ export function initShotLearning(applyProfile) {
     byId('recent-shots').replaceChildren(...shots.filter(row => row.input.club === club && row.input.normal === range)
       .slice().reverse().slice(0, 10).map(row => {
         const item = document.createElement('li');
-        item.textContent = `${outcomeLabel[row.outcome]} · ${row.input.distance}y · ${row.wind.dial}° · Caliper ${row.actual.caliper ?? '—'} · Spin ${row.actual.spin ?? '—'} · Aim ${row.actual.aim ?? '—'}°`;
+        const predictedYards = row.predicted?.lateral ?? lateralFromAim(row.input.distance, row.predicted?.aim);
+        const estimatedActual = lateralFromAim(row.input.distance, row.actual.aim);
+        const actualYards = row.actual.lateral ?? estimatedActual;
+        const calculated = aimText(row.predicted?.aim, row.predicted?.side, predictedYards);
+        const actual = aimText(row.actual.aim, row.actual.side, actualYards) +
+          (row.actual.lateral == null && estimatedActual !== null ? ' (ระยะข้างจากมุม)' : '');
+        item.textContent = `${outcomeLabel[row.outcome]} · ${row.input.distance}y · ${row.wind.dial}° · Caliper ${row.actual.caliper ?? '—'} · Spin ${row.actual.spin ?? '—'} · Aim คำนวณ ${calculated} · Aim จริง ${actual}${row.actual.aimRange ? ' · ช่วงลง ' + rangeText(row.actual.aimRange) : ''}`;
         return item;
       }));
   }
@@ -96,28 +110,65 @@ export function initShotLearning(applyProfile) {
     } catch (error) { status.textContent = error.message; }
   });
 
+  function selectedPrediction() {
+    if (!snapshot) return null;
+    const { result, candidates } = snapshot;
+    return result.error ? candidates.find(item => String(item.range) === form.elements.candidate.value) ?? null : result;
+  }
+
+  function renderAim() {
+    const aim = optionalNumber(form.elements.aim);
+    byId('aim-minus').disabled = aim === null || aim === 0;
+    byId('aim-plus').disabled = aim === null || aim === 180;
+    const prediction = selectedPrediction()?.aim;
+    const measured = optionalNumber(form.elements.lateral);
+    const lateral = measured ?? lateralFromAim(snapshot?.input.distance, aim);
+    byId('aim-comparison').textContent = `Aim คำนวณ ${aimText(prediction?.aimDegrees, prediction?.side, prediction?.lateralYards)} · ` +
+      `Aim จริง ${aimText(aim, form.elements.side.value, lateral)}` +
+      (lateral !== null && measured === null ? ' (ระยะข้างจากมุม)' : '');
+  }
+
+  for (const [id, direction] of [['aim-minus', -1], ['aim-plus', 1]]) {
+    byId(id).addEventListener('click', () => {
+      const next = aimStep(optionalNumber(form.elements.aim), direction);
+      if (next === null) return;
+      form.elements.aim.value = next;
+      renderAim();
+    });
+  }
+  form.addEventListener('input', renderAim);
+
   open.addEventListener('click', () => {
     if (!snapshot) return;
     form.hidden = false;
+    renderAim();
     byId('record-status').textContent = '';
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!snapshot) return;
-    const { input, wind, result, candidates } = snapshot;
+    const { input, wind } = snapshot;
     const options = form.elements;
-    const prediction = result.error ? candidates.find(item => String(item.range) === options.candidate.value) : result;
+    const prediction = selectedPrediction();
     const predicted = prediction ? { source: prediction.source, percent: prediction.percent, caliper: prediction.caliper,
       pb: prediction.pb, spin: prediction.spin ?? null, aim: prediction.aim?.aimDegrees ?? null, side: prediction.aim?.side ?? null,
-      anchorRange: prediction.range ?? null } : null;
+      lateral: prediction.aim?.lateralYards ?? null, anchorRange: prediction.range ?? null } : null;
     const actual = Object.fromEntries(['caliper', 'spin', 'aim', 'power', 'lateral'].map(field => [field, optionalNumber(options[field])]));
     actual.side = options.side.value || null;
     actual.club = options.actualClub.value || null;
     actual.normal = optionalNumber(options.actualNormal);
+    const min = optionalNumber(options.aimMin), max = optionalNumber(options.aimMax);
+    const side = options.rangeSide.value;
+    if ((min !== null || max !== null || side) && (min === null || max === null || min > max || !side)) {
+      byId('record-status').textContent = 'ระบุช่วงต่ำสุด สูงสุด และทิศให้ครบ';
+      return;
+    }
+    actual.aimRange = min === null ? null : { min, max, side };
     try {
       store.import([{ id: crypto.randomUUID(), at: new Date().toISOString(), input, wind, predicted, actual,
         outcome: options.outcome.value, equipment: store.equipment(input.club, input.normal) }]);
       form.reset();
+      renderAim();
       byId('record-status').textContent = 'บันทึกผลยิงแล้ว';
       byId('shot-learning').open = true;
       profileForm.elements.club.value = input.club;
@@ -153,4 +204,40 @@ export function initShotLearning(applyProfile) {
     select.replaceChildren(new Option('งดเลือกผลอ้างอิง', ''), ...candidates.map(row => new Option(row.source, row.range)));
     byId('record-candidate').hidden = !candidates.length;
   }
+}
+
+function setupFieldValidation() {
+  const { aggregate, reference } = sample006;
+  const { calculated, actual } = reference;
+  byId('sample-006-aggregate').textContent =
+    `ผลรวม ${aggregate.club} Normal ${aggregate.normal}y · ลง ${aggregate.made}/${aggregate.attempts} หลุม · ปรับ Aim เอง`;
+  const range = actual.aimRange;
+  const minY = lateralFromAim(reference.distance, range.min);
+  const maxY = lateralFromAim(reference.distance, range.max);
+  byId('sample-006-reference').textContent = `ช็อตอ้างอิง ${reference.course} หลุม ${reference.hole} · ${reference.distance}y · ${reference.elevation}m · ลม ${reference.wind}m · ภาพ ${reference.imageAngle}° / Excel ${reference.angle}° ${reference.windSide} · ` +
+    `คำนวณ Caliper ${calculated.caliper}y / PB ${calculated.pb} / Spin ${calculated.spin} / Aim ${calculated.aim}° · ` +
+    `ค่าจริง Caliper ${actual.caliper}y / Spin ${actual.spin} / ช่วงลง ${rangeText(range)} (${minY.toFixed(2)}–${maxY.toFixed(2)}y จากมุม) · ${reference.observation}`;
+
+  const inputs = ['wind-before', 'wind-after'].map(byId);
+  const images = [null, null];
+  const revision = [0, 0];
+  const pending = [false, false];
+  const output = byId('wind-pair-result');
+  inputs.forEach((input, index) => input.addEventListener('change', async () => {
+    const token = ++revision[index];
+    images[index] = null;
+    const file = input.files[0];
+    pending[index] = Boolean(file);
+    output.textContent = file ? 'กำลังอ่านภาพ' : '';
+    if (file) {
+      const result = await createRealAnalyzer()(file);
+      if (token !== revision[index]) return;
+      images[index] = result;
+      pending[index] = false;
+    }
+    const delta = compareWindImages(...images);
+    output.textContent = pending.some(Boolean) ? 'กำลังอ่านภาพ' :
+      delta === null ? 'ต้องมีภาพก่อนและหลังที่อ่านลูกศรได้ทั้งคู่' :
+      `มุมภาพ ${images[0].currentAngle.toFixed(1)}° → ${images[1].currentAngle.toFixed(1)}° · ต่าง ${delta.toFixed(1)}° · แกนและสาเหตุยังไม่ยืนยัน`;
+  }));
 }

@@ -9,6 +9,7 @@ const date = value => typeof value === 'string' && value.length <= 32 && Number.
 
 export function validateShot(record) {
   const { id, at, input, wind, predicted, actual, outcome, equipment } = record ?? {};
+  const aimRange = actual?.aimRange ?? null;
   if (typeof id !== 'string' || !/^[a-zA-Z0-9-]{1,64}$/.test(id) || !date(at) || !outcomes.includes(outcome) ||
       !input || !Object.hasOwn(defaults, input.club) || input.shot !== 'dunk' || input.mode !== 'normal' ||
       !integer(input.normal, 1, 999) || !between(input.distance, .01, 999) || !between(input.elevation, -999, 999) ||
@@ -16,6 +17,7 @@ export function validateShot(record) {
       !['VF', 'VB'].includes(wind.windSide) || !actual ||
       !optional(actual.club, v => Object.hasOwn(defaults, v)) || !optional(actual.normal, v => integer(v, 1, 999)) ||
       !optional(actual.caliper, v => between(v, .01, 999)) || !optional(actual.spin, v => integer(v, 0, 30)) ||
+      !optional(aimRange, v => v && between(v.min, 0, 180) && between(v.max, v.min, 180) && sides.includes(v.side)) ||
       !optional(actual.aim, v => between(v, 0, 180)) || !optional(actual.side, v => sides.includes(v)) ||
       !optional(actual.power, v => between(v, 0, 100)) || !optional(actual.lateral, v => between(v, 0, 999)) ||
       !optional(equipment, v => v && optional(v.powerBonus, n => integer(n, 0, 100)) && optional(v.cardBonus, n => integer(n, 0, 100)) &&
@@ -23,6 +25,7 @@ export function validateShot(record) {
       !optional(predicted, v => v && typeof v.source === 'string' && v.source.length <= 140 &&
         /^[\w /+.-]+$/.test(v.source) && between(v.percent, 0, 999) && between(v.caliper, 0, 999) &&
         between(v.pb, -999, 999) && optional(v.spin, n => integer(n, 0, 30)) &&
+        optional(v.lateral ?? null, n => between(n, 0, 999)) &&
         optional(v.aim, n => between(n, 0, 180)) && optional(v.side, n => sides.includes(n)) &&
         optional(v.anchorRange, n => integer(n, 280, 302)))) throw Error('ข้อมูลประวัติช็อตไม่ถูกต้อง');
   // Copy only recognized data. In particular, an imported screenshot is never stored.
@@ -30,9 +33,11 @@ export function validateShot(record) {
     .map(key => [key, input[key]])), wind: { dial: wind.dial, angle: wind.angle, windSide: wind.windSide,
       source: wind.source === 'manual' ? 'manual' : 'image', imageAngle: between(wind.imageAngle, 0, 360) ? wind.imageAngle : null,
       axis: wind.axis === 'mirrored' ? 'mirrored' : 'aligned' },
-    predicted: predicted && Object.fromEntries(['source', 'percent', 'caliper', 'pb', 'spin', 'aim', 'side', 'anchorRange']
-      .map(key => [key, predicted[key]])),
-    actual: Object.fromEntries(['club', 'normal', 'caliper', 'spin', 'aim', 'side', 'power', 'lateral'].map(key => [key, actual[key]])),
+    predicted: predicted && { lateral: predicted.lateral ?? null, ...Object.fromEntries(['source', 'percent', 'caliper', 'pb', 'spin', 'aim', 'side', 'anchorRange']
+      .map(key => [key, predicted[key]])) },
+    actual: { ...Object.fromEntries(['club', 'normal', 'caliper', 'spin', 'aim', 'side', 'power', 'lateral']
+      .map(key => [key, actual[key]])),
+    aimRange: aimRange && { min: aimRange.min, max: aimRange.max, side: aimRange.side } },
     equipment: equipment && { powerBonus: equipment.powerBonus, cardBonus: equipment.cardBonus, maxSpin: equipment.maxSpin } };
 }
 
