@@ -1,7 +1,7 @@
 import { agreeOnClub, locateClubBadge } from './club-badge.mjs';
 import { loadScreenshot } from '../image-loader.mjs';
 import { locateScreenshot } from '../screenshot-analysis.mjs';
-import { detectShotMode, hudLayout, ocrFields, parseHudOcr, pixelBounds, resolveWindLabels } from './shot-hud.mjs';
+import { compareCriticalOcr, detectShotMode, hudLayout, ocrFields, parseHudOcr, pixelBounds, resolveWindLabels } from './shot-hud.mjs';
 
 const assets = new URL('./ocr-assets/', import.meta.url);
 let workerPromise;
@@ -42,7 +42,9 @@ function textCrop(image, roi, ink, field, options = {}) {
   let left = canvas.width, top = canvas.height, right = -1, bottom = -1;
   for (let i = 0; i < data.length; i += 4) {
     const r = data[i], g = data[i + 1], b = data[i + 2];
-    const color = ink === 'red' ? r > 135 && r > 1.5 * g && r > 1.3 * b
+    const color = ink === 'red' ? options.core
+      ? r > 155 && r - g >= 70 && r - b >= 55
+      : r > 135 && r > 1.5 * g && r > 1.3 * b
       : Math.min(r, g, b) > whiteThreshold;
     // The speed label can have blue/cyan ink. A separate pass rejects the
     // silver ring and the dark blue arrow by requiring a bright blue tint.
@@ -92,6 +94,15 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     return reading;
   };
   const first = await run();
+  if (field === 'distance' || field === 'elevation') {
+    const alternate = await run({ core: field === 'distance', trim: true,
+      smooth: false, scale: 5, threshold: 175 });
+    const checked = compareCriticalOcr(field, first, alternate);
+    if (!['OCR_ELEVATION_UNCERTAIN', 'OCR_DISTANCE_UNCERTAIN'].includes(checked.reason)) return checked;
+    // Another scan can clarify faint punctuation without overruling a conflict.
+    const third = await run({ trim: true, smooth: true, scale: 3, threshold: 180, psm: field === 'distance' ? '7' : '8' });
+    return compareCriticalOcr(field, first, third);
+  }
   const parsed = parseHudOcr(field, first.text, first.confidence);
   const result = field === 'wind' && parsed.value !== null && !/^\d\s*m$/i.test(parsed.raw)
     ? { ...parsed, value: null, reason: 'OCR_WIND_NO_CONSENSUS' } : parsed;
@@ -139,7 +150,7 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
   }
   if (field !== 'wind') return result;
 
-  const label = first.text.trim().toLowerCase();
+  const label = first.text.trim().toLowerCase().replace(/[^\S\r\n]+/g, '');
   const attempts = [first];
   if (layout.windDigit) {
     const options = { roi: layout.windDigit, threshold: 175, psm: '8', chars: '0123456789' };
@@ -171,6 +182,7 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     await run({ roi, psm: '7', cyan: true, threshold: 106, smooth: false }),
     await run({ roi, psm: '7', cyan: true, threshold: 125, scale: 3 }),
     await run({ roi, psm: '7', threshold: 175 }),
+    await run({ roi, psm: '7', cyan: true, threshold: 112, trim: true, scale: 5 }),
   ];
   let resolved = resolveWindLabels(label, recropped);
   if (resolved.value !== null) return resolved;

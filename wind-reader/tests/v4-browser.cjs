@@ -57,6 +57,9 @@ async function verify() {
     assert.match(await page.locator('#axis-status').innerText(), /TO \+ Aligned.*ยังไม่ยืนยัน/);
     assert.equal(await page.locator('#advanced').getAttribute('open'), null);
     await page.locator('#converted').getByText(/Excel .* VB/).waitFor();
+    await page.locator('#confirm-distance').getByText(/227\.73y/).waitFor({ timeout: 60_000 });
+    assert.equal(await button.isDisabled(), true);
+    await page.locator('#confirm-distance').click();
     await page.locator('#result-status').getByText('พร้อมคำนวณ').waitFor({ timeout: 60_000 });
     for (const [name, value] of Object.entries({ club: '1W', mode: 'normal', distance: '227.73', elevation: '-3.65', normal: '280', wind: '5', manual: '' })) {
       assert.equal(await page.locator(`[name=${name}]`).inputValue(), value, name);

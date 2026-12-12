@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { detectShotMode, parseClubDistance, parseHudOcr, resolveWindLabels } from '../v4/shot-hud.mjs';
+import { compareCriticalOcr, detectShotMode, parseClubDistance, parseHudOcr, resolveWindLabels } from '../v4/shot-hud.mjs';
 import { sharedShot } from '../v4/integration.mjs';
 
 function frame({ gauge, active = false, width = 1000, height = 563 }) {
@@ -81,4 +81,20 @@ test('ring-relative wind readings require a complete label, strength and matchin
   assert.equal(resolveWindLabels('', [reading('6', 99), reading('Bonus Pang', 99)]).value, null);
   assert.equal(resolveWindLabels('', [reading('6m', 93), reading('7m', 72)]).reason, 'OCR_WIND_CONFLICT');
   assert.equal(resolveWindLabels('7m', [reading('6m', 93)]).reason, 'OCR_WIND_CONFLICT');
+});
+
+test('two high scores cannot override an 8 versus 3 conflict in the hole distance', () => {
+  const first = { text: '231.83y', confidence: 87 };
+  const second = { text: '281.83y', confidence: 92 };
+  assert.deepEqual(compareCriticalOcr('distance', first, second),
+    { value: null, raw: '281.83y', confidence: 92, reason: 'OCR_CRITICAL_CONFLICT' });
+  assert.equal(compareCriticalOcr('distance', second, { text: '', confidence: 0 }).value, null);
+  assert.equal(compareCriticalOcr('distance', second, { text: '281.83', confidence: 83 }).value, 281.83);
+});
+
+test('elevation with missing evidence is withheld and near-zero heights remain valid', () => {
+  const read = (text, confidence = 92) => ({ text, confidence });
+  assert.equal(compareCriticalOcr('elevation', read('-3.65'), read('-3.65')).reason, 'OCR_ELEVATION_UNCERTAIN');
+  assert.equal(compareCriticalOcr('elevation', read('-3.65m'), read('')).value, null);
+  assert.equal(compareCriticalOcr('elevation', read('0.00m'), read('0.00')).value, 0);
 });

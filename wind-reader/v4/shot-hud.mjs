@@ -119,3 +119,21 @@ export function parseHudOcr(field, text, confidence) {
   if (field === 'elevation' && /^[+-]?\d{1,2}\.\d{2}\s*m?$/i.test(raw)) value = Number.parseFloat(raw);
   return { value, reason: value === null ? 'OCR_INVALID_FORMAT' : null, confidence, raw };
 }
+
+// Confidence measures character recognition. Two compatible reads are needed
+// before presenting critical numbers, and height must include its unit.
+export function compareCriticalOcr(field, first, second) {
+  const readings = [first, second].map(row => parseHudOcr(field, row.text, row.confidence));
+  const [a, b] = readings;
+  const strongest = readings.reduce((best, row) =>
+    (row.confidence ?? 0) > (best.confidence ?? 0) && row.raw ? row : best);
+  if (a.value !== null && b.value !== null && a.value !== b.value) {
+    return { ...strongest, value: null, reason: 'OCR_CRITICAL_CONFLICT' };
+  }
+  if (a.value === null || b.value === null ||
+      (field === 'elevation' && !readings.some(row => /m$/i.test(row.raw)))) {
+    return { ...strongest, value: null, reason: field === 'elevation'
+      ? 'OCR_ELEVATION_UNCERTAIN' : 'OCR_DISTANCE_UNCERTAIN' };
+  }
+  return { ...a, confidence: Math.min(a.confidence, b.confidence), consensus: true };
+}

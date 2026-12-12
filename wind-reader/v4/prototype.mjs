@@ -30,6 +30,9 @@ const ocrReason = {
   OCR_WORKER_INIT: 'โหลดไลบรารี Worker หรือไฟล์ภาษาไม่สำเร็จ', OCR_FIELD_FAILED: 'ประมวลผลช่องนี้ไม่สำเร็จ',
   OCR_CLUB_INSUFFICIENT: 'หลักฐานจากกรอบป้ายไม้ยังไม่พอ',
   OCR_CLUB_CONFLICT: 'ผลอ่านไม้จากหลายกรอบขัดกัน',
+  OCR_CRITICAL_CONFLICT: 'อ่านซ้ำได้ตัวเลขต่างกัน · ตรวจจากภาพแล้วกรอกเอง',
+  OCR_DISTANCE_UNCERTAIN: 'ระยะหลุมยังไม่ชัด · ตรวจจากภาพแล้วกรอกเอง',
+  OCR_ELEVATION_UNCERTAIN: 'ความสูงอ่านไม่ชัดหรืออาจถูกบัง · กรอกเมื่อเห็นค่าครบ',
   OCR_WIND_CONFLICT: 'ผลอ่านความเร็วลมจากหลายกรอบขัดกัน',
   OCR_WIND_NO_CONSENSUS: 'ยังอ่านตัวเลขพร้อมหน่วยซ้ำไม่ตรงกัน',
   IMAGE_DECODE: 'เปิดไฟล์ภาพไม่สำเร็จ', EMPTY_FILE: 'ไฟล์ภาพว่าง',
@@ -53,12 +56,18 @@ function fieldStatus(name) {
   const label = name === 'range' ? 'ระยะไม้บนจอ (OCR) · ' : '';
   const score = Number.isFinite(result?.confidence) ? Math.round(result.confidence) + '/100' : '—';
   const unit = name === 'range' ? 'y' : formOcr[name];
-  status.dataset.source = manual ? 'manual' : result?.value != null ? 'ocr' : 'none';
-  status.dataset.state = result ? result.value === null ? 'failed' : 'detected' : 'reading';
+  const pendingDistance = name === 'distance' && result?.value != null && !manual && !autofilled.has(name);
+  if (name === 'distance') {
+    const confirm = byId('confirm-distance');
+    confirm.hidden = !pendingDistance;
+    confirm.textContent = pendingDistance ? `ยืนยัน ${result.value}y จากภาพ` : '';
+  }
+  status.dataset.source = manual ? 'manual' : pendingDistance ? 'none' : result?.value != null ? 'ocr' : 'none';
+  status.dataset.state = result ? result.value === null ? 'failed' : pendingDistance ? 'pending' : 'detected' : 'reading';
   status.title = result?.raw ? `OCR: ${result.raw}` : '';
   const text = !result ? 'กำลังอ่านภาพ' : result.value === null
     ? `Failed [${result.reason}] · ${ocrReason[result.reason] ?? 'ตรวจภาพไม่ได้'}`
-    : `Detected ${result.value}${unit}${result.consensus ? ' · ตรวจซ้ำตรงกัน' : ''}`;
+    : `${pendingDistance ? 'รอตรวจระยะจากภาพ' : 'Detected'} ${result.value}${unit}${result.consensus ? ' · ตรวจซ้ำตรงกัน' : ''}`;
   status.textContent = label + (manual ? 'Manual · กรอกเอง · ' : '') +
     (result ? `OCR ${text} · คะแนน ${score}` : manual && !photoRevision ? 'ยังไม่มีภาพ' : text);
 }
@@ -87,6 +96,10 @@ function showOcrField(name, reading) {
     invalidate();
     return;
   }
+  if (name === 'distance') {
+    invalidate();
+    return;
+  }
   const field = form.elements[name];
   if (field.value !== '' || edited.has(name)) {
     return;
@@ -95,6 +108,16 @@ function showOcrField(name, reading) {
   autofilled.set(name, field.value);
   invalidate();
 }
+byId('confirm-distance').addEventListener('click', () => {
+  const result = lastOcr.get('distance');
+  if (result?.value == null || byId('confirm-distance').hidden) return;
+  const input = form.elements.distance;
+  input.value = String(result.value);
+  autofilled.set('distance', input.value);
+  fieldStatus('distance');
+  invalidate();
+});
+
 const displayedDistance = byId('displayed-distance');
 const useDisplayed = byId('use-displayed-distance');
 const modeLabel = value => value === 'power' ? 'Power Shot' : 'Normal';
