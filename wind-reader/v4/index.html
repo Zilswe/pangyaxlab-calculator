@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PangyaXlab V4.5 · Dunk จากภาพ</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../dashboard.css">
+<link rel="stylesheet" href="./prototype.css">
+<script type="module" src="./prototype.mjs"></script>
+</head>
+<body>
+<main>
+<h1>PangyaXlab V4.5 · Dunk จากภาพ</h1>
+<section aria-label="ภาพและข้อมูลช็อต">
+<label class="upload-label">เลือกภาพเกม <input id="photo" type="file" accept="image/*"></label>
+<p id="selected-photo"></p>
+<div class="wind-info">
+<p id="photo-status" role="status">ยังไม่ได้เลือกภาพ</p>
+<p id="converted">หน้าปัด — · Excel —</p>
+<p id="axis-status">TO + Aligned · แกนยังไม่ยืนยัน</p>
+</div>
+<form id="shot">
+<div class="form-grid">
+<label>ระยะหลุม (y)<input name="distance" type="number" inputmode="decimal" min="0" step="any"><small id="ocr-distance"></small></label>
+<label>ความสูง (m)<input name="elevation" type="number" step="any"><small id="ocr-elevation"></small></label>
+<label>ลม (0–9)<input name="wind" type="number" inputmode="decimal" min="0" max="9" step="any"><small id="ocr-wind"></small></label>
+<label>ระยะไม้ Normal (y)<input name="normal" type="number" inputmode="numeric" min="1" step="1"><small id="normal-status"></small></label>
+<label>ไม้<select name="club"><option value="">เลือกไม้</option><option>1W</option><option>2W</option><option>3W</option></select><small id="ocr-club"></small></label>
+<label>โหมดเกจ<select name="mode"><option value="">เลือกโหมด</option><option value="normal">Normal</option><option value="power">Power Shot</option></select></label>
+</div>
+<label id="shot-choice" hidden>ท่าที่ใช้คำนวณ<select name="shot"><option value="">เลือกช็อต</option><option value="dunk">Dunk</option><option value="toma">Tomahawk</option><option value="cobra">Cobra</option><option value="spike">Spike</option></select></label>
+<p class="hint">Dunk Normal · พื้น 100% ความเอียงลูกและกรีน 0</p>
+<label id="manual-fallback" hidden>มุมหน้าปัดกรอกเอง (0–360°)<input name="fallbackAngle" type="number" inputmode="decimal" min="0" max="360" step="any"></label>
+<button id="calculate" type="submit" disabled>คำนวณ</button>
+<p id="result-status" role="status">เลือกภาพเกมเพื่อเริ่ม</p>
+<output id="screenshot-result" aria-label="ผลคำนวณ" hidden></output>
+<details id="advanced">
+<summary>Advanced · มุมลมและรายละเอียดการอ่านภาพ</summary>
+<div class="form-grid">
+<label>แกนภาพเทียบหน้าปัด<select id="handedness"><option value="aligned" selected>Aligned · ด้านขวาตรงกัน</option><option value="mirrored">Mirrored · สะท้อนซ้าย–ขวา</option></select></label>
+<label>แทนมุมภาพด้วยมุมหน้าปัด<input name="manual" type="number" inputmode="decimal" min="0" max="360" step="any"></label>
+</div>
+<label>ระยะไม้บนจอ (y)<input id="displayed-distance" type="number" min="1" inputmode="numeric"></label>
+<p id="club-distance-status">ระยะไม้บนจอ (OCR) —</p>
+<button type="button" id="use-displayed-distance" disabled>ใช้ระยะบนจอเป็นระยะ Normal</button>
+<button type="button" id="reset-photo-values" disabled>คืนค่าที่อ่านจากภาพนี้</button>
+<p id="mode-status">โหมดจากภาพ —</p>
+<p id="raw">มุมบนภาพ — · Detection Quality Score —</p>
+<div id="photo-preview" class="previews"></div>
+</details>
+</form>
+</section>
+</main>
+</body>
+</html>

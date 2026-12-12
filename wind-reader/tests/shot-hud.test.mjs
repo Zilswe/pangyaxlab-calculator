@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { detectShotMode, parseClubDistance, parseHudOcr, resolveWindLabels } from '../v4/shot-hud.mjs';
+import { sharedShot } from '../v4/integration.mjs';
+
+function frame({ gauge, active = false, width = 1000, height = 563 }) {
+  const data = new Uint8ClampedArray(width * height * 4);
+  const fill = (x0, y0, x1, y1, color) => {
+    for (let y = Math.floor(y0 * height); y < Math.ceil(y1 * height); y++) {
+      for (let x = Math.floor(x0 * width); x < Math.ceil(x1 * width); x++) {
+        data.set(color, (y * width + x) * 4);
+      }
+    }
+  };
+  fill(0, 0, 1, 1, [30, 130, 60, 255]);
+  if (gauge) {
+    fill(.29, .818, .74, .827, [210, 220, 221, 255]);
+    fill(.29, .831, .74, .843, gauge === 'red' ? [157, 64, 57, 255] : [36, 100, 130, 255]);
+  }
+  if (active) {
+    fill(.188, .776, .247, .797, [147, 62, 43, 255]);
+    fill(.249, .776, .309, .797, [179, 189, 66, 255]);
+    fill(.311, .776, .372, .797, [48, 111, 173, 255]);
+  }
+  // PS icon can be visible in either mode, outside the active combo strip.
+  fill(.66, .73, .69, .76, [155, 155, 155, 255]);
+  return { width, height, data };
+}
+
+test('Normal is selected from a standard gauge, not mere presence of a PS icon', () => {
+  assert.equal(detectShotMode(frame({ gauge: 'blue' })).mode, 'normal');
+});
+
+test('Power Shot requires the red gauge and active multicolor strip', () => {
+  assert.equal(detectShotMode(frame({ gauge: 'red', active: true })).mode, 'power');
+  for (const sample of [{ gauge: 'red' }, { gauge: 'blue', active: true }, { active: true }, {}]) {
+    assert.equal(detectShotMode(frame(sample)).mode, null, JSON.stringify(sample));
+  }
+  assert.equal(detectShotMode(frame({ width: 600, height: 1000 })).mode, null);
+});
+
+test('club range OCR is independent of mode and refuses ambiguous text', () => {
+  for (const value of [245, 267, 285, 303, 319]) assert.equal(parseClubDistance(value + 'y', 90), value);
+  for (const text of ['285 303', '1 PS', '', '285y 1']) assert.equal(parseClubDistance(text, 90), null);
+  assert.equal(parseClubDistance('285y', 71), null);
+});
+
+test('calculator modes preserve distinct shot selections and unsupported combinations', () => {
+  const base = { club: '1W', distance: 227.73, elevation: -3.65, wind: 5, normal: 285, powerBonus: 10, card: 8 };
+  assert.equal(sharedShot({ ...base, mode: 'normal', shot: 'dunk' }).mode, 'normal');
+  assert.equal(sharedShot({ ...base, mode: 'power', shot: 'toma' }).power, 303);
+  for (const shot of ['dunk', 'cobra', 'spike', '']) assert.ok(sharedShot({ ...base, mode: 'power', shot }).error);
+  assert.match(sharedShot({ ...base, mode: '', shot: 'dunk' }).error, /Unverified/);
+});
+
+
+test('autofill OCR preserves the sign and refuses incomplete or suspicious fields', () => {
+  assert.equal(parseHudOcr('distance', '227.73y', 90).value, 227.73);
+  assert.equal(parseHudOcr('elevation', '−3.65m', 90).value, -3.65);
+  assert.equal(parseHudOcr('club', '1w', 90).value, '1W');
+  assert.equal(parseHudOcr('wind', '5m', 90).value, 5);
+  for (const [field, raw] of [['distance', '22773'], ['elevation', '365'], ['wind', '15m'], ['club', '1WW']]) {
+    assert.equal(parseHudOcr(field, raw, 90).reason, 'OCR_INVALID_FORMAT');
+  }
+  assert.equal(parseHudOcr('elevation', '-3.65m', 40).reason, 'OCR_LOW_CONFIDENCE');
+  assert.equal(parseHudOcr('distance', '', 0).reason, 'OCR_EMPTY');
+});
+
+test('OCR club names accept a split label on one line without accepting stacked HUD text', () => {
+  assert.equal(parseHudOcr('club', '1 W', 82).value, '1W');
+  assert.equal(parseHudOcr('club', '2\tw', 70).value, '2W');
+  assert.equal(parseHudOcr('club', '1 W', 69).value, null);
+  assert.equal(parseHudOcr('club', '1\nW', 99).value, null);
+});
+
+test('ring-relative wind readings require a complete label, strength and matching evidence', () => {
+  const reading = (text, confidence) => ({ text, confidence });
+  assert.equal(resolveWindLabels('', [reading('6m', 72)]).reason, 'OCR_WIND_NO_CONSENSUS');
+  assert.equal(resolveWindLabels('', [reading('6m', 72), reading('6 m', 76)]).value, 6);
+  assert.equal(resolveWindLabels('', [reading('6m', 90)]).value, 6);
+  assert.equal(resolveWindLabels('', [reading('6', 99), reading('Bonus Pang', 99)]).value, null);
+  assert.equal(resolveWindLabels('', [reading('6m', 93), reading('7m', 72)]).reason, 'OCR_WIND_CONFLICT');
+  assert.equal(resolveWindLabels('7m', [reading('6m', 93)]).reason, 'OCR_WIND_CONFLICT');
+});

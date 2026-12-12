@@ -1,0 +1,250 @@
+import { agreeOnClub, locateClubBadge } from './club-badge.mjs';
+import { loadScreenshot } from '../image-loader.mjs';
+import { locateScreenshot } from '../screenshot-analysis.mjs';
+import { detectShotMode, hudLayout, ocrFields, parseHudOcr, pixelBounds, resolveWindLabels } from './shot-hud.mjs';
+
+const assets = new URL('./ocr-assets/', import.meta.url);
+let workerPromise;
+let queue = Promise.resolve();
+
+function ocrWorker() {
+  return workerPromise ??= (async () => {
+    if (!globalThis.Tesseract) await new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = new URL('tesseract.min.js', assets).href;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error('OCR_SCRIPT_LOAD'));
+      document.head.append(script);
+    });
+    return globalThis.Tesseract.createWorker('eng', 1, {
+      workerPath: new URL('worker.min.js', assets).href,
+      corePath: new URL('tesseract-core-lstm.wasm.js', assets).href,
+      langPath: assets.href,
+      gzip: false,
+    });
+  })().catch(error => { workerPromise = null; throw error; });
+}
+
+function textCrop(image, roi, ink, field, options = {}) {
+  const { x, y, width, height } = pixelBounds(roi, image.naturalWidth, image.naturalHeight);
+  const padding = 18;
+  const scale = options.scale ?? (field === 'range' ? 3 : 4);
+  const canvas = document.createElement('canvas');
+  canvas.width = width * scale + padding * 2;
+  canvas.height = height * scale + padding * 2;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = options.smooth ?? field !== 'elevation';
+  ctx.drawImage(image, x, y, width, height, padding, padding, width * scale, height * scale);
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const { data } = pixels;
+  const whiteThreshold = options.threshold ?? (field === 'range' ? 180 : field === 'elevation' ? 175 : 185);
+  let inkPixels = 0;
+  let left = canvas.width, top = canvas.height, right = -1, bottom = -1;
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    const color = ink === 'red' ? r > 135 && r > 1.5 * g && r > 1.3 * b
+      : Math.min(r, g, b) > whiteThreshold;
+    // The speed label can have blue/cyan ink. A separate pass rejects the
+    // silver ring and the dark blue arrow by requiring a bright blue tint.
+    const cyan = g >= whiteThreshold && b >= g && b - r >= 30 && b - g <= 105;
+    const isGlyph = data[i + 3] > 128 && (options.cyan ? cyan : color);
+    inkPixels += Number(isGlyph);
+    if (isGlyph && options.trim) {
+      const pixel = i / 4;
+      const px = pixel % canvas.width, py = Math.floor(pixel / canvas.width);
+      left = Math.min(left, px);
+      right = Math.max(right, px);
+      top = Math.min(top, py);
+      bottom = Math.max(bottom, py);
+    }
+    data[i] = data[i + 1] = data[i + 2] = isGlyph ? 0 : 255;
+    data[i + 3] = 255;
+  }
+  if (!inkPixels) return null;
+  ctx.putImageData(pixels, 0, 0);
+  if (!options.trim) return canvas;
+
+  const widthGlyphs = right - left + 1, heightGlyphs = bottom - top + 1;
+  const cropped = document.createElement('canvas');
+  cropped.width = widthGlyphs + 2 * padding;
+  cropped.height = heightGlyphs + 2 * padding;
+  const trimmed = cropped.getContext('2d');
+  trimmed.fillStyle = '#fff';
+  trimmed.fillRect(0, 0, cropped.width, cropped.height);
+  trimmed.drawImage(canvas, left, top, widthGlyphs, heightGlyphs, padding, padding, widthGlyphs, heightGlyphs);
+  return cropped;
+}
+
+async function recognizeField(worker, image, layout, field, { whitelist, ink }, onAttempt) {
+  const run = async ({ roi = layout[field], psm = '7', chars = whitelist, ...options } = {}) => {
+    const crop = textCrop(image, roi, ink, field, options);
+    let reading = { text: '', confidence: 0 };
+    if (crop) {
+      await worker.setParameters({ tessedit_char_whitelist: chars, tessedit_pageseg_mode: psm });
+      const { data } = await worker.recognize(crop);
+      reading = data;
+    }
+    onAttempt?.({
+      field, layout: layout.name, roi, psm, chars, options,
+      parsed: parseHudOcr(field, reading.text, reading.confidence),
+      crop: crop?.toDataURL('image/png') ?? null,
+    });
+    return reading;
+  };
+  const first = await run();
+  const parsed = parseHudOcr(field, first.text, first.confidence);
+  const result = field === 'wind' && parsed.value !== null && !/^\d\s*m$/i.test(parsed.raw)
+    ? { ...parsed, value: null, reason: 'OCR_WIND_NO_CONSENSUS' } : parsed;
+  if (result.value !== null) return result;
+  if (field === 'club') {
+    const hint = pixelBounds(layout.club, image.naturalWidth, image.naturalHeight);
+    const extraX = Math.round(hint.width * 1.15), extraY = Math.round(hint.height * 1.4);
+    const x = Math.max(0, hint.x - extraX), y = Math.max(0, hint.y - extraY);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.min(image.naturalWidth - x, hint.x + hint.width + extraX - x);
+    canvas.height = Math.min(image.naturalHeight - y, hint.y + hint.height + extraY - y);
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(image, x, y, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+    const inner = locateClubBadge(ctx.getImageData(0, 0, canvas.width, canvas.height),
+      { ...hint, x: hint.x - x, y: hint.y - y });
+    const badge = inner?.map((fraction, index) => index % 2
+      ? (y + fraction * canvas.height) / image.naturalHeight : (x + fraction * canvas.width) / image.naturalWidth);
+    const samples = [first, await run({ threshold: 195, smooth: false, psm: '8' }),
+      await run({ threshold: 215, smooth: true, psm: '8' })];
+    const badgeSamples = badge ? [
+      await run({ roi: badge, threshold: 170, smooth: false, psm: '8' }),
+      await run({ roi: badge, threshold: 200, smooth: true, psm: '7' }),
+      await run({ roi: badge, threshold: 190, smooth: true, scale: 5, psm: '7' }),
+    ] : [];
+    let supported = agreeOnClub([...samples, ...badgeSamples]);
+    if (badge && supported.reason === 'OCR_CLUB_INSUFFICIENT' &&
+        !badgeSamples.some(sample => parseHudOcr(field, sample.text, sample.confidence).value !== null)) {
+      // Remove blank margins of the geometry-backed crop before single-line OCR.
+      badgeSamples.push(await run({ roi: badge, threshold: 180, trim: true, scale: 5, psm: '7' }));
+      supported = agreeOnClub([...samples, ...badgeSamples]);
+    }
+    samples.push(...badgeSamples);
+    if (supported.value !== null) return supported;
+    if (supported.reason === 'OCR_CLUB_CONFLICT') {
+      return { ...strongestFailure(samples, result), reason: supported.reason };
+    }
+    // Once the rim localizes the badge, accept an exact reading at the same
+    // confidence threshold as for the original crop.
+    for (const sample of badgeSamples) {
+      const candidate = parseHudOcr(field, sample.text, sample.confidence);
+      if (candidate.value !== null) return candidate;
+    }
+    const failure = strongestFailure(samples, result);
+    return failure.raw ? { ...failure, reason: 'OCR_CLUB_INSUFFICIENT' } : failure;
+  }
+  if (field !== 'wind') return result;
+
+  const label = first.text.trim().toLowerCase();
+  const attempts = [first];
+  if (layout.windDigit) {
+    const options = { roi: layout.windDigit, threshold: 175, psm: '8', chars: '0123456789' };
+    const digit = await run({ ...options, smooth: false });
+    attempts.push(digit);
+    const reading = parseHudOcr(field, digit.text, digit.confidence);
+    if (reading.value !== null) {
+      if (label === reading.value + 'm') return { ...reading, consensus: true };
+      if (!/^\d\s*m?$/.test(label)) {
+        const alternate = await run({ ...options, smooth: true, scale: 3 });
+        attempts.push(alternate);
+        const other = parseHudOcr(field, alternate.text, alternate.confidence);
+        if (reading.value === other.value) return { ...reading,
+          confidence: Math.min(reading.confidence, other.confidence), consensus: true };
+      }
+    }
+  }
+
+  const frame = document.createElement('canvas');
+  const { selected } = locateScreenshot(image, frame);
+  if (!selected) return strongestFailure(attempts, result);
+  // Locate the lower-right label from the selected ring, retaining space
+  // beyond its rim for the unit. The arrow's bearing is not used in OCR.
+  const { x, y, r } = selected;
+  const bound = (value, size) => Math.max(0, Math.min(1, value / size));
+  const roi = [bound(x + .20 * r, frame.width), bound(y + .40 * r, frame.height),
+    bound(x + 1.28 * r, frame.width), bound(y + 1.07 * r, frame.height)];
+  const recropped = [
+    await run({ roi, psm: '7', cyan: true, threshold: 106, smooth: false }),
+    await run({ roi, psm: '7', cyan: true, threshold: 125, scale: 3 }),
+    await run({ roi, psm: '7', threshold: 175 }),
+  ];
+  let resolved = resolveWindLabels(label, recropped);
+  if (resolved.value !== null) return resolved;
+  if (resolved.reason !== 'OCR_WIND_CONFLICT') {
+    // A tighter cyan crop keeps the label near the lower rim while avoiding
+    // adjacent HUD elements. Keep the same confidence and conflict checks.
+    const tighter = [bound(x + .22 * r, frame.width), bound(y + .46 * r, frame.height),
+      bound(x + 1.04 * r, frame.width), bound(y + .98 * r, frame.height)];
+    recropped.push(await run({ roi: tighter, psm: '7', cyan: true, threshold: 106, scale: 5 }));
+    resolved = resolveWindLabels(label, recropped);
+    if (resolved.value !== null) return resolved;
+  }
+  if (resolved.reason !== 'OCR_WIND_CONFLICT') {
+    // The label can straddle the lower rim. Restrict the additional area to
+    // bright cyan and the digit-plus-unit grammar to exclude adjacent HUD text.
+    const lowerRim = [bound(x + .20 * r, frame.width), bound(y + .61 * r, frame.height),
+      bound(x + 1.28 * r, frame.width), bound(y + 1.52 * r, frame.height)];
+    recropped.push(await run({ roi: lowerRim, psm: '7', cyan: true, threshold: 106, trim: true, scale: 4 }),
+      await run({ roi: lowerRim, psm: '7', cyan: true, threshold: 125, trim: true, scale: 5, smooth: false }));
+    resolved = resolveWindLabels(label, recropped);
+    if (resolved.value !== null) return resolved;
+  }
+  const failure = strongestFailure([...attempts, ...recropped], result);
+  return resolved.reason ? { ...failure, reason: resolved.reason } : failure;
+}
+
+function strongestFailure(attempts, result) {
+  let strongest = result;
+  for (const { text, confidence } of attempts) {
+    if (text.trim() && confidence > (strongest.confidence ?? 0)) {
+      strongest = { ...result, confidence, raw: text.trim() };
+    }
+  }
+  return strongest;
+}
+export async function inspectShotHud(file, onMode, onField, stillCurrent = () => true, onAttempt) {
+  const loaded = await loadScreenshot(file, () => {});
+  try {
+    const image = loaded.image;
+    const layout = hudLayout(image.naturalWidth, image.naturalHeight);
+    if (!layout) {
+      onMode({ mode: null, reason: 'Unsupported HUD layout' });
+      for (const field of Object.keys(ocrFields)) onField(field, { value: null, reason: 'OCR_UNSUPPORTED_LAYOUT' });
+      return;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = 960;
+    canvas.height = Math.round(canvas.width / (image.naturalWidth / image.naturalHeight));
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    onMode(detectShotMode(ctx.getImageData(0, 0, canvas.width, canvas.height)));
+    const read = queue.then(async () => {
+      if (!stillCurrent()) return;
+      let worker;
+      try {
+        worker = await ocrWorker();
+      } catch (error) {
+        console.warn('OCR_WORKER_INIT', error);
+        for (const field of Object.keys(ocrFields)) onField(field, { value: null, reason: 'OCR_WORKER_INIT' });
+        return;
+      }
+      for (const [field, { whitelist, ink }] of Object.entries(ocrFields)) {
+        if (!stillCurrent()) break;
+        try {
+          onField(field, await recognizeField(worker, image, layout, field, { whitelist, ink }, onAttempt));
+        } catch (error) {
+          console.warn('OCR_FIELD_FAILED', field, error);
+          onField(field, { value: null, reason: 'OCR_FIELD_FAILED' });
+        }
+      }
+    });
+    queue = read.catch(() => {});
+    await read;
+  } finally {
+    loaded.dispose();
+  }
+}

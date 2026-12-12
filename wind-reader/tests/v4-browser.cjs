@@ -1,0 +1,94 @@
+const assert = require('node:assert/strict');
+const { chromium, webkit, devices } = require('playwright');
+
+async function verify() {
+  const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
+  const args = ['--no-sandbox'];
+  if (process.env.WIND_TEST_PROXY_SPKI) args.push('--ignore-certificate-errors-spki-list=' + process.env.WIND_TEST_PROXY_SPKI);
+  const browser = await engine.launch(engine === chromium ? { executablePath: '/usr/bin/chromium', args } : {});
+  try {
+    const page = await browser.newPage(devices['iPhone 15 Pro Max']);
+    const errors = [];
+    const outbound = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('request', request => { if (!['GET', 'HEAD'].includes(request.method())) outbound.push(request.url()); });
+    const target = new URL('v4/', process.env.TEST_URL || 'http://127.0.0.1:3000/').href;
+    assert.equal((await page.goto(target)).status(), 200);
+    const upload = page.locator('#photo');
+    const status = page.locator('#photo-status');
+    const output = page.locator('#screenshot-result');
+    const button = page.getByRole('button', { name: 'คำนวณ', exact: true });
+    const image = async id => {
+      const base64 = await page.evaluate(async id => {
+        const { drawFixture, validationCases } = await import('../validation-fixtures.mjs');
+        const fixture = validationCases().find(row => row.id === id);
+        const canvas = document.createElement('canvas');
+        drawFixture(canvas, fixture);
+        if (fixture.width === 1895) {
+          const ctx = canvas.getContext('2d');
+          ctx.textBaseline = 'alphabetic';
+          const box = (color, x, y, width, height) => {
+            ctx.fillStyle = color;
+            ctx.fillRect(x, y, width, height);
+          };
+          box('#208750', 0, 750, 110, 135);
+          box('#208750', 1790, 967, 105, 55);
+          box('#1d4686', 875, 80, 220, 100);
+          box('#d2dbdc', 530, 873, 900, 10);
+          box('#246482', 530, 885, 910, 17);
+          ctx.font = 'bold 27px sans-serif';
+          ctx.fillStyle = '#fff';
+          ctx.fillText('280y', 23, 791);
+          ctx.fillText('-3.65m', 962, 119);
+          ctx.font = 'bold 29px sans-serif';
+          ctx.fillText('1W', 22, 872);
+          ctx.font = 'bold 23px sans-serif';
+          ctx.fillText('5m', 1835, 993);
+          ctx.font = 'bold 30px sans-serif';
+          ctx.fillStyle = '#e00025';
+          ctx.fillText('227.73y', 890, 156);
+        }
+        return canvas.toDataURL().split(',')[1];
+      }, id);
+      return { name: id + '.png', mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') };
+    };
+    await upload.setInputFiles(await image('standard-1895-105-7'));
+    await status.getByText(/อ่านหัว–ท้าย/).waitFor();
+    assert.match(await page.locator('#axis-status').innerText(), /TO \+ Aligned.*ยังไม่ยืนยัน/);
+    assert.equal(await page.locator('#advanced').getAttribute('open'), null);
+    await page.locator('#converted').getByText(/Excel .* VB/).waitFor();
+    await page.locator('#result-status').getByText('พร้อมคำนวณ').waitFor({ timeout: 60_000 });
+    for (const [name, value] of Object.entries({ club: '1W', mode: 'normal', distance: '227.73', elevation: '-3.65', normal: '280', wind: '5', manual: '' })) {
+      assert.equal(await page.locator(`[name=${name}]`).inputValue(), value, name);
+    }
+    await button.click();
+    await output.getByText(/Power .*Caliper/s).waitFor();
+    const result = await output.innerText();
+    assert.match(result, /PB .*Spin \d+/);
+    assert.match(result, /Estimated Aim/);
+    assert.match(await page.locator('#result-status').innerText(), /แกนมุมภาพยังไม่ยืนยัน/);
+
+    await upload.setInputFiles(await image('bonus-2796-315-7'));
+    await status.getByText(/Unable to determine angle/).waitFor();
+    assert.equal(await button.isDisabled(), true);
+    assert.equal(await output.isHidden(), true);
+    assert.equal(await page.locator('[name=fallbackAngle]').isVisible(), true);
+
+    if (process.env.WIND_SCREENSHOT) {
+      await upload.setInputFiles(process.env.WIND_SCREENSHOT);
+      await status.getByText(/อ่านหัว–ท้าย.*75\.[01]°/).waitFor();
+      await page.locator('#result-status').getByText(/Power Shot ยังไม่รองรับ/).waitFor();
+      assert.equal(await button.isDisabled(), true);
+      assert.equal(await output.isHidden(), true);
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.setViewportSize({ width: 852, height: 393 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(errors, []);
+    assert.deepEqual(outbound, []);
+    console.log(`PASS ${engine.name()} · iPhone simulation · Screenshot-only Dunk calculation and Power Shot gate\n${result}`);
+  } finally {
+    await browser.close();
+  }
+}
+verify().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,0 +1,308 @@
+import { createRealAnalyzer } from '../real-regression.mjs';
+import { formatPB4 } from './calculator-v1.5/result-format.mjs';
+import { inspectShotHud } from './hud-capture.mjs';
+import { calculatePath, dunkNormal, manualWind, screenshotWind } from './integration.mjs';
+
+const byId = id => document.getElementById(id);
+const form = byId('shot');
+const file = byId('photo');
+const photoStatus = byId('photo-status');
+const preview = byId('photo-preview');
+const resultStatus = byId('result-status');
+const handedness = byId('handedness');
+const calculate = byId('calculate');
+const output = byId('screenshot-result');
+const workbooks = new Map();
+let reading = null;
+let revision = 0;
+let photoRevision = 0;
+let modeSource = '';
+let rangeEdited = false;
+let detectedMode = null;
+const lastOcr = new Map();
+const resetPhotoValues = byId('reset-photo-values');
+const autofilled = new Map();
+const edited = new Set();
+const formOcr = { distance: 'y', elevation: 'm', club: '', wind: 'm' };
+const ocrReason = {
+  OCR_EMPTY: 'ไม่พบตัวอักษร', OCR_LOW_CONFIDENCE: 'ความมั่นใจต่ำ',
+  OCR_INVALID_FORMAT: 'รูปแบบไม่ตรงกับค่าบน HUD', OCR_UNSUPPORTED_LAYOUT: 'ยังไม่มีกรอบ HUD สำหรับภาพขนาดนี้',
+  OCR_WORKER_INIT: 'โหลดไลบรารี Worker หรือไฟล์ภาษาไม่สำเร็จ', OCR_FIELD_FAILED: 'ประมวลผลช่องนี้ไม่สำเร็จ',
+  OCR_CLUB_INSUFFICIENT: 'หลักฐานจากกรอบป้ายไม้ยังไม่พอ',
+  OCR_CLUB_CONFLICT: 'ผลอ่านไม้จากหลายกรอบขัดกัน',
+  OCR_WIND_CONFLICT: 'ผลอ่านความเร็วลมจากหลายกรอบขัดกัน',
+  OCR_WIND_NO_CONSENSUS: 'ยังอ่านตัวเลขพร้อมหน่วยซ้ำไม่ตรงกัน',
+  IMAGE_DECODE: 'เปิดไฟล์ภาพไม่สำเร็จ', EMPTY_FILE: 'ไฟล์ภาพว่าง',
+};
+
+function prepareOcr() {
+  edited.clear();
+  byId('normal-status').textContent = '';
+  for (const [name, value] of autofilled) {
+    if (form.elements[name].value === value) form.elements[name].value = '';
+  }
+  autofilled.clear();
+  for (const name of Object.keys(formOcr)) fieldStatus(name);
+}
+
+function fieldStatus(name) {
+  const status = name === 'range' ? byId('club-distance-status') : byId('ocr-' + name);
+  const manual = name === 'range' ? rangeEdited
+    : edited.has(name) || (form.elements[name].value !== '' && !autofilled.has(name));
+  const result = lastOcr.get(name);
+  const label = name === 'range' ? 'ระยะไม้บนจอ (OCR) · ' : '';
+  const score = Number.isFinite(result?.confidence) ? Math.round(result.confidence) + '/100' : '—';
+  const unit = name === 'range' ? 'y' : formOcr[name];
+  status.dataset.source = manual ? 'manual' : result?.value != null ? 'ocr' : 'none';
+  status.dataset.state = result ? result.value === null ? 'failed' : 'detected' : 'reading';
+  status.title = result?.raw ? `OCR: ${result.raw}` : '';
+  const text = !result ? 'กำลังอ่านภาพ' : result.value === null
+    ? `Failed [${result.reason}] · ${ocrReason[result.reason] ?? 'ตรวจภาพไม่ได้'}`
+    : `Detected ${result.value}${unit}${result.consensus ? ' · ตรวจซ้ำตรงกัน' : ''}`;
+  status.textContent = label + (manual ? 'Manual · กรอกเอง · ' : '') +
+    (result ? `OCR ${text} · คะแนน ${score}` : manual && !photoRevision ? 'ยังไม่มีภาพ' : text);
+}
+
+function showOcrField(name, reading) {
+  fieldStatus(name);
+  if (reading.value === null) {
+    if (name === 'range' && !form.elements.normal.value) {
+      byId('normal-status').textContent = 'อ่านระยะไม่ได้ · กรอกระยะ Normal';
+    }
+    invalidate();
+    return;
+  }
+  if (name === 'range') {
+    if (rangeEdited) return;
+    displayedDistance.value = reading.value;
+    if (detectedMode === 'normal' && form.elements.mode.value === 'normal' &&
+        Number.isInteger(reading.value) && reading.value > 0 &&
+        !form.elements.normal.value && !edited.has('normal')) {
+      form.elements.normal.value = String(reading.value);
+      autofilled.set('normal', form.elements.normal.value);
+      byId('club-distance-status').textContent += ' · เติมระยะ Normal แล้ว';
+      byId('normal-status').textContent = `OCR จากระยะบนจอ · คะแนน ${Math.round(reading.confidence)}/100`;
+    }
+    updateShotFields();
+    invalidate();
+    return;
+  }
+  const field = form.elements[name];
+  if (field.value !== '' || edited.has(name)) {
+    return;
+  }
+  field.value = String(reading.value);
+  autofilled.set(name, field.value);
+  invalidate();
+}
+const displayedDistance = byId('displayed-distance');
+const useDisplayed = byId('use-displayed-distance');
+const modeLabel = value => value === 'power' ? 'Power Shot' : 'Normal';
+
+function updateShotFields() {
+  byId('shot-choice').hidden = form.elements.mode.value !== 'power';
+  useDisplayed.disabled = form.elements.mode.value !== 'normal' ||
+    !(Number.isInteger(displayedDistance.valueAsNumber) && displayedDistance.valueAsNumber > 0);
+}
+
+displayedDistance.addEventListener('input', () => {
+  rangeEdited = true;
+  fieldStatus('range');
+  updateShotFields();
+});
+useDisplayed.addEventListener('click', () => {
+  if (useDisplayed.disabled) return;
+  form.elements.normal.value = displayedDistance.value;
+  autofilled.delete('normal');
+  edited.add('normal');
+  byId('normal-status').textContent = 'เลือกใช้ระยะบนจอเอง';
+  invalidate();
+});
+
+function loadWorkbook(name) {
+  if (!workbooks.has(name)) {
+    const request = fetch(new URL(`./calculator-v1.5/${name}.json`, import.meta.url))
+      .then(response => {
+        if (!response.ok) throw new Error('Workbook unavailable');
+        return response.json();
+      }).catch(() => {
+        workbooks.delete(name);
+        return null;
+      });
+    workbooks.set(name, request);
+  }
+  return workbooks.get(name);
+}
+
+function calculationInput() {
+  const values = {
+    club: form.elements.club.value, shot: form.elements.shot.value, mode: form.elements.mode.value,
+    ...Object.fromEntries(['distance', 'elevation', 'wind', 'normal']
+      .map(key => [key, form.elements[key].valueAsNumber])),
+  };
+  const fromImage = screenshotWind(reading, handedness.value);
+  const manual = manualWind(form.elements.manual.valueAsNumber) ??
+    (!fromImage ? manualWind(form.elements.fallbackAngle.valueAsNumber) : null);
+  return { shot: dunkNormal(values), wind: manual ?? fromImage, manual: Boolean(manual) };
+}
+
+function invalidate() {
+  revision++;
+  const { shot, wind, manual } = calculationInput();
+  byId('manual-fallback').hidden = !reading || reading.status === 'Returned Angle';
+  form.elements.fallbackAngle.disabled = byId('manual-fallback').hidden;
+  byId('axis-status').textContent = `TO + ${handedness.value === 'aligned' ? 'Aligned' : 'Mirrored'} · แกนยังไม่ยืนยัน`;
+  byId('converted').textContent = wind
+    ? `${manual ? 'มุมกรอกเอง ' : ''}หน้าปัด ${wind.dial.toFixed(1)}° · Excel ${wind.angle.toFixed(1)}° ${wind.windSide}`
+    : 'หน้าปัด — · Excel —';
+  output.hidden = true;
+  output.textContent = '';
+  const isReading = byId('selected-photo').textContent && (!reading || lastOcr.size < 5);
+  const unsupported = form.elements.mode.value === 'power' || (form.elements.shot.value && form.elements.shot.value !== 'dunk');
+  calculate.disabled = Boolean(shot.error || !wind);
+  resultStatus.textContent = unsupported ? shot.error :
+    !calculate.disabled ? 'พร้อมคำนวณ' :
+    isReading ? 'กำลังอ่านภาพ' :
+    !byId('selected-photo').textContent && !wind ? 'เลือกภาพเกมเพื่อเริ่ม' :
+    shot.error ?? 'ยังไม่มีมุมลม · กรอกมุมหน้าปัดเพื่อคำนวณ';
+}
+
+function applyDetectedMode() {
+  if (modeSource !== 'manual' && detectedMode) {
+    form.elements.mode.value = detectedMode;
+    modeSource = 'image';
+    if (detectedMode === 'normal') {
+      form.elements.shot.value = 'dunk';
+    }
+  }
+  updateShotFields();
+  invalidate();
+}
+
+resetPhotoValues.addEventListener('click', () => {
+  for (const name of ['normal', 'mode', 'shot', ...Object.keys(formOcr)]) form.elements[name].value = '';
+  modeSource = '';
+  rangeEdited = false;
+  displayedDistance.value = '';
+  prepareOcr();
+  applyDetectedMode();
+  byId('mode-status').textContent = detectedMode ? `โหมดจากภาพ ${modeLabel(detectedMode)}` : 'โหมดจากภาพ Unverified';
+  for (const [name, result] of lastOcr) showOcrField(name, result);
+});
+
+file.addEventListener('change', async () => {
+  const image = file.files[0];
+  if (!image) return;
+  file.value = ''; // Permit reopening the same file without losing the displayed filename.
+  byId('selected-photo').textContent = `ภาพที่กำลังใช้ · ${image.name}`;
+  const current = ++photoRevision;
+  // Clear the prior angle before any decoding so neither calculation path can reuse it.
+  reading = null;
+  detectedMode = null;
+  lastOcr.clear();
+  form.elements.manual.value = '';
+  form.elements.fallbackAngle.value = '';
+  resetPhotoValues.disabled = true;
+  form.elements.mode.value = '';
+  form.elements.shot.value = '';
+  modeSource = '';
+  rangeEdited = false;
+  displayedDistance.value = '';
+  byId('mode-status').textContent = 'กำลังตรวจโหมดจากภาพ';
+  byId('club-distance-status').textContent = 'กำลังอ่านระยะไม้บนจอ';
+  prepareOcr();
+  updateShotFields();
+  inspectShotHud(image, detection => {
+    if (current !== photoRevision) return;
+    const detected = detection.mode ? modeLabel(detection.mode) : `Unverified · ${detection.reason}`;
+    detectedMode = detection.mode;
+    applyDetectedMode();
+    byId('mode-status').textContent = `โหมดจากภาพ ${detected}${modeSource === 'manual' ? ' · เครื่องคำนวณใช้โหมดที่เลือกเอง' : ''}`;
+  }, (name, result) => {
+    if (current !== photoRevision) return;
+    lastOcr.set(name, result);
+    if (result.value !== null) resetPhotoValues.disabled = false;
+    showOcrField(name, result);
+  }, () => current === photoRevision).catch(error => {
+    if (current !== photoRevision) return;
+    const reason = error.message === 'EMPTY_FILE' ? 'EMPTY_FILE' : 'IMAGE_DECODE';
+    if (reason !== 'EMPTY_FILE') console.warn('OCR_CAPTURE_FAILED', error);
+    if (byId('mode-status').textContent === 'กำลังตรวจโหมดจากภาพ') {
+      byId('mode-status').textContent = 'โหมดจากภาพ Unverified · เปิดภาพไม่สำเร็จ';
+    }
+    for (const name of [...Object.keys(formOcr), 'range']) {
+      const result = { value: null, reason };
+      lastOcr.set(name, result);
+      showOcrField(name, result);
+    }
+    invalidate();
+  });
+  preview.replaceChildren();
+  photoStatus.textContent = 'กำลังอ่านภาพ';
+  byId('raw').textContent = 'มุมบนภาพ — · Detection Quality Score —';
+  invalidate();
+  // The V3.3 analyzer reuses its canvases. Give each selection its own analyzer.
+  const analyzed = await createRealAnalyzer()(image);
+  if (current !== photoRevision) return;
+  reading = analyzed;
+  const show = analyzed.status === 'Returned Angle';
+  photoStatus.textContent = show ? `อ่านหัว–ท้ายลูกศรได้ · มุมภาพ ${analyzed.currentAngle.toFixed(1)}°` :
+    `Unable to determine angle [${analyzed.reason ?? analyzed.status}] · ใช้ช่องกรอกมุมเองได้`;
+  byId('raw').textContent = `มุมบนภาพ ${show ? analyzed.currentAngle.toFixed(1) + '°' : '—'} · Detection Quality Score ${analyzed.score == null ? '—' : analyzed.score + '/100'}`;
+  for (const [url, alt] of [[analyzed.thumb, 'ภาพย่อและกรอบครอป'], [analyzed.crop,
+    show ? 'ภาพครอปพร้อมหัวสีเหลืองและท้ายสีส้ม' : 'ภาพครอปโดยไม่มีลูกศรคาดเดา']]) {
+    if (!url) continue;
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = alt;
+    preview.append(img);
+  }
+  invalidate();
+});
+
+form.addEventListener('input', event => {
+  const name = event.target.name;
+  if (name === 'normal') byId('normal-status').textContent = 'กรอกเอง';
+  if (name === 'normal' || Object.hasOwn(formOcr, name)) {
+    edited.add(name);
+    autofilled.delete(name);
+    if (name !== 'normal') fieldStatus(name);
+  }
+  if (event.target === form.elements.mode) {
+    modeSource = 'manual';
+    if (form.elements.mode.value === 'normal') form.elements.shot.value = 'dunk';
+    byId('mode-status').textContent = `เครื่องคำนวณใช้โหมดที่เลือกเอง ${form.elements.mode.value ? modeLabel(form.elements.mode.value) : '—'}`;
+  }
+  updateShotFields();
+  invalidate();
+});
+
+function formatResult(result) {
+  if (result.error) return result.error;
+  return [
+    `Power ${result.percent.toFixed(2)}% · Caliper ${result.caliper.toFixed(2)}y`,
+    `PB ${result.pb.toFixed(3)} · PB/4 ${formatPB4(result.pb)} · Spin ${result.spin ?? '—'}`,
+    result.aim ? `Estimated Aim ${result.aim.aimDegrees.toFixed(2)}° · ระยะข้าง ${result.aim.lateralYards.toFixed(2)}y` : '',
+    `ตารางอ้างอิง ${result.source}`,
+  ].filter(Boolean).join('\n');
+}
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const { shot, wind, manual } = calculationInput();
+  if (shot.error || !wind) return;
+  const current = ++revision;
+  calculate.disabled = true;
+  resultStatus.textContent = 'กำลังคำนวณ';
+  const result = await calculatePath(loadWorkbook, shot, wind);
+  if (current !== revision) return;
+  calculate.disabled = false;
+  if (result.error) {
+    output.hidden = true;
+    resultStatus.textContent = result.error;
+    return;
+  }
+  output.textContent = formatResult(result);
+  output.hidden = false;
+  const source = manual ? 'มุมกรอกเอง' : 'แกนมุมภาพยังไม่ยืนยัน';
+  resultStatus.textContent = result.anchors ? `Estimated · ${source}` : `โปรไฟล์ Excel · ${source}`;
+});
