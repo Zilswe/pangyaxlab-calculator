@@ -51,11 +51,11 @@ async function run() {
         await saveDiagnostics(page, fixture, engine.name());
       }
     }
-    const mode = page.locator('[name=mode]');
-    const shot = page.locator('[name=shot]');
+    const mode = page.locator('#shot [name=mode]');
+    const shot = page.locator('#shot [name=shot]');
     const file = page.locator('#photo');
     const range = page.locator('#displayed-distance');
-    const normal = page.locator('[name=normal]');
+    const normal = page.locator('#shot [name=normal]');
     await page.locator('#advanced summary').click();
     const ocr = page.locator('#club-distance-status');
     const state = page.locator('#mode-status');
@@ -97,7 +97,7 @@ async function run() {
       await state.filter({ hasText: /ภาพ Unverified/ }).waitFor();
       for (const field of ['distance', 'elevation', 'club', 'wind']) {
         await page.locator('#ocr-' + field).filter({ hasText: /OCR Failed/ }).waitFor();
-        assert.equal(await page.locator(`[name=${field}]`).inputValue(), '');
+        assert.equal(await page.locator(`#shot [name=${field}]`).inputValue(), '');
       }
       await ocr.filter({ hasText: /OCR Failed/ }).waitFor();
       assert.equal(await mode.inputValue(), '');
@@ -108,13 +108,14 @@ async function run() {
     if (process.env.OCR_SAMPLE_0622) {
       await file.setInputFiles(process.env.OCR_SAMPLE_0622);
       await ocr.filter({ hasText: /285y/ }).waitFor({ timeout: 60_000 });
-      assert.equal(await page.locator('[name=distance]').inputValue(), '');
+      assert.equal(await page.locator('#shot [name=distance]').inputValue(), '');
       const confirm = page.locator('#confirm-distance');
       if (await confirm.isVisible()) assert.match(await confirm.textContent(), /281\.83y/);
-      assert.equal(await page.locator('[name=elevation]').inputValue(), '');
+      assert.equal(await page.locator('#shot [name=elevation]').inputValue(), '');
       assert.equal(await page.locator('#ocr-elevation').getAttribute('data-state'), 'failed');
-      assert.equal(await page.locator('[name=wind]').inputValue(), '1');
-      assert.equal(await page.locator('[name=club]').inputValue(), '1W');
+      assert.equal(await page.locator('#shot [name=wind]').inputValue(), '1');
+      assert.equal(await page.locator('#shot [name=club]').inputValue(), '1W');
+      await page.locator('#use-observed-normal').click();
       assert.equal(await normal.inputValue(), '285');
       assert.equal(await page.locator('#calculate').isDisabled(), true);
     }
@@ -124,24 +125,28 @@ async function run() {
     assert.equal(await shot.inputValue(), 'dunk');
     await ocr.filter({ hasText: /285y/ }).waitFor({ timeout: 60_000 });
     assert.equal(await range.inputValue(), '285');
+    assert.equal(await normal.inputValue(), '');
+    assert.match(await page.locator('#upgrade-caption').innerText(), /285y.*289y/);
+    await page.locator('#use-observed-normal').click();
     assert.equal(await normal.inputValue(), '285');
-    assert.match(await ocr.innerText(), /เติมระยะ Normal/);
     await normal.fill('292');
     assert.equal(await normal.inputValue(), '292');
     await page.locator('#reset-photo-values').click();
+    assert.equal(await normal.inputValue(), '');
+    await page.locator('#use-observed-normal').click();
     assert.equal(await normal.inputValue(), '285');
     assert.match(await page.locator('#selected-photo').innerText(), /normal-synthetic\.png/);
-    assert.equal(await page.locator('[name=distance]').inputValue(), '');
+    assert.equal(await page.locator('#shot [name=distance]').inputValue(), '');
     await page.locator('#confirm-distance').click();
     for (const [field, expected] of Object.entries({ distance: '227.73', elevation: '-3.65', club: '1W', wind: '5' })) {
-      assert.equal(await page.locator(`[name=${field}]`).inputValue(), expected,
+      assert.equal(await page.locator(`#shot [name=${field}]`).inputValue(), expected,
         field + ': ' + await page.locator('#ocr-' + field).innerText());
     }
 
     await setFixture('normal', 285, 7);
     await ocr.filter({ hasText: /285y/ }).waitFor({ timeout: 60_000 });
-    assert.equal(await page.locator('[name=club]').inputValue(), '1W');
-    const sevenWind = await page.locator('[name=wind]').inputValue();
+    assert.equal(await page.locator('#shot [name=club]').inputValue(), '1W');
+    const sevenWind = await page.locator('#shot [name=wind]').inputValue();
     if (sevenWind === '') {
       assert.match(await page.locator('#ocr-wind').textContent(), /OCR Failed/);
     } else {
@@ -173,11 +178,11 @@ async function run() {
       await ocr.filter({ hasText: /267y/ }).waitFor({ timeout: 60_000 });
       assert.equal(await normal.inputValue(), '290');
       const observed = {};
-      assert.equal(await page.locator('[name=distance]').inputValue(), '');
+      assert.equal(await page.locator('#shot [name=distance]').inputValue(), '');
       await page.locator('#confirm-distance').click();
       for (const [field, expected] of Object.entries({ distance: '224.42', elevation: '-3.41', club: '1W', wind: '1' })) {
         observed[field] = await page.locator('#ocr-' + field).innerText();
-        assert.equal(await page.locator(`[name=${field}]`).inputValue(), expected, observed[field]);
+        assert.equal(await page.locator(`#shot [name=${field}]`).inputValue(), expected, observed[field]);
       }
       await page.locator('#raw').filter({ hasText: /75\.[01]°/ }).waitFor();
       console.log('Real historical Power Shot:', JSON.stringify(observed), 'Club Distance 267y', await page.locator('#raw').innerText());
@@ -218,7 +223,7 @@ async function run() {
       for (const [field, expected] of Object.entries({ club, wind })) {
         const detail = page.locator('#ocr-' + field);
         await detail.filter({ hasText: /Detected|Failed/ }).waitFor({ timeout: 60_000 });
-        const value = await page.locator(`[name=${field}]`).inputValue();
+        const value = await page.locator(`#shot [name=${field}]`).inputValue();
         if (['2W', '7'].includes(expected) && !value) {
           assert.equal(await detail.getAttribute('data-source'), 'none');
           assert.match(await detail.textContent(), /OCR Failed/);
@@ -236,7 +241,7 @@ async function run() {
         const detail = page.locator('#ocr-' + field);
         await detail.filter({ hasText: /Detected|Failed/ }).waitFor({ timeout: 60_000 });
         assert.equal(await detail.getAttribute('data-source'), 'ocr', field + ': ' + await detail.textContent() + ' ' + await detail.getAttribute('title'));
-        assert.equal(await page.locator(`[name=${field}]`).inputValue(), expected);
+        assert.equal(await page.locator(`#shot [name=${field}]`).inputValue(), expected);
       }
     }
 
@@ -245,23 +250,23 @@ async function run() {
     assert.equal(await shot.inputValue(), 'dunk');
     await range.fill('276');
     await page.locator('#use-displayed-distance').click();
-    assert.equal(await page.locator('[name=normal]').inputValue(), '276');
-    await page.locator('[name=wind]').fill('7');
+    assert.equal(await page.locator('#shot [name=normal]').inputValue(), '276');
+    await page.locator('#shot [name=wind]').fill('7');
     assert.equal(await page.locator('#ocr-wind').getAttribute('data-source'), 'manual');
     assert.match(await page.locator('#ocr-wind').textContent(), /กรอกเอง/);
-    await page.locator('[name=club]').selectOption('1W');
+    await page.locator('#shot [name=club]').selectOption('1W');
     assert.equal(await page.locator('#ocr-club').getAttribute('data-source'), 'manual');
     for (const [field, value] of Object.entries({ normal: '285', distance: '227.73', elevation: '-3.65', manual: '40.7' })) {
-      await page.locator(`[name=${field}]`).fill(value);
+      await page.locator(`#shot [name=${field}]`).fill(value);
     }
     await page.locator('#calculate').click();
     await page.locator('#screenshot-result').filter({ hasText: /Spin/ }).waitFor();
     await file.setInputFiles({ name: 'blank.png', mimeType: 'image/png', buffer: Buffer.alloc(0) });
     await page.locator('#ocr-distance').filter({ hasText: /Failed/ }).waitFor();
-    assert.equal(await page.locator('[name=distance]').inputValue(), '227.73');
-    assert.equal(await page.locator('[name=elevation]').inputValue(), '-3.65');
-    assert.equal(await page.locator('[name=wind]').inputValue(), '7');
-    assert.equal(await page.locator('[name=club]').inputValue(), '1W');
+    assert.equal(await page.locator('#shot [name=distance]').inputValue(), '227.73');
+    assert.equal(await page.locator('#shot [name=elevation]').inputValue(), '-3.65');
+    assert.equal(await page.locator('#shot [name=wind]').inputValue(), '7');
+    assert.equal(await page.locator('#shot [name=club]').inputValue(), '1W');
     assert.equal(await page.locator('#ocr-club').getAttribute('data-source'), 'manual');
     assert.equal(await page.locator('#ocr-wind').getAttribute('data-source'), 'manual');
     assert.match(await page.locator('#ocr-wind').textContent(), /กรอกเอง.*OCR Failed.*EMPTY_FILE.*คะแนน —/);

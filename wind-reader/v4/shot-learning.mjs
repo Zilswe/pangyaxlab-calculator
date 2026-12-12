@@ -1,0 +1,137 @@
+const storageKey = 'pangyaxlab.windReader.shotLearning.v1';
+const defaults = { '1W': 289, '2W': 260, '3W': 240 };
+const sides = ['left', 'right'];
+export const outcomes = ['holed', 'missed', 'left', 'right', 'short', 'long', 'unknown'];
+const between = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
+const integer = (value, min, max) => Number.isInteger(value) && between(value, min, max);
+const optional = (value, check) => value === null || check(value);
+const date = value => typeof value === 'string' && value.length <= 32 && Number.isFinite(Date.parse(value));
+
+export function validateShot(record) {
+  const { id, at, input, wind, predicted, actual, outcome, equipment } = record ?? {};
+  if (typeof id !== 'string' || !/^[a-zA-Z0-9-]{1,64}$/.test(id) || !date(at) || !outcomes.includes(outcome) ||
+      !input || !Object.hasOwn(defaults, input.club) || input.shot !== 'dunk' || input.mode !== 'normal' ||
+      !integer(input.normal, 1, 999) || !between(input.distance, .01, 999) || !between(input.elevation, -999, 999) ||
+      !between(input.wind, 0, 9) || !wind || !between(wind.dial, 0, 360) || !between(wind.angle, 0, 90) ||
+      !['VF', 'VB'].includes(wind.windSide) || !actual ||
+      !optional(actual.club, v => Object.hasOwn(defaults, v)) || !optional(actual.normal, v => integer(v, 1, 999)) ||
+      !optional(actual.caliper, v => between(v, .01, 999)) || !optional(actual.spin, v => integer(v, 0, 30)) ||
+      !optional(actual.aim, v => between(v, 0, 180)) || !optional(actual.side, v => sides.includes(v)) ||
+      !optional(actual.power, v => between(v, 0, 100)) || !optional(actual.lateral, v => between(v, 0, 999)) ||
+      !optional(equipment, v => v && optional(v.powerBonus, n => integer(n, 0, 100)) && optional(v.cardBonus, n => integer(n, 0, 100)) &&
+        optional(v.maxSpin, n => integer(n, 0, 30))) ||
+      !optional(predicted, v => v && typeof v.source === 'string' && v.source.length <= 140 &&
+        /^[\w /+.-]+$/.test(v.source) && between(v.percent, 0, 999) && between(v.caliper, 0, 999) &&
+        between(v.pb, -999, 999) && optional(v.spin, n => integer(n, 0, 30)) &&
+        optional(v.aim, n => between(n, 0, 180)) && optional(v.side, n => sides.includes(n)) &&
+        optional(v.anchorRange, n => integer(n, 280, 302)))) throw Error('ข้อมูลประวัติช็อตไม่ถูกต้อง');
+  // Copy only recognized data. In particular, an imported screenshot is never stored.
+  return { id, at, outcome, input: Object.fromEntries(['club', 'shot', 'mode', 'normal', 'distance', 'elevation', 'wind']
+    .map(key => [key, input[key]])), wind: { dial: wind.dial, angle: wind.angle, windSide: wind.windSide,
+      source: wind.source === 'manual' ? 'manual' : 'image', imageAngle: between(wind.imageAngle, 0, 360) ? wind.imageAngle : null,
+      axis: wind.axis === 'mirrored' ? 'mirrored' : 'aligned' },
+    predicted: predicted && Object.fromEntries(['source', 'percent', 'caliper', 'pb', 'spin', 'aim', 'side', 'anchorRange']
+      .map(key => [key, predicted[key]])),
+    actual: Object.fromEntries(['club', 'normal', 'caliper', 'spin', 'aim', 'side', 'power', 'lateral'].map(key => [key, actual[key]])),
+    equipment: equipment && { powerBonus: equipment.powerBonus, cardBonus: equipment.cardBonus, maxSpin: equipment.maxSpin } };
+}
+
+export function calibrationProposal(shots, club, normal) {
+  const fields = ['caliper', 'spin', 'aim'];
+  const errors = Object.fromEntries(fields.map(field => [field, []]));
+  for (const row of shots) {
+    if (row.input.club !== club || row.input.normal !== normal || row.outcome !== 'holed' ||
+        row.actual.club !== club || row.actual.normal !== normal || !row.predicted || row.predicted.anchorRange !== null) continue;
+    for (const field of fields) {
+      if (!Number.isFinite(row.actual[field]) || !Number.isFinite(row.predicted[field])) continue;
+      if (field === 'aim' && !row.actual.side) continue;
+      // Aim is magnitude only if the model does not supply a side. Contradictory
+      // known sides are excluded from the magnitude proposal.
+      if (field === 'aim' && row.predicted.side && row.predicted.side !== row.actual.side) continue;
+      errors[field].push(row.actual[field] - row.predicted[field]);
+    }
+  }
+  return Object.fromEntries(fields.map(field => {
+    const values = errors[field];
+    return [field, { count: values.length, offset: values.length ? values.reduce((a, b) => a + b, 0) / values.length : null }];
+  }));
+}
+
+export function createShotLearning(getStorage) {
+  let state;
+  try { state = JSON.parse(getStorage().getItem(storageKey)); } catch {}
+  state = { profiles: {}, shots: [], ...state };
+  const save = next => {
+    getStorage().setItem(storageKey, JSON.stringify(next));
+    state = next;
+  };
+  function profile(club) {
+    if (!Object.hasOwn(defaults, club)) throw Error('เลือกไม้ก่อน');
+    return state.profiles[club] ?? { current: defaults[club], previous: club === '1W' ? 287 : null, upgrades: club === '1W' ? [{ from: 287, to: 289, at: null }] : [],
+      ranges: {} };
+  }
+  function equipment(club, range) {
+    return profile(club).ranges[range] ?? { powerBonus: null, cardBonus: null, maxSpin: null, calibration: [], active: null };
+  }
+  function saveProfile(club, updated) {
+    save({ ...state, profiles: { ...state.profiles, [club]: updated } });
+  }
+  return {
+    profile, equipment,
+    setProfile(club, range, values) {
+      if (!integer(range, 1, 999) || !optional(values.powerBonus, n => integer(n, 0, 100)) ||
+          !optional(values.cardBonus, n => integer(n, 0, 100)) || !optional(values.maxSpin, n => integer(n, 0, 30))) throw Error('ค่าระยะไม้ โบนัส หรือ Spin ไม่ถูกต้อง');
+      const old = profile(club);
+      const changed = old.current !== range;
+      saveProfile(club, { ...old, current: range, previous: changed ? old.current : old.previous,
+        upgrades: changed ? [...old.upgrades, { from: old.current, to: range, at: new Date().toISOString() }] : old.upgrades,
+        ranges: { ...old.ranges, [range]: { ...equipment(club, range), ...values } } });
+    },
+    shots: () => state.shots.slice(),
+    import(entries) {
+      if (!Array.isArray(entries)) throw Error('รูปแบบประวัติไม่ถูกต้อง');
+      const found = new Map(state.shots.map(row => [row.id, row]));
+      for (const entry of entries.map(validateShot)) if (!found.has(entry.id)) found.set(entry.id, entry);
+      save({ ...state, shots: [...found.values()] });
+    },
+    saveCalibration(club, range) {
+      const old = profile(club), settings = equipment(club, range);
+      const proposal = calibrationProposal(state.shots, club, range);
+      if (!Object.values(proposal).some(item => item.count)) throw Error('ยังไม่มีคู่ข้อมูลยิงจริงและผลคำนวณที่ใช้ได้');
+      const version = { at: new Date().toISOString(), proposal, previous: settings.active };
+      saveProfile(club, { ...old, ranges: { ...old.ranges, [range]: { ...settings,
+        calibration: [...settings.calibration, version], active: settings.calibration.length } } });
+    },
+    rollback(club, range) {
+      const old = profile(club), settings = equipment(club, range);
+      const active = settings.calibration[settings.active];
+      if (!active) return;
+      saveProfile(club, { ...old, ranges: { ...old.ranges, [range]: { ...settings, active: active.previous } } });
+    },
+  };
+}
+
+export function exportShots(rows, type) {
+  if (type === 'json') return JSON.stringify({ schema: 1, shots: rows }, null, 2);
+  const columns = ['club', 'normal_y', 'outcome', 'caliper_actual_y', 'spin_actual', 'aim_actual_deg', 'record_json'];
+  const escape = value => '"' + String(value ?? '').replaceAll('"', '""') + '"';
+  return [columns.join(','), ...rows.map(row => [row.input.club, row.input.normal, row.outcome, row.actual.caliper,
+    row.actual.spin, row.actual.aim, JSON.stringify(row)].map(escape).join(','))].join('\r\n');
+}
+
+export function importShots(text, type) {
+  if (type === 'json') {
+    const file = JSON.parse(text);
+    if (file.schema !== 1 || !Array.isArray(file.shots)) throw Error('ไม่รองรับ Schema ของ JSON');
+    return file.shots.map(validateShot);
+  }
+  const [header, ...lines] = text.replace(/^\uFEFF/, '').trimEnd().split(/\r?\n/);
+  if (header !== 'club,normal_y,outcome,caliper_actual_y,spin_actual,aim_actual_deg,record_json') {
+    throw Error('ใช้ไฟล์ CSV ที่ส่งออกจากหน้านี้');
+  }
+  return lines.map(line => {
+    const row = /^(?:"(?:[^"]|"")*",){6}"((?:[^"]|"")*)"$/.exec(line);
+    if (!row) throw Error('แถว CSV ไม่ถูกต้อง');
+    return validateShot(JSON.parse(row[1].replaceAll('""', '"')));
+  });
+}

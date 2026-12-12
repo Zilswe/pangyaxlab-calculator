@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PangyaXlab V4.7 · Dunk จากภาพ</title>
+<title>PangyaXlab V4.8 · Dunk จากภาพ</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../dashboard.css">
 <link rel="stylesheet" href="./prototype.css">
@@ -11,7 +11,7 @@
 </head>
 <body>
 <main>
-<h1>PangyaXlab V4.7 · Dunk จากภาพ</h1>
+<h1>PangyaXlab V4.8 · Dunk จากภาพ</h1>
 <section aria-label="ภาพและข้อมูลช็อต">
 <label class="upload-label">เลือกภาพเกม <input id="photo" type="file" accept="image/*"></label>
 <p id="selected-photo"></p>
@@ -34,10 +34,17 @@
 <label id="manual-fallback" hidden>มุมหน้าปัดกรอกเอง (0–360°)<input name="fallbackAngle" type="number" inputmode="decimal" min="0" max="360" step="any"></label>
 <p id="normal-used" class="hint"></p>
 <p id="normal-mismatch" class="shot-warning" hidden></p>
+<div id="upgrade-offer" class="shot-warning" hidden>
+<p id="upgrade-caption"></p>
+<button id="apply-upgrade" type="button">ยืนยันโปรไฟล์ใหม่</button>
+<button id="use-observed-normal" type="button">ใช้ระยะจากภาพเฉพาะช็อตนี้</button>
+</div>
 <p id="reach-warning" class="shot-warning" hidden></p>
 <button id="calculate" type="submit" disabled>คำนวณ</button>
 <p id="result-status" role="status">เลือกภาพเกมเพื่อเริ่ม</p>
 <output id="screenshot-result" aria-label="ผลคำนวณ" hidden></output>
+<div id="adaptive-candidates" hidden></div>
+<button id="open-shot-record" type="button" hidden>บันทึกผลยิง</button>
 <button id="clear-history" type="button" hidden>ล้างประวัติค่ากรอก</button>
 <details id="advanced">
 <summary>Advanced · มุมลมและรายละเอียดการอ่านภาพ</summary>
@@ -55,6 +62,46 @@
 </details>
 </form>
 </section>
+<form id="shot-record" hidden>
+<h2>ผลยิงจริง</h2>
+<div class="form-grid">
+<label>ผลยิง<select name="outcome" required><option value="">เลือกผล</option><option value="holed">ลงหลุม</option><option value="missed">ไม่ลงหลุม</option><option value="left">พลาดซ้าย</option><option value="right">พลาดขวา</option><option value="short">สั้น</option><option value="long">ยาว</option><option value="unknown">ไม่ทราบสาเหตุ</option></select></label>
+<label id="record-candidate" hidden>กรณีที่ใช้เทียบ<select name="candidate"></select></label>
+<label>ไม้ที่ใช้จริง<select name="actualClub"><option value="">ไม่ทราบ</option><option>1W</option><option>2W</option><option>3W</option></select></label>
+<label>Normal ที่ใช้จริง (y)<input name="actualNormal" type="number" min="1" max="999" step="1"></label>
+<label>Caliper จริง (y)<input name="caliper" type="number" min=".01" max="999" step="any"></label>
+<label>Power จริง (%)<input name="power" type="number" min="0" max="100" step="any"></label>
+<label>Spin จริง<input name="spin" type="number" min="0" max="30" step="1"></label>
+<label>มุมเล็งจริง (°)<input name="aim" type="number" min="0" max="180" step="any"></label>
+<label>ทิศเล็งจริง<select name="side"><option value="">ไม่ทราบ</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
+<label>ระยะข้างจริง (y)<input name="lateral" type="number" min="0" max="999" step="any"></label>
+</div>
+<button type="submit">ยืนยันบันทึกผลยิง</button>
+<p id="record-status" role="status"></p>
+</form>
+<details id="shot-learning">
+<summary>โปรไฟล์ไม้และประวัติผลยิง</summary>
+<form id="club-upgrade">
+<div class="form-grid">
+<label>ไม้<select name="club"><option>1W</option><option>2W</option><option>3W</option></select></label>
+<label>Normal ปัจจุบัน (y)<input name="normal" type="number" min="1" max="999" step="1" required></label>
+<label>Power Shot bonus (y)<input name="powerBonus" type="number" min="0" max="100" step="1"></label>
+<label>โบนัสการ์ด (y)<input name="cardBonus" type="number" min="0" max="100" step="1"></label>
+<label>Spin สูงสุด<input name="maxSpin" type="number" min="0" max="30" step="1"></label>
+</div>
+<p id="profile-summary"></p>
+<button type="submit">บันทึกและใช้โปรไฟล์</button>
+</form>
+<p id="calibration-proposal"></p>
+<button id="save-calibration" type="button">บันทึกข้อเสนอเป็นเวอร์ชัน</button>
+<button id="rollback-calibration" type="button">ย้อนเวอร์ชันสอบเทียบ</button>
+<p id="calibration-version"></p>
+<button id="export-json" type="button">ส่งออก JSON</button>
+<button id="export-csv" type="button">ส่งออก CSV</button>
+<label>นำเข้าประวัติ JSON หรือ CSV <input id="import-shots" type="file" accept=".json,.csv"></label>
+<p id="learning-status" role="status"></p>
+<ul id="recent-shots"></ul>
+</details>
 </main>
 </body>
 </html>

@@ -1,0 +1,82 @@
+const assert = require('node:assert/strict');
+const { chromium, webkit, devices } = require('playwright');
+
+(async () => {
+  const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
+  const args = ['--no-sandbox'];
+  if (process.env.WIND_TEST_PROXY_SPKI) args.push('--ignore-certificate-errors-spki-list=' + process.env.WIND_TEST_PROXY_SPKI);
+  const browser = await engine.launch(engine === chromium ? { executablePath: '/usr/bin/chromium', args } : {});
+  try {
+    const page = await browser.newPage(devices['iPhone 15 Pro Max']);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(new URL('v4/', process.env.TEST_URL || 'http://127.0.0.1:3041/').href);
+    const field = name => page.locator(`#shot [name=${name}]`);
+    await page.locator('#advanced summary').click();
+    await field('club').selectOption('1W');
+    await field('mode').selectOption('normal');
+    assert.equal(await field('normal').inputValue(), '289');
+    for (const [name, value] of Object.entries({ distance: '224.42', elevation: '-3.41', wind: '4', manual: '208.4' })) {
+      await field(name).fill(value);
+    }
+    await page.locator('#calculate').click();
+    await page.locator('#adaptive-candidates').getByText(/89\.89%/).waitFor();
+    await page.locator('#adaptive-candidates').getByText(/90\.27%/).waitFor();
+    assert.equal(await page.locator('#screenshot-result').isHidden(), true);
+    await page.locator('#open-shot-record').click();
+    const record = page.locator('#shot-record');
+    await record.locator('[name=outcome]').selectOption('holed');
+    await record.locator('[name=candidate]').selectOption('286');
+    await record.locator('[name=actualClub]').selectOption('1W');
+    await record.locator('[name=actualNormal]').fill('289');
+    await record.locator('[name=caliper]').fill('259.7');
+    await record.locator('[name=spin]').fill('10');
+    await record.locator('[name=aim]').fill('.50');
+    await record.locator('[name=side]').selectOption('right');
+    await record.getByRole('button', { name: 'ยืนยันบันทึกผลยิง' }).click();
+    await page.locator('#record-status').getByText(/บันทึกผลยิงแล้ว/).waitFor();
+    await page.locator('#recent-shots').getByText(/259\.7/).waitFor();
+    await field('normal').fill('286');
+    await page.locator('#calculate').click();
+    await page.locator('#screenshot-result').getByText(/90\.70%/).waitFor();
+    await page.locator('#open-shot-record').click();
+    await record.locator('[name=outcome]').selectOption('holed');
+    await record.locator('[name=actualClub]').selectOption('1W');
+    await record.locator('[name=actualNormal]').fill('286');
+    await record.locator('[name=caliper]').fill('259.7');
+    await record.getByRole('button', { name: 'ยืนยันบันทึกผลยิง' }).click();
+    await page.locator('#calibration-proposal').getByText(/Caliper.*-0\.083.*n=1/).waitFor();
+    await page.locator('#save-calibration').click();
+    await page.locator('#save-calibration').click();
+    await page.locator('#calibration-version').getByText(/2\/2/).waitFor();
+    await page.locator('#rollback-calibration').click();
+    await page.locator('#calibration-version').getByText(/1\/2/).waitFor();
+
+    for (const type of ['json', 'csv']) {
+      const pending = page.waitForEvent('download');
+      await page.locator('#export-' + type).click();
+      const download = await pending;
+      await page.locator('#import-shots').setInputFiles({ name: 'history.' + type,
+        mimeType: type === 'json' ? 'application/json' : 'text/csv',
+        buffer: await require('node:fs/promises').readFile(await download.path()) });
+      await page.locator('#learning-status').getByText(/นำเข้า 0 รายการใหม่/).waitFor();
+    }
+    await page.locator('#club-upgrade [name=normal]').fill('290');
+    await page.locator('#club-upgrade [name=maxSpin]').fill('27');
+    await page.locator('#club-upgrade').getByRole('button').click();
+    assert.equal(await field('normal').inputValue(), '290');
+    await page.reload();
+    await page.locator('#shot-learning summary').click();
+    await page.locator('#profile-summary').getByText(/290y.*289.*289→290y/).waitFor();
+    await page.locator('#club-upgrade [name=normal]').fill('289');
+    await page.locator('#club-upgrade [name=normal]').blur();
+    await page.locator('#recent-shots').getByText(/259\.7/).waitFor();
+    await page.locator('#club-upgrade [name=club]').selectOption('2W');
+    assert.equal(await page.locator('#club-upgrade [name=normal]').inputValue(), '260');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(errors, []);
+    console.log(`PASS ${engine.name()} · 289y scenarios, shot record, upgrade and profile reload`);
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

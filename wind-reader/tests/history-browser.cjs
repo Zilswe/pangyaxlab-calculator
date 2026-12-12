@@ -14,7 +14,7 @@ async function run() {
     });
     const target = new URL('v4/', process.env.TEST_URL || 'http://127.0.0.1:3000/').href;
     await page.goto(target);
-    const field = name => page.locator(`[name=${name}]`);
+    const field = name => page.locator(`#shot [name=${name}]`);
     const chips = name => page.locator('#recent-' + name).getByRole('button');
     const enter = async (name, value) => {
       await field(name).fill(value);
@@ -42,7 +42,7 @@ async function run() {
     await page.locator('#screenshot-result').getByText(/Power 86\.93%/).waitFor();
     assert.ok(tables.length > 0 && tables.every(url => url.endsWith('/280-8-woods.json')));
     await field('club').selectOption('1W');
-    assert.equal(await field('normal').inputValue(), '285');
+    assert.equal(await field('normal').inputValue(), '289');
     await enter('normal', '287');
 
     await page.reload();

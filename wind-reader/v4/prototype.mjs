@@ -1,10 +1,12 @@
 import { createRealAnalyzer } from '../real-regression.mjs';
-import { clubReferences, currentOneWood } from './calculator-v1.5/club-profiles.mjs';
+import { clubReferences } from './calculator-v1.5/club-profiles.mjs';
 import { beyondNominalRange, engineRangeWarning, normalMismatch, normalProfile } from './shot-diagnostics.mjs';
 import { createInputHistory } from './input-history.mjs';
 import { formatPB4 } from './calculator-v1.5/result-format.mjs';
 import { inspectShotHud } from './hud-capture.mjs';
-import { calculatePath, dunkNormal, manualWind, screenshotWind } from './integration.mjs';
+import { calculateAdaptiveShot } from './adaptive-shot.mjs';
+import { initShotLearning } from './shot-learning-ui.mjs';
+import { dunkNormal, manualWind, screenshotWind } from './integration.mjs';
 
 const byId = id => document.getElementById(id);
 const form = byId('shot');
@@ -32,6 +34,7 @@ const historyFields = [...Object.keys(formOcr), 'normal'];
 const clearHistory = byId('clear-history');
 let normalClub = '';
 let historyRenderTimer;
+const learning = initShotLearning(applyClubProfile);
 
 function historyKey(field) {
   return field === 'normal' ? 'normal:' + form.elements.club.value : field;
@@ -64,14 +67,12 @@ function syncNormalForClub(club, manual) {
   const keepUnassigned = !normalClub && input.value !== '' && !autofilled.has('normal');
   normalClub = club;
   if (!keepUnassigned) {
-    const recent = manual ? history.recent('normal:' + club)[0] : undefined;
-    const reference = club === '1W' ? currentOneWood : clubReferences[club];
-    const fallback = manual ? reference?.normal ?? '' : '';
-    input.value = recent ?? fallback;
+    const fallback = manual && club ? learning.current(club) : '';
+    input.value = fallback;
     autofilled.delete('normal');
-    if (!recent && fallback) autofilled.set('normal', input.value);
+    if (fallback) autofilled.set('normal', input.value);
     edited.delete('normal');
-    byId('normal-status').textContent = recent ? 'ระยะล่าสุดของไม้ที่เลือก' : fallback ? 'ระยะอ้างอิงของไม้ที่เลือก' : '';
+    byId('normal-status').textContent = fallback ? 'ระยะปัจจุบันของไม้ที่เลือก' : '';
   }
   renderHistory();
 }
@@ -164,7 +165,7 @@ function showOcrField(name, reading) {
     if (detectedMode === 'normal' && form.elements.mode.value === 'normal' &&
         (!lastOcr.get('club')?.value || lastOcr.get('club').value === form.elements.club.value) &&
         Number.isInteger(reading.value) && reading.value > 0 &&
-        !form.elements.normal.value && !edited.has('normal')) {
+        !form.elements.normal.value && !edited.has('normal') && !upgradeObservation()) {
       form.elements.normal.value = String(reading.value);
       autofilled.set('normal', form.elements.normal.value);
       byId('club-distance-status').textContent += ' · เติมระยะ Normal แล้ว';
@@ -249,7 +250,42 @@ function calculationInput() {
   return { values, shot: dunkNormal(values), wind: manual ?? fromImage, manual: Boolean(manual) };
 }
 
+function applyClubProfile(club, range) {
+  form.elements.club.value = club;
+  form.elements.club.dispatchEvent(new Event('input', { bubbles: true }));
+  form.elements.normal.value = range;
+  form.elements.normal.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function upgradeObservation() {
+  const club = form.elements.club.value;
+  const detectedClub = lastOcr.get('club')?.value;
+  const range = lastOcr.get('range')?.value;
+  if (!club || detectedMode !== 'normal' || form.elements.mode.value !== 'normal' ||
+      (detectedClub && detectedClub !== club) || !Number.isSafeInteger(range) ||
+      range <= 0 || range > 999 || range === learning.current(club)) return null;
+  return { club, range };
+}
+
+byId('apply-upgrade').addEventListener('click', () => {
+  const found = upgradeObservation();
+  if (found) learning.confirmUpgrade(found.club, found.range);
+});
+byId('use-observed-normal').addEventListener('click', () => {
+  const found = upgradeObservation();
+  if (!found) return;
+  form.elements.normal.value = found.range;
+  autofilled.set('normal', form.elements.normal.value);
+  edited.delete('normal');
+  byId('normal-status').textContent = 'ยืนยันระยะจากภาพสำหรับช็อตนี้';
+  invalidate();
+});
+
 function showNormalMismatch(normal) {
+  const upgrade = upgradeObservation();
+  byId('upgrade-offer').hidden = !upgrade;
+  byId('upgrade-caption').textContent = upgrade
+    ? `ภาพอ่าน ${upgrade.club} ${upgrade.range}y · โปรไฟล์ปัจจุบัน ${learning.current(upgrade.club)}y` : '';
   const warning = byId('normal-mismatch');
   const imageNormal = lastOcr.get('range')?.value;
   warning.hidden = !normalMismatch(normal, imageNormal, detectedMode);
@@ -260,8 +296,10 @@ function showNormalMismatch(normal) {
 function showShotDiagnostics(values) {
   const { club, normal, distance, mode } = values;
   const profile = normalProfile(values);
+  const current = club ? learning.current(club) : null;
   byId('normal-used').textContent = Number.isFinite(normal)
-    ? `Normal ที่ใช้ ${club ? club + ' · ' : ''}${normal}y${profile ? ` · ${profile.type} (${profile.source})` : ''}` : '';
+    ? `Normal ที่ใช้ ${club ? club + ' · ' : ''}${normal}y${profile ? ` · ${profile.type} (${profile.source})` : ''}` +
+      (current && current !== normal ? ` · ต่างจากโปรไฟล์ปัจจุบัน ${current}y` : '') : '';
   showNormalMismatch(normal);
 
   const reach = byId('reach-warning');
@@ -281,6 +319,8 @@ function invalidate() {
     : 'หน้าปัด — · Excel —';
   output.hidden = true;
   output.textContent = '';
+  learning.useShot(null);
+  byId('adaptive-candidates').hidden = true;
   const isReading = byId('selected-photo').textContent && (!reading || lastOcr.size < 5);
   const unsupported = form.elements.mode.value === 'power' || (form.elements.shot.value && form.elements.shot.value !== 'dunk');
   calculate.disabled = Boolean(shot.error || !wind);
@@ -419,9 +459,12 @@ form.addEventListener('submit', async event => {
   const current = ++revision;
   calculate.disabled = true;
   resultStatus.textContent = 'กำลังคำนวณ';
-  const result = await calculatePath(loadWorkbook, shot, wind);
+  const { result, candidates } = await calculateAdaptiveShot(loadWorkbook, shot, wind);
   if (current !== revision) return;
   calculate.disabled = false;
+  learning.useShot({ input: shot, result, candidates, wind: { ...wind, source: manual ? 'manual' : 'image',
+    axis: handedness.value, imageAngle: reading?.currentAngle ?? null } });
+  showCandidates(candidates);
   if (result.error) {
     output.hidden = true;
     resultStatus.textContent = result.error;
@@ -437,3 +480,21 @@ form.addEventListener('submit', async event => {
   const source = manual ? 'มุมกรอกเอง' : 'แกนมุมภาพยังไม่ยืนยัน';
   resultStatus.textContent = result.anchors ? `Experimental · ${source}` : `Excel-verified · ${source}`;
 });
+
+function showCandidates(candidates) {
+  const container = byId('adaptive-candidates');
+  container.hidden = !candidates.length;
+  container.replaceChildren();
+  if (!candidates.length) return;
+  const heading = document.createElement('h2');
+  heading.textContent = 'Experimental · กรณีอ้างอิงแยกตาม Spin';
+  const note = document.createElement('p');
+  note.textContent = 'ใช้ Caliper และ PB ของแต่ละตารางแยกกัน ค่า % เทียบจาก Caliper ÷ ระยะไม้จริง ไม่มีการเลือก Spin ให้';
+  container.append(heading, note);
+  for (const row of candidates) {
+    const article = document.createElement('article');
+    article.textContent = `${row.source} · Spin ${row.spin} · Power เทียบเกจ ${row.percent.toFixed(2)}% · Caliper ${row.caliper.toFixed(2)}y · PB ${row.pb.toFixed(3)} · Aim ${row.aim.aimDegrees.toFixed(2)}° · ${row.aim.lateralYards.toFixed(2)}y` +
+      (row.percent > 100 ? ' · เกินสเกลระยะไม้' : '');
+    container.append(article);
+  }
+}

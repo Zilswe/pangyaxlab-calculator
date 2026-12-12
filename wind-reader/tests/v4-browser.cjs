@@ -60,9 +60,12 @@ async function verify() {
     await page.locator('#confirm-distance').getByText(/227\.73y/).waitFor({ timeout: 60_000 });
     assert.equal(await button.isDisabled(), true);
     await page.locator('#confirm-distance').click();
+    await page.locator('#upgrade-caption').getByText(/280y.*289y/).waitFor();
+    assert.equal(await page.locator('#shot [name=normal]').inputValue(), '');
+    await page.locator('#use-observed-normal').click();
     await page.locator('#result-status').getByText('พร้อมคำนวณ').waitFor({ timeout: 60_000 });
     for (const [name, value] of Object.entries({ club: '1W', mode: 'normal', distance: '227.73', elevation: '-3.65', normal: '280', wind: '5', manual: '' })) {
-      assert.equal(await page.locator(`[name=${name}]`).inputValue(), value, name);
+      assert.equal(await page.locator(`#shot [name=${name}]`).inputValue(), value, name);
     }
     await button.click();
     await output.getByText(/Power .*Caliper/s).waitFor();
@@ -74,7 +77,7 @@ async function verify() {
     assert.match(await page.locator('#normal-used').innerText(), /1W.*280y.*Excel-verified/);
     await page.locator('#advanced summary').click();
     for (const [name, value] of Object.entries({ distance: '224.42', elevation: '-3.41', wind: '4', normal: '287', manual: '208.4' })) {
-      await page.locator(`[name=${name}]`).fill(value);
+      await page.locator(`#shot [name=${name}]`).fill(value);
     }
     assert.match(await page.locator('#normal-used').innerText(), /1W.*287y.*Experimental.*286y.*302y/);
     await page.locator('#normal-mismatch').getByText(/280y.*287y/).waitFor();
@@ -82,10 +85,10 @@ async function verify() {
     await button.click();
     await page.locator('#result-status').getByText(/Spin ของชุดอ้างอิงต่างกัน/).waitFor();
     assert.equal(await output.isHidden(), true);
-    await page.locator('[name=distance]').fill('288');
+    await page.locator('#shot [name=distance]').fill('288');
     await page.locator('#reach-warning').getByText(/เกินระยะ Normal/).waitFor();
-    await page.locator('[name=distance]').fill('260');
-    await page.locator('[name=normal]').fill('280');
+    await page.locator('#shot [name=distance]').fill('260');
+    await page.locator('#shot [name=normal]').fill('280');
     await button.click();
     await page.locator('#reach-warning').getByText(/นอกช่วงที่สูตรรองรับ/).waitFor();
 
@@ -93,7 +96,7 @@ async function verify() {
     await status.getByText(/Unable to determine angle/).waitFor();
     assert.equal(await button.isDisabled(), true);
     assert.equal(await output.isHidden(), true);
-    assert.equal(await page.locator('[name=fallbackAngle]').isVisible(), true);
+    assert.equal(await page.locator('#shot [name=fallbackAngle]').isVisible(), true);
 
     if (process.env.WIND_SCREENSHOT) {
       await upload.setInputFiles(process.env.WIND_SCREENSHOT);

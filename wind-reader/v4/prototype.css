@@ -30,3 +30,8 @@ output:not([hidden]){display:block;margin-top:6px;padding:9px 12px;background:#1
 
 #normal-used:empty{display:none}
 .shot-warning{color:#f7d68a;font-size:.9rem;margin:5px 0}
+
+#shot-record:not([hidden]),#shot-learning{padding:12px;margin-top:12px;background:#192638;border-radius:10px;overflow-wrap:anywhere}
+#shot-learning summary{cursor:pointer;margin-bottom:8px}
+#calibration-proposal,#calibration-version{white-space:pre-line}
+#adaptive-candidates article{margin-top:8px;padding:8px;background:#192638;border-radius:8px}
