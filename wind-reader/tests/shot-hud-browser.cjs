@@ -106,18 +106,80 @@ async function run() {
       await page.locator('#raw').filter({ hasText: /75\.[01]°/ }).waitFor();
       console.log('Real historical Power Shot:', JSON.stringify(observed), 'Club Distance 267y', await page.locator('#raw').innerText());
     }
+    async function shiftedPhoneHud(club, wind) {
+      const bytes = await page.evaluate(async ({ club, wind }) => {
+        const { drawFixture, validationCases } = await import('../validation-fixtures.mjs');
+        const base = validationCases().find(item => item.id === 'standard-2796-45-3');
+        const canvas = document.createElement('canvas');
+        drawFixture(canvas, { ...base, hud: { x: 2385, y: 1020, radius: 112 } });
+        const ctx = canvas.getContext('2d');
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = '#d2dbdc';
+        ctx.fillRect(850, 1021, 1100, 12);
+        ctx.fillStyle = '#246482';
+        ctx.fillRect(850, 1043, 1100, 16);
+        for (const [radius, color] of [[47, '#c5c6c8'], [36, '#202020']]) {
+          ctx.beginPath();
+          ctx.arc(298, 994, radius, 0, 2 * Math.PI);
+          ctx.fillStyle = color;
+          ctx.fill();
+        }
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 28px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(club, 298, 1004);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#78b6f0';
+        ctx.font = 'bold 31px sans-serif';
+        ctx.fillText(wind + 'm', 2423, 1101);
+        return canvas.toDataURL().split(',')[1];
+      }, { club, wind });
+      await file.setInputFiles({ name: 'shifted-phone-hud.png', mimeType: 'image/png', buffer: Buffer.from(bytes, 'base64') });
+    }
+
+    for (const [club, wind] of [['1W', '6'], ['2W', '8']]) {
+      await shiftedPhoneHud(club, wind);
+      for (const [field, expected] of Object.entries({ club, wind })) {
+        const detail = page.locator('#ocr-' + field);
+        await detail.filter({ hasText: /Detected|Failed/ }).waitFor({ timeout: 60_000 });
+        const value = await page.locator(`[name=${field}]`).inputValue();
+        if (expected === '2W' && !value) {
+          assert.equal(await detail.getAttribute('data-source'), 'none');
+          assert.match(await detail.textContent(), /OCR Failed/);
+          continue;
+        }
+        assert.equal(await detail.getAttribute('data-source'), 'ocr', field + ': ' + await detail.textContent());
+        assert.equal(value, expected);
+        assert.match(await detail.textContent(), /คะแนน \d+\/100/);
+      }
+    }
+
+    if (process.env.OCR_SAMPLE_002) {
+      await file.setInputFiles(process.env.OCR_SAMPLE_002);
+      for (const [field, expected] of Object.entries({ club: '1W', wind: '6' })) {
+        const detail = page.locator('#ocr-' + field);
+        await detail.filter({ hasText: /Detected|Failed/ }).waitFor({ timeout: 60_000 });
+        assert.equal(await detail.getAttribute('data-source'), 'ocr', field + ': ' + await detail.textContent() + ' ' + await detail.getAttribute('title'));
+        assert.equal(await page.locator(`[name=${field}]`).inputValue(), expected);
+      }
+    }
+
     await mode.selectOption('normal');
     await state.filter({ hasText: /เลือกเอง Normal/ }).waitFor();
     assert.equal(await shot.inputValue(), 'dunk');
     await range.fill('276');
     await page.locator('#use-displayed-distance').click();
     assert.equal(await page.locator('[name=normal]').inputValue(), '276');
-    await page.locator('[name=wind]').fill('8');
+    await page.locator('[name=wind]').fill('7');
+    assert.equal(await page.locator('#ocr-wind').getAttribute('data-source'), 'manual');
+    assert.match(await page.locator('#ocr-wind').textContent(), /กรอกเอง/);
     await file.setInputFiles({ name: 'blank.png', mimeType: 'image/png', buffer: Buffer.alloc(0) });
     await page.locator('#ocr-distance').filter({ hasText: /Failed/ }).waitFor();
     assert.equal(await page.locator('[name=distance]').inputValue(), '');
     assert.equal(await page.locator('[name=elevation]').inputValue(), '');
-    assert.equal(await page.locator('[name=wind]').inputValue(), '8');
+    assert.equal(await page.locator('[name=wind]').inputValue(), '7');
+    assert.equal(await page.locator('#ocr-wind').getAttribute('data-source'), 'manual');
+    assert.match(await page.locator('#ocr-wind').textContent(), /กรอกเอง.*OCR Failed.*EMPTY_FILE.*คะแนน —/);
     assert.match(await page.locator('#selected-photo').innerText(), /blank\.png/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);

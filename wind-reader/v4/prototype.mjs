@@ -28,7 +28,10 @@ const ocrReason = {
   OCR_EMPTY: 'ไม่พบตัวอักษร', OCR_LOW_CONFIDENCE: 'ความมั่นใจต่ำ',
   OCR_INVALID_FORMAT: 'รูปแบบไม่ตรงกับค่าบน HUD', OCR_UNSUPPORTED_LAYOUT: 'ยังไม่มีกรอบ HUD สำหรับภาพขนาดนี้',
   OCR_WORKER_INIT: 'โหลดไลบรารี Worker หรือไฟล์ภาษาไม่สำเร็จ', OCR_FIELD_FAILED: 'ประมวลผลช่องนี้ไม่สำเร็จ',
+  OCR_CLUB_INSUFFICIENT: 'หลักฐานจากกรอบป้ายไม้ยังไม่พอ',
   OCR_CLUB_CONFLICT: 'ผลอ่านไม้จากหลายกรอบขัดกัน',
+  OCR_WIND_CONFLICT: 'ผลอ่านความเร็วลมจากหลายกรอบขัดกัน',
+  OCR_WIND_NO_CONSENSUS: 'ยังอ่านตัวเลขพร้อมหน่วยซ้ำไม่ตรงกัน',
   IMAGE_DECODE: 'เปิดไฟล์ภาพไม่สำเร็จ', EMPTY_FILE: 'ไฟล์ภาพว่าง',
 };
 
@@ -38,37 +41,47 @@ function prepareOcr() {
   for (const [name, value] of autofilled) {
     if (form.elements[name].value === value) form.elements[name].value = '';
   }
-  for (const name of Object.keys(formOcr)) {
-    const status = byId('ocr-' + name);
-    status.textContent = 'Reading';
-    status.dataset.state = 'reading';
-  }
   autofilled.clear();
+  for (const name of Object.keys(formOcr)) fieldStatus(name);
+}
+
+function fieldStatus(name) {
+  const status = name === 'range' ? byId('club-distance-status') : byId('ocr-' + name);
+  const manual = name === 'range' ? rangeEdited
+    : edited.has(name) || (form.elements[name].value !== '' && !autofilled.has(name));
+  const result = lastOcr.get(name);
+  const label = name === 'range' ? 'ระยะไม้บนจอ (OCR) · ' : '';
+  const score = Number.isFinite(result?.confidence) ? Math.round(result.confidence) + '/100' : '—';
+  const unit = name === 'range' ? 'y' : formOcr[name];
+  status.dataset.source = manual ? 'manual' : result?.value != null ? 'ocr' : 'none';
+  status.dataset.state = result ? result.value === null ? 'failed' : 'detected' : 'reading';
+  status.title = result?.raw ? `OCR: ${result.raw}` : '';
+  const text = !result ? 'กำลังอ่านภาพ' : result.value === null
+    ? `Failed [${result.reason}] · ${ocrReason[result.reason] ?? 'ตรวจภาพไม่ได้'}`
+    : `Detected ${result.value}${unit}${result.consensus ? ' · ตรวจซ้ำตรงกัน' : ''}`;
+  status.textContent = label + (manual ? 'กรอกเอง · ' : '') +
+    (result ? `OCR ${text} · คะแนน ${score}` : manual && !photoRevision ? 'ยังไม่มีภาพ' : text);
 }
 
 function showOcrField(name, reading) {
-  const status = name === 'range' ? byId('club-distance-status') : byId('ocr-' + name);
-  const label = name === 'range' ? 'ระยะไม้บนจอ (OCR) · ' : '';
-  status.title = reading.raw ? `OCR: ${reading.raw} · ${Math.round(reading.confidence)}` : '';
-  status.dataset.state = reading.value === null ? 'failed' : 'detected';
+  fieldStatus(name);
   if (reading.value === null) {
-    status.textContent = `${label}Failed [${reading.reason}] · ${ocrReason[reading.reason] ?? 'ตรวจภาพไม่ได้'}`;
     if (name === 'range' && !form.elements.normal.value) {
       byId('normal-status').textContent = 'อ่านระยะไม่ได้ · กรอกระยะ Normal';
     }
     invalidate();
     return;
   }
-  const unit = name === 'range' ? 'y' : formOcr[name];
-  status.textContent = `${label}Detected ${reading.value}${unit} · คะแนน OCR ${Math.round(reading.confidence)}${reading.consensus ? ' · ตรวจซ้ำตรงกัน' : ''}`;
   if (name === 'range') {
+    if (rangeEdited) return;
     displayedDistance.value = reading.value;
     if (detectedMode === 'normal' && form.elements.mode.value === 'normal' &&
         Number.isInteger(reading.value) && reading.value > 0 &&
         !form.elements.normal.value && !edited.has('normal')) {
       form.elements.normal.value = String(reading.value);
       autofilled.set('normal', form.elements.normal.value);
-      status.textContent += ' · เติมระยะ Normal แล้ว';
+      byId('club-distance-status').textContent += ' · เติมระยะ Normal แล้ว';
+      byId('normal-status').textContent = `OCR จากระยะบนจอ · คะแนน ${Math.round(reading.confidence)}/100`;
     }
     updateShotFields();
     invalidate();
@@ -76,7 +89,6 @@ function showOcrField(name, reading) {
   }
   const field = form.elements[name];
   if (field.value !== '' || edited.has(name)) {
-    status.textContent += ' · คงค่าที่กรอกเอง';
     return;
   }
   field.value = String(reading.value);
@@ -95,7 +107,7 @@ function updateShotFields() {
 
 displayedDistance.addEventListener('input', () => {
   rangeEdited = true;
-  byId('club-distance-status').textContent = 'ระยะไม้บนจอ · แก้เอง';
+  fieldStatus('range');
   updateShotFields();
 });
 useDisplayed.addEventListener('click', () => {
@@ -103,6 +115,7 @@ useDisplayed.addEventListener('click', () => {
   form.elements.normal.value = displayedDistance.value;
   autofilled.delete('normal');
   edited.add('normal');
+  byId('normal-status').textContent = 'เลือกใช้ระยะบนจอเอง';
   invalidate();
 });
 
@@ -209,7 +222,6 @@ file.addEventListener('change', async () => {
     if (current !== photoRevision) return;
     lastOcr.set(name, result);
     if (result.value !== null) resetPhotoValues.disabled = false;
-    if (name === 'range' && rangeEdited) return;
     showOcrField(name, result);
   }, () => current === photoRevision).catch(error => {
     if (current !== photoRevision) return;
@@ -221,7 +233,7 @@ file.addEventListener('change', async () => {
     for (const name of [...Object.keys(formOcr), 'range']) {
       const result = { value: null, reason };
       lastOcr.set(name, result);
-      if (name !== 'range' || !rangeEdited) showOcrField(name, result);
+      showOcrField(name, result);
     }
     invalidate();
   });
@@ -250,13 +262,11 @@ file.addEventListener('change', async () => {
 
 form.addEventListener('input', event => {
   const name = event.target.name;
-  if (name === 'normal') byId('normal-status').textContent = '';
-  if (Object.hasOwn(formOcr, name)) {
-    byId('ocr-' + name).textContent = '';
-  }
+  if (name === 'normal') byId('normal-status').textContent = 'กรอกเอง';
   if (name === 'normal' || Object.hasOwn(formOcr, name)) {
     edited.add(name);
     autofilled.delete(name);
+    if (name !== 'normal') fieldStatus(name);
   }
   if (event.target === form.elements.mode) {
     modeSource = 'manual';

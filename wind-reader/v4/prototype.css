@@ -6,7 +6,7 @@ h1{margin:4px 0 12px}
 label input:not([type=file]),label select{box-sizing:border-box;display:block;width:100%;min-height:44px;margin:3px 0;font:inherit}
 label input[type=number]{padding:5px 8px;border:1px solid #697993;border-radius:8px}
 small{display:block;overflow-wrap:anywhere;color:#bfddf1}
-small:empty,small[data-state="detected"]{display:none}
+small:empty{display:none}
 small[data-state="failed"]{color:#ffc7ad}
 #photo{display:block;font:inherit;max-width:100%;min-height:32px;margin:4px 0}
 #selected-photo{font-size:.82rem;overflow-wrap:anywhere}

@@ -7,9 +7,9 @@ const spokes = Array.from({ length: 16 }, (_, index) => {
 
 export function locateClubBadge({ data, width, height }, hint) {
   const size = hint.width;
-  const minRadius = Math.max(6, Math.round(size * .36));
-  const maxRadius = Math.round(size * .69);
-  const step = Math.max(1, Math.round(size / 36));
+  const minRadius = Math.max(6, Math.round(size * .30));
+  const maxRadius = Math.round(size * .75);
+  const step = Math.max(1, Math.round(size / 26));
   let best = null;
 
   const matches = (x, y, light) => {
@@ -21,8 +21,8 @@ export function locateClubBadge({ data, width, height }, hint) {
       : Math.max(r, g, b) < 80;
   };
 
-  for (let y = Math.round(hint.y - hint.height * .08); y < hint.y + hint.height; y += step) {
-    for (let x = Math.round(hint.x + size * .18); x < hint.x + size * .82; x += step) {
+  for (let y = Math.round(hint.y - hint.height * .40); y <= hint.y + hint.height * 1.40; y += step) {
+    for (let x = Math.round(hint.x - size * .30); x <= hint.x + size * 1.30; x += step) {
       for (let radius = minRadius; radius <= maxRadius; radius += step) {
         let dark = 0;
         let light = 0;
