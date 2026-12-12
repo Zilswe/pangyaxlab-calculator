@@ -34,7 +34,7 @@ const historyFields = [...Object.keys(formOcr), 'normal'];
 const clearHistory = byId('clear-history');
 let normalClub = '';
 let historyRenderTimer;
-const learning = initShotLearning(applyClubProfile);
+const learning = initShotLearning(applyClubProfile, loadWorkbook);
 
 function historyKey(field) {
   return field === 'normal' ? 'normal:' + form.elements.club.value : field;

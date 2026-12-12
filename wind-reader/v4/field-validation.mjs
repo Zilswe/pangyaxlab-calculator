@@ -9,3 +9,39 @@ export const sample006 = {
     observation: 'ผู้เล่นรายงานว่า 1.15° เข้าชิดขอบขวาของหลุม',
   },
 };
+
+export const sample007 = {
+  aggregate: { club: '1W', normal: 289, made: 18, attempts: 18 },
+  reference: {
+    course: 'Blue Lagoon', hole: 2, club: '1W', normal: 289, distance: 227.73, elevation: -3.65, wind: 7,
+    imageAngle: 354.8, angle: 5.2, windSide: 'VF',
+    actual: { caliper: 255.3, spin: 10, aim: null, aimRange: { min: 0.16, max: 0.18, side: 'right' } },
+    reportedPredictions: [
+      { range: 286, source: 'Ultimate 286/+6', caliper: 254.22, spin: 11, aim: 0.19 },
+      { range: 302, source: 'My_ChoppeR 302/+8', caliper: 256.70, spin: 10, aim: 0.17 },
+    ],
+  },
+};
+
+export function compareFieldPredictions(actual, candidates) {
+  const { min, max, side } = actual.aimRange;
+  return candidates.map(candidate => {
+    const aim = candidate.aim.aimDegrees;
+    const delta = actual.caliper - candidate.caliper;
+    return {
+      ...candidate,
+      caliperError: Math.abs(delta),
+      caliperOffset: delta,
+      aimError: Math.max(min - aim, aim - max, 0),
+      spinMatch: candidate.spin === actual.spin,
+      direction: candidate.aim.side == null ? 'unknown' : candidate.aim.side === side ? 'match' : 'mismatch',
+    };
+  });
+}
+
+export function proposeFieldCalibration(rows) {
+  const eligible = rows.filter(row => row.spinMatch && row.aimError === 0 && row.direction !== 'mismatch');
+  if (eligible.length !== 1) return null;
+  const chosen = eligible[0];
+  return { source: chosen.source, spin: chosen.spin, caliperOffset: chosen.caliperOffset, aimOffset: null, conditions: 1 };
+}

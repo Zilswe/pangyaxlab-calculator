@@ -1,6 +1,8 @@
 import { createRealAnalyzer } from '../real-regression.mjs';
 import { aimStep, compareWindImages, lateralFromAim } from './aim-precision.mjs';
-import { sample006 } from './field-validation.mjs';
+import { calculateAdaptiveShot } from './adaptive-shot.mjs';
+import { screenshotWind } from './integration.mjs';
+import { compareFieldPredictions, proposeFieldCalibration, sample006, sample007 } from './field-validation.mjs';
 import { calibrationProposal, createShotLearning, exportShots, importShots } from './shot-learning.mjs';
 
 const byId = id => document.getElementById(id);
@@ -13,7 +15,7 @@ const aimText = (aim, side, lateral) => aim == null ? '—'
 const rangeText = range => range ? `${range.min.toFixed(2)}–${range.max.toFixed(2)}° ${sideLabel[range.side]}` : '';
 const metricNames = { caliper: 'Caliper (y)', spin: 'Spin', aim: 'ขนาดมุมเล็ง (°)' };
 
-export function initShotLearning(applyProfile) {
+export function initShotLearning(applyProfile, loadWorkbook) {
   const store = createShotLearning(() => window.localStorage);
   const profileForm = byId('club-upgrade');
   const form = byId('shot-record');
@@ -21,6 +23,7 @@ export function initShotLearning(applyProfile) {
   const status = byId('learning-status');
   let snapshot;
   setupFieldValidation();
+  setupSample007(loadWorkbook);
 
   const profileSelection = () => [profileForm.elements.club.value, profileForm.elements.normal.valueAsNumber];
   function formatProposal(proposal) {
@@ -240,4 +243,39 @@ function setupFieldValidation() {
       delta === null ? 'ต้องมีภาพก่อนและหลังที่อ่านลูกศรได้ทั้งคู่' :
       `มุมภาพ ${images[0].currentAngle.toFixed(1)}° → ${images[1].currentAngle.toFixed(1)}° · ต่าง ${delta.toFixed(1)}° · แกนและสาเหตุยังไม่ยืนยัน`;
   }));
+}
+
+function setupSample007(loadWorkbook) {
+  const { aggregate, reference } = sample007;
+  const { actual } = reference;
+  byId('sample-007-aggregate').textContent =
+    `ผู้เล่นรายงานลง ${aggregate.made}/${aggregate.attempts} หลุม · ${aggregate.club} Normal ${aggregate.normal}y`;
+  byId('sample-007-actual').textContent =
+    `${reference.course} หลุม ${reference.hole} · ${reference.distance}y · ${reference.elevation}m · ลม ${reference.wind}m · ภาพ ${reference.imageAngle}° / Excel ${reference.angle}° ${reference.windSide} · ค่าจริง Caliper ${actual.caliper}y · Spin ${actual.spin} · ช่วงลง ${rangeText(actual.aimRange)}`;
+
+  const panel = byId('field-validation-007');
+  const status = byId('sample-007-proposal');
+  let loaded = false;
+  panel.addEventListener('toggle', async () => {
+    if (!panel.open || loaded) return;
+    loaded = true;
+    status.textContent = 'กำลังโหลดผลคำนวณ';
+    const wind = screenshotWind({ status: 'Returned Angle', currentAngle: reference.imageAngle }, 'aligned');
+    const { candidates } = await calculateAdaptiveShot(loadWorkbook, { ...reference, shot: 'dunk', mode: 'normal' }, wind);
+    if (!candidates.length) {
+      loaded = false;
+      status.textContent = 'โหลดผลอ้างอิงไม่ได้ ลองปิดแล้วเปิดอีกครั้ง';
+      return;
+    }
+    const rows = compareFieldPredictions(actual, candidates);
+    byId('sample-007-predictions').replaceChildren(...rows.map(row => {
+      const item = document.createElement('li');
+      item.textContent = `${row.source} · Spin ${row.spin} (${row.spinMatch ? 'ตรง' : 'ต่าง'}) · Caliper ${row.caliper.toFixed(2)}y · คลาดเคลื่อน ${row.caliperError.toFixed(2)}y · Aim ${row.aim.aimDegrees.toFixed(2)}° · ห่างจากช่วงลง ${row.aimError.toFixed(4)}°`;
+      return item;
+    }));
+    const proposal = proposeFieldCalibration(rows);
+    status.textContent = proposal
+      ? `ข้อเสนอทดลองเฉพาะเงื่อนไข #007 · เทียบ ${proposal.source} (Spin ${proposal.spin}) · ส่วนต่าง Caliper (จริง − คำนวณ) ${proposal.caliperOffset.toFixed(2)}y · ขนาด Aim อยู่ในช่วงลง แกนและทิศคำนวณยังไม่ยืนยัน · มีรายละเอียด ${proposal.conditions} เงื่อนไข · สูตรไม่เปลี่ยน`
+      : 'ข้อมูลยังไม่พอสำหรับข้อเสนอทดลอง';
+  });
 }

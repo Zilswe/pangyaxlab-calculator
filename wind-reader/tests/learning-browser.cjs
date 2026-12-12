@@ -53,6 +53,12 @@ const { chromium, webkit, devices } = require('playwright');
     await page.locator('#field-validation summary').click();
     await page.locator('#sample-006-aggregate').getByText(/18\/18/).waitFor();
     await page.locator('#sample-006-reference').getByText(/1\.12–1\.15° ขวา/).waitFor();
+    await page.locator('#field-validation-007 summary').click();
+    await page.locator('#sample-007-aggregate').getByText(/18\/18/).waitFor();
+    await page.locator('#sample-007-actual').getByText(/255\.3y.*0\.16–0\.18° ขวา/).waitFor();
+    await page.locator('#sample-007-predictions').getByText(/286.*Spin 11.*1\.08y.*0\.0055°/).waitFor();
+    await page.locator('#sample-007-predictions').getByText(/302.*Spin 10.*1\.40y.*0\.0000°/).waitFor();
+    await page.locator('#sample-007-proposal').getByText(/-1\.40y.*สูตรไม่เปลี่ยน/).waitFor();
     if (process.env.WIND_SCREENSHOT) {
       await page.locator('#wind-pair summary').click();
       await page.locator('#wind-before').setInputFiles(process.env.WIND_SCREENSHOT);

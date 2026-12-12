@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { aimStep, compareWindImages, lateralFromAim } from '../v4/aim-precision.mjs';
-import { sample006 } from '../v4/field-validation.mjs';
+import { compareFieldPredictions, proposeFieldCalibration, sample006, sample007 } from '../v4/field-validation.mjs';
 import { calculateAdaptiveShot } from '../v4/adaptive-shot.mjs';
 import { screenshotWind } from '../v4/integration.mjs';
 import { calibrationProposal, exportShots, importShots } from '../v4/shot-learning.mjs';
@@ -59,4 +59,31 @@ test('Aim intervals and full precision survive existing JSON/CSV history format 
     assert.throws(() => importShots(exportShots([bad], type), type));
   }
   assert.equal(calibrationProposal([row], '1W', 289).aim.count, 0);
+});
+
+test('#007 uses the V4.8 anchors separately, with absolute errors to an Aim interval', async () => {
+  const { reference, aggregate } = sample007;
+  assert.notEqual(sample006.reference.wind, reference.wind);
+  assert.equal(aggregate.made, 18);
+  assert.equal(reference.actual.aim, null);
+  const load = async name => JSON.parse(await readFile(new URL(`../v4/calculator-v1.5/${name}.json`, import.meta.url)));
+  const wind = screenshotWind({ status: 'Returned Angle', currentAngle: reference.imageAngle }, 'aligned');
+  assert.deepEqual([wind.angle, wind.windSide], [5.2, 'VF']);
+  const { result, candidates } = await calculateAdaptiveShot(load, { ...reference, shot: 'dunk', mode: 'normal' }, wind);
+  assert.match(result.error, /Spin ของชุดอ้างอิงต่างกัน/);
+  assert.deepEqual(candidates.map(row => ({ range: row.range, source: row.source, spin: row.spin,
+    caliper: Number(row.caliper.toFixed(2)), aim: Number(row.aim.aimDegrees.toFixed(2)) })), reference.reportedPredictions);
+  const [ultimate, chopper] = compareFieldPredictions(reference.actual, candidates);
+  assert.equal(ultimate.caliperError.toFixed(2), '1.08');
+  assert.equal(ultimate.aimError.toFixed(4), '0.0055');
+  assert.equal(ultimate.spinMatch, false);
+  assert.equal(chopper.caliperError.toFixed(2), '1.40');
+  assert.equal(chopper.aimError, 0);
+  assert.equal(chopper.direction, 'unknown');
+  const proposal = proposeFieldCalibration([ultimate, chopper]);
+  assert.equal(proposal.source, 'My_ChoppeR 302/+8');
+  assert.equal(proposal.caliperOffset.toFixed(2), '-1.40');
+  assert.equal(proposal.aimOffset, null);
+  assert.equal(proposal.conditions, 1);
+  assert.equal(proposeFieldCalibration([ultimate, { ...chopper, direction: 'mismatch' }]), null);
 });
