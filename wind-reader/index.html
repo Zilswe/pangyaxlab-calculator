@@ -1,33 +1,46 @@
 <!doctype html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PangyaXlab Wind Reader V2</title>
-<style>body{background:#101827;color:#f3f6ff;font:16px system-ui;margin:0;padding:16px}main{max-width:760px;margin:auto}h1{font-size:1.5rem}section{background:#202d44;padding:18px;border-radius:14px;margin:14px 0}p,small{color:#b9c7d9}label{display:block;margin:14px 0}input[type=range]{width:100%}canvas{max-width:100%;border-radius:10px;background:#0b1422}#angle{font-size:2.5rem;font-weight:800}#crop{width:260px;height:260px}button{padding:10px;border:0;border-radius:8px}</style></head>
-<body><main><h1>PangyaXlab — Wind Reader V2</h1><p>อ่านลูกศรลมจาก Screenshot บน iPhone · ทำงานในเบราว์เซอร์ · ไม่ส่งภาพไปยังเซิร์ฟเวอร์</p>
-<section><label>เลือกภาพ Screenshot <input id="file" type="file" accept="image/*"></label><p id="status" role="status">ยังไม่ได้เลือกภาพ</p>
-<label>ตำแหน่งวงกลมแนวนอน <input id="cx" type="range" min="0" max="100" step=".1" value="87.7"></label>
-<label>ตำแหน่งวงกลมแนวตั้ง <input id="cy" type="range" min="0" max="100" step=".1" value="80.2"></label>
-<label>รัศมีวงกลม (% ของความกว้างภาพ) <input id="radius" type="range" min="2" max="12" step=".1" value="5.1"></label>
-<canvas id="preview"></canvas></section>
-<section><div id="angle">รอภาพ</div><p id="quality">—</p><small id="debug"></small><p>0° ขึ้น · 90° ขวา · 180° ลง · 270° ซ้าย (องศาภาพ ไม่ใช่มุม Excel)</p><canvas id="crop" width="250" height="250"></canvas><p><small>V2 เป็นตัวทดลองอ่านทิศจากรูปทรง ไม่ใช่เครื่องมืออ่านสด และต้องตรวจสอบองศากับภาพอ้างอิงก่อนใช้จริง</small></p></section></main>
-<script>
-'use strict';
-const $=id=>document.getElementById(id);let img=null;
-$('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$('status').textContent='กำลังโหลด '+f.name;const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{img=i;URL.revokeObjectURL(u);$('status').textContent='โหลดภาพสำเร็จ: '+i.naturalWidth+' × '+i.naturalHeight;try{render()}catch(err){$('status').textContent='ประมวลผลผิดพลาด: '+err.message}};i.onerror=()=>{$('status').textContent='โหลดภาพไม่ได้ ลองเลือกไฟล์ PNG หรือ JPEG';URL.revokeObjectURL(u)};i.src=u});
-['cx','cy','radius'].forEach(id=>$(id).addEventListener('input',()=>{if(img)try{render()}catch(err){$('status').textContent='ประมวลผลผิดพลาด: '+err.message}}));
-function render(){
-if(!img)return;const w=img.naturalWidth,h=img.naturalHeight,x=w*(+$('cx').value)/100,y=h*(+$('cy').value)/100,r=w*(+$('radius').value)/100;
-const pv=$('preview');pv.width=w;pv.height=h;const pc=pv.getContext('2d');pc.drawImage(img,0,0);pc.beginPath();pc.arc(x,y,r,0,Math.PI*2);pc.strokeStyle='#ffff33';pc.lineWidth=Math.max(2,w/350);pc.stroke();
-const c=$('crop'),ctx=c.getContext('2d',{willReadFrequently:true}),N=250;ctx.clearRect(0,0,N,N);ctx.drawImage(img,x-r,y-r,2*r,2*r,0,0,N,N);
-const data=ctx.getImageData(0,0,N,N).data,mask=new Uint8Array(N*N),seen=new Uint8Array(N*N);
-for(let yy=19;yy<231;yy++)for(let xx=19;xx<231;xx++){const dx=xx-125,dy=yy-125;if(dx*dx+dy*dy>94*94)continue;const k=(yy*N+xx)*4,R=data[k],G=data[k+1],B=data[k+2];if(B>105&&B>R*1.24&&G>R*1.1&&G>67&&B-R>37)mask[yy*N+xx]=1}
-let best=[];for(let yy=27;yy<223;yy++)for(let xx=27;xx<223;xx++){const start=yy*N+xx;if(!mask[start]||seen[start])continue;const q=[start],pts=[];seen[start]=1;for(let head=0;head<q.length;head++){const v=q[head],px=v%N,py=(v/N)|0;pts.push([px,py]);for(const n of [v-1,v+1,v-N,v+N]){if(n<0||n>=N*N||seen[n]||!mask[n])continue;const nx=n%N,ny=(n/N)|0;if(Math.abs(nx-px)+Math.abs(ny-py)!==1)continue;seen[n]=1;q.push(n)}}if(pts.length>best.length)best=pts}
-if(best.length<180){$('angle').textContent='ตรวจจับไม่ได้';$('quality').textContent='ลองปรับตำแหน่งวงกลมลม';$('debug').textContent='พิกเซล '+best.length;return}
-const mx=best.reduce((a,p)=>a+p[0],0)/best.length,my=best.reduce((a,p)=>a+p[1],0)/best.length;let A=0,B=0,D=0;for(const [px,py] of best){const dx=px-mx,dy=py-my;A+=dx*dx;B+=dx*dy;D+=dy*dy}
-const theta=.5*Math.atan2(2*B,A-D),ux=Math.cos(theta),uy=Math.sin(theta),pro=best.map(([px,py])=>({t:(px-mx)*ux+(py-my)*uy,s:-(px-mx)*uy+(py-my)*ux})),ts=pro.map(p=>p.t),lo=Math.min(...ts),hi=Math.max(...ts),span=hi-lo;
-function width(a,b){const v=pro.filter(p=>p.t>=lo+span*a&&p.t<lo+span*b).map(p=>p.s).sort((a,b)=>a-b);return v.length<10?null:v[Math.floor(v.length*.9)]-v[Math.floor(v.length*.1)]}
-const l1=width(.10,.22),l2=width(.23,.38),r1=width(.78,.90),r2=width(.62,.77);
-if([l1,l2,r1,r2].some(v=>v===null)){$('angle').textContent='รูปทรงไม่ชัด';$('quality').textContent='แยกหัวลูกศรไม่ได้';return}
-const left=(l2-l1)/Math.max(1,l2),right=(r2-r1)/Math.max(1,r2),contrast=Math.abs(left-right),aspect=Math.sqrt((A+D+Math.sqrt((A-D)**2+4*B*B))/Math.max(1,A+D-Math.sqrt((A-D)**2+4*B*B))),sign=right>left?1:-1,vx=ux*sign,vy=uy*sign,deg=(Math.atan2(vx,-vy)*180/Math.PI+360)%360,reliable=contrast>.1&&aspect>1.2&&span>50;
-$('angle').textContent=reliable?deg.toFixed(1)+'°':'ทิศยังไม่แน่ชัด';$('quality').textContent=reliable?'ตรวจพบแนวลูกศร (ยังต้องเทียบมุมจริง)':'ความมั่นใจต่ำ อย่าใช้ค่านี้คำนวณ';$('debug').textContent='พิกเซล '+best.length+' · ความต่างรูปทรง '+contrast.toFixed(2)+' · อัตราส่วนแกน '+aspect.toFixed(2);
-ctx.beginPath();ctx.moveTo(mx-vx*55,my-vy*55);ctx.lineTo(mx+vx*65,my+vy*65);ctx.strokeStyle=reliable?'#ffed35':'#ff9944';ctx.lineWidth=4;ctx.stroke();ctx.beginPath();ctx.moveTo(mx+vx*65,my+vy*65);ctx.lineTo(mx+vx*50-vy*10,my+vy*50+vx*10);ctx.lineTo(mx+vx*50+vy*10,my+vy*50-vx*10);ctx.closePath();ctx.fillStyle=reliable?'#ffed35':'#ff9944';ctx.fill();
-}
-</script></body></html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PangyaXlab Wind Reader V2</title>
+<style>
+body{background:#101827;color:#f3f6ff;font:16px system-ui;margin:0;padding:16px}
+main{max-width:760px;margin:auto}h1{font-size:1.5rem}h2{font-size:1.1rem}
+section{background:#202d44;padding:18px;border-radius:14px;margin:14px 0}
+p,small{color:#b9c7d9;overflow-wrap:anywhere}label{display:block;margin:14px 0}
+input{font:inherit;max-width:100%}input[type=range]{width:100%;min-height:32px;margin:0}
+canvas{max-width:100%;height:auto;border-radius:10px;background:#0b1422;vertical-align:middle}
+#preview{cursor:crosshair}#angle{display:block;font-size:2rem;font-weight:800;overflow-wrap:anywhere}
+#crop{width:250px;aspect-ratio:1} .legend{margin-bottom:12px}
+</style>
+<script type="module" src="./reader.mjs"></script>
+</head>
+<body>
+<main>
+<h1>PangyaXlab — Wind Reader V2</h1>
+<p>อ่านลูกศรลมจาก Screenshot ภาพจะถูกประมวลผลในเบราว์เซอร์</p>
+<section>
+<label>เลือกภาพ Screenshot <input id="file" type="file" accept="image/*"></label>
+<p id="status" role="status" data-state="idle">ยังไม่ได้เลือกภาพ</p>
+<div id="photo-controls" hidden>
+<p>แตะกลางวงลมในภาพย่อ หรือปรับตำแหน่งด้วยแถบเลื่อน</p>
+<canvas id="preview" width="1" height="1" aria-label="ภาพย่อสำหรับเลือกตำแหน่งวงลม"></canvas>
+<label>ตำแหน่งวงลมแนวนอน <input id="cx" type="range" min="0" max="100" step=".1" value="95.6"></label>
+<label>ตำแหน่งวงลมแนวตั้ง <input id="cy" type="range" min="0" max="100" step=".1" value="88.0"></label>
+<label>รัศมีวงลม (% ของความกว้างภาพ) <input id="radius" type="range" min="2" max="12" step=".1" value="3.9"></label>
+</div>
+</section>
+<section>
+<h2>ทิศลูกศรในภาพ</h2>
+<output id="angle" aria-live="polite">รอภาพ</output>
+<p id="quality">—</p>
+<p>0° ขึ้น · 90° ขวา · 180° ลง · 270° ซ้าย</p>
+<p id="legend" class="legend" hidden>จุดส้ม = ท้าย · หัวลูกศรสีเหลือง = ปลายที่ตรวจพบ</p>
+<canvas id="crop" width="250" height="250" aria-label="ภาพครอปวงลมและตำแหน่งหัวท้ายลูกศร" hidden></canvas>
+<p><small id="debug"></small></p>
+<p><small>ผลเป็นองศาบนภาพ ควรตรวจภาพครอปก่อนใช้ และยังไม่ผ่านการเทียบกับมุมลมในเกม</small></p>
+</section>
+</main>
+</body>
+</html>
