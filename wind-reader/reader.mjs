@@ -1,6 +1,6 @@
-import { locateWindHud, arrowConfidence } from './hud-locator.mjs';
+import { context, outline, locateScreenshot, readCrop } from './screenshot-analysis.mjs';
 import { angularError, calibrationHistory, parseReference } from './calibration.mjs';
-import { cropBounds, detectWindArrow } from './vision.mjs';
+import { cropBounds } from './vision.mjs';
 import { loadScreenshot } from './image-loader.mjs';
 
 const byId = id => document.getElementById(id);
@@ -67,7 +67,7 @@ function showHistory() {
     image.alt = 'ภาพครอปตัวอย่างสอบเทียบ';
     const details = document.createElement('p');
     const error = angularError(sample.predicted, sample.reference);
-    details.textContent = `อ่าน ${sample.predicted.toFixed(1)}° · ความมั่นใจ ${sample.confidence}/100 · ` +
+    details.textContent = `อ่าน ${sample.predicted.toFixed(1)}° · คุณภาพการตรวจจับ ${sample.confidence}/100 · ` +
       (error === null ? 'Unverified' : `อ้างอิง ${sample.reference}° · Error ${error.toFixed(1)}°`);
     row.append(image, details);
     return row;
@@ -107,50 +107,6 @@ function errorLabel(error) {
   return `[${error.message}] ${errors[error.message] ?? 'เกิดข้อผิดพลาดระหว่างโหลดหรือวาดภาพ'}`;
 }
 
-function context(canvas, options) {
-  const ctx = canvas.getContext('2d', options);
-  if (!ctx) throw new Error('CANVAS_CONTEXT');
-  return ctx;
-}
-
-function outline(ctx, { head, tail }) {
-  const bearing = Math.atan2(head.y - tail.y, head.x - tail.x);
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = '#ffeb42';
-  ctx.beginPath();
-  ctx.moveTo(tail.x, tail.y);
-  ctx.lineTo(head.x, head.y);
-  ctx.lineTo(head.x - 13 * Math.cos(bearing - 0.5), head.y - 13 * Math.sin(bearing - 0.5));
-  ctx.moveTo(head.x, head.y);
-  ctx.lineTo(head.x - 13 * Math.cos(bearing + 0.5), head.y - 13 * Math.sin(bearing + 0.5));
-  ctx.stroke();
-  ctx.fillStyle = '#ffeb42';
-  ctx.beginPath();
-  ctx.arc(head.x, head.y, 4, 0, 2 * Math.PI);
-  ctx.fill();
-  ctx.fillStyle = '#ffa338';
-  ctx.beginPath();
-  ctx.arc(tail.x, tail.y, 4, 0, 2 * Math.PI);
-  ctx.fill();
-}
-
-function setCrop(point, width, height) {
-  cx.value = point.x / width * 100;
-  cy.value = point.y / height * 100;
-  radius.value = point.r / width * 114;
-}
-
-function locate(image, width, height) {
-  const scale = Math.min(1, 680 / Math.max(width, height));
-  findFrame.width = Math.max(1, Math.round(width * scale));
-  findFrame.height = Math.max(1, Math.round(height * scale));
-  const ctx = context(findFrame, { willReadFrequently: true });
-  ctx.drawImage(image, 0, 0, findFrame.width, findFrame.height);
-  const pixels = ctx.getImageData(0, 0, findFrame.width, findFrame.height);
-  if (!pixels.data.some((value, index) => index % 4 === 3 && value > 0)) throw new Error('CANVAS_EMPTY');
-  return locateWindHud(pixels);
-}
-
 function render(image, auto = false) {
   const { naturalWidth: width, naturalHeight: height } = image;
   clearResult('ทิศยังไม่แน่ชัด');
@@ -165,9 +121,8 @@ function render(image, auto = false) {
     throw new Error('CANVAS_DRAW');
   }
 
-  const hud = auto ? locate(image, width, height) : null;
-  const candidate = hud?.selected ?? hud?.ranked[0];
-  if (candidate) setCrop(candidate, findFrame.width, findFrame.height);
+  const hud = auto ? locateScreenshot(image, findFrame) : null;
+  if (hud?.dial) [cx.value, cy.value, radius.value] = hud.dial;
   photoControls.hidden = false;
   report('ready', `โหลดภาพสำเร็จ · ${width} × ${height}`);
   if (hud?.reason) {
@@ -179,24 +134,11 @@ function render(image, auto = false) {
     return;
   }
 
-  const bounds = cropBounds(width, height, cx.valueAsNumber, cy.valueAsNumber, radius.valueAsNumber);
-  const cropContext = context(crop, { willReadFrequently: true });
-  let pixels;
-  try {
-    cropContext.clearRect(0, 0, crop.width, crop.height);
-    cropContext.drawImage(image, bounds.x, bounds.y, bounds.size, bounds.size, 0, 0, crop.width, crop.height);
-    pixels = cropContext.getImageData(0, 0, crop.width, crop.height);
-  } catch {
-    throw new Error('CANVAS_DRAW');
-  }
-  if (!pixels.data.some((value, index) => index % 4 === 3 && value > 0)) throw new Error('CANVAS_EMPTY');
+  const bounds = hud?.bounds ?? cropBounds(width, height, cx.valueAsNumber, cy.valueAsNumber, radius.valueAsNumber);
+  const { ctx: cropContext, arrow, score, reason } = readCrop(image, bounds, crop, hud?.selected);
   previewContext.strokeStyle = '#ffeb42';
   previewContext.lineWidth = 2;
   previewContext.strokeRect(bounds.x * scale, bounds.y * scale, bounds.size * scale, bounds.size * scale);
-  const arrow = detectWindArrow(pixels);
-  const shape = arrowConfidence(arrow);
-  const score = auto ? (shape + candidate.score) / 2 : shape;
-  const reason = arrow.reason ?? (score < 0.55 ? 'ARROW_QUALITY' : null);
   crop.hidden = false;
   debug.textContent = `${auto ? 'ครอปอัตโนมัติ' : 'ครอปเอง'} ${bounds.size} × ${bounds.size} ที่ ${bounds.x}, ${bounds.y} · พิกเซลลูกศร ${arrow.pixels}`;
   confidence.textContent = `${Math.round(score * 100)}/100`;

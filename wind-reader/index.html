@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PangyaXlab Wind Reader V3</title>
+<title>PangyaXlab Wind Reader V3.1</title>
 <style>
 body{background:#101827;color:#f3f6ff;font:16px system-ui;margin:0;padding:16px}
 main{max-width:760px;margin:auto}h1{font-size:1.5rem}h2{font-size:1.1rem}
@@ -22,7 +22,7 @@ summary,button{cursor:pointer}button{min-height:44px;font:inherit;padding:6px 12
 </head>
 <body>
 <main>
-<h1>PangyaXlab — Wind Reader V3</h1>
+<h1>PangyaXlab — Wind Reader V3.1</h1>
 <p>อ่านลูกศรลมจาก Screenshot ภาพจะถูกประมวลผลในเบราว์เซอร์</p>
 <section>
 <label>เลือกภาพ Screenshot <input id="file" type="file" accept="image/*"></label>
@@ -41,7 +41,7 @@ summary,button{cursor:pointer}button{min-height:44px;font:inherit;padding:6px 12
 <section>
 <h2>ทิศลูกศรในภาพ</h2>
 <output id="angle" aria-live="polite">รอภาพ</output>
-<p id="quality">—</p><p>คะแนนความมั่นใจ <output id="confidence">—</output> <small>จากขอบวงและรูปทรง</small></p>
+<p id="quality">—</p><p>คะแนนคุณภาพการตรวจจับ <output id="confidence">—</output> <small>จากขอบวงและรูปทรง</small></p>
 <p><small>Excel Wind Angle / VF / VB ยังไม่พร้อมใช้ เพราะยังไม่ยืนยันการเทียบมุมภาพกับทิศในเกม</small></p>
 <p>0° ขึ้น · 90° ขวา · 180° ลง · 270° ซ้าย</p>
 <p id="legend" class="legend" hidden>จุดส้ม = ท้าย · จุดเหลือง = หัว · เส้นเหลือง = แกน</p>
@@ -58,6 +58,7 @@ summary,button{cursor:pointer}button{min-height:44px;font:inherit;padding:6px 12
 <p id="save-status" role="status"></p>
 <div id="calibration-history"></div>
 </section>
+<p><a href="./dashboard.html" style="color:#a9d4ff">Test Dashboard</a></p>
 </main>
 </body>
 </html>

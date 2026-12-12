@@ -1,0 +1,8 @@
+:root{color-scheme:dark;background:#101827;color:#ecf2ff;font:16px system-ui}
+body{margin:0;padding:16px}main{max-width:920px;margin:auto}h1{font-size:clamp(1.4rem,4vw,2.1rem)}h2{font-size:1.2rem}
+a{color:#a9d4ff}p{color:#bdcbe0;line-height:1.5}section{padding:16px;background:#202d44;border-radius:12px;margin:16px 0;min-width:0}
+button,select{font:inherit;max-width:100%;min-height:44px;padding:5px 12px;border-radius:8px}button{cursor:pointer}button:disabled{cursor:default}
+.actions,.previews{display:flex;gap:12px;flex-wrap:wrap}.previews{margin-top:12px}canvas{max-width:100%;height:auto;background:#111b2b;border-radius:8px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;border-bottom:1px solid #53627a;padding:7px 8px;white-space:nowrap}
+th{color:#dae6ff}#failures button{display:block;text-align:left;margin:6px 0}
