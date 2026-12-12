@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PangyaXlab V4 · Wind Comparison</title>
+<title>PangyaXlab V4.1 · Wind Comparison</title>
 <link rel="stylesheet" href="../dashboard.css"><link rel="stylesheet" href="./prototype.css">
 <script type="module" src="./prototype.mjs"></script>
 </head><body><main>
 <a href="../">Wind Reader V3.3</a>
-<h1>PangyaXlab V4 · เปรียบเทียบมุมลม</h1>
+<h1>PangyaXlab V4.1 · เปรียบเทียบมุมลม</h1>
 <p><strong>Experimental · Comparison only</strong> ยังไม่มีหลักฐานยืนยันแกนและความหมาย FROM/TO ของลูกศรในเกม ผลลัพธ์ใช้ศึกษาการแปลงมุม</p>
 <section aria-labelledby="photo-title">
 <h2 id="photo-title">มุมจาก Screenshot</h2>
@@ -17,6 +17,11 @@
 <label>สมมติฐานแกนภาพกับหน้าปัด<select id="handedness"><option value="">เลือกแกน</option><option value="aligned">ด้านขวาตรงกัน</option><option value="mirrored">สะท้อนซ้าย–ขวา</option></select></label>
 <label>สมมติฐานความหมายของหัวลูกศร<select id="meaning"><option value="">เลือก FROM หรือ TO</option><option value="to">TO · ทิศที่ลมพัดไป</option><option value="from">FROM · ทิศที่ลมพัดมา</option></select></label>
 </div>
+<p id="mode-status" role="status">โหมดจากภาพ —</p>
+<p id="club-distance-status" role="status">ระยะไม้บนจอ (OCR) —</p>
+<label>ระยะไม้ที่แสดงบนจอ (y)<input id="displayed-distance" type="number" min="1" inputmode="numeric"></label>
+<button type="button" id="use-displayed-distance" disabled>ใช้ระยะบนจอเป็นระยะ Normal</button>
+<p class="hint">Power Shot และท่าพิเศษเป็นคนละตัวเลือก ระยะ Power Shot บนจอไม่ใช้แทนระยะ Normal</p>
 <p id="converted">มุมที่ส่งเข้าทดลอง —</p>
 </section>
 <section>
@@ -24,7 +29,8 @@
 <form id="shot">
 <div class="form-grid">
 <label>ไม้<select name="club"><option value="">เลือกไม้</option><option>1W</option><option>2W</option><option>3W</option></select></label>
-<label>ช็อต<select name="shot"><option value="">เลือกช็อต</option><option value="dunk">Dunk Normal</option><option value="toma">Tomahawk Power Shot</option></select></label>
+<label>โหมดเกจ <select name="mode"><option value="">Unverified / เลือกเอง</option><option value="normal">Normal</option><option value="power">Power Shot</option></select></label>
+<label>ท่าที่ใช้คำนวณ<select name="shot"><option value="">เลือกช็อต</option><option value="dunk">Dunk</option><option value="toma">Tomahawk</option><option value="cobra">Cobra (ยังไม่รองรับ)</option><option value="spike">Spike (ยังไม่รองรับ)</option></select></label>
 <label>ระยะหลุม (y)<input name="distance" type="number" inputmode="decimal" min="0" step="any"></label>
 <label>ความสูง (m)<input name="elevation" type="number" step="any"></label>
 <label>ความเร็วลมจากเกม (0–9)<input name="wind" type="number" inputmode="decimal" min="0" max="9" step="any"></label>

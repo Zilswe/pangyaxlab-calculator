@@ -23,6 +23,7 @@ export function hypotheticalWind(reading, { handedness, meaning }) {
 
 export function sharedShot(values) {
   const { club, shot, distance, elevation, wind, normal, powerBonus, card } = values;
+  if (['cobra', 'spike'].includes(shot)) return { error: 'Calculator V1.5 ยังไม่มีสูตรสำหรับท่านี้' };
   if (!['1W', '2W', '3W'].includes(club) || !['dunk', 'toma'].includes(shot)) {
     return { error: 'เลือกไม้และประเภทช็อต' };
   }
@@ -30,7 +31,11 @@ export function sharedShot(values) {
   if (wind < 0 || wind > 9) return { error: 'ชุดสูตรรองรับความเร็วลม 0–9 ตามค่าที่แสดงในเกม' };
   if (!Number.isFinite(distance) || distance <= 0 || !Number.isFinite(elevation) ||
       !Number.isInteger(normal) || normal <= 0) return { error: 'กรอกระยะหลุม ความสูง และระยะไม้ Normal' };
-  const mode = shotMode(shot);
+  const mode = values.mode ?? shotMode(shot);
+  if (mode !== shotMode(shot)) {
+    return { error: mode ? 'สูตรเดิมรองรับ Dunk Normal หรือ Tomahawk Power Shot เท่านั้น' :
+      'โหมดจากภาพยัง Unverified เลือก Normal หรือ Power Shot ในช่องแก้ไขเอง' };
+  }
   const power = powerShotRange({ normal, powerBonus, card });
   if (mode === 'power' && !Number.isFinite(power)) {
     return { error: 'กรอกโบนัส Power Shot และโบนัสการ์ด (กรอก 0 หากไม่มี)' };

@@ -1,6 +1,7 @@
 import { createRealAnalyzer } from '../real-regression.mjs';
 import { angularError } from '../calibration.mjs';
 import { formatPB4 } from './calculator-v1.5/result-format.mjs';
+import { inspectShotHud } from './hud-capture.mjs';
 import { compareShots, hypotheticalWind, manualWind } from './integration.mjs';
 
 const byId = id => document.getElementById(id);
@@ -15,6 +16,31 @@ const workbooks = new Map();
 let reading = null;
 let revision = 0;
 let photoRevision = 0;
+let modeSource = '';
+let autoShot = false;
+let rangeEdited = false;
+const displayedDistance = byId('displayed-distance');
+const useDisplayed = byId('use-displayed-distance');
+const modeLabel = value => value === 'power' ? 'Power Shot' : 'Normal';
+
+function updateShotFields() {
+  const showPower = form.elements.mode.value === 'power';
+  byId('power-fields').hidden = !showPower;
+  for (const key of ['powerBonus', 'card']) form.elements[key].disabled = !showPower;
+  useDisplayed.disabled = form.elements.mode.value !== 'normal' ||
+    !(Number.isInteger(displayedDistance.valueAsNumber) && displayedDistance.valueAsNumber > 0);
+}
+
+displayedDistance.addEventListener('input', () => {
+  rangeEdited = true;
+  byId('club-distance-status').textContent = 'ระยะไม้บนจอ · แก้เอง';
+  updateShotFields();
+});
+useDisplayed.addEventListener('click', () => {
+  if (useDisplayed.disabled) return;
+  form.elements.normal.value = displayedDistance.value;
+  invalidate();
+});
 
 function loadWorkbook(name) {
   if (!workbooks.has(name)) {
@@ -56,6 +82,46 @@ file.addEventListener('change', async () => {
   const current = ++photoRevision;
   // Clear the prior angle before any decoding so neither calculation path can reuse it.
   reading = null;
+  if (modeSource === 'image') {
+    form.elements.mode.value = '';
+    modeSource = '';
+  }
+  if (autoShot) {
+    form.elements.shot.value = '';
+    autoShot = false;
+  }
+  rangeEdited = false;
+  displayedDistance.value = '';
+  byId('mode-status').textContent = 'กำลังตรวจโหมดจากภาพ';
+  byId('club-distance-status').textContent = 'กำลังอ่านระยะไม้บนจอ';
+  updateShotFields();
+  inspectShotHud(image, detection => {
+    if (current !== photoRevision) return;
+    const detected = detection.mode ? modeLabel(detection.mode) : `Unverified · ${detection.reason}`;
+    if (modeSource !== 'manual' && detection.mode) {
+      form.elements.mode.value = detection.mode;
+      modeSource = 'image';
+      if (detection.mode === 'normal' && !form.elements.shot.value) {
+        form.elements.shot.value = 'dunk';
+        autoShot = true;
+      }
+    }
+    byId('mode-status').textContent = `โหมดจากภาพ ${detected}${modeSource === 'manual' ? ' · เครื่องคำนวณใช้โหมดที่เลือกเอง' : ''}`;
+    updateShotFields();
+    invalidate();
+  }, () => current === photoRevision).then(result => {
+    if (current !== photoRevision || rangeEdited) return;
+    displayedDistance.value = result.distance ?? '';
+    byId('club-distance-status').textContent = result.distance === null ? 'ระยะไม้บนจอ (OCR) · Unverified' :
+      `ระยะไม้บนจอ (OCR) ${result.distance}y · คะแนน OCR ${Math.round(result.confidence)}`;
+    updateShotFields();
+  }).catch(() => {
+    if (current !== photoRevision) return;
+    if (byId('mode-status').textContent === 'กำลังตรวจโหมดจากภาพ') {
+      byId('mode-status').textContent = 'โหมดจากภาพ Unverified · เปิดภาพไม่สำเร็จ';
+    }
+    if (!rangeEdited) byId('club-distance-status').textContent = 'ระยะไม้บนจอ (OCR) · เปิดภาพหรือโหลด OCR ไม่สำเร็จ';
+  });
   preview.replaceChildren();
   photoStatus.textContent = 'กำลังอ่านภาพ';
   byId('raw').textContent = 'มุมบนภาพ — · Detection Quality Score —';
@@ -80,10 +146,13 @@ file.addEventListener('change', async () => {
 });
 
 for (const input of [handedness, meaning]) input.addEventListener('change', invalidate);
-form.addEventListener('input', () => {
-  const showPower = form.elements.shot.value === 'toma';
-  byId('power-fields').hidden = !showPower;
-  for (const key of ['powerBonus', 'card']) form.elements[key].disabled = !showPower;
+form.addEventListener('input', event => {
+  if (event.target === form.elements.mode) {
+    modeSource = 'manual';
+    byId('mode-status').textContent = `เครื่องคำนวณใช้โหมดที่เลือกเอง ${form.elements.mode.value ? modeLabel(form.elements.mode.value) : '—'}`;
+  }
+  if (event.target === form.elements.shot) autoShot = false;
+  updateShotFields();
   invalidate();
 });
 
@@ -103,7 +172,7 @@ form.addEventListener('submit', async event => {
   const current = ++revision;
   const [manual, screenshot] = currentWinds();
   const values = {
-    club: form.elements.club.value, shot: form.elements.shot.value,
+    club: form.elements.club.value, shot: form.elements.shot.value, mode: form.elements.mode.value,
     ...Object.fromEntries(['distance', 'elevation', 'wind', 'normal', 'powerBonus', 'card']
       .map(key => [key, form.elements[key].valueAsNumber])),
   };

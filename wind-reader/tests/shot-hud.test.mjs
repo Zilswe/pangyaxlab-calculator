@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { detectShotMode, parseClubDistance } from '../v4/shot-hud.mjs';
+import { sharedShot } from '../v4/integration.mjs';
+
+function frame({ gauge, active = false, width = 1000, height = 563 }) {
+  const data = new Uint8ClampedArray(width * height * 4);
+  const fill = (x0, y0, x1, y1, color) => {
+    for (let y = Math.floor(y0 * height); y < Math.ceil(y1 * height); y++) {
+      for (let x = Math.floor(x0 * width); x < Math.ceil(x1 * width); x++) {
+        data.set(color, (y * width + x) * 4);
+      }
+    }
+  };
+  fill(0, 0, 1, 1, [30, 130, 60, 255]);
+  if (gauge) {
+    fill(.29, .818, .74, .827, [210, 220, 221, 255]);
+    fill(.29, .831, .74, .843, gauge === 'red' ? [157, 64, 57, 255] : [36, 100, 130, 255]);
+  }
+  if (active) {
+    fill(.188, .776, .247, .797, [147, 62, 43, 255]);
+    fill(.249, .776, .309, .797, [179, 189, 66, 255]);
+    fill(.311, .776, .372, .797, [48, 111, 173, 255]);
+  }
+  // PS icon can be visible in either mode, outside the active combo strip.
+  fill(.66, .73, .69, .76, [155, 155, 155, 255]);
+  return { width, height, data };
+}
+
+test('Normal is selected from a standard gauge, not mere presence of a PS icon', () => {
+  assert.equal(detectShotMode(frame({ gauge: 'blue' })).mode, 'normal');
+});
+
+test('Power Shot requires the red gauge and active multicolor strip', () => {
+  assert.equal(detectShotMode(frame({ gauge: 'red', active: true })).mode, 'power');
+  for (const sample of [{ gauge: 'red' }, { gauge: 'blue', active: true }, { active: true }, {}]) {
+    assert.equal(detectShotMode(frame(sample)).mode, null, JSON.stringify(sample));
+  }
+  assert.equal(detectShotMode(frame({ width: 600, height: 1000 })).mode, null);
+});
+
+test('club range OCR is independent of mode and refuses ambiguous text', () => {
+  for (const value of [245, 267, 285, 303, 319]) assert.equal(parseClubDistance(value + 'y', 90), value);
+  for (const text of ['285 303', '1 PS', '', '285y 1']) assert.equal(parseClubDistance(text, 90), null);
+  assert.equal(parseClubDistance('285y', 71), null);
+});
+
+test('calculator modes preserve distinct shot selections and unsupported combinations', () => {
+  const base = { club: '1W', distance: 227.73, elevation: -3.65, wind: 5, normal: 285, powerBonus: 10, card: 8 };
+  assert.equal(sharedShot({ ...base, mode: 'normal', shot: 'dunk' }).mode, 'normal');
+  assert.equal(sharedShot({ ...base, mode: 'power', shot: 'toma' }).power, 303);
+  for (const shot of ['dunk', 'cobra', 'spike', '']) assert.ok(sharedShot({ ...base, mode: 'power', shot }).error);
+  assert.match(sharedShot({ ...base, mode: '', shot: 'dunk' }).error, /Unverified/);
+});

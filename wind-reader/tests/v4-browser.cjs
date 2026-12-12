@@ -36,6 +36,7 @@ async function verify() {
     await page.locator('#meaning').selectOption('to');
     await page.locator('#converted').getByText(/VB/).waitFor();
     await page.locator('[name=club]').selectOption('1W');
+    await page.locator('[name=mode]').selectOption('normal');
     await page.locator('[name=shot]').selectOption('dunk');
     for (const [name, value] of Object.entries({ distance: '230.83', elevation: '-3.1', normal: '280', manual: '145.6' })) {
       await page.locator(`[name=${name}]`).fill(value);
