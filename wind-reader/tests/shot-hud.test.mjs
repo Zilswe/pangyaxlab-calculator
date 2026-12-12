@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { detectShotMode, parseClubDistance, parseHudOcr } from '../v4/shot-hud.mjs';
+import { detectShotMode, parseClubDistance, parseHudOcr, resolveWindLabels } from '../v4/shot-hud.mjs';
 import { sharedShot } from '../v4/integration.mjs';
 
 function frame({ gauge, active = false, width = 1000, height = 563 }) {
@@ -64,4 +64,21 @@ test('autofill OCR preserves the sign and refuses incomplete or suspicious field
   }
   assert.equal(parseHudOcr('elevation', '-3.65m', 40).reason, 'OCR_LOW_CONFIDENCE');
   assert.equal(parseHudOcr('distance', '', 0).reason, 'OCR_EMPTY');
+});
+
+test('OCR club names accept a split label on one line without accepting stacked HUD text', () => {
+  assert.equal(parseHudOcr('club', '1 W', 82).value, '1W');
+  assert.equal(parseHudOcr('club', '2\tw', 70).value, '2W');
+  assert.equal(parseHudOcr('club', '1 W', 69).value, null);
+  assert.equal(parseHudOcr('club', '1\nW', 99).value, null);
+});
+
+test('ring-relative wind readings require a complete label, strength and matching evidence', () => {
+  const reading = (text, confidence) => ({ text, confidence });
+  assert.equal(resolveWindLabels('', [reading('6m', 72)]).reason, 'OCR_WIND_NO_CONSENSUS');
+  assert.equal(resolveWindLabels('', [reading('6m', 72), reading('6 m', 76)]).value, 6);
+  assert.equal(resolveWindLabels('', [reading('6m', 90)]).value, 6);
+  assert.equal(resolveWindLabels('', [reading('6', 99), reading('Bonus Pang', 99)]).value, null);
+  assert.equal(resolveWindLabels('', [reading('6m', 93), reading('7m', 72)]).reason, 'OCR_WIND_CONFLICT');
+  assert.equal(resolveWindLabels('7m', [reading('6m', 93)]).reason, 'OCR_WIND_CONFLICT');
 });

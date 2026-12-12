@@ -1,3 +1,5 @@
+import { clubLabel } from './shot-hud.mjs';
+
 // Locate the dark, silver-rimmed club badge geometrically. The letters and digits
 // are subsequently recognized by OCR. No image or glyph template is assumed.
 const spokes = Array.from({ length: 16 }, (_, index) => {
@@ -48,8 +50,8 @@ export function locateClubBadge({ data, width, height }, hint) {
 export function agreeOnClub(readings) {
   const votes = new Map();
   for (const { text, confidence } of readings) {
-    const club = text.trim().toUpperCase().replace(/\s+/g, '');
-    if (!/^[123]W$/.test(club) || !Number.isFinite(confidence) || confidence < 55) continue;
+    const club = clubLabel(text);
+    if (!club || !Number.isFinite(confidence) || confidence < 55) continue;
     const scores = votes.get(club) ?? [];
     scores.push(confidence);
     votes.set(club, scores);

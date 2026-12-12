@@ -85,6 +85,26 @@ export const ocrFields = {
   range: { whitelist: '0123456789yY', ink: 'white' },
 };
 
+export function clubLabel(text) {
+  const match = /^([123])[^\S\r\n]*w$/i.exec(text.trim());
+  return match ? match[1] + 'W' : null;
+}
+
+export function resolveWindLabels(fixedText, readings) {
+  const labels = readings.map(({ text, confidence }) => parseHudOcr('wind', text, confidence))
+    .filter(label => label.value !== null && /^\d\s*m$/i.test(label.raw));
+  const fixed = /^(\d)\s*m$/i.exec(fixedText.trim())?.[1];
+  if (new Set(labels.map(label => label.value)).size > 1 ||
+      (fixed && labels.some(label => label.value !== Number(fixed)))) {
+    return { value: null, reason: 'OCR_WIND_CONFLICT' };
+  }
+  if (labels.length >= 2) {
+    return { ...labels[0], confidence: Math.min(...labels.map(label => label.confidence)), consensus: true };
+  }
+  if (labels[0]?.confidence >= 90) return labels[0];
+  return { value: null, reason: labels.length ? 'OCR_WIND_NO_CONSENSUS' : null };
+}
+
 export function parseHudOcr(field, text, confidence) {
   const raw = (text ?? '').trim().replace(/−/g, '-');
   if (!raw) return { value: null, reason: 'OCR_EMPTY', confidence, raw };
@@ -93,7 +113,7 @@ export function parseHudOcr(field, text, confidence) {
   }
   let value = null;
   if (field === 'range') value = parseClubDistance(raw, confidence);
-  if (field === 'club' && /^[123]W$/i.test(raw)) value = raw.toUpperCase();
+  if (field === 'club') value = clubLabel(raw);
   if (field === 'wind' && /^[0-9]\s*m?$/i.test(raw)) value = Number.parseInt(raw, 10);
   if (field === 'distance' && /^\d{1,3}\.\d{2}\s*y?$/i.test(raw)) value = Number.parseFloat(raw);
   if (field === 'elevation' && /^[+-]?\d{1,2}\.\d{2}\s*m?$/i.test(raw)) value = Number.parseFloat(raw);

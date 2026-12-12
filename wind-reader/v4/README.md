@@ -79,3 +79,11 @@ ROI แบบสัดส่วนรองรับตำแหน่ง HUD �
 สถานะรายช่องแสดงคะแนน OCR และเหตุผลเมื่ออ่านไม่สำเร็จ ค่าที่ผู้ใช้แก้เองระบุว่า «กรอกเอง» โดยยังแสดงผล OCR ของภาพแยกกัน คะแนน OCR เป็นคะแนนจากตัวอ่านอักขระ
 
 ไฟล์ `IMG_0603.png` ยังไม่มีใน workspace ให้ตรวจสาเหตุจากพิกเซลจริง ตั้งตัวแปร `OCR_SAMPLE_002` ให้ชี้ไปที่ไฟล์ต้นฉบับเมื่อมีไฟล์เพื่อรันกรณีนี้เพิ่มใน `shot-hud-browser.cjs` ชุดทดสอบปัจจุบันแยกภาพสังเคราะห์ที่ขยับตำแหน่ง HUD และภาพเกมจริง Power Shot 267y ออกจากกัน
+
+### Diagnosing a real OCR failure locally
+
+Run `shot-hud-browser.cjs` against the local server with `OCR_SAMPLE_002` set to the original PNG and `OCR_DIAGNOSTICS` set to a private output directory. The run saves the processed wind and club crops, their normalized ROI, segmentation settings, OCR text and scores, and the final field decisions before checking the real-image assertions. Set `BROWSER` to `webkit` or `chromium` for separate output folders. `WIND_SCREENSHOT` can supply the historical reference independently. This option is for the test runner. The public page does not enable it.
+
+### V4.4 · OCR ฉบับทดลอง
+
+เส้นทางอ่านไม้แบบคะแนนสูงและแบบตรวจซ้ำใช้กติกาเดียวกัน ยอมรับช่องว่างระหว่างตัวเลขกับ W เมื่ออยู่บรรทัดเดียวกัน การอ่านลมมีกรอบสำรองที่ชิดวงลมขึ้น พร้อมใช้เกณฑ์คะแนนและกติกาปฏิเสธผลขัดแย้งเดิม ตั้ง `OCR_NON_GAME_SCREENSHOT` เพื่อทดสอบว่าภาพที่มาจากหน้าฟอร์มและไม่มี HUD ไม่ถูกนำมาเติมช่องเกม

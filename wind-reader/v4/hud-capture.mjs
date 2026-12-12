@@ -1,7 +1,7 @@
 import { agreeOnClub, locateClubBadge } from './club-badge.mjs';
 import { loadScreenshot } from '../image-loader.mjs';
 import { locateScreenshot } from '../screenshot-analysis.mjs';
-import { detectShotMode, hudLayout, ocrFields, parseHudOcr, pixelBounds } from './shot-hud.mjs';
+import { detectShotMode, hudLayout, ocrFields, parseHudOcr, pixelBounds, resolveWindLabels } from './shot-hud.mjs';
 
 const assets = new URL('./ocr-assets/', import.meta.url);
 let workerPromise;
@@ -56,13 +56,21 @@ function textCrop(image, roi, ink, field, options = {}) {
   return canvas;
 }
 
-async function recognizeField(worker, image, layout, field, { whitelist, ink }) {
+async function recognizeField(worker, image, layout, field, { whitelist, ink }, onAttempt) {
   const run = async ({ roi = layout[field], psm = '7', chars = whitelist, ...options } = {}) => {
     const crop = textCrop(image, roi, ink, field, options);
-    if (!crop) return { text: '', confidence: 0 };
-    await worker.setParameters({ tessedit_char_whitelist: chars, tessedit_pageseg_mode: psm });
-    const { data } = await worker.recognize(crop);
-    return data;
+    let reading = { text: '', confidence: 0 };
+    if (crop) {
+      await worker.setParameters({ tessedit_char_whitelist: chars, tessedit_pageseg_mode: psm });
+      const { data } = await worker.recognize(crop);
+      reading = data;
+    }
+    onAttempt?.({
+      field, layout: layout.name, roi, psm, chars, options,
+      parsed: parseHudOcr(field, reading.text, reading.confidence),
+      crop: crop?.toDataURL('image/png') ?? null,
+    });
+    return reading;
   };
   const first = await run();
   const parsed = parseHudOcr(field, first.text, first.confidence);
@@ -139,24 +147,19 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }) 
     await run({ roi, psm: '7', cyan: true, threshold: 125, scale: 3 }),
     await run({ roi, psm: '7', threshold: 175 }),
   ];
-  attempts.push(...recropped);
-  const labels = recropped.map(({ text, confidence }) => {
-    const parsed = parseHudOcr(field, text, confidence);
-    return /^\d\s*m$/i.test(parsed.raw) && parsed.value !== null ? parsed : null;
-  }).filter(Boolean);
-  const explicit = label.match(/^(\d)\s*m$/)?.[1];
-  if (new Set(labels.map(item => item.value)).size > 1 ||
-      (explicit && labels.some(item => item.value !== Number(explicit)))) {
-    return { ...strongestFailure(attempts, result), reason: 'OCR_WIND_CONFLICT' };
+  let resolved = resolveWindLabels(label, recropped);
+  if (resolved.value !== null) return resolved;
+  if (resolved.reason !== 'OCR_WIND_CONFLICT') {
+    // A tighter cyan crop keeps the label near the lower rim while avoiding
+    // adjacent HUD elements. Keep the same confidence and conflict checks.
+    const tighter = [bound(x + .22 * r, frame.width), bound(y + .46 * r, frame.height),
+      bound(x + 1.04 * r, frame.width), bound(y + .98 * r, frame.height)];
+    recropped.push(await run({ roi: tighter, psm: '7', cyan: true, threshold: 106, scale: 5 }));
+    resolved = resolveWindLabels(label, recropped);
+    if (resolved.value !== null) return resolved;
   }
-  if (labels.length >= 2) {
-    return { ...labels[0], confidence: Math.min(...labels.map(item => item.confidence)), consensus: true };
-  }
-  // A full label from the ring-relative crop may stand on its own at a
-  // higher threshold. Conflicting candidates above were already rejected.
-  if (labels[0]?.confidence >= 90) return labels[0];
-  const failure = strongestFailure(attempts, result);
-  return labels.length ? { ...failure, reason: 'OCR_WIND_NO_CONSENSUS' } : failure;
+  const failure = strongestFailure([...attempts, ...recropped], result);
+  return resolved.reason ? { ...failure, reason: resolved.reason } : failure;
 }
 
 function strongestFailure(attempts, result) {
@@ -168,7 +171,7 @@ function strongestFailure(attempts, result) {
   }
   return strongest;
 }
-export async function inspectShotHud(file, onMode, onField, stillCurrent = () => true) {
+export async function inspectShotHud(file, onMode, onField, stillCurrent = () => true, onAttempt) {
   const loaded = await loadScreenshot(file, () => {});
   try {
     const image = loaded.image;
@@ -197,7 +200,7 @@ export async function inspectShotHud(file, onMode, onField, stillCurrent = () =>
       for (const [field, { whitelist, ink }] of Object.entries(ocrFields)) {
         if (!stillCurrent()) break;
         try {
-          onField(field, await recognizeField(worker, image, layout, field, { whitelist, ink }));
+          onField(field, await recognizeField(worker, image, layout, field, { whitelist, ink }, onAttempt));
         } catch (error) {
           console.warn('OCR_FIELD_FAILED', field, error);
           onField(field, { value: null, reason: 'OCR_FIELD_FAILED' });

@@ -1,5 +1,34 @@
 const assert = require('node:assert/strict');
+const { mkdir, readFile, writeFile } = require('node:fs/promises');
+const path = require('node:path');
 const { chromium, webkit, devices } = require('playwright');
+
+async function saveDiagnostics(page, filename, engine) {
+  const bytes = (await readFile(filename)).toString('base64');
+  const { mode, results, attempts } = await page.evaluate(async ({ bytes, name, type }) => {
+    const { inspectShotHud } = await import('./hud-capture.mjs');
+    const data = Uint8Array.from(atob(bytes), character => character.charCodeAt(0));
+    const file = new File([data], name, { type });
+    const attempts = [];
+    const results = {};
+    let mode;
+    await inspectShotHud(file, value => { mode = value; }, (field, value) => { results[field] = value; },
+      () => true, attempt => {
+        if (['wind', 'club'].includes(attempt.field)) attempts.push(attempt);
+      });
+    return { mode, results, attempts };
+  }, { bytes, name: path.basename(filename), type: /\.jpe?g$/i.test(filename) ? 'image/jpeg' : 'image/png' });
+  const folder = path.join(process.env.OCR_DIAGNOSTICS, engine, path.parse(filename).name);
+  await mkdir(folder, { recursive: true });
+  const records = [];
+  for (const [index, { crop, ...attempt }] of attempts.entries()) {
+    const image = crop ? `${index + 1}-${attempt.field}.png` : null;
+    if (image) await writeFile(path.join(folder, image), Buffer.from(crop.split(',')[1], 'base64'));
+    records.push({ ...attempt, image });
+  }
+  await writeFile(path.join(folder, 'results.json'), JSON.stringify({ mode, results, attempts: records }, null, 2));
+  console.log(`OCR diagnostics written locally to ${folder}`);
+}
 
 async function run() {
   const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
@@ -17,6 +46,11 @@ async function run() {
       if (response.url().includes('/ocr-assets/')) ocrResponses.set(new URL(response.url()).pathname.split('/').at(-1), response.status());
     });
     await page.goto(new URL('v4/', process.env.TEST_URL || 'http://127.0.0.1:3000/').href);
+    if (process.env.OCR_DIAGNOSTICS) {
+      for (const fixture of [process.env.WIND_SCREENSHOT, process.env.OCR_SAMPLE_002, process.env.OCR_NON_GAME_SCREENSHOT].filter(Boolean)) {
+        await saveDiagnostics(page, fixture, engine.name());
+      }
+    }
     const mode = page.locator('[name=mode]');
     const shot = page.locator('[name=shot]');
     const file = page.locator('#photo');
@@ -57,6 +91,19 @@ async function run() {
         return canvas.toDataURL().split(',')[1];
       }, { kind, distance });
       await file.setInputFiles({ name: kind + '-synthetic.png', mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') });
+    }
+    if (process.env.OCR_NON_GAME_SCREENSHOT) {
+      await file.setInputFiles(process.env.OCR_NON_GAME_SCREENSHOT);
+      await state.filter({ hasText: /ภาพ Unverified/ }).waitFor();
+      for (const field of ['distance', 'elevation', 'club', 'wind']) {
+        await page.locator('#ocr-' + field).filter({ hasText: /OCR Failed/ }).waitFor();
+        assert.equal(await page.locator(`[name=${field}]`).inputValue(), '');
+      }
+      await ocr.filter({ hasText: /OCR Failed/ }).waitFor();
+      assert.equal(await mode.inputValue(), '');
+      assert.equal(await normal.inputValue(), '');
+      assert.equal(await range.inputValue(), '');
+      console.log('Non-game screenshot: no fields autofilled');
     }
     await setFixture('normal', 285);
     await state.filter({ hasText: /ภาพ Normal/ }).waitFor();
