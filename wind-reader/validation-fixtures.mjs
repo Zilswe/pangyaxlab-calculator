@@ -1,12 +1,5 @@
 import { loadScreenshot } from './image-loader.mjs';
 
-export const realBaselines = [
-  { id: 'Real-01', predicted: 108.7, quality: 82, wind: 7 },
-  { id: 'Real-02', predicted: 187.2, quality: 98, wind: 2 },
-  { id: 'Real-03', predicted: 335.4, quality: 78, wind: 7 },
-  { id: 'Real-04', predicted: 93.8, quality: 83, wind: 5 },
-];
-
 const angles = [...Array.from({ length: 24 }, (_, i) => i * 15), 359, 1, 89, 91, 179, 181, 269, 271];
 const sizes = [[1895, 1067], [2796, 1290]];
 const variations = ['small', 'large', 'blur', 'jpeg', 'dim', 'bright', 'shifted', 'ui-border',

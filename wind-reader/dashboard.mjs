@@ -1,4 +1,4 @@
-import { realBaselines, validationCases } from './validation-fixtures.mjs';
+import { validationCases } from './validation-fixtures.mjs';
 import { validationReport, validationResult } from './validation-metrics.mjs';
 import { validationRunner } from './validation-runner.mjs';
 
@@ -52,9 +52,6 @@ for (const fixture of cases) {
   option.value = fixture.id;
   select.append(option);
 }
-byId('real').append(table(['กรณี', 'V3 อ่าน', 'คะแนนเดิม', 'ลม', 'สถานะ'],
-  realBaselines.map(item => [item.id, degrees(item.predicted), `${item.quality}/100`, `${item.wind}m`, 'Missing Fixtures'])));
-
 async function inspect(id) {
   const revision = ++inspection;
   const fixture = byCase.get(id);
@@ -179,16 +176,15 @@ runButton.addEventListener('click', async () => {
 });
 
 exportButton.addEventListener('click', () => {
-  const payload = JSON.stringify({ version: '3.2', browser: navigator.userAgent,
-    ...report, realBaselines: realBaselines.map(row => ({ ...row, status: 'Missing Fixtures', groundTruth: null })),
+  const payload = JSON.stringify({ version: '3.3', kind: 'synthetic-validation', browser: navigator.userAgent, ...report,
   }, null, 2);
   const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
   const link = element('a');
   link.href = url;
-  link.download = 'wind-reader-v3.2-validation.json';
+  link.download = 'wind-reader-v3.3-synthetic.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 const initialCase = new URLSearchParams(location.search).get('case');
 if (byCase.has(initialCase)) select.value = initialCase;
-inspect(select.value);
+if (location.hash !== '#real-section' || byCase.has(initialCase)) inspect(select.value);

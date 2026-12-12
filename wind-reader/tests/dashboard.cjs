@@ -28,7 +28,8 @@ async function verify() {
     if (process.env.RESULT_FILE) await writeFile(process.env.RESULT_FILE, JSON.stringify(result, null, 2));
     assert.equal(result.rows.length, 200);
     assert.equal(result.rows.filter(row => row.pipelineError).length, 0);
-    assert.equal(result.realBaselines.every(row => row.groundTruth === null), true);
+    assert.equal(result.kind, 'synthetic-validation');
+    assert.ok(!('realBaselines' in result));
     assert.equal(result.variations.bonus.total, 8);
     assert.equal(result.groups.normal.total, 64);
     assert.equal(result.groups.normal.passed, 64);
