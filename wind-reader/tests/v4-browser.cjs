@@ -71,6 +71,24 @@ async function verify() {
     assert.match(result, /Estimated Aim/);
     assert.match(await page.locator('#result-status').innerText(), /แกนมุมภาพยังไม่ยืนยัน/);
 
+    assert.match(await page.locator('#normal-used').innerText(), /1W.*280y.*Excel-verified/);
+    await page.locator('#advanced summary').click();
+    for (const [name, value] of Object.entries({ distance: '224.42', elevation: '-3.41', wind: '4', normal: '287', manual: '208.4' })) {
+      await page.locator(`[name=${name}]`).fill(value);
+    }
+    assert.match(await page.locator('#normal-used').innerText(), /1W.*287y.*Experimental.*286y.*302y/);
+    await page.locator('#normal-mismatch').getByText(/280y.*287y/).waitFor();
+    assert.match(await page.locator('#converted').innerText(), /208\.4°.*28\.4° VB/);
+    await button.click();
+    await page.locator('#result-status').getByText(/Spin ของชุดอ้างอิงต่างกัน/).waitFor();
+    assert.equal(await output.isHidden(), true);
+    await page.locator('[name=distance]').fill('288');
+    await page.locator('#reach-warning').getByText(/เกินระยะ Normal/).waitFor();
+    await page.locator('[name=distance]').fill('260');
+    await page.locator('[name=normal]').fill('280');
+    await button.click();
+    await page.locator('#reach-warning').getByText(/นอกช่วงที่สูตรรองรับ/).waitFor();
+
     await upload.setInputFiles(await image('bonus-2796-315-7'));
     await status.getByText(/Unable to determine angle/).waitFor();
     assert.equal(await button.isDisabled(), true);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PangyaXlab V4.6 · Dunk จากภาพ</title>
+<title>PangyaXlab V4.7 · Dunk จากภาพ</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../dashboard.css">
 <link rel="stylesheet" href="./prototype.css">
@@ -11,7 +11,7 @@
 </head>
 <body>
 <main>
-<h1>PangyaXlab V4.6 · Dunk จากภาพ</h1>
+<h1>PangyaXlab V4.7 · Dunk จากภาพ</h1>
 <section aria-label="ภาพและข้อมูลช็อต">
 <label class="upload-label">เลือกภาพเกม <input id="photo" type="file" accept="image/*"></label>
 <p id="selected-photo"></p>
@@ -32,6 +32,9 @@
 <label id="shot-choice" hidden>ท่าที่ใช้คำนวณ<select name="shot"><option value="">เลือกช็อต</option><option value="dunk">Dunk</option><option value="toma">Tomahawk</option><option value="cobra">Cobra</option><option value="spike">Spike</option></select></label>
 <p class="hint">Dunk Normal · พื้น 100% ความเอียงลูกและกรีน 0</p>
 <label id="manual-fallback" hidden>มุมหน้าปัดกรอกเอง (0–360°)<input name="fallbackAngle" type="number" inputmode="decimal" min="0" max="360" step="any"></label>
+<p id="normal-used" class="hint"></p>
+<p id="normal-mismatch" class="shot-warning" hidden></p>
+<p id="reach-warning" class="shot-warning" hidden></p>
 <button id="calculate" type="submit" disabled>คำนวณ</button>
 <p id="result-status" role="status">เลือกภาพเกมเพื่อเริ่ม</p>
 <output id="screenshot-result" aria-label="ผลคำนวณ" hidden></output>

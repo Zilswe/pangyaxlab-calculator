@@ -1,5 +1,6 @@
 import { createRealAnalyzer } from '../real-regression.mjs';
 import { clubReferences, currentOneWood } from './calculator-v1.5/club-profiles.mjs';
+import { beyondNominalRange, engineRangeWarning, normalMismatch, normalProfile } from './shot-diagnostics.mjs';
 import { createInputHistory } from './input-history.mjs';
 import { formatPB4 } from './calculator-v1.5/result-format.mjs';
 import { inspectShotHud } from './hud-capture.mjs';
@@ -155,7 +156,10 @@ function showOcrField(name, reading) {
     return;
   }
   if (name === 'range') {
-    if (rangeEdited) return;
+    if (rangeEdited) {
+      showNormalMismatch(form.elements.normal.valueAsNumber);
+      return;
+    }
     displayedDistance.value = reading.value;
     if (detectedMode === 'normal' && form.elements.mode.value === 'normal' &&
         (!lastOcr.get('club')?.value || lastOcr.get('club').value === form.elements.club.value) &&
@@ -242,12 +246,33 @@ function calculationInput() {
   const fromImage = screenshotWind(reading, handedness.value);
   const manual = manualWind(form.elements.manual.valueAsNumber) ??
     (!fromImage ? manualWind(form.elements.fallbackAngle.valueAsNumber) : null);
-  return { shot: dunkNormal(values), wind: manual ?? fromImage, manual: Boolean(manual) };
+  return { values, shot: dunkNormal(values), wind: manual ?? fromImage, manual: Boolean(manual) };
+}
+
+function showNormalMismatch(normal) {
+  const warning = byId('normal-mismatch');
+  const imageNormal = lastOcr.get('range')?.value;
+  warning.hidden = !normalMismatch(normal, imageNormal, detectedMode);
+  warning.textContent = warning.hidden ? '' : `ภาพอ่านระยะ Normal ${imageNormal}y แต่เครื่องคำนวณใช้ ${normal}y · ตรวจระยะก่อนตี`;
+
+}
+
+function showShotDiagnostics(values) {
+  const { club, normal, distance, mode } = values;
+  const profile = normalProfile(values);
+  byId('normal-used').textContent = Number.isFinite(normal)
+    ? `Normal ที่ใช้ ${club ? club + ' · ' : ''}${normal}y${profile ? ` · ${profile.type} (${profile.source})` : ''}` : '';
+  showNormalMismatch(normal);
+
+  const reach = byId('reach-warning');
+  reach.hidden = mode !== 'normal' || !beyondNominalRange(distance, normal);
+  reach.textContent = reach.hidden ? '' : 'ระยะหลุมเกินระยะ Normal ของไม้ โปรดตรวจช่วงสูตรและผลของลมกับความสูง';
 }
 
 function invalidate() {
   revision++;
-  const { shot, wind, manual } = calculationInput();
+  const { values, shot, wind, manual } = calculationInput();
+  showShotDiagnostics(values);
   byId('manual-fallback').hidden = !reading || reading.status === 'Returned Angle';
   form.elements.fallbackAngle.disabled = byId('manual-fallback').hidden;
   byId('axis-status').textContent = `TO + ${handedness.value === 'aligned' ? 'Aligned' : 'Mirrored'} · แกนยังไม่ยืนยัน`;
@@ -400,10 +425,15 @@ form.addEventListener('submit', async event => {
   if (result.error) {
     output.hidden = true;
     resultStatus.textContent = result.error;
+    if (engineRangeWarning(result.error)) {
+      const reach = byId('reach-warning');
+      reach.hidden = false;
+      reach.textContent = 'ช็อตอยู่นอกช่วงที่สูตรรองรับ จึงยังประเมินระยะถึงหลุมไม่ได้';
+    }
     return;
   }
   output.textContent = formatResult(result);
   output.hidden = false;
   const source = manual ? 'มุมกรอกเอง' : 'แกนมุมภาพยังไม่ยืนยัน';
-  resultStatus.textContent = result.anchors ? `Estimated · ${source}` : `โปรไฟล์ Excel · ${source}`;
+  resultStatus.textContent = result.anchors ? `Experimental · ${source}` : `Excel-verified · ${source}`;
 });

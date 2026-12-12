@@ -27,3 +27,6 @@ output:not([hidden]){display:block;margin-top:6px;padding:9px 12px;background:#1
 .recent-values:empty{display:none}
 .recent-values button{min-width:44px;min-height:44px;padding:3px 7px;font-size:.875rem;overflow-wrap:anywhere}
 #clear-history:not([hidden]){margin-top:6px}
+
+#normal-used:empty{display:none}
+.shot-warning{color:#f7d68a;font-size:.9rem;margin:5px 0}
