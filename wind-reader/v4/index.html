@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PangyaXlab V4.1 · Wind Comparison</title>
+<title>PangyaXlab V4.2 · Wind Comparison</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../dashboard.css"><link rel="stylesheet" href="./prototype.css">
 <script type="module" src="./prototype.mjs"></script>
 </head><body><main>
 <a href="../">Wind Reader V3.3</a>
-<h1>PangyaXlab V4.1 · เปรียบเทียบมุมลม</h1>
-<p><strong>Experimental · Comparison only</strong> ยังไม่มีหลักฐานยืนยันแกนและความหมาย FROM/TO ของลูกศรในเกม ผลลัพธ์ใช้ศึกษาการแปลงมุม</p>
+<h1>PangyaXlab V4.2 · เปรียบเทียบมุมลม</h1>
+<p><strong>Experimental · Comparison only</strong> ใช้ทิศหัวลูกศร (TO) ตามวิธีกรอกเดิมของผู้เล่น แกนภาพกับหน้าปัดยัง Unverified</p>
 <section aria-labelledby="photo-title">
 <h2 id="photo-title">มุมจาก Screenshot</h2>
 <label>เลือกภาพ <input id="photo" type="file" accept="image/*"></label>
@@ -15,10 +15,6 @@
 <p id="photo-status" role="status">ยังไม่ได้เลือกภาพ</p>
 <div id="photo-preview" class="previews"></div>
 <p id="raw">มุมบนภาพ — · Detection Quality Score —</p>
-<div class="form-grid">
-<label>สมมติฐานแกนภาพกับหน้าปัด<select id="handedness"><option value="">เลือกแกน</option><option value="aligned">ด้านขวาตรงกัน</option><option value="mirrored">สะท้อนซ้าย–ขวา</option></select></label>
-<label>สมมติฐานความหมายของหัวลูกศร<select id="meaning"><option value="">เลือก FROM หรือ TO</option><option value="to">TO · ทิศที่ลมพัดไป</option><option value="from">FROM · ทิศที่ลมพัดมา</option></select></label>
-</div>
 <p id="mode-status" role="status">โหมดจากภาพ —</p>
 <dl id="field-ocr" aria-label="สถานะ OCR รายช่อง">
 <div><dt>Hole Distance</dt><dd id="ocr-distance">—</dd></div>
@@ -43,15 +39,23 @@
 <label>ความสูง (m)<input name="elevation" type="number" step="any"></label>
 <label>ความเร็วลมจากเกม (0–9)<input name="wind" type="number" inputmode="decimal" min="0" max="9" step="any"></label>
 <label>ระยะไม้ Normal (y)<input name="normal" type="number" inputmode="numeric" min="1" step="1"></label>
-<label>มุมหน้าปัดกรอกเอง (0–360°)<input name="manual" type="number" inputmode="decimal" min="0" max="360" step="any"></label>
+
 </div>
 <div class="form-grid" id="power-fields" hidden>
 <label>โบนัส Power Shot (y)<input name="powerBonus" type="number" inputmode="numeric" min="0" step="1" disabled></label>
 <label>โบนัสการ์ด (y)<input name="card" type="number" inputmode="numeric" min="0" step="1" disabled></label>
 </div>
-<p class="hint">มุมกรอกเองนับจากทิศไปหลุมตามเข็มนาฬิกา</p>
+<details id="advanced">
+<summary>Advanced · สมมติฐานมุมลมและการเปรียบเทียบ</summary>
+<p class="hint">เลือกแกนจากการเทียบกับหน้าปัดเพื่อทดลองคำนวณ มุมกรอกเองนับจากทิศไปหลุมตามเข็มนาฬิกา</p>
+<div class="form-grid">
+<label>สมมติฐานแกนภาพกับหน้าปัด<select id="handedness"><option value="">เลือกแกน</option><option value="aligned">ด้านขวาตรงกัน</option><option value="mirrored">สะท้อนซ้าย–ขวา</option></select></label>
+</div>
+<label>มุมหน้าปัดกรอกเอง (0–360°)<input name="manual" type="number" inputmode="decimal" min="0" max="360" step="any"></label>
+</details>
 <label><input type="checkbox" id="confirm-conditions" required> ยืนยันขอบเขตสูตร V1.5 · พื้น 100% ความเอียงลูกและกรีน 0</label>
 <button type="submit">คำนวณเปรียบเทียบ</button>
+<button type="button" id="reset-photo-values" disabled>คืนค่าที่อ่านจากภาพนี้</button>
 </form>
 </section>
 <section aria-labelledby="result-title">

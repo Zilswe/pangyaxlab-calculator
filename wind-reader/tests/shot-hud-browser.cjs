@@ -19,6 +19,7 @@ async function run() {
     const shot = page.locator('[name=shot]');
     const file = page.locator('#photo');
     const range = page.locator('#displayed-distance');
+    const normal = page.locator('[name=normal]');
     const ocr = page.locator('#club-distance-status');
     const state = page.locator('#mode-status');
     async function setFixture(kind, distance) {
@@ -60,6 +61,12 @@ async function run() {
     assert.equal(await shot.inputValue(), 'dunk');
     await ocr.filter({ hasText: /285y/ }).waitFor({ timeout: 60_000 });
     assert.equal(await range.inputValue(), '285');
+    assert.equal(await normal.inputValue(), '285');
+    assert.match(await ocr.innerText(), /เติมระยะ Normal/);
+    await normal.fill('292');
+    assert.equal(await normal.inputValue(), '292');
+    await page.locator('#reset-photo-values').click();
+    assert.equal(await normal.inputValue(), '285');
     assert.match(await page.locator('#selected-photo').innerText(), /normal-synthetic\.png/);
     for (const [field, expected] of Object.entries({ distance: '227.73', elevation: '-3.65', club: '1W', wind: '5' })) {
       assert.equal(await page.locator(`[name=${field}]`).inputValue(), expected,
@@ -73,15 +80,19 @@ async function run() {
     assert.equal(await page.locator('#use-displayed-distance').isDisabled(), true);
     await ocr.filter({ hasText: /303y/ }).waitFor({ timeout: 60_000 });
     assert.equal(await range.inputValue(), '303');
+    assert.equal(await normal.inputValue(), '');
+    await normal.fill('290');
 
     await setFixture('ambiguous', 291);
     await state.filter({ hasText: /ภาพ Unverified/ }).waitFor();
     assert.equal(await mode.inputValue(), '');
     await ocr.filter({ hasText: /291y/ }).waitFor({ timeout: 60_000 });
+    assert.equal(await normal.inputValue(), '290');
     if (process.env.WIND_SCREENSHOT) {
       await file.setInputFiles(process.env.WIND_SCREENSHOT);
       await state.filter({ hasText: /ภาพ Power Shot/ }).waitFor();
       await ocr.filter({ hasText: /267y/ }).waitFor({ timeout: 60_000 });
+      assert.equal(await normal.inputValue(), '290');
       const observed = {};
       for (const [field, expected] of Object.entries({ distance: '224.42', elevation: '-3.41', club: '1W', wind: '1' })) {
         observed[field] = await page.locator('#ocr-' + field).innerText();

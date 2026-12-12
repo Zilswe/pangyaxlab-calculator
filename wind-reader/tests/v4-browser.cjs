@@ -32,8 +32,10 @@ async function verify() {
     await upload.setInputFiles(await image('standard-2796-105-7'));
     await status.getByText(/อ่านหัว–ท้าย/).waitFor();
     assert.match(await page.locator('#converted').innerText(), /—/);
+    assert.equal(await page.locator('#advanced').getAttribute('open'), null);
+    await page.locator('#advanced summary').click();
+    assert.equal(await page.locator('#meaning').count(), 0);
     await page.locator('#handedness').selectOption('aligned');
-    await page.locator('#meaning').selectOption('to');
     await page.locator('#converted').getByText(/VB/).waitFor();
     await page.locator('[name=club]').selectOption('1W');
     await page.locator('[name=mode]').selectOption('normal');
@@ -45,7 +47,6 @@ async function verify() {
     await button.click();
     await fromPhoto.getByText(/กรอกความเร็วลม/).waitFor();
     await page.locator('[name=wind]').fill('4');
-    await button.click();
     await manual.getByText(/Power 94.44%/).waitFor();
     await fromPhoto.getByText(/Power /).waitFor();
     const compare = { manual: await manual.innerText(), screenshot: await fromPhoto.innerText(),

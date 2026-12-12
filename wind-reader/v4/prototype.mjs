@@ -2,7 +2,7 @@ import { createRealAnalyzer } from '../real-regression.mjs';
 import { angularError } from '../calibration.mjs';
 import { formatPB4 } from './calculator-v1.5/result-format.mjs';
 import { inspectShotHud } from './hud-capture.mjs';
-import { compareShots, hypotheticalWind, manualWind } from './integration.mjs';
+import { compareShots, manualWind, screenshotWind } from './integration.mjs';
 
 const byId = id => document.getElementById(id);
 const form = byId('shot');
@@ -11,7 +11,7 @@ const photoStatus = byId('photo-status');
 const preview = byId('photo-preview');
 const resultStatus = byId('result-status');
 const handedness = byId('handedness');
-const meaning = byId('meaning');
+const conditions = byId('confirm-conditions');
 const workbooks = new Map();
 let reading = null;
 let revision = 0;
@@ -19,6 +19,9 @@ let photoRevision = 0;
 let modeSource = '';
 let autoShot = false;
 let rangeEdited = false;
+let detectedMode = null;
+const lastOcr = new Map();
+const resetPhotoValues = byId('reset-photo-values');
 const autofilled = new Map();
 const edited = new Set();
 const formOcr = { distance: 'y', elevation: 'm', club: '', wind: 'm' };
@@ -26,14 +29,16 @@ const ocrReason = {
   OCR_EMPTY: 'ไม่พบตัวอักษร', OCR_LOW_CONFIDENCE: 'ความมั่นใจต่ำ',
   OCR_INVALID_FORMAT: 'รูปแบบไม่ตรงกับค่าบน HUD', OCR_UNSUPPORTED_LAYOUT: 'ยังไม่มีกรอบ HUD สำหรับภาพขนาดนี้',
   OCR_WORKER_INIT: 'โหลดไลบรารี Worker หรือไฟล์ภาษาไม่สำเร็จ', OCR_FIELD_FAILED: 'ประมวลผลช่องนี้ไม่สำเร็จ',
+  OCR_CLUB_CONFLICT: 'ผลอ่านไม้จากหลายกรอบขัดกัน',
   IMAGE_DECODE: 'เปิดไฟล์ภาพไม่สำเร็จ', EMPTY_FILE: 'ไฟล์ภาพว่าง',
 };
 
 function prepareOcr() {
   edited.clear();
+  for (const [name, value] of autofilled) {
+    if (form.elements[name].value === value) form.elements[name].value = '';
+  }
   for (const name of Object.keys(formOcr)) {
-    const field = form.elements[name];
-    if (autofilled.has(name) && field.value === autofilled.get(name)) field.value = '';
     const status = byId('ocr-' + name);
     status.textContent = 'Reading';
     status.dataset.state = 'reading';
@@ -54,6 +59,14 @@ function showOcrField(name, reading) {
   status.textContent = `${label}Detected ${reading.value}${unit} · คะแนน OCR ${Math.round(reading.confidence)}${reading.consensus ? ' · ตรวจซ้ำตรงกัน' : ''}`;
   if (name === 'range') {
     displayedDistance.value = reading.value;
+    if (detectedMode === 'normal' && form.elements.mode.value === 'normal' &&
+        Number.isInteger(reading.value) && reading.value > 0 &&
+        !form.elements.normal.value && !edited.has('normal')) {
+      form.elements.normal.value = String(reading.value);
+      autofilled.set('normal', form.elements.normal.value);
+      status.textContent += ' · เติมระยะ Normal แล้ว';
+      invalidate();
+    }
     updateShotFields();
     return;
   }
@@ -86,6 +99,8 @@ displayedDistance.addEventListener('input', () => {
 useDisplayed.addEventListener('click', () => {
   if (useDisplayed.disabled) return;
   form.elements.normal.value = displayedDistance.value;
+  autofilled.delete('normal');
+  edited.add('normal');
   invalidate();
 });
 
@@ -106,7 +121,7 @@ function loadWorkbook(name) {
 
 const formatWind = wind => wind ? `หน้าปัด ${wind.dial.toFixed(1)}° · Excel ${wind.angle.toFixed(1)}° ${wind.windSide}` : '—';
 const currentWinds = () => [manualWind(form.elements.manual.valueAsNumber),
-  hypotheticalWind(reading, { handedness: handedness.value, meaning: meaning.value })];
+  screenshotWind(reading, handedness.value)];
 
 function invalidate() {
   revision++;
@@ -120,7 +135,38 @@ function invalidate() {
   byId('screenshot-result').textContent = '—';
   byId('differences').textContent = 'ผลต่างจากการคำนวณ —';
   resultStatus.textContent = 'กดคำนวณเมื่อกรอกข้อมูลและตรวจมุมแล้ว';
+  if (screenshot && conditions.checked && form.matches(':valid')) {
+    const current = revision;
+    queueMicrotask(() => {
+      if (current === revision) void calculateResults();
+    });
+  }
 }
+
+function applyDetectedMode() {
+  if (modeSource !== 'manual' && detectedMode) {
+    form.elements.mode.value = detectedMode;
+    modeSource = 'image';
+    if (detectedMode === 'normal' && !form.elements.shot.value) {
+      form.elements.shot.value = 'dunk';
+      autoShot = true;
+    }
+  }
+  updateShotFields();
+  invalidate();
+}
+
+resetPhotoValues.addEventListener('click', () => {
+  for (const name of ['normal', 'mode', 'shot', ...Object.keys(formOcr)]) form.elements[name].value = '';
+  modeSource = '';
+  autoShot = false;
+  rangeEdited = false;
+  displayedDistance.value = '';
+  prepareOcr();
+  applyDetectedMode();
+  byId('mode-status').textContent = detectedMode ? `โหมดจากภาพ ${modeLabel(detectedMode)}` : 'โหมดจากภาพ Unverified';
+  for (const [name, result] of lastOcr) showOcrField(name, result);
+});
 
 file.addEventListener('change', async () => {
   const image = file.files[0];
@@ -130,10 +176,13 @@ file.addEventListener('change', async () => {
   const current = ++photoRevision;
   // Clear the prior angle before any decoding so neither calculation path can reuse it.
   reading = null;
+  detectedMode = null;
+  lastOcr.clear();
+  resetPhotoValues.disabled = true;
   if (modeSource === 'image') {
     form.elements.mode.value = '';
-    modeSource = '';
   }
+  modeSource = '';
   if (autoShot) {
     form.elements.shot.value = '';
     autoShot = false;
@@ -147,19 +196,14 @@ file.addEventListener('change', async () => {
   inspectShotHud(image, detection => {
     if (current !== photoRevision) return;
     const detected = detection.mode ? modeLabel(detection.mode) : `Unverified · ${detection.reason}`;
-    if (modeSource !== 'manual' && detection.mode) {
-      form.elements.mode.value = detection.mode;
-      modeSource = 'image';
-      if (detection.mode === 'normal' && !form.elements.shot.value) {
-        form.elements.shot.value = 'dunk';
-        autoShot = true;
-      }
-    }
+    detectedMode = detection.mode;
+    applyDetectedMode();
     byId('mode-status').textContent = `โหมดจากภาพ ${detected}${modeSource === 'manual' ? ' · เครื่องคำนวณใช้โหมดที่เลือกเอง' : ''}`;
-    updateShotFields();
-    invalidate();
   }, (name, result) => {
-    if (current !== photoRevision || (name === 'range' && rangeEdited)) return;
+    if (current !== photoRevision) return;
+    lastOcr.set(name, result);
+    if (result.value !== null) resetPhotoValues.disabled = false;
+    if (name === 'range' && rangeEdited) return;
     showOcrField(name, result);
   }, () => current === photoRevision).catch(error => {
     if (current !== photoRevision) return;
@@ -194,10 +238,9 @@ file.addEventListener('change', async () => {
   invalidate();
 });
 
-for (const input of [handedness, meaning]) input.addEventListener('change', invalidate);
 form.addEventListener('input', event => {
   const name = event.target.name;
-  if (Object.hasOwn(formOcr, name)) {
+  if (name === 'normal' || Object.hasOwn(formOcr, name)) {
     edited.add(name);
     autofilled.delete(name);
   }
@@ -221,8 +264,12 @@ function formatResult(result) {
 }
 const signed = (value, unit) => value === null ? '—' : `${value > 0 ? '+' : ''}${value.toFixed(2)}${unit}`;
 
-form.addEventListener('submit', async event => {
+form.addEventListener('submit', event => {
   event.preventDefault();
+  void calculateResults();
+});
+
+async function calculateResults() {
   const current = ++revision;
   const [manual, screenshot] = currentWinds();
   const values = {
@@ -242,4 +289,4 @@ form.addEventListener('submit', async event => {
     `Estimated Aim ${signed(d.aim, '°')} · Spin ${signed(d.spin, '')}`,
   ].join('\n') : 'ยังเปรียบเทียบผลลัพธ์ไม่ได้';
   resultStatus.textContent = 'Experimental · เปรียบเทียบโดยใช้ข้อมูลช็อตชุดเดียวกัน';
-});
+}

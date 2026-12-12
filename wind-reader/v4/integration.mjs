@@ -11,13 +11,12 @@ export function manualWind(direction) {
   return { dial, ...windFromDirection(dial) };
 }
 
-export function hypotheticalWind(reading, { handedness, meaning }) {
+export function screenshotWind(reading, handedness) {
   const angle = reading?.currentAngle;
   if (reading?.status !== 'Returned Angle' || !Number.isFinite(angle) || angle < 0 || angle >= 360 ||
-      !['aligned', 'mirrored'].includes(handedness) || !['to', 'from'].includes(meaning)) return null;
-  // Wind Reader and the Manual Calculator dial are both clockwise. Mirroring and FROM
-  // reversal are hypotheses about the game display, exposed explicitly for comparison.
-  const dial = dialDirection((handedness === 'mirrored' ? -angle : angle) + (meaning === 'from' ? 180 : 0));
+      !['aligned', 'mirrored'].includes(handedness)) return null;
+  // The arrowhead is TO, as on the V1.5 dial. Only the image axis is still unverified.
+  const dial = dialDirection(handedness === 'mirrored' ? -angle : angle);
   return { dial, ...windFromDirection(dial), verification: 'Unverified' };
 }
 

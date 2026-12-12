@@ -1,3 +1,4 @@
+import { agreeOnClub, locateClubBadge } from './club-badge.mjs';
 import { loadScreenshot } from '../image-loader.mjs';
 import { detectShotMode, hudLayout, ocrFields, parseHudOcr, pixelBounds } from './shot-hud.mjs';
 
@@ -58,13 +59,27 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }) 
   const result = parseHudOcr(field, first.text, first.confidence);
   if (result.value !== null) return result;
   if (field === 'club') {
-    const [a, b] = [await run({ threshold: 195, smooth: false, psm: '8' }),
+    const hint = pixelBounds(layout.club, image.naturalWidth, image.naturalHeight);
+    const extraX = Math.round(hint.width * .75), extraY = Math.round(hint.height * .82);
+    const x = Math.max(0, hint.x - extraX), y = Math.max(0, hint.y - extraY);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.min(image.naturalWidth - x, hint.x + hint.width + extraX - x);
+    canvas.height = Math.min(image.naturalHeight - y, hint.y + hint.height + extraY - y);
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(image, x, y, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+    const inner = locateClubBadge(ctx.getImageData(0, 0, canvas.width, canvas.height),
+      { ...hint, x: hint.x - x, y: hint.y - y });
+    const badge = inner?.map((fraction, index) => index % 2
+      ? (y + fraction * canvas.height) / image.naturalHeight : (x + fraction * canvas.width) / image.naturalWidth);
+    const samples = [first, await run({ threshold: 195, smooth: false, psm: '8' }),
       await run({ threshold: 215, smooth: true, psm: '8' })];
-    const text = a.text.trim().toUpperCase();
-    // Allow a lower-confidence club glyph only if two differently prepared crops agree.
-    if (/^[123]W$/.test(text) && text === b.text.trim().toUpperCase() && Math.min(a.confidence, b.confidence) >= 55) {
-      return { value: text, raw: text, confidence: Math.min(a.confidence, b.confidence), consensus: true };
+    if (badge) {
+      samples.push(await run({ roi: badge, threshold: 170, smooth: false, psm: '8' }),
+        await run({ roi: badge, threshold: 210, smooth: true, psm: '7' }));
     }
+    const supported = agreeOnClub(samples);
+    if (supported.value !== null) return supported;
+    return { ...result, reason: supported.reason === 'OCR_CLUB_CONFLICT' ? supported.reason : result.reason };
   }
   if (field === 'wind' && layout.windDigit) {
     const options = { roi: layout.windDigit, threshold: 175, psm: '8', chars: '0123456789' };

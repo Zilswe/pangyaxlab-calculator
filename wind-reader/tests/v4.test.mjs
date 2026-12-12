@@ -3,40 +3,36 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { angularError } from '../calibration.mjs';
 import { imageDegrees } from '../vision.mjs';
-import { compareShots, hypotheticalWind, manualWind } from '../v4/integration.mjs';
+import { compareShots, screenshotWind, manualWind } from '../v4/integration.mjs';
 
 const observation = currentAngle => ({ status: 'Returned Angle', currentAngle });
 const sheet = async name => JSON.parse(await readFile(new URL(`../v4/calculator-v1.5/${name}.json`, import.meta.url)));
 const shot = { club: '1W', shot: 'dunk', normal: 280, distance: 230.83, elevation: -3.1, wind: 4 };
-const propose = (angle, handedness = 'aligned', meaning = 'to') => hypotheticalWind(observation(angle), { handedness, meaning });
+const propose = (angle, handedness = 'aligned') => screenshotWind(observation(angle), handedness);
 
-test('matrix preserves manual convention at cardinal, diagonal and sample angles', () => {
-  const matrix = [[0, 0, 'VF'], [45, 45, 'VF'], [90, 90, 'VF'], [135, 45, 'VB'],
-    [180, 0, 'VB'], [225, 45, 'VB'], [270, 90, 'VF'], [315, 45, 'VF'], [75, 75, 'VF'], [108.7, 71.3, 'VB']];
-  for (const [dial, angle, windSide] of matrix) {
-    const aligned = propose(dial);
-    const from = propose(dial, 'aligned', 'from');
-    const mirrored = propose(dial, 'mirrored');
-    const reversedMirror = propose(dial, 'mirrored', 'from');
-    assert.deepEqual(aligned, { ...manualWind(dial), verification: 'Unverified' });
-    assert.equal(aligned.angle, angle);
-    assert.equal(aligned.windSide, windSide);
-    assert.equal(angularError(aligned.dial, from.dial), 180);
-    assert.equal(mirrored.dial, Math.round(((360 - dial) % 360) * 10) / 10);
-    assert.equal(angularError(reversedMirror.dial, mirrored.dial), 180);
+test('TO uses the V1.5 dial for cardinal and sample angles under both axis mappings', () => {
+  const matrix = [
+    [0, 0, 0, 'VF', false], [90, 270, 90, 'VF', true],
+    [180, 180, 0, 'VB', false], [270, 90, 90, 'VF', true],
+    [205.7, 154.3, 25.7, 'VB', false],
+    [75, 285, 75, 'VF', false], [108.7, 251.3, 71.3, 'VB', false],
+  ];
+  for (const [dial, mirrored, angle, windSide, crosswind] of matrix) {
+    const expected = { angle, windSide, crosswind, verification: 'Unverified' };
+    assert.deepEqual(propose(dial), { dial, ...expected });
+    assert.deepEqual(propose(dial, 'mirrored'), { dial: mirrored, ...expected });
+    assert.deepEqual(propose(dial), { ...manualWind(dial), verification: 'Unverified' });
   }
   assert.equal(manualWind(360).dial, 0);
   assert.equal(angularError(manualWind(359).dial, propose(1).dial), 2);
 });
 
-test('the head bearing points TO under the aligned hypothesis, and FROM reverses it', () => {
+test('head bearing points TO and requires an axis selection and a returned angle', () => {
   const tail = { x: 30, y: 80 }, head = { x: 80, y: 30 };
   const imageAngle = imageDegrees(head.x - tail.x, head.y - tail.y);
-  assert.equal(imageAngle, 45);
   assert.equal(propose(imageAngle).dial, 45);
-  assert.equal(propose(imageAngle, 'aligned', 'from').dial, 225);
-  assert.equal(hypotheticalWind(observation(45), { handedness: '', meaning: 'to' }), null);
-  assert.equal(hypotheticalWind({ status: 'Abstained', currentAngle: 45 }, { handedness: 'aligned', meaning: 'to' }), null);
+  assert.equal(screenshotWind(observation(45), ''), null);
+  assert.equal(screenshotWind({ status: 'Abstained', currentAngle: 45 }, 'aligned'), null);
 });
 
 test('manual and screenshot use the same XLSX sheets, with only wind direction changing', async () => {
