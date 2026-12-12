@@ -2,9 +2,14 @@
 // mode on unsupported layouts. Phone geometry remains provisional until tested with originals.
 const layouts = [
   { name: 'desktop', min: 1.68, max: 1.89, gauge: [.29, .831, .74, .843],
-    rim: [.29, .818, .74, .827], strip: [.188, .776, .373, .797], range: [.008, .711, .051, .750] },
+    rim: [.29, .818, .74, .827], strip: [.188, .776, .373, .797], range: [.008, .711, .051, .750],
+    distance: [.4665, .120, .534, .153], elevation: [.5055, .088, .559, .114],
+    club: [.0111, .790, .0364, .820], wind: [.9668, .9113, .990, .9335],
+    windDigit: [.9673, .912, .9736, .9344] },
   { name: 'phone-landscape', min: 2.03, max: 2.32, gauge: [.30, .807, .71, .822],
-    rim: [.30, .791, .71, .800], strip: [.215, .754, .397, .779], range: [.070, .674, .114, .712] },
+    rim: [.30, .791, .71, .800], strip: [.215, .754, .397, .779], range: [.070, .674, .114, .712],
+    distance: [.455, .119, .543, .166], elevation: [.508, .080, .575, .116],
+    club: [.073, .749, .100, .797], wind: [.889, .854, .924, .895] },
 ];
 
 export function hudLayout(width, height) {
@@ -69,4 +74,28 @@ export function parseClubDistance(text, confidence) {
   const match = /^\s*(\d{2,3})\s*[yY]?\s*$/.exec(text ?? '');
   if (!match || !Number.isFinite(confidence) || confidence < 75 || Number(match[1]) < 10) return null;
   return Number(match[1]);
+}
+
+
+export const ocrFields = {
+  distance: { whitelist: '0123456789.yY', ink: 'red' },
+  elevation: { whitelist: '0123456789.-+mM', ink: 'white' },
+  club: { whitelist: '123Ww', ink: 'white' },
+  wind: { whitelist: '0123456789mM', ink: 'white' },
+  range: { whitelist: '0123456789yY', ink: 'white' },
+};
+
+export function parseHudOcr(field, text, confidence) {
+  const raw = (text ?? '').trim().replace(/−/g, '-');
+  if (!raw) return { value: null, reason: 'OCR_EMPTY', confidence, raw };
+  if (!Number.isFinite(confidence) || confidence < (field === 'range' ? 75 : 70)) {
+    return { value: null, reason: 'OCR_LOW_CONFIDENCE', confidence, raw };
+  }
+  let value = null;
+  if (field === 'range') value = parseClubDistance(raw, confidence);
+  if (field === 'club' && /^[123]W$/i.test(raw)) value = raw.toUpperCase();
+  if (field === 'wind' && /^[0-9]\s*m?$/i.test(raw)) value = Number.parseInt(raw, 10);
+  if (field === 'distance' && /^\d{1,3}\.\d{2}\s*y?$/i.test(raw)) value = Number.parseFloat(raw);
+  if (field === 'elevation' && /^[+-]?\d{1,2}\.\d{2}\s*m?$/i.test(raw)) value = Number.parseFloat(raw);
+  return { value, reason: value === null ? 'OCR_INVALID_FORMAT' : null, confidence, raw };
 }

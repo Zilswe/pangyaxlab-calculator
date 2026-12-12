@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { detectShotMode, parseClubDistance } from '../v4/shot-hud.mjs';
+import { detectShotMode, parseClubDistance, parseHudOcr } from '../v4/shot-hud.mjs';
 import { sharedShot } from '../v4/integration.mjs';
 
 function frame({ gauge, active = false, width = 1000, height = 563 }) {
@@ -51,4 +51,17 @@ test('calculator modes preserve distinct shot selections and unsupported combina
   assert.equal(sharedShot({ ...base, mode: 'power', shot: 'toma' }).power, 303);
   for (const shot of ['dunk', 'cobra', 'spike', '']) assert.ok(sharedShot({ ...base, mode: 'power', shot }).error);
   assert.match(sharedShot({ ...base, mode: '', shot: 'dunk' }).error, /Unverified/);
+});
+
+
+test('autofill OCR preserves the sign and refuses incomplete or suspicious fields', () => {
+  assert.equal(parseHudOcr('distance', '227.73y', 90).value, 227.73);
+  assert.equal(parseHudOcr('elevation', '−3.65m', 90).value, -3.65);
+  assert.equal(parseHudOcr('club', '1w', 90).value, '1W');
+  assert.equal(parseHudOcr('wind', '5m', 90).value, 5);
+  for (const [field, raw] of [['distance', '22773'], ['elevation', '365'], ['wind', '15m'], ['club', '1WW']]) {
+    assert.equal(parseHudOcr(field, raw, 90).reason, 'OCR_INVALID_FORMAT');
+  }
+  assert.equal(parseHudOcr('elevation', '-3.65m', 40).reason, 'OCR_LOW_CONFIDENCE');
+  assert.equal(parseHudOcr('distance', '', 0).reason, 'OCR_EMPTY');
 });

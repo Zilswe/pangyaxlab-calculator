@@ -8,6 +8,12 @@ async function run() {
     const page = await browser.newPage(devices['iPhone 15 Pro Max']);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    const ocrConsole = [];
+    const ocrResponses = new Map();
+    page.on('console', entry => { if (entry.type() === 'error' || /OCR_(?:WORKER|FIELD|CAPTURE)/.test(entry.text())) ocrConsole.push(entry.text()); });
+    page.on('response', response => {
+      if (response.url().includes('/ocr-assets/')) ocrResponses.set(new URL(response.url()).pathname.split('/').at(-1), response.status());
+    });
     await page.goto(new URL('v4/', process.env.TEST_URL || 'http://127.0.0.1:3000/').href);
     const mode = page.locator('[name=mode]');
     const shot = page.locator('[name=shot]');
@@ -36,6 +42,14 @@ async function run() {
         ctx.font = 'bold 27px sans-serif';
         ctx.fillStyle = '#ffffff';
         ctx.fillText(distance + 'y', 23, 791);
+        ctx.fillText('-3.65m', 962, 119);
+        ctx.font = 'bold 29px sans-serif';
+        ctx.fillText('1W', 22, 872);
+        ctx.font = 'bold 23px sans-serif';
+        ctx.fillText('5m', 1835, 993);
+        ctx.font = 'bold 30px sans-serif';
+        ctx.fillStyle = '#e00025';
+        ctx.fillText('227.73y', 890, 156);
         return canvas.toDataURL().split(',')[1];
       }, { kind, distance });
       await file.setInputFiles({ name: kind + '-synthetic.png', mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') });
@@ -46,6 +60,11 @@ async function run() {
     assert.equal(await shot.inputValue(), 'dunk');
     await ocr.filter({ hasText: /285y/ }).waitFor({ timeout: 60_000 });
     assert.equal(await range.inputValue(), '285');
+    assert.match(await page.locator('#selected-photo').innerText(), /normal-synthetic\.png/);
+    for (const [field, expected] of Object.entries({ distance: '227.73', elevation: '-3.65', club: '1W', wind: '5' })) {
+      assert.equal(await page.locator(`[name=${field}]`).inputValue(), expected,
+        field + ': ' + await page.locator('#ocr-' + field).innerText());
+    }
 
     await setFixture('power', 303);
     await state.filter({ hasText: /ภาพ Power Shot/ }).waitFor();
@@ -63,7 +82,13 @@ async function run() {
       await file.setInputFiles(process.env.WIND_SCREENSHOT);
       await state.filter({ hasText: /ภาพ Power Shot/ }).waitFor();
       await ocr.filter({ hasText: /267y/ }).waitFor({ timeout: 60_000 });
-      console.log('Real historical Power Shot: Power Shot, OCR 267y');
+      const observed = {};
+      for (const [field, expected] of Object.entries({ distance: '224.42', elevation: '-3.41', club: '1W', wind: '1' })) {
+        observed[field] = await page.locator('#ocr-' + field).innerText();
+        assert.equal(await page.locator(`[name=${field}]`).inputValue(), expected, observed[field]);
+      }
+      await page.locator('#raw').filter({ hasText: /75\.[01]°/ }).waitFor();
+      console.log('Real historical Power Shot:', JSON.stringify(observed), 'Club Distance 267y', await page.locator('#raw').innerText());
     }
     await mode.selectOption('normal');
     await state.filter({ hasText: /เลือกเอง Normal/ }).waitFor();
@@ -71,8 +96,20 @@ async function run() {
     await range.fill('276');
     await page.locator('#use-displayed-distance').click();
     assert.equal(await page.locator('[name=normal]').inputValue(), '276');
+    await page.locator('[name=wind]').fill('8');
+    await file.setInputFiles({ name: 'blank.png', mimeType: 'image/png', buffer: Buffer.alloc(0) });
+    await page.locator('#ocr-distance').filter({ hasText: /Failed/ }).waitFor();
+    assert.equal(await page.locator('[name=distance]').inputValue(), '');
+    assert.equal(await page.locator('[name=elevation]').inputValue(), '');
+    assert.equal(await page.locator('[name=wind]').inputValue(), '8');
+    assert.match(await page.locator('#selected-photo').innerText(), /blank\.png/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
+    assert.deepEqual(ocrConsole, []);
+    for (const name of ['tesseract.min.js', 'worker.min.js', 'tesseract-core-lstm.wasm.js', 'eng.traineddata']) {
+      assert.ok([200, 304].includes(ocrResponses.get(name)), name + ': ' + JSON.stringify([...ocrResponses]));
+    }
+    console.log('OCR asset responses:', JSON.stringify([...ocrResponses]));
     console.log(`PASS ${engine.name()} · synthetic Normal / Power / Unverified and separate OCR · iPhone viewport`);
   } finally {
     await browser.close();

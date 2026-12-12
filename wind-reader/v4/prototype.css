@@ -8,3 +8,7 @@
 .comparison h3{font-size:1rem;margin-top:0}
 output{display:block;white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
 .hint{font-size:.9rem}
+
+#field-ocr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#field-ocr dt{font-weight:650}
+#field-ocr dd{margin:0;overflow-wrap:anywhere}

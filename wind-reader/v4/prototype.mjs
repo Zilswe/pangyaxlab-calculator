@@ -19,6 +19,53 @@ let photoRevision = 0;
 let modeSource = '';
 let autoShot = false;
 let rangeEdited = false;
+const autofilled = new Map();
+const edited = new Set();
+const formOcr = { distance: 'y', elevation: 'm', club: '', wind: 'm' };
+const ocrReason = {
+  OCR_EMPTY: 'ไม่พบตัวอักษร', OCR_LOW_CONFIDENCE: 'ความมั่นใจต่ำ',
+  OCR_INVALID_FORMAT: 'รูปแบบไม่ตรงกับค่าบน HUD', OCR_UNSUPPORTED_LAYOUT: 'ยังไม่มีกรอบ HUD สำหรับภาพขนาดนี้',
+  OCR_WORKER_INIT: 'โหลดไลบรารี Worker หรือไฟล์ภาษาไม่สำเร็จ', OCR_FIELD_FAILED: 'ประมวลผลช่องนี้ไม่สำเร็จ',
+  IMAGE_DECODE: 'เปิดไฟล์ภาพไม่สำเร็จ', EMPTY_FILE: 'ไฟล์ภาพว่าง',
+};
+
+function prepareOcr() {
+  edited.clear();
+  for (const name of Object.keys(formOcr)) {
+    const field = form.elements[name];
+    if (autofilled.has(name) && field.value === autofilled.get(name)) field.value = '';
+    const status = byId('ocr-' + name);
+    status.textContent = 'Reading';
+    status.dataset.state = 'reading';
+  }
+  autofilled.clear();
+}
+
+function showOcrField(name, reading) {
+  const status = name === 'range' ? byId('club-distance-status') : byId('ocr-' + name);
+  const label = name === 'range' ? 'ระยะไม้บนจอ (OCR) · ' : '';
+  status.title = reading.raw ? `OCR: ${reading.raw} · ${Math.round(reading.confidence)}` : '';
+  status.dataset.state = reading.value === null ? 'failed' : 'detected';
+  if (reading.value === null) {
+    status.textContent = `${label}Failed [${reading.reason}] · ${ocrReason[reading.reason] ?? 'ตรวจภาพไม่ได้'}`;
+    return;
+  }
+  const unit = name === 'range' ? 'y' : formOcr[name];
+  status.textContent = `${label}Detected ${reading.value}${unit} · คะแนน OCR ${Math.round(reading.confidence)}${reading.consensus ? ' · ตรวจซ้ำตรงกัน' : ''}`;
+  if (name === 'range') {
+    displayedDistance.value = reading.value;
+    updateShotFields();
+    return;
+  }
+  const field = form.elements[name];
+  if (field.value !== '' || edited.has(name)) {
+    status.textContent += ' · คงค่าที่กรอกเอง';
+    return;
+  }
+  field.value = String(reading.value);
+  autofilled.set(name, field.value);
+  invalidate();
+}
 const displayedDistance = byId('displayed-distance');
 const useDisplayed = byId('use-displayed-distance');
 const modeLabel = value => value === 'power' ? 'Power Shot' : 'Normal';
@@ -78,7 +125,8 @@ function invalidate() {
 file.addEventListener('change', async () => {
   const image = file.files[0];
   if (!image) return;
-  file.value = '';
+  file.value = ''; // Permit reopening the same file without losing the displayed filename.
+  byId('selected-photo').textContent = `ภาพที่กำลังใช้ · ${image.name}`;
   const current = ++photoRevision;
   // Clear the prior angle before any decoding so neither calculation path can reuse it.
   reading = null;
@@ -94,6 +142,7 @@ file.addEventListener('change', async () => {
   displayedDistance.value = '';
   byId('mode-status').textContent = 'กำลังตรวจโหมดจากภาพ';
   byId('club-distance-status').textContent = 'กำลังอ่านระยะไม้บนจอ';
+  prepareOcr();
   updateShotFields();
   inspectShotHud(image, detection => {
     if (current !== photoRevision) return;
@@ -109,18 +158,18 @@ file.addEventListener('change', async () => {
     byId('mode-status').textContent = `โหมดจากภาพ ${detected}${modeSource === 'manual' ? ' · เครื่องคำนวณใช้โหมดที่เลือกเอง' : ''}`;
     updateShotFields();
     invalidate();
-  }, () => current === photoRevision).then(result => {
-    if (current !== photoRevision || rangeEdited) return;
-    displayedDistance.value = result.distance ?? '';
-    byId('club-distance-status').textContent = result.distance === null ? 'ระยะไม้บนจอ (OCR) · Unverified' :
-      `ระยะไม้บนจอ (OCR) ${result.distance}y · คะแนน OCR ${Math.round(result.confidence)}`;
-    updateShotFields();
-  }).catch(() => {
+  }, (name, result) => {
+    if (current !== photoRevision || (name === 'range' && rangeEdited)) return;
+    showOcrField(name, result);
+  }, () => current === photoRevision).catch(error => {
     if (current !== photoRevision) return;
+    const reason = error.message === 'EMPTY_FILE' ? 'EMPTY_FILE' : 'IMAGE_DECODE';
+    if (reason !== 'EMPTY_FILE') console.warn('OCR_CAPTURE_FAILED', error);
     if (byId('mode-status').textContent === 'กำลังตรวจโหมดจากภาพ') {
       byId('mode-status').textContent = 'โหมดจากภาพ Unverified · เปิดภาพไม่สำเร็จ';
     }
-    if (!rangeEdited) byId('club-distance-status').textContent = 'ระยะไม้บนจอ (OCR) · เปิดภาพหรือโหลด OCR ไม่สำเร็จ';
+    for (const name of Object.keys(formOcr)) showOcrField(name, { value: null, reason });
+    if (!rangeEdited) showOcrField('range', { value: null, reason });
   });
   preview.replaceChildren();
   photoStatus.textContent = 'กำลังอ่านภาพ';
@@ -147,6 +196,11 @@ file.addEventListener('change', async () => {
 
 for (const input of [handedness, meaning]) input.addEventListener('change', invalidate);
 form.addEventListener('input', event => {
+  const name = event.target.name;
+  if (Object.hasOwn(formOcr, name)) {
+    edited.add(name);
+    autofilled.delete(name);
+  }
   if (event.target === form.elements.mode) {
     modeSource = 'manual';
     byId('mode-status').textContent = `เครื่องคำนวณใช้โหมดที่เลือกเอง ${form.elements.mode.value ? modeLabel(form.elements.mode.value) : '—'}`;
