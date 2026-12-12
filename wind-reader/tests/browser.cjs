@@ -71,7 +71,7 @@ async function verify() {
     assert.equal(await crop.evaluate(canvas => canvas.getContext('2d').getImageData(125, 125, 1, 1).data[3]), 255);
 
     await page.locator('#cx').fill('12');
-    await angle.filter({ hasText: 'ทิศยังไม่แน่ชัด' }).waitFor();
+    await angle.filter({ hasText: 'Unable to determine angle' }).waitFor();
     assert.match(await page.locator('#quality').innerText(), /ARROW_MASK/);
     const preview = page.locator('#preview');
     await preview.scrollIntoViewIfNeeded();

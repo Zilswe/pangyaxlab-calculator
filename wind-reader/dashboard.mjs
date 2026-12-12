@@ -18,7 +18,8 @@ const names = { normal: 'ภาพปกติ', adverse: 'ภาพท้าท
 const explanations = {
   HUD_RING: 'ไม่พบขอบวง', HUD_ARROW: 'พบวงแต่รูปทรงลูกศรไม่ชัด', HUD_AMBIGUOUS: 'ตำแหน่งกำกวม',
   ARROW_MASK: 'พิกเซลสีน้ำเงินไม่เพียงพอ', ARROW_AXIS: 'แยกแกนไม่ได้', ARROW_TIP: 'แยกหัวและท้ายไม่ได้',
-  ARROW_QUALITY: 'คะแนนรูปทรงต่ำ', FALSE_ACCEPT: 'ระบบคืนมุมในภาพที่ควรงด',
+  ARROW_QUALITY: 'คะแนนรูปทรงต่ำ', ARROW_CENTER: 'ไม่เห็นแกนลูกศรผ่านกลางวง',
+  ARROW_FRAGMENT: 'รูปทรงขาดช่วงหรือมีชิ้นส่วนแยก', ARROW_DISAGREEMENT: 'แนวลูกศรจากวิธีประเมินต่างกัน', FALSE_ACCEPT: 'ระบบคืนมุมในภาพที่ควรงด',
   WRONG_LOCATION: 'กรอบที่เลือกคลาดจากวงเป้าหมาย', ANGLE_ERROR: 'คลาดเกิน 2°',
   PIPELINE_ERROR: 'ประมวลผลภาพไม่สำเร็จ',
 };
@@ -119,18 +120,22 @@ function plotErrors(rows) {
   }
 }
 
-const headers = ['ชุด', 'ภาพ', 'ผ่าน / ไม่ผ่าน', 'Auto Locate', 'อ่านลูกศรถูกวง', 'ตอบ / งด (ภาพมีมุม)',
+const headers = ['ชุด', 'ภาพ', 'ผ่าน / ไม่ผ่าน', 'Auto Locate', 'อ่านลูกศรถูกวง', 'งดตอบ', 'คลาดเกิน 5°',
   'MAE', 'Median', 'P95', 'สูงสุด', 'กลับหัว', 'False Detection'];
 const resultRow = (name, n) => [name, n.total, `${n.passed} / ${n.failed}`, rate(n.locateRate),
-  rate(n.detectionRate), `${n.measured} / ${n.abstained}`, degrees(n.mae), degrees(n.median),
+  rate(n.detectionRate), n.withheld, n.severeErrors, degrees(n.mae), degrees(n.median),
   degrees(n.p95), degrees(n.max), `${n.reversals} (${rate(n.reversalRate)})`,
   `${n.falseAccepts + n.wrongLocations} (${rate(n.falseDetectionRate)})`];
 
 function showReport() {
-  const { rows, groups, variations, qualityBands, meetsNormalTarget } = report;
+  const { rows, groups, variations, qualityBands, occlusion, meetsNormalTarget } = report;
   const failed = rows.filter(row => !row.passed);
   byId('totals').textContent = `${rows.length} ภาพ · ผ่าน ${rows.length - failed.length} · ไม่ผ่าน ${failed.length} · ภาพปกติ${meetsNormalTarget ? 'ผ่าน' : 'ยังไม่ผ่าน'}เกณฑ์รวม`;
+  byId('occlusion').textContent = `Bonus ${occlusion.total} ภาพ · งดตอบ ${occlusion.withheld} · คลาดเกิน 5° ${occlusion.severeErrors} · Error สูงสุด ${degrees(occlusion.max)}`;
   byId('groups').replaceChildren(table(headers, Object.entries(groups).map(([id, n]) => resultRow(names[id], n))));
+  byId('severe').replaceChildren(...rows.filter(row => row.severe).map(row =>
+    element('li', `${row.id} · ${degrees(row.error)}`)));
+  byId('severe-empty').hidden = rows.some(row => row.severe);
   byId('scores').replaceChildren(table(['คะแนน', 'ภาพที่วัด Error ได้', 'MAE', 'Median', 'P95', 'สูงสุด', 'กลับหัว', 'False Detection'],
     qualityBands.map(n => [`${n.low}–${n.high}`, n.measured, degrees(n.mae), degrees(n.median),
       degrees(n.p95), degrees(n.max), n.reversals, n.falseAccepts + n.wrongLocations])));
@@ -174,13 +179,13 @@ runButton.addEventListener('click', async () => {
 });
 
 exportButton.addEventListener('click', () => {
-  const payload = JSON.stringify({ version: '3.1', browser: navigator.userAgent,
+  const payload = JSON.stringify({ version: '3.2', browser: navigator.userAgent,
     ...report, realBaselines: realBaselines.map(row => ({ ...row, status: 'Missing Fixtures', groundTruth: null })),
   }, null, 2);
   const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
   const link = element('a');
   link.href = url;
-  link.download = 'wind-reader-v3.1-validation.json';
+  link.download = 'wind-reader-v3.2-validation.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });

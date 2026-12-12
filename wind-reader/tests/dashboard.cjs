@@ -21,17 +21,26 @@ async function verify() {
     assert.equal(await page.locator('#real tbody tr').count(), 4);
     await page.locator('#run').click();
     await page.locator('#progress[data-state=complete]').waitFor({ timeout: 360_000 });
-    await page.getByText('176 ภาพ · ผ่าน', { exact: false }).waitFor();
+    await page.getByText('200 ภาพ · ผ่าน', { exact: false }).waitFor();
     const download = page.waitForEvent('download');
     await page.locator('#export').click();
     const result = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     if (process.env.RESULT_FILE) await writeFile(process.env.RESULT_FILE, JSON.stringify(result, null, 2));
-    assert.equal(result.rows.length, 176);
+    assert.equal(result.rows.length, 200);
     assert.equal(result.rows.filter(row => row.pipelineError).length, 0);
     assert.equal(result.realBaselines.every(row => row.groundTruth === null), true);
     assert.equal(result.variations.bonus.total, 8);
     assert.equal(result.groups.normal.total, 64);
-    assert.equal(result.groups.adverse.total, 96);
+    assert.equal(result.groups.normal.passed, 64);
+    assert.equal(result.occlusion.total, 32);
+    assert.equal(result.occlusion.severeErrors, 0);
+    assert.equal(result.variations['bonus-heavy'].passed, 8);
+    assert.ok(result.variations['bonus-light'].passed > 0);
+    const originalRegression = result.rows.find(row => row.id === 'bonus-2796-315-7');
+    assert.equal(originalRegression.prediction, null);
+    assert.match(originalRegression.reason, /^ARROW_/);
+    assert.equal(result.rows.filter(row => row.reversal).length, 0);
+    assert.equal(result.groups.adverse.total, 120);
     assert.equal(result.groups.control.total, 16);
     assert.ok(result.groups.normal.locateRate >= .99);
     assert.ok(result.groups.normal.mae <= 1);
@@ -45,7 +54,7 @@ async function verify() {
     }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({ engine: engine.name(), groups: result.groups, bonus: result.variations.bonus }, null, 2));
+    console.log(JSON.stringify({ engine: engine.name(), groups: result.groups, bonus: result.variations.bonus, occlusion: result.occlusion }, null, 2));
   } finally {
     await browser.close();
   }

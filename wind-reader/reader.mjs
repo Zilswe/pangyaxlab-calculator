@@ -28,6 +28,9 @@ const errors = {
   HUD_ARROW: 'พบวงกลม แต่ลูกศรด้านในไม่ชัด ลองปรับกรอบเอง',
   HUD_AMBIGUOUS: 'ตำแหน่งวงลมยังไม่แน่ชัด ลองปรับกรอบเอง',
   ARROW_QUALITY: 'หลักฐานการแยกหัวและท้ายยังไม่พอ',
+  ARROW_CENTER: 'ไม่เห็นแกนลูกศรผ่านกลางวงอย่างต่อเนื่อง',
+  ARROW_FRAGMENT: 'พบชิ้นส่วนแยกหรือรูปทรงขาดช่วง',
+  ARROW_DISAGREEMENT: 'แนวหัว–ท้ายและแกนที่ประเมินได้ไม่สอดคล้องกัน',
   ARROW_MASK: 'ไม่พบกลุ่มพิกเซลลูกศรที่พอดี ลองเลื่อนวงให้ตรงกับวงลม',
   ARROW_AXIS: 'รูปทรงสั้นหรือไม่ชัด ลองปรับขนาดครอป',
   ARROW_TIP: 'แยกหัวและท้ายลูกศรไม่ได้จากพิกเซลในภาพนี้',
@@ -109,7 +112,7 @@ function errorLabel(error) {
 
 function render(image, auto = false) {
   const { naturalWidth: width, naturalHeight: height } = image;
-  clearResult('ทิศยังไม่แน่ชัด');
+  clearResult('Unable to determine angle');
   saveStatus.textContent = '';
   const scale = Math.min(1, 1200 / Math.max(width, height));
   preview.width = Math.max(1, Math.round(width * scale));

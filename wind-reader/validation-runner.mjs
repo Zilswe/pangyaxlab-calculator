@@ -16,6 +16,7 @@ export function validationRunner() {
       if (hud.selected) {
         const result = readCrop(image, hud.bounds, crop, hud.selected);
         detection.reason = result.reason;
+        detection.support = result.arrow.support;
         detection.score = Math.round(result.score * 100);
         if (!result.reason) detection.prediction = result.arrow.degrees;
         if (preview && !result.reason) outline(result.ctx, result.arrow);

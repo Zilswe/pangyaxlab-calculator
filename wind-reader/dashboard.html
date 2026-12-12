@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wind Reader V3.1 · Test Dashboard</title>
+<title>Wind Reader V3.2 · Test Dashboard</title>
 <link rel="stylesheet" href="./dashboard.css">
 <script type="module" src="./dashboard.mjs"></script>
 </head>
 <body><main>
 <a href="./">กลับไป Wind Reader</a>
-<h1>Wind Reader V3.1 · Test Dashboard</h1>
+<h1>Wind Reader V3.2 · Test Dashboard</h1>
 <p>ชุดสังเคราะห์สร้างมุมจากเรขาคณิตของภาพ และรันด้วยโค้ดเดียวกับเครื่องอ่าน ผลขึ้นกับเบราว์เซอร์ที่รัน</p>
 <div class="actions"><button type="button" id="run">รันทดสอบทั้งหมด</button><button type="button" id="export" disabled>Export JSON</button></div>
 <p id="progress" role="status" data-state="idle"></p>
 <section id="summary" hidden>
 <h2>ผลตามชุดภาพ</h2>
 <div id="totals"></div>
+<p id="occlusion"></p>
 <div id="groups" class="scroll"></div>
 <p>สถิติมุมคิดจากทุกภาพที่มีมุมอ้างอิงและระบบคืนมุม รวมถึงภาพที่เลือกวงผิด ภาพที่ระบบงดตอบยังนับในจำนวนภาพและอัตราตรวจจับ</p>
 <h2>Angular Error ตามทิศ</h2>
@@ -26,6 +27,9 @@
 <div id="scores" class="scroll"></div>
 <h2>ภาพท้าทายแยกตามกรณี</h2>
 <div id="variations" class="scroll"></div>
+<h2>กรณีคลาดเกิน 5°</h2>
+<p id="severe-empty">ไม่มีในชุดทดสอบนี้</p>
+<ul id="severe"></ul>
 <h2 id="fail-title">รายการภาพที่ไม่ผ่าน</h2>
 <div id="failures"></div>
 </section>

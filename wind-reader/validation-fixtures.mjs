@@ -10,7 +10,7 @@ export const realBaselines = [
 const angles = [...Array.from({ length: 24 }, (_, i) => i * 15), 359, 1, 89, 91, 179, 181, 269, 271];
 const sizes = [[1895, 1067], [2796, 1290]];
 const variations = ['small', 'large', 'blur', 'jpeg', 'dim', 'bright', 'shifted', 'ui-border',
-  'bonus', 'wind-value', 'background', 'one-decoy'];
+  'bonus', 'bonus-light', 'bonus-medium', 'bonus-heavy', 'wind-value', 'background', 'one-decoy'];
 const controls = ['no-circle', 'ring-only', 'two-circles', 'covered'];
 
 function spec(group, variation, angle, size, index) {
@@ -21,6 +21,7 @@ function spec(group, variation, angle, size, index) {
   const id = `${variation}-${width}-${angle}-${index}`;
   return { id, group, variation, angle, width, height, index,
     expected: group === 'control' ? null : { angle, x: width * x, y: height * y, radius: width * radius },
+    shouldAbstain: group === 'control' || variation === 'bonus-heavy',
     hud: { x: width * x, y: height * y, radius: width * radius } };
 }
 
@@ -107,8 +108,23 @@ export function drawFixture(canvas, fixture) {
       { arrow: variation === 'two-circles', classic: index % 2 === 0 });
   }
   ctx.textBaseline = 'middle';
-  if (variation === 'bonus' || variation === 'covered') {
-    const h = hud.radius * (variation === 'covered' ? .75 : index % 2 ? .34 : .48);
+  if (variation === 'bonus-light') {
+    // The banner clips the outer wing, while most of the shaft and both ends remain.
+    ctx.save();
+    ctx.translate(hud.x, hud.y);
+    ctx.rotate((angle - 90) * Math.PI / 180);
+    const h = hud.radius * .19;
+    const y = hud.radius * .28;
+    ctx.fillStyle = '#151522e8';
+    ctx.fillRect(-hud.radius * .37, y, hud.radius * .60, h);
+    ctx.font = `bold ${Math.round(h * .64)}px sans-serif`;
+    ctx.fillStyle = '#ffd65a';
+    ctx.fillText('BONUS', -hud.radius * .33, y + h / 2);
+    ctx.restore();
+  }
+  if (['bonus', 'bonus-medium', 'bonus-heavy', 'covered'].includes(variation)) {
+    const relativeHeight = { 'bonus-medium': .20, 'bonus-heavy': .69, covered: .75 };
+    const h = hud.radius * (relativeHeight[variation] ?? (index % 2 ? .34 : .48));
     ctx.fillStyle = '#151522e8';
     ctx.fillRect(hud.x - hud.radius * .75, hud.y - h / 2, hud.radius * 1.5, h);
     ctx.font = `bold ${Math.round(h * .64)}px sans-serif`;

@@ -5,8 +5,8 @@ import { validationReport, validationResult } from '../validation-metrics.mjs';
 
 test('fixed dataset covers 32 directions at both native resolutions and all controls', () => {
   const fixtures = validationCases();
-  assert.equal(fixtures.length, 176);
-  assert.equal(new Set(fixtures.map(row => row.id)).size, 176);
+  assert.equal(fixtures.length, 200);
+  assert.equal(new Set(fixtures.map(row => row.id)).size, 200);
   for (const width of [1895, 2796]) {
     const normal = fixtures.filter(row => row.group === 'normal' && row.width === width);
     assert.equal(normal.length, 32);
@@ -43,4 +43,20 @@ test('circular error, reversal, rejection and false acceptance have separate den
   assert.equal(report.groups.control.falseAcceptRate, 1);
   assert.equal(report.meetsNormalTarget, false);
   assert.equal(report.qualityBands.at(-1).max, 180);
+});
+
+test('heavily occluded cases keep their true bearing and require abstention', () => {
+  const fixture = validationCases().find(row => row.variation === 'bonus-heavy');
+  const hidden = validationResult(fixture, { reason: 'ARROW_CENTER' });
+  const { x, y, radius, angle } = fixture.expected;
+  const incorrect = validationResult(fixture, { selected: true,
+    bounds: { x: x - radius, y: y - radius, size: 2 * radius }, prediction: (angle + 6) % 360 });
+  assert.equal(hidden.actual, angle);
+  assert.equal(hidden.passed, true);
+  assert.equal(incorrect.passed, false);
+  assert.equal(incorrect.severe, true);
+  const { occlusion } = validationReport([hidden, incorrect]);
+  assert.equal(occlusion.withheld, 1);
+  assert.equal(occlusion.severeErrors, 1);
+  assert.equal(occlusion.falseAccepts, 1);
 });

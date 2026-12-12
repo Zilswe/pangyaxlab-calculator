@@ -61,8 +61,9 @@ export function readCrop(image, bounds, crop, candidate) {
     throw new Error('CANVAS_DRAW');
   }
   verifyPixels(pixels);
-  const arrow = detectWindArrow(pixels);
-  const shape = arrowConfidence(arrow);
+  const arrow = detectWindArrow(pixels, { coarseDegrees: candidate?.arrow.degrees });
+  // Preserve the shape score for debugging even when an independent geometry check withholds the angle.
+  const shape = Number.isFinite(arrow.degrees) ? arrowConfidence({ ...arrow, reason: null }) : 0;
   const score = candidate ? (shape + candidate.score) / 2 : shape;
   return { ctx, arrow, score, reason: arrow.reason ?? (score < 0.55 ? 'ARROW_QUALITY' : null) };
 }
