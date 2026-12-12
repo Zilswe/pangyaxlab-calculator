@@ -1,0 +1,10 @@
+.form-grid,.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form-grid[hidden]{display:none}
+.form-grid label{min-width:0;overflow-wrap:anywhere}
+.form-grid input,.form-grid select{box-sizing:border-box;display:block;width:100%;min-height:44px;margin:4px 0;font:inherit}
+#photo{display:block;font:inherit;max-width:100%;margin:6px 0}
+#photo-preview img{max-width:min(100%,360px);height:auto;border-radius:8px}
+.comparison article{min-width:0;padding:12px;background:#142137;border-radius:10px}
+.comparison h3{font-size:1rem;margin-top:0}
+output{display:block;white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
+.hint{font-size:.9rem}
