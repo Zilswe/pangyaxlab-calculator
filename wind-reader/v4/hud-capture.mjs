@@ -39,6 +39,7 @@ function textCrop(image, roi, ink, field, options = {}) {
   const { data } = pixels;
   const whiteThreshold = options.threshold ?? (field === 'range' ? 180 : field === 'elevation' ? 175 : 185);
   let inkPixels = 0;
+  let left = canvas.width, top = canvas.height, right = -1, bottom = -1;
   for (let i = 0; i < data.length; i += 4) {
     const r = data[i], g = data[i + 1], b = data[i + 2];
     const color = ink === 'red' ? r > 135 && r > 1.5 * g && r > 1.3 * b
@@ -48,12 +49,30 @@ function textCrop(image, roi, ink, field, options = {}) {
     const cyan = g >= whiteThreshold && b >= g && b - r >= 30 && b - g <= 105;
     const isGlyph = data[i + 3] > 128 && (options.cyan ? cyan : color);
     inkPixels += Number(isGlyph);
+    if (isGlyph && options.trim) {
+      const pixel = i / 4;
+      const px = pixel % canvas.width, py = Math.floor(pixel / canvas.width);
+      left = Math.min(left, px);
+      right = Math.max(right, px);
+      top = Math.min(top, py);
+      bottom = Math.max(bottom, py);
+    }
     data[i] = data[i + 1] = data[i + 2] = isGlyph ? 0 : 255;
     data[i + 3] = 255;
   }
   if (!inkPixels) return null;
   ctx.putImageData(pixels, 0, 0);
-  return canvas;
+  if (!options.trim) return canvas;
+
+  const widthGlyphs = right - left + 1, heightGlyphs = bottom - top + 1;
+  const cropped = document.createElement('canvas');
+  cropped.width = widthGlyphs + 2 * padding;
+  cropped.height = heightGlyphs + 2 * padding;
+  const trimmed = cropped.getContext('2d');
+  trimmed.fillStyle = '#fff';
+  trimmed.fillRect(0, 0, cropped.width, cropped.height);
+  trimmed.drawImage(canvas, left, top, widthGlyphs, heightGlyphs, padding, padding, widthGlyphs, heightGlyphs);
+  return cropped;
 }
 
 async function recognizeField(worker, image, layout, field, { whitelist, ink }, onAttempt) {
@@ -97,8 +116,14 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
       await run({ roi: badge, threshold: 200, smooth: true, psm: '7' }),
       await run({ roi: badge, threshold: 190, smooth: true, scale: 5, psm: '7' }),
     ] : [];
+    let supported = agreeOnClub([...samples, ...badgeSamples]);
+    if (badge && supported.reason === 'OCR_CLUB_INSUFFICIENT' &&
+        !badgeSamples.some(sample => parseHudOcr(field, sample.text, sample.confidence).value !== null)) {
+      // Remove blank margins of the geometry-backed crop before single-line OCR.
+      badgeSamples.push(await run({ roi: badge, threshold: 180, trim: true, scale: 5, psm: '7' }));
+      supported = agreeOnClub([...samples, ...badgeSamples]);
+    }
     samples.push(...badgeSamples);
-    const supported = agreeOnClub(samples);
     if (supported.value !== null) return supported;
     if (supported.reason === 'OCR_CLUB_CONFLICT') {
       return { ...strongestFailure(samples, result), reason: supported.reason };
@@ -155,6 +180,16 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     const tighter = [bound(x + .22 * r, frame.width), bound(y + .46 * r, frame.height),
       bound(x + 1.04 * r, frame.width), bound(y + .98 * r, frame.height)];
     recropped.push(await run({ roi: tighter, psm: '7', cyan: true, threshold: 106, scale: 5 }));
+    resolved = resolveWindLabels(label, recropped);
+    if (resolved.value !== null) return resolved;
+  }
+  if (resolved.reason !== 'OCR_WIND_CONFLICT') {
+    // The label can straddle the lower rim. Restrict the additional area to
+    // bright cyan and the digit-plus-unit grammar to exclude adjacent HUD text.
+    const lowerRim = [bound(x + .20 * r, frame.width), bound(y + .61 * r, frame.height),
+      bound(x + 1.28 * r, frame.width), bound(y + 1.52 * r, frame.height)];
+    recropped.push(await run({ roi: lowerRim, psm: '7', cyan: true, threshold: 106, trim: true, scale: 4 }),
+      await run({ roi: lowerRim, psm: '7', cyan: true, threshold: 125, trim: true, scale: 5, smooth: false }));
     resolved = resolveWindLabels(label, recropped);
     if (resolved.value !== null) return resolved;
   }

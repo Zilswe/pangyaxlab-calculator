@@ -59,7 +59,7 @@ function fieldStatus(name) {
   const text = !result ? 'กำลังอ่านภาพ' : result.value === null
     ? `Failed [${result.reason}] · ${ocrReason[result.reason] ?? 'ตรวจภาพไม่ได้'}`
     : `Detected ${result.value}${unit}${result.consensus ? ' · ตรวจซ้ำตรงกัน' : ''}`;
-  status.textContent = label + (manual ? 'กรอกเอง · ' : '') +
+  status.textContent = label + (manual ? 'Manual · กรอกเอง · ' : '') +
     (result ? `OCR ${text} · คะแนน ${score}` : manual && !photoRevision ? 'ยังไม่มีภาพ' : text);
 }
 
