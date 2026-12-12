@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { angularError } from '../calibration.mjs';
 import { imageDegrees } from '../vision.mjs';
-import { compareShots, dunkNormal, screenshotWind, manualWind } from '../v4/integration.mjs';
+import { calculatePath, compareShots, dunkNormal, screenshotWind, manualWind } from '../v4/integration.mjs';
 
 const observation = currentAngle => ({ status: 'Returned Angle', currentAngle });
 const sheet = async name => JSON.parse(await readFile(new URL(`../v4/calculator-v1.5/${name}.json`, import.meta.url)));
@@ -70,4 +70,32 @@ test('MVP accepts Dunk Normal exclusively and reports unsupported modes before m
   assert.match(dunkNormal({ mode: 'power', shot: 'toma' }).error, /Power Shot/);
   assert.match(dunkNormal({ ...shot, mode: 'normal', shot: 'cobra' }).error, /ท่านี้ยังไม่รองรับ/);
   assert.match(dunkNormal(shot).error, /ยังระบุโหมด/);
+});
+
+test('the V4 page uses the Special 280/8 club-specific Dunk columns in VF and VB', async () => {
+  // Expected values from the original workbook recalculation in manual-v1/tools/woods-calc-cache.json.
+  const cases = [
+    ['2W', 260, 10, 82.590174017885, 215.222222222222, 1.82244737317184, 10],
+    ['2W', 260, 170, 84.4294114245729, 219.555555555555, 1.88412436608447, 11],
+    ['3W', 240, 10, 86.9303268939532, 208.666666666667, 2.28105441494654, 11],
+    ['3W', 240, 170, 89.3096043186047, 214.666666666667, 2.37953075668728, 10],
+  ];
+  for (const [club, normal, angle, percent, caliper, pb, spin] of cases) {
+    const input = dunkNormal({ ...shot, club, normal, mode: 'normal', distance: 182, elevation: 2.2 });
+    const actual = await calculatePath(sheet, input, manualWind(angle));
+    assert.equal(actual.source, '280-8-woods');
+    assert.equal(actual.spin, spin);
+    for (const [key, expected] of Object.entries({ percent, caliper, pb })) {
+      assert.ok(Math.abs(actual[key] - expected) < 1e-9, club + ' ' + key);
+    }
+  }
+});
+
+test('unsupported woods and profiles cannot load a 1W table', async () => {
+  const load = () => assert.fail('Unexpected workbook fetch');
+  for (const [club, normal] of [['2W', 285], ['3W', 260], ['4W', 280]]) {
+    const values = { ...shot, club, normal, mode: 'normal' };
+    assert.ok(dunkNormal(values).error);
+    assert.ok((await calculatePath(load, values, manualWind(20))).error);
+  }
 });

@@ -1,6 +1,6 @@
 import { angularError } from '../calibration.mjs';
 import { dialDirection, windFromDirection } from './calculator-v1.5/geometry.mjs';
-import { powerShotRange, shotMode } from './calculator-v1.5/club-profiles.mjs';
+import { clubReferences, powerShotRange, shotMode } from './calculator-v1.5/club-profiles.mjs';
 import { calculate, workbookFor } from './calculator-v1.5/calculator.mjs';
 import { calculateExperimental } from './calculator-v1.5/universal-engine.mjs';
 import { estimateAim } from './calculator-v1.5/estimated-aim.mjs';
@@ -46,7 +46,19 @@ export function dunkNormal(values) {
   if (values.mode === 'power') return { error: 'Power Shot ยังไม่รองรับในหน้านี้ รองรับ Dunk Normal' };
   if (values.shot && values.shot !== 'dunk') return { error: 'ท่านี้ยังไม่รองรับในหน้านี้ รองรับ Dunk Normal' };
   if (values.mode !== 'normal') return { error: 'ยังระบุโหมดเกจไม่ได้ ตรวจภาพแล้วเลือกโหมด' };
-  return sharedShot({ ...values, shot: values.shot || 'dunk' });
+  const shot = sharedShot({ ...values, shot: values.shot || 'dunk' });
+  if (!shot.error && shot.club !== '1W' && !workbookFor(shot)) {
+    return { error: unsupportedWood(shot) };
+  }
+  return shot;
+}
+
+function unsupportedWood({ club, shot }) {
+  const reference = clubReferences[club];
+  if (!reference) return 'ยังไม่มีสูตร Excel สำหรับไม้ที่เลือก';
+  return shot === 'dunk'
+    ? `Excel รองรับ ${club} Dunk Normal ${reference.normal}y เท่านั้น`
+    : `ยังไม่มีสูตร Excel สำหรับ ${club} และชุดระยะไม้/โบนัสที่เลือก`;
 }
 
 export async function calculatePath(loadWorkbook, shared, wind) {
@@ -55,6 +67,7 @@ export async function calculatePath(loadWorkbook, shared, wind) {
   const shot = { ...shared, angle: wind.angle, windSide: wind.windSide };
   const name = workbookFor(shot);
   if (!name) {
+    if (shot.club !== '1W') return { error: unsupportedWood(shot) };
     const result = await calculateExperimental(loadWorkbook, shot);
     return result.error ? result : { ...result, source: result.anchors.map(anchor => anchor.label).join(' / ') };
   }

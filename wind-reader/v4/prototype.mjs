@@ -1,4 +1,6 @@
 import { createRealAnalyzer } from '../real-regression.mjs';
+import { clubReferences, currentOneWood } from './calculator-v1.5/club-profiles.mjs';
+import { createInputHistory } from './input-history.mjs';
 import { formatPB4 } from './calculator-v1.5/result-format.mjs';
 import { inspectShotHud } from './hud-capture.mjs';
 import { calculatePath, dunkNormal, manualWind, screenshotWind } from './integration.mjs';
@@ -24,6 +26,76 @@ const resetPhotoValues = byId('reset-photo-values');
 const autofilled = new Map();
 const edited = new Set();
 const formOcr = { distance: 'y', elevation: 'm', club: '', wind: 'm' };
+const history = createInputHistory(() => window.localStorage);
+const historyFields = [...Object.keys(formOcr), 'normal'];
+const clearHistory = byId('clear-history');
+let normalClub = '';
+let historyRenderTimer;
+
+function historyKey(field) {
+  return field === 'normal' ? 'normal:' + form.elements.club.value : field;
+}
+
+function renderHistory() {
+  let hasHistory = false;
+  for (const field of historyFields) {
+    const valueList = byId('recent-' + field);
+    valueList.replaceChildren(...history.recent(historyKey(field)).map(value => {
+      hasHistory = true;
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.textContent = value;
+      chip.addEventListener('click', () => {
+        const input = form.elements[field];
+        input.value = value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      return chip;
+    }));
+  }
+  clearHistory.hidden = !hasHistory && !Object.keys(clubReferences).some(club => history.recent('normal:' + club).length);
+}
+
+function syncNormalForClub(club, manual) {
+  if (club === normalClub) return;
+  const input = form.elements.normal;
+  const keepUnassigned = !normalClub && input.value !== '' && !autofilled.has('normal');
+  normalClub = club;
+  if (!keepUnassigned) {
+    const recent = manual ? history.recent('normal:' + club)[0] : undefined;
+    const reference = club === '1W' ? currentOneWood : clubReferences[club];
+    const fallback = manual ? reference?.normal ?? '' : '';
+    input.value = recent ?? fallback;
+    autofilled.delete('normal');
+    if (!recent && fallback) autofilled.set('normal', input.value);
+    edited.delete('normal');
+    byId('normal-status').textContent = recent ? 'ระยะล่าสุดของไม้ที่เลือก' : fallback ? 'ระยะอ้างอิงของไม้ที่เลือก' : '';
+  }
+  renderHistory();
+}
+
+function recordManualInput(field) {
+  history.record(historyKey(field), form.elements[field].value);
+  renderHistory();
+}
+
+form.addEventListener('change', event => {
+  const field = event.target.name;
+  if (!historyFields.includes(field) || !edited.has(field)) return;
+  history.record(historyKey(field), event.target.value);
+  // Blur can happen during a tap on a neighboring button. Defer the layout
+  // change so the new chips do not move that button before the tap completes.
+  clearTimeout(historyRenderTimer);
+  historyRenderTimer = setTimeout(renderHistory, 150);
+});
+clearHistory.addEventListener('click', () => {
+  if (!window.confirm('ล้างประวัติค่ากรอกทั้งหมดในอุปกรณ์นี้หรือไม่?')) return;
+  history.clear();
+  renderHistory();
+});
+renderHistory();
+
 const ocrReason = {
   OCR_EMPTY: 'ไม่พบตัวอักษร', OCR_LOW_CONFIDENCE: 'ความมั่นใจต่ำ',
   OCR_INVALID_FORMAT: 'รูปแบบไม่ตรงกับค่าบน HUD', OCR_UNSUPPORTED_LAYOUT: 'ยังไม่มีกรอบ HUD สำหรับภาพขนาดนี้',
@@ -45,6 +117,7 @@ function prepareOcr() {
     if (form.elements[name].value === value) form.elements[name].value = '';
   }
   autofilled.clear();
+  renderHistory();
   for (const name of Object.keys(formOcr)) fieldStatus(name);
 }
 
@@ -85,6 +158,7 @@ function showOcrField(name, reading) {
     if (rangeEdited) return;
     displayedDistance.value = reading.value;
     if (detectedMode === 'normal' && form.elements.mode.value === 'normal' &&
+        (!lastOcr.get('club')?.value || lastOcr.get('club').value === form.elements.club.value) &&
         Number.isInteger(reading.value) && reading.value > 0 &&
         !form.elements.normal.value && !edited.has('normal')) {
       form.elements.normal.value = String(reading.value);
@@ -106,6 +180,7 @@ function showOcrField(name, reading) {
   }
   field.value = String(reading.value);
   autofilled.set(name, field.value);
+  if (name === 'club') syncNormalForClub(field.value, false);
   invalidate();
 }
 byId('confirm-distance').addEventListener('click', () => {
@@ -138,6 +213,7 @@ useDisplayed.addEventListener('click', () => {
   form.elements.normal.value = displayedDistance.value;
   autofilled.delete('normal');
   edited.add('normal');
+  recordManualInput('normal');
   byId('normal-status').textContent = 'เลือกใช้ระยะบนจอเอง';
   invalidate();
 });
@@ -205,6 +281,7 @@ function applyDetectedMode() {
 resetPhotoValues.addEventListener('click', () => {
   for (const name of ['normal', 'mode', 'shot', ...Object.keys(formOcr)]) form.elements[name].value = '';
   modeSource = '';
+  normalClub = '';
   rangeEdited = false;
   displayedDistance.value = '';
   prepareOcr();
@@ -291,6 +368,7 @@ form.addEventListener('input', event => {
     autofilled.delete(name);
     if (name !== 'normal') fieldStatus(name);
   }
+  if (name === 'club') syncNormalForClub(form.elements.club.value, true);
   if (event.target === form.elements.mode) {
     modeSource = 'manual';
     if (form.elements.mode.value === 'normal') form.elements.shot.value = 'dunk';
