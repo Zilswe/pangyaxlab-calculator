@@ -1,17 +1,24 @@
-.form-grid,.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.form-grid[hidden]{display:none}
+main{max-width:560px}
+section{margin:10px 0;padding:14px}
+h1{margin:4px 0 12px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}
 .form-grid label{min-width:0;overflow-wrap:anywhere}
-.form-grid input,.form-grid select{box-sizing:border-box;display:block;width:100%;min-height:44px;margin:4px 0;font:inherit}
-#photo{display:block;font:inherit;max-width:100%;margin:6px 0}
+label input:not([type=file]),label select{box-sizing:border-box;display:block;width:100%;min-height:44px;margin:3px 0;font:inherit}
+label input[type=number]{padding:5px 8px;border:1px solid #697993;border-radius:8px}
+small{display:block;overflow-wrap:anywhere;color:#bfddf1}
+small:empty,small[data-state="detected"]{display:none}
+small[data-state="failed"]{color:#ffc7ad}
+#photo{display:block;font:inherit;max-width:100%;min-height:32px;margin:4px 0}
+#selected-photo{font-size:.82rem;overflow-wrap:anywhere}
+#selected-photo:empty{display:none}
+.wind-info{margin:8px 0 10px}
+.wind-info p,#result-status,.hint{margin:3px 0}
+#axis-status,.hint{font-size:.84rem}
+#axis-status{color:#f7d68a}
+#manual-fallback:not([hidden]),#shot-choice:not([hidden]){display:block;margin:5px 0}
+#calculate{display:block;width:100%;margin:8px 0;background:#b6e1ff;color:#10243b;font-weight:750;border:0}
+#calculate:disabled{opacity:.55}
+output:not([hidden]){display:block;margin-top:6px;padding:9px 12px;background:#13243a;border-radius:8px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
+#advanced{margin-top:10px}
+#advanced summary{cursor:pointer;padding:10px 0;color:#c8dcf4}
 #photo-preview img{max-width:min(100%,360px);height:auto;border-radius:8px}
-.comparison article{min-width:0;padding:12px;background:#142137;border-radius:10px}
-.comparison h3{font-size:1rem;margin-top:0}
-output{display:block;white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
-.hint{font-size:.9rem}
-
-#field-ocr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#field-ocr dt{font-weight:650}
-#field-ocr dd{margin:0;overflow-wrap:anywhere}
-
-#advanced{margin:16px 0}
-#advanced summary{min-height:44px}

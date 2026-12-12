@@ -42,7 +42,14 @@ export function sharedShot(values) {
   return { club, shot, mode, distance, elevation, wind, normal, ...(mode === 'power' ? { power, card } : {}) };
 }
 
-async function calculatePath(loadWorkbook, shared, wind) {
+export function dunkNormal(values) {
+  if (values.mode === 'power') return { error: 'Power Shot ยังไม่รองรับในหน้านี้ รองรับ Dunk Normal' };
+  if (values.shot && values.shot !== 'dunk') return { error: 'ท่านี้ยังไม่รองรับในหน้านี้ รองรับ Dunk Normal' };
+  if (values.mode !== 'normal') return { error: 'ยังระบุโหมดเกจไม่ได้ ตรวจภาพแล้วเลือกโหมด' };
+  return sharedShot({ ...values, shot: values.shot || 'dunk' });
+}
+
+export async function calculatePath(loadWorkbook, shared, wind) {
   if (!wind) return { error: 'ไม่มีมุมลมสำหรับเส้นทางนี้' };
   if (shared.error) return shared;
   const shot = { ...shared, angle: wind.angle, windSide: wind.windSide };

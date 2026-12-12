@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { angularError } from '../calibration.mjs';
 import { imageDegrees } from '../vision.mjs';
-import { compareShots, screenshotWind, manualWind } from '../v4/integration.mjs';
+import { compareShots, dunkNormal, screenshotWind, manualWind } from '../v4/integration.mjs';
 
 const observation = currentAngle => ({ status: 'Returned Angle', currentAngle });
 const sheet = async name => JSON.parse(await readFile(new URL(`../v4/calculator-v1.5/${name}.json`, import.meta.url)));
@@ -63,4 +63,11 @@ test('abstention, invalid angle or missing speed cannot fetch a fake screenshot 
   assert.deepEqual(names, []);
   assert.equal(manualWind(-1), null);
   assert.equal(manualWind(NaN), null);
+});
+
+test('MVP accepts Dunk Normal exclusively and reports unsupported modes before missing fields', () => {
+  assert.equal(dunkNormal({ ...shot, mode: 'normal', shot: '' }).shot, 'dunk');
+  assert.match(dunkNormal({ mode: 'power', shot: 'toma' }).error, /Power Shot/);
+  assert.match(dunkNormal({ ...shot, mode: 'normal', shot: 'cobra' }).error, /ท่านี้ยังไม่รองรับ/);
+  assert.match(dunkNormal(shot).error, /ยังระบุโหมด/);
 });

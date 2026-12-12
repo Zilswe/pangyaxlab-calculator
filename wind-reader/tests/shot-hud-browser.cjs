@@ -3,7 +3,9 @@ const { chromium, webkit, devices } = require('playwright');
 
 async function run() {
   const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
-  const browser = await engine.launch(engine === chromium ? { executablePath: '/usr/bin/chromium', args: ['--no-sandbox'] } : {});
+  const args = ['--no-sandbox'];
+  if (process.env.WIND_TEST_PROXY_SPKI) args.push('--ignore-certificate-errors-spki-list=' + process.env.WIND_TEST_PROXY_SPKI);
+  const browser = await engine.launch(engine === chromium ? { executablePath: '/usr/bin/chromium', args } : {});
   try {
     const page = await browser.newPage(devices['iPhone 15 Pro Max']);
     const errors = [];
@@ -20,6 +22,7 @@ async function run() {
     const file = page.locator('#photo');
     const range = page.locator('#displayed-distance');
     const normal = page.locator('[name=normal]');
+    await page.locator('#advanced summary').click();
     const ocr = page.locator('#club-distance-status');
     const state = page.locator('#mode-status');
     async function setFixture(kind, distance) {
@@ -81,6 +84,8 @@ async function run() {
     await ocr.filter({ hasText: /303y/ }).waitFor({ timeout: 60_000 });
     assert.equal(await range.inputValue(), '303');
     assert.equal(await normal.inputValue(), '');
+    assert.equal(await page.locator('#calculate').isDisabled(), true);
+    assert.match(await page.locator('#result-status').innerText(), /Power Shot ยังไม่รองรับ/);
     await normal.fill('290');
 
     await setFixture('ambiguous', 291);
@@ -103,7 +108,7 @@ async function run() {
     }
     await mode.selectOption('normal');
     await state.filter({ hasText: /เลือกเอง Normal/ }).waitFor();
-    await shot.selectOption('dunk');
+    assert.equal(await shot.inputValue(), 'dunk');
     await range.fill('276');
     await page.locator('#use-displayed-distance').click();
     assert.equal(await page.locator('[name=normal]').inputValue(), '276');
