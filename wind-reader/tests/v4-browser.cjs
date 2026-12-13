@@ -53,7 +53,9 @@ async function verify() {
       return { name: id + '.png', mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') };
     };
     await upload.setInputFiles(await image('standard-1895-105-7'));
-    await status.getByText(/อ่านหัว–ท้าย/).waitFor();
+    await status.getByText(/อ่านหัว–ท้าย/).waitFor({ timeout: 7000 }).catch(async error => {
+      throw new Error([await status.innerText(), await page.locator("#candidate-list").textContent(), ...errors].join(" | "), { cause: error });
+    });
     assert.match(await page.locator('#axis-status').innerText(), /TO \+ Aligned.*ยังไม่ยืนยัน/);
     assert.equal(await page.locator('#advanced').getAttribute('open'), null);
     await page.locator('#converted').getByText(/Excel .* VB/).waitFor();
@@ -115,6 +117,28 @@ async function verify() {
       await page.locator('#result-status').getByText(/Power Shot ยังไม่รองรับ/).waitFor();
       assert.equal(await button.isDisabled(), true);
       assert.equal(await output.isHidden(), true);
+      await page.locator('#manual-crop summary').tap();
+      const source = page.locator('#crop-source');
+      await source.waitFor();
+      const { width, height } = await source.boundingBox();
+      await source.tap({ position: { x: width * .956, y: height * .882 } });
+      await page.locator('#crop-guide').waitFor();
+      const guideWidth = (await page.locator('#crop-guide').boundingBox()).width;
+      await page.locator('#crop-radius').press('ArrowRight');
+      assert.ok((await page.locator('#crop-guide').boundingBox()).width > guideWidth);
+      await page.locator('#read-crop').tap();
+      await status.getByText(/จากกรอบที่เลือก.*7[45]\./).waitFor();
+      await page.locator('#converted').getByText(/จากกรอบที่เลือก.*VF/).waitFor();
+      await page.locator('#crop-result').waitFor();
+      await source.tap({ position: { x: width * .1, y: height * .35 } });
+      await page.locator('#read-crop').tap();
+      await status.getByText(/Unable to determine angle/).waitFor();
+      assert.match(await page.locator('#converted').innerText(), /หน้าปัด —/);
+      await upload.setInputFiles(await image('bonus-2796-315-7'));
+      await status.getByText(/Unable to determine angle/).waitFor();
+      assert.match(await page.locator('#converted').innerText(), /หน้าปัด —/);
+      assert.equal(await page.locator('#read-crop').isDisabled(), true);
+      await page.locator('#retained-inputs').getByText(/คงค่าที่กรอกไว้ก่อนเปลี่ยนภาพ/).waitFor();
     }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.setViewportSize({ width: 852, height: 393 });

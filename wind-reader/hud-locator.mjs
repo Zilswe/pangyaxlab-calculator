@@ -99,8 +99,68 @@ export function arrowConfidence(arrow) {
   return Math.min(1, arrow.contrast / 0.65) * 0.7 + Math.min(1, (arrow.aspect - 1) / 2) * 0.3;
 }
 
-export function locateWindHud(image, { adaptive = false } = {}) {
+function compassInterior(image, { x, y, r }) {
+  // Sample away from the shaft and rim. A blue control button tends to fill
+  // this area with blue, while a wind compass has a dark backing here.
+  let backing = 0;
+  for (const [dx, dy] of arc) {
+    const px = Math.round(x + dx * r * .65);
+    const py = Math.round(y + dy * r * .65);
+    const i = (py * image.width + px) * 4;
+    const [red, green, blue] = image.data.subarray(i, i + 3);
+    if (blue - green <= 25 && (red + 2 * green + blue) / 4 < 140) backing++;
+  }
+  return backing / arc.length;
+}
+
+function locateGameCompass(image, frame, adaptive) {
+  const diagnostics = [];
+  const ranked = [];
+  const eligibleRings = [];
+  for (const point of findRings(frame, true)) {
+    const x = point.x / frame.width;
+    const y = point.y / frame.height;
+    const backing = compassInterior(image, point);
+    const diagnostic = { x, y, ring: point.ring, backing, score: null };
+    diagnostics.push(diagnostic);
+    if (x < .71 || y < .65) {
+      diagnostic.reason = 'OUTSIDE_COMPASS_ZONE';
+      continue;
+    }
+    if (backing < .50) {
+      diagnostic.reason = 'COMPASS_BACKING';
+      continue;
+    }
+    eligibleRings.push(point);
+    const bounds = cropBounds(image.width, image.height, x * 100, y * 100, point.r / frame.width * 114);
+    const arrow = detectWindArrow(squarePixels(image, bounds), { adaptive });
+    if (arrow.reason) {
+      diagnostic.reason = arrow.reason;
+      continue;
+    }
+    const score = .58 * point.ring + .36 * arrowConfidence(arrow) + .06 * backing;
+    diagnostic.score = score;
+    diagnostic.reason = 'COMPASS_CANDIDATE';
+    ranked.push({ ...point, bounds, arrow, score, diagnostic });
+  }
+  ranked.sort((a, b) => b.score - a.score);
+  const [best, second] = ranked;
+  if (best) {
+    if (best.score < .68 || (second && best.score - second.score < .055)) {
+      best.diagnostic.reason = 'HUD_AMBIGUOUS';
+      return { reason: 'HUD_AMBIGUOUS', ranked, diagnostics };
+    }
+    best.diagnostic.reason = 'COMPASS_SELECTED';
+    return { selected: best, ranked, diagnostics };
+  }
+  const [ring] = eligibleRings;
+  const ringOnly = eligibleRings.length === 1 && ring.ring >= .91 ? ring : undefined;
+  return { reason: eligibleRings.length ? 'HUD_ARROW' : 'HUD_RING', ranked, diagnostics, ringOnly };
+}
+
+export function locateWindHud(image, { adaptive = false, gameHud = false } = {}) {
   const frame = ringPixels(image);
+  if (gameHud) return locateGameCompass(image, frame, adaptive);
   let sawRing = false;
   let ringOnly;
   for (const lowerRight of [true, false]) {

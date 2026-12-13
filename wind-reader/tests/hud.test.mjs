@@ -6,7 +6,7 @@ import { angularError, parseReference, calibrationHistory } from '../calibration
 function scene(width, height, dials = []) {
   const data = new Uint8ClampedArray(width * height * 4);
   for (let i = 0; i < data.length; i += 4) data.set([25, 125, 78, 255], i);
-  for (const { x, y, r, angle, arrow = 'point' } of dials) {
+  for (const { x, y, r, angle, arrow = 'point', backing = [18, 70, 40, 255] } of dials) {
     const radians = angle * Math.PI / 180;
     for (let py = Math.max(0, Math.floor(y - r)); py < Math.min(height, y + r + 1); py++) {
       for (let px = Math.max(0, Math.floor(x - r)); px < Math.min(width, x + r + 1); px++) {
@@ -17,7 +17,7 @@ function scene(width, height, dials = []) {
         const s = Math.abs(dx * Math.cos(radians) + dy * Math.sin(radians)) / r;
         const isBlue = t >= -0.65 && t < 0.65 && s < (arrow === 'flat' ? 0.15 : (0.65 - t) * 0.21);
         const color = distance > r * 0.79 ? [228, 229, 230, 255] : isBlue && arrow !== 'none'
-          ? [18, 80, 187, 255] : [18, 70, 40, 255];
+          ? [18, 80, 187, 255] : backing;
         data.set(color, (py * width + px) * 4);
       }
     }
@@ -38,6 +38,39 @@ for (const [width, height, x, y, r, angle] of [
   const error = angularError(found.arrow.degrees, angle);
   context.diagnostic(`Expected ${angle}°, read ${found.arrow.degrees}°, circular error ${error.toFixed(1)}°`);
   assert.ok(error <= 4);
+});
+
+test('game locator withholds a control-shaped angle even when the compass arrow is absent', () => {
+  const control = { x: 335, y: 168, r: 27, angle: 35 };
+  const obscured = { x: 470, y: 219, r: 28, angle: 150, arrow: 'none' };
+  const image = scene(520, 260, [control, obscured]);
+  assert.ok(Math.abs(locateWindHud(image, { adaptive: true }).selected.x - control.x) < 4);
+  const result = locateWindHud(image, { adaptive: true, gameHud: true });
+  assert.equal(result.reason, 'HUD_ARROW');
+  assert.equal(result.selected, undefined);
+  assert.ok(result.ringOnly);
+  assert.ok(result.diagnostics.some(item => item.reason === 'OUTSIDE_COMPASS_ZONE'));
+});
+
+test('game locator rejects blue controls in the search zone and accepts the compass', () => {
+  const control = { x: 395, y: 188, r: 20, angle: 35, backing: [18, 65, 130, 255] };
+  const compass = { x: 470, y: 219, r: 28, angle: 150 };
+  const result = locateWindHud(scene(520, 260, [control, compass]), { adaptive: true, gameHud: true });
+  assert.ok(result.selected, result.reason);
+  assert.ok(Math.abs(result.selected.x - compass.x) < 4);
+  assert.ok(result.diagnostics.some(item => item.reason === 'COMPASS_BACKING'));
+  assert.ok(angularError(result.selected.arrow.degrees, 150) <= 4);
+});
+
+test('game locator withholds tied compass candidates without a fallback for wind OCR', () => {
+  const image = scene(680, 314, [
+    { x: 525, y: 245, r: 26, angle: 135 }, { x: 625, y: 245, r: 26, angle: 135 },
+  ]);
+  const result = locateWindHud(image, { adaptive: true, gameHud: true });
+  assert.equal(result.reason, 'HUD_AMBIGUOUS');
+  assert.equal(result.selected, undefined);
+  assert.equal(result.ringOnly, undefined);
+  assert.equal(result.diagnostics.filter(item => item.score != null).length, 2);
 });
 
 test('a background without a circle does not yield an angle', () => {

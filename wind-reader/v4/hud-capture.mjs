@@ -182,7 +182,7 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
   }
 
   const frame = document.createElement('canvas');
-  const hud = locateScreenshot(image, frame, { adaptive: true });
+  const hud = locateScreenshot(image, frame, { adaptive: true, gameHud: true });
   const selected = hud.selected ?? hud.ringOnly;
   if (!selected) return strongestFailure(attempts, result);
   // Locate the lower-right label from the selected ring, retaining space

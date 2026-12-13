@@ -4,6 +4,7 @@ import { beyondNominalRange, engineRangeWarning, normalMismatch, normalProfile }
 import { createInputHistory } from './input-history.mjs';
 import { formatPB4 } from './calculator-v1.5/result-format.mjs';
 import { inspectShotHud } from './hud-capture.mjs';
+import { initWindCrop } from './manual-wind-crop.mjs';
 import { calculateAdaptiveShot } from './adaptive-shot.mjs';
 import { initShotLearning } from './shot-learning-ui.mjs';
 import { dunkNormal, manualWind, screenshotWind } from './integration.mjs';
@@ -19,6 +20,7 @@ const calculate = byId('calculate');
 const output = byId('screenshot-result');
 const workbooks = new Map();
 let reading = null;
+let cropReading = null;
 let revision = 0;
 let photoRevision = 0;
 let modeSource = '';
@@ -35,6 +37,11 @@ const clearHistory = byId('clear-history');
 let normalClub = '';
 let historyRenderTimer;
 const learning = initShotLearning(applyClubProfile, loadWorkbook);
+const showWindCrop = initWindCrop(byId, result => {
+  cropReading = result;
+  showWindReading(result, true);
+  invalidate();
+});
 
 function historyKey(field) {
   return field === 'normal' ? 'normal:' + form.elements.club.value : field;
@@ -245,7 +252,7 @@ function calculationInput() {
     ...Object.fromEntries(['distance', 'elevation', 'wind', 'normal']
       .map(key => [key, form.elements[key].valueAsNumber])),
   };
-  const fromImage = screenshotWind(reading, handedness.value);
+  const fromImage = screenshotWind(cropReading ?? reading, handedness.value);
   const manual = manualWind(form.elements.manual.valueAsNumber) ??
     (!fromImage ? manualWind(form.elements.fallbackAngle.valueAsNumber) : null);
   return { values, shot: dunkNormal(values), wind: manual ?? fromImage, manual: Boolean(manual) };
@@ -312,11 +319,12 @@ function invalidate() {
   revision++;
   const { values, shot, wind, manual } = calculationInput();
   showShotDiagnostics(values);
-  byId('manual-fallback').hidden = !reading || reading.status === 'Returned Angle';
+  const windReading = cropReading ?? reading;
+  byId('manual-fallback').hidden = !windReading || windReading.status === 'Returned Angle';
   form.elements.fallbackAngle.disabled = byId('manual-fallback').hidden;
   byId('axis-status').textContent = `TO + ${handedness.value === 'aligned' ? 'Aligned' : 'Mirrored'} · แกนยังไม่ยืนยัน`;
   byId('converted').textContent = wind
-    ? `${manual ? 'มุมกรอกเอง ' : ''}หน้าปัด ${wind.dial.toFixed(1)}° · Excel ${wind.angle.toFixed(1)}° ${wind.windSide}`
+    ? `${manual ? 'มุมกรอกเอง ' : cropReading ? 'จากกรอบที่เลือก ' : ''}หน้าปัด ${wind.dial.toFixed(1)}° · Excel ${wind.angle.toFixed(1)}° ${wind.windSide}`
     : 'หน้าปัด — · Excel —';
   output.hidden = true;
   output.textContent = '';
@@ -350,11 +358,36 @@ resetPhotoValues.addEventListener('click', () => {
   normalClub = '';
   rangeEdited = false;
   displayedDistance.value = '';
+  byId('retained-inputs').hidden = true;
   prepareOcr();
   applyDetectedMode();
   byId('mode-status').textContent = detectedMode ? `โหมดจากภาพ ${modeLabel(detectedMode)}` : 'โหมดจากภาพ Unverified';
   for (const [name, result] of lastOcr) showOcrField(name, result);
 });
+
+function showWindReading(result, manualCrop = false) {
+  const show = result.status === 'Returned Angle';
+  const original = result.originalCrop ?? (!show ? result.crop : null);
+  const comparison = byId('dial-original');
+  comparison.hidden = !original;
+  if (original) comparison.src = original;
+  else comparison.removeAttribute('src');
+  if (!show) byId('manual-wind-dial').open = true;
+  photoStatus.textContent = show
+    ? `${manualCrop ? 'จากกรอบที่เลือก' : 'อ่านหัว–ท้ายลูกศรได้'} · มุมภาพ ${result.currentAngle.toFixed(1)}°`
+    : `Unable to determine angle [${result.reason ?? result.status}] · เลือกกรอบหรือกรอกมุมเอง`;
+  byId('raw').textContent = `มุมบนภาพ ${show ? result.currentAngle.toFixed(1) + '°' : '—'} · Detection Quality Score ${result.score == null ? '—' : result.score + '/100'}`;
+}
+
+function showHudCandidates(candidates) {
+  byId('candidate-details').hidden = !candidates.length;
+  byId('candidate-list').replaceChildren(...candidates.map(({ x, y, ring, backing, score, reason }) => {
+    const item = document.createElement('li');
+    const percent = value => Math.round(value * 100);
+    item.textContent = `X ${percent(x)}% · Y ${percent(y)}% · ขอบ ${percent(ring)}/100 · พื้นในวง ${percent(backing)}/100 · คะแนนรวม ${score == null ? '—' : percent(score) + '/100'} · ${reason}`;
+    return item;
+  }));
+}
 
 file.addEventListener('change', async () => {
   const image = file.files[0];
@@ -364,6 +397,9 @@ file.addEventListener('change', async () => {
   const current = ++photoRevision;
   // Clear the prior angle before any decoding so neither calculation path can reuse it.
   reading = null;
+  cropReading = null;
+  showHudCandidates([]);
+  void showWindCrop(image);
   byId('dial-original').hidden = true;
   byId('dial-original').removeAttribute('src');
   detectedMode = null;
@@ -379,6 +415,11 @@ file.addEventListener('change', async () => {
   byId('mode-status').textContent = 'กำลังตรวจโหมดจากภาพ';
   byId('club-distance-status').textContent = 'กำลังอ่านระยะไม้บนจอ';
   prepareOcr();
+  const retained = historyFields.filter(name => form.elements[name].value !== '');
+  const retainedLabels = { distance: 'ระยะหลุม', elevation: 'ความสูง', wind: 'ความเร็วลม', club: 'ไม้', normal: 'ระยะ Normal' };
+  byId('retained-inputs').hidden = !retained.length;
+  byId('retained-inputs').textContent = retained.length ?
+    `คงค่าที่กรอกไว้ก่อนเปลี่ยนภาพ · ${retained.map(name => retainedLabels[name]).join(', ')} · ตรวจว่าใช้กับภาพนี้ได้` : '';
   updateShotFields();
   inspectShotHud(image, detection => {
     if (current !== photoRevision) return;
@@ -410,19 +451,12 @@ file.addEventListener('change', async () => {
   byId('raw').textContent = 'มุมบนภาพ — · Detection Quality Score —';
   invalidate();
   // The V3.3 analyzer reuses its canvases. Give each selection its own analyzer.
-  const analyzed = await createRealAnalyzer({ adaptive: true })(image);
+  const analyzed = await createRealAnalyzer({ adaptive: true, gameHud: true })(image);
   if (current !== photoRevision) return;
   reading = analyzed;
   const show = analyzed.status === 'Returned Angle';
-  const original = analyzed.originalCrop ?? (!show ? analyzed.crop : null);
-  if (original) {
-    byId('dial-original').src = original;
-    byId('dial-original').hidden = false;
-  }
-  if (!show) byId('manual-wind-dial').open = true;
-  photoStatus.textContent = show ? `อ่านหัว–ท้ายลูกศรได้ · มุมภาพ ${analyzed.currentAngle.toFixed(1)}°` :
-    `Unable to determine angle [${analyzed.reason ?? analyzed.status}] · ใช้ช่องกรอกมุมเองได้`;
-  byId('raw').textContent = `มุมบนภาพ ${show ? analyzed.currentAngle.toFixed(1) + '°' : '—'} · Detection Quality Score ${analyzed.score == null ? '—' : analyzed.score + '/100'}`;
+  if (!cropReading) showWindReading(analyzed);
+  showHudCandidates(analyzed.candidates ?? []);
   for (const [url, alt] of [[analyzed.thumb, 'ภาพย่อและกรอบครอป'], [analyzed.crop,
     show ? 'ภาพครอปพร้อมหัวสีเหลืองและท้ายสีส้ม' : 'ภาพครอปโดยไม่มีลูกศรคาดเดา']]) {
     if (!url) continue;
@@ -472,7 +506,7 @@ form.addEventListener('submit', async event => {
   if (current !== revision) return;
   calculate.disabled = false;
   learning.useShot({ input: shot, result, candidates, wind: { ...wind, source: manual ? 'manual' : 'image',
-    axis: handedness.value, imageAngle: reading?.currentAngle ?? null } });
+    axis: handedness.value, imageAngle: (cropReading ?? reading)?.currentAngle ?? null } });
   showCandidates(candidates);
   if (result.error) {
     output.hidden = true;

@@ -28,6 +28,7 @@ export function createRealAnalyzer(options) {
         const result = { filename: file.name, width, height, status: 'Abstained', location: 'Not located', thumb };
         try {
           const hud = locateScreenshot(image, frame, options);
+          if (hud.diagnostics) result.candidates = hud.diagnostics;
           result.location = hud.selected ? 'Located' : (hud.ranked.length || hud.ringOnly) ? 'Unconfirmed candidate' : 'Not located';
           result.bounds = hud.bounds ?? null;
           result.reason = hud.reason ?? null;

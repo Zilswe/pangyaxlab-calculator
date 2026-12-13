@@ -39,7 +39,7 @@ export function locateScreenshot(image, frame, options) {
   const pixels = ctx.getImageData(0, 0, frame.width, frame.height);
   verifyPixels(pixels);
   const hud = locateWindHud(pixels, options);
-  const candidate = hud.selected ?? hud.ranked[0] ?? hud.ringOnly;
+  const candidate = hud.selected ?? hud.ringOnly ?? (!options?.gameHud ? hud.ranked[0] : null);
   if (!candidate) return hud;
   const dial = [candidate.x / frame.width * 100, candidate.y / frame.height * 100,
     candidate.r / frame.width * 114].map(value => Math.round(value * 10) / 10);
