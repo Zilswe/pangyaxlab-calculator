@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PangyaXlab V4.10.1 · Dunk จากภาพ</title>
+<title>PangyaXlab V4.11 · Smart Shot Learning</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../dashboard.css">
 <link rel="stylesheet" href="./prototype.css">
@@ -11,7 +11,7 @@
 </head>
 <body>
 <main>
-<h1>PangyaXlab V4.10.1 · Dunk จากภาพ</h1>
+<h1>PangyaXlab V4.11 · Dunk จากภาพ</h1>
 <small id="build-id">Build: local</small>
 <section aria-label="ภาพและข้อมูลช็อต">
 <label class="upload-label">เลือกภาพเกม <input id="photo" type="file" accept="image/*"></label>
@@ -70,6 +70,14 @@
 <p id="result-status" role="status">เลือกภาพเกมเพื่อเริ่ม</p>
 <output id="screenshot-result" aria-label="ผลคำนวณ" hidden></output>
 <div id="adaptive-candidates" hidden></div>
+<div id="quick-shot" class="shot-buttons" role="group" aria-label="บันทึกผลยิงด่วน" hidden>
+<button type="button" data-outcome="holed">ลงหลุม</button>
+<button type="button" data-outcome="left">พลาดซ้าย</button>
+<button type="button" data-outcome="right">พลาดขวา</button>
+<button type="button" data-outcome="short">ระยะสั้น</button>
+<button type="button" data-outcome="long">ระยะเกิน</button>
+<button type="button" data-outcome="unknown">ไม่แน่ใจ</button>
+</div>
 <button id="open-shot-record" type="button" hidden>บันทึกผลยิง</button>
 <button id="clear-history" type="button" hidden>ล้างประวัติค่ากรอก</button>
 <details id="advanced">
@@ -102,27 +110,38 @@
 </section>
 <form id="shot-record" hidden>
 <h2>ผลยิงจริง</h2>
+<p id="shot-record-context"></p>
+<p id="record-calculated"></p>
 <p id="aim-comparison"></p>
 <div class="form-grid">
 <label>ผลยิง<select name="outcome" required><option value="">เลือกผล</option><option value="holed">ลงหลุม</option><option value="missed">ไม่ลงหลุม</option><option value="left">พลาดซ้าย</option><option value="right">พลาดขวา</option><option value="short">สั้น</option><option value="long">ยาว</option><option value="unknown">ไม่ทราบสาเหตุ</option></select></label>
 <label id="record-candidate" hidden>กรณีที่ใช้เทียบ<select name="candidate"></select></label>
+<div><label>Caliper จริง (y)<input name="caliper" type="number" min=".01" max="999" step="any" inputmode="decimal"></label><div class="shot-buttons"><button type="button" data-step-field="caliper" data-step="-0.1" aria-label="ลด Caliper 0.1 หลา">−0.1y</button><button type="button" data-step-field="caliper" data-step="0.1" aria-label="เพิ่ม Caliper 0.1 หลา">+0.1y</button></div></div>
+<div><label>Spin จริง<input name="spin" type="number" min="0" max="30" step="1" inputmode="numeric"></label><div class="shot-buttons"><button type="button" data-step-field="spin" data-step="-1" aria-label="ลด Spin">−1</button><button type="button" data-step-field="spin" data-step="1" aria-label="เพิ่ม Spin">+1</button></div></div>
+<div><label>มุมเล็งจริง (°)<input name="aim" type="number" min="0" max="180" step="any" inputmode="decimal"></label>
+<div class="shot-buttons"><button id="aim-minus" type="button" aria-label="ลดมุมเล็งจริง 0.01 องศา">−0.01°</button>
+<button id="aim-plus" type="button" aria-label="เพิ่มมุมเล็งจริง 0.01 องศา">+0.01°</button></div></div>
+<label>ทิศเล็งจริง<select name="side"><option value="">ไม่ทราบ</option><option value="left">LEFT · ซ้าย</option><option value="right">RIGHT · ขวา</option></select></label>
+<div><label>ยิงลง (ครั้ง)<input name="success" type="number" min="0" max="99999" step="1" inputmode="numeric"></label><div class="shot-buttons"><button type="button" data-step-field="success" data-step="-1" aria-label="ลดจำนวนยิงลง">−1</button><button type="button" data-step-field="success" data-step="1" aria-label="เพิ่มจำนวนยิงลง">+1</button></div></div>
+<div><label>ยิงไม่ลง (ครั้ง)<input name="failure" type="number" min="0" max="99999" step="1" inputmode="numeric"></label><div class="shot-buttons"><button type="button" data-step-field="failure" data-step="-1" aria-label="ลดจำนวนยิงไม่ลง">−1</button><button type="button" data-step-field="failure" data-step="1" aria-label="เพิ่มจำนวนยิงไม่ลง">+1</button></div></div>
+</div>
+<button id="confirm-calculated-shot" type="button">ยืนยันว่าใช้ค่าตามโปรแกรม</button>
+<p class="hint">เว้นค่าจริงที่ไม่ทราบ เมื่อพร้อมให้ยืนยันบันทึกผลยิง</p>
+<details id="record-advanced">
+<summary>รายละเอียดเพิ่มเติม</summary>
+<div class="form-grid">
 <label>ไม้ที่ใช้จริง<select name="actualClub"><option value="">ไม่ทราบ</option><option>1W</option><option>2W</option><option>3W</option></select></label>
 <label>Normal ที่ใช้จริง (y)<input name="actualNormal" type="number" min="1" max="999" step="1"></label>
-<label>Caliper จริง (y)<input name="caliper" type="number" min=".01" max="999" step="any"></label>
 <label>Power จริง (%)<input name="power" type="number" min="0" max="100" step="any"></label>
-<label>Spin จริง<input name="spin" type="number" min="0" max="30" step="1"></label>
-<div><label>มุมเล็งจริง (°)<input name="aim" type="number" min="0" max="180" step="any" inputmode="decimal"></label>
-<button id="aim-minus" type="button" aria-label="ลดมุมเล็งจริง 0.01 องศา">−0.01°</button>
-<button id="aim-plus" type="button" aria-label="เพิ่มมุมเล็งจริง 0.01 องศา">+0.01°</button></div>
 <label>ช่วงที่ยิงลง ต่ำสุด (°)<input name="aimMin" type="number" min="0" max="180" step="any" inputmode="decimal"></label>
 <label>ช่วงที่ยิงลง สูงสุด (°)<input name="aimMax" type="number" min="0" max="180" step="any" inputmode="decimal"></label>
 <label>ทิศของช่วงที่ยิงลง<select name="rangeSide"><option value="">ไม่ทราบ</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
-<label>ทิศเล็งจริง<select name="side"><option value="">ไม่ทราบ</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
 <label>ระยะข้างจริง (y)<input name="lateral" type="number" min="0" max="999" step="any"></label>
 </div>
+</details>
 <button type="submit">ยืนยันบันทึกผลยิง</button>
-<p id="record-status" role="status"></p>
 </form>
+<p id="record-status" role="status"></p>
 <details id="shot-learning">
 <summary>โปรไฟล์ไม้และประวัติผลยิง</summary>
 <form id="club-upgrade">
@@ -134,6 +153,8 @@
 <label>Spin สูงสุด<input name="maxSpin" type="number" min="0" max="30" step="1"></label>
 </div>
 <p id="profile-summary"></p>
+<label>โปรไฟล์ที่บันทึก<select id="saved-club-range"></select></label>
+<button id="activate-club-range" type="button">ใช้โปรไฟล์ที่เลือก</button>
 <button id="confirm-291" type="button" hidden>ยืนยันอัปเกรด 1W จาก 289y เป็น 291y</button>
 <button type="submit">บันทึกและใช้โปรไฟล์</button>
 </form>
@@ -145,6 +166,20 @@
 <button id="export-csv" type="button">ส่งออก CSV</button>
 <label>นำเข้าประวัติ JSON หรือ CSV <input id="import-shots" type="file" accept=".json,.csv"></label>
 <p id="learning-status" role="status"></p>
+<details id="shot-history">
+<summary>สรุปประวัติยิง</summary>
+<div class="form-grid" id="shot-filters">
+<label>ไม้<select name="club"><option value="">ทั้งหมด</option><option>1W</option><option>2W</option><option>3W</option></select></label>
+<label>Normal (y)<input name="normal" type="number" min="1" max="999" step="1" inputmode="numeric"></label>
+<label>Spin จริง<input name="spin" type="number" min="0" max="30" step="1" inputmode="numeric"></label>
+<label>ความเร็วลม<input name="wind" type="number" min="0" max="9" step="any" inputmode="decimal"></label>
+<label>VF / VB<select name="side"><option value="">ทั้งหมด</option><option>VF</option><option>VB</option></select></label>
+</div>
+<p id="shot-history-summary" role="status"></p>
+<p id="shot-history-errors"></p>
+<p class="hint">อัตราลงคิดจากจำนวนลงและไม่ลงที่ทราบ รายการไม่ทราบผลที่เว้นจำนวนถูกนับครั้งเดียว ค่าคลาดเคลื่อนให้น้ำหนักเท่ากันต่อเงื่อนไข</p>
+<ul id="shot-history-results"></ul>
+</details>
 <ul id="recent-shots"></ul>
 <details id="field-validation">
 <summary>ผลทดสอบภาคสนาม #006</summary>

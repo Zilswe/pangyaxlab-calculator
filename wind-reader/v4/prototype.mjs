@@ -658,7 +658,10 @@ form.addEventListener('submit', async event => {
   const { result, candidates } = await calculateAdaptiveShot(loadWorkbook, shot, wind);
   if (current !== revision) return;
   calculate.disabled = false;
-  learning.useShot({ input: shot, result, candidates, wind: { ...wind, source: manual ? 'manual' : 'image',
+  learning.useShot({ input: shot, result, candidates, inputSources: {
+    ...Object.fromEntries(['club', 'distance', 'elevation', 'wind'].map(field => [field, autofilled.has(field) ? 'OCR' : 'Manual'])),
+    normal: normalSource || 'Manual', mode: modeSource === 'image' ? 'OCR' : 'Manual', windAngle: manual ? 'Manual' : 'OCR',
+  }, wind: { ...wind, source: manual ? 'manual' : 'image',
     axis: handedness.value, imageAngle: (cropReading ?? reading)?.currentAngle ?? null } });
   showCandidates(candidates);
   if (result.error) {

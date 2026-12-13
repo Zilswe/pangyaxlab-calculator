@@ -28,12 +28,14 @@ const { chromium, webkit, devices } = require('playwright');
     await page.locator('#adaptive-candidates').getByText(/89\.89%/).waitFor();
     await page.locator('#adaptive-candidates').getByText(/90\.27%/).waitFor();
     assert.equal(await page.locator('#screenshot-result').isHidden(), true);
-    await page.locator('#open-shot-record').click();
+    await page.locator('#quick-shot [data-outcome=holed]').tap();
     const record = page.locator('#shot-record');
-    await record.locator('[name=outcome]').selectOption('holed');
+    assert.equal(await record.locator('[name=outcome]').inputValue(), 'holed');
+    assert.equal(await record.locator('[name=caliper]').inputValue(), '');
+    assert.equal(await page.locator('#confirm-calculated-shot').isDisabled(), true);
     await record.locator('[name=candidate]').selectOption('286');
-    await record.locator('[name=actualClub]').selectOption('1W');
-    await record.locator('[name=actualNormal]').fill('289');
+    assert.equal(await record.locator('[name=actualClub]').inputValue(), '1W');
+    assert.equal(await record.locator('[name=actualNormal]').inputValue(), '289');
     await record.locator('[name=caliper]').fill('259.7');
     await record.locator('[name=spin]').fill('10');
     await record.locator('[name=aim]').fill('.50');
@@ -43,6 +45,7 @@ const { chromium, webkit, devices } = require('playwright');
     assert.equal(await record.locator('[name=aim]').inputValue(), '0.5');
     await record.locator('[name=side]').selectOption('right');
     await page.locator('#aim-comparison').getByText(/Aim คำนวณ.*Aim จริง 0\.50° ขวา.*1\.96y/).waitFor();
+    await record.locator('#record-advanced > summary').click();
     await record.locator('[name=aimMin]').fill('.49');
     await record.locator('[name=aimMax]').fill('.51');
     await record.locator('[name=rangeSide]').selectOption('right');
@@ -82,11 +85,20 @@ const { chromium, webkit, devices } = require('playwright');
     await field('normal').fill('286');
     await page.locator('#calculate').click();
     await page.locator('#screenshot-result').getByText(/90\.70%/).waitFor();
-    await page.locator('#open-shot-record').click();
-    await record.locator('[name=outcome]').selectOption('holed');
-    await record.locator('[name=actualClub]').selectOption('1W');
-    await record.locator('[name=actualNormal]').fill('286');
-    await record.locator('[name=caliper]').fill('259.7');
+    await page.locator('#quick-shot [data-outcome=holed]').tap();
+    await page.locator('#confirm-calculated-shot').tap();
+    assert.notEqual(await record.locator('[name=caliper]').inputValue(), '');
+    assert.equal(await record.locator('[name=side]').inputValue(), '');
+    await record.locator('[name=side]').selectOption('left');
+    await record.locator('[name=caliper]').fill('259.6');
+    await record.getByRole('button', { name: 'เพิ่ม Caliper 0.1 หลา' }).tap();
+    assert.equal(await record.locator('[name=caliper]').inputValue(), '259.7');
+    const spin = Number(await record.locator('[name=spin]').inputValue());
+    await record.getByRole('button', { name: 'เพิ่ม Spin' }).tap();
+    assert.equal(Number(await record.locator('[name=spin]').inputValue()), spin + 1);
+    await record.getByRole('button', { name: 'ลด Spin' }).tap();
+    await record.getByRole('button', { name: 'เพิ่มจำนวนยิงลง' }).tap();
+    await record.getByRole('button', { name: 'เพิ่มจำนวนยิงไม่ลง' }).tap();
     await record.getByRole('button', { name: 'ยืนยันบันทึกผลยิง' }).click();
     await page.locator('#calibration-proposal').getByText(/Caliper.*-0\.083.*n=1/).waitFor();
     await page.locator('#save-calibration').click();
@@ -95,13 +107,37 @@ const { chromium, webkit, devices } = require('playwright');
     await page.locator('#rollback-calibration').click();
     await page.locator('#calibration-version').getByText(/1\/2/).waitFor();
 
+    await page.locator('#quick-shot [data-outcome=left]').tap();
+    assert.equal(await record.locator('[name=failure]').inputValue(), '1');
+    assert.equal(await record.locator('[name=spin]').inputValue(), '');
+    await record.getByRole('button', { name: 'ยืนยันบันทึกผลยิง' }).click();
+    await page.locator('#shot-history > summary').click();
+    await page.locator('#shot-filters [name=club]').selectOption('1W');
+    await page.locator('#shot-filters [name=normal]').fill('286');
+    await page.locator('#shot-history-summary').getByText(/ยิง 4 ครั้ง.*ลง 2.*ไม่ลง 2.*2 เงื่อนไข.*50\.00%/).waitFor();
+    await page.locator('#shot-filters [name=normal]').fill('291');
+    await page.locator('#shot-history-summary').getByText(/ยิง 80 ครั้ง.*ลง 80.*2 เงื่อนไข.*100\.00%/).waitFor();
+    await page.locator('#shot-filters [name=spin]').fill('10');
+    await page.locator('#shot-history-summary').getByText(/ยิง 30 ครั้ง.*1 เงื่อนไข/).waitFor();
+
     for (const type of ['json', 'csv']) {
       const pending = page.waitForEvent('download');
       await page.locator('#export-' + type).click();
       const download = await pending;
+      const buffer = await require('node:fs/promises').readFile(await download.path());
+      if (type === 'json') {
+        const { shots } = JSON.parse(buffer);
+        assert.equal(shots.length, 3);
+        assert.deepEqual(shots.map(row => [row.recording.success, row.recording.failure, row.actual.side]),
+          [[1, 0, 'right'], [2, 1, 'left'], [0, 1, null]]);
+        assert.equal(shots[0].predicted.anchorRange, 286);
+        assert.equal(shots[0].recording.eligibility, 'ReferenceOnly');
+        assert.equal(shots[1].recording.inputSources.wind, 'Manual');
+        assert.equal(shots[2].actual.caliper, null);
+      }
       await page.locator('#import-shots').setInputFiles({ name: 'history.' + type,
         mimeType: type === 'json' ? 'application/json' : 'text/csv',
-        buffer: await require('node:fs/promises').readFile(await download.path()) });
+        buffer });
       await page.locator('#learning-status').getByText(/นำเข้า 0 รายการใหม่/).waitFor();
     }
     await page.locator('#club-upgrade [name=normal]').fill('290');
@@ -131,6 +167,16 @@ const { chromium, webkit, devices } = require('playwright');
     // The confirmed 291y profile survives image replacement, even if neither
     // file can supply an angle or an OCR result.
     const missing = { name: 'empty.png', mimeType: 'image/png', buffer: Buffer.alloc(0) };
+    await fresh.locator('#club-upgrade [name=normal]').fill('293');
+    await fresh.locator('#club-upgrade button[type=submit]').click();
+    await fresh.locator('#profile-summary').getByText(/293y.*ก่อนหน้า 291.*Experimental/).waitFor();
+    for (const range of ['289', '293', '291']) {
+      await fresh.locator('#saved-club-range').selectOption(range);
+      await fresh.locator('#activate-club-range').click();
+      assert.equal(await fresh.locator('#shot [name=normal]').inputValue(), range);
+    }
+    await fresh.locator('#profile-summary').getByText(/289→291y.*291→293y/).waitFor();
+    await fresh.reload();
     const freshField = name => fresh.locator(`#shot [name=${name}]`);
     await fresh.locator('#photo').setInputFiles(missing);
     await fresh.locator('#photo-status').getByText(/EMPTY_FILE/).waitFor();

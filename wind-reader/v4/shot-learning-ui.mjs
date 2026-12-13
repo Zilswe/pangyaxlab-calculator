@@ -4,6 +4,8 @@ import { calculateAdaptiveShot } from './adaptive-shot.mjs';
 import { screenshotWind } from './integration.mjs';
 import { compareFieldPredictions, compareReportedShot, proposeFieldCalibration, sample006, sample007, sample008, sample009 } from './field-validation.mjs';
 import { calibrationProposal, createShotLearning, exportShots, importShots } from './shot-learning.mjs';
+import { normalProfile } from './shot-diagnostics.mjs';
+import { initShotHistory } from './shot-history-ui.mjs';
 
 const byId = id => document.getElementById(id);
 const outcomeLabel = { holed: 'ลงหลุม', missed: 'ไม่ลงหลุม', left: 'พลาดซ้าย', right: 'พลาดขวา',
@@ -20,8 +22,12 @@ export function initShotLearning(applyProfile, loadWorkbook) {
   const profileForm = byId('club-upgrade');
   const form = byId('shot-record');
   const open = byId('open-shot-record');
+  const quick = byId('quick-shot');
+  const savedRange = byId('saved-club-range');
   const status = byId('learning-status');
+  const renderDashboard = initShotHistory(byId, store.shots);
   let snapshot;
+  let countsEdited = false;
   setupFieldValidation();
   setupSample007(loadWorkbook);
   setupSample008();
@@ -39,14 +45,21 @@ export function initShotLearning(applyProfile, loadWorkbook) {
     byId('confirm-291').hidden = club !== '1W' || profile.current !== 289;
     if (loadCurrent) profileForm.elements.normal.value = profile.current;
     const [, range] = profileSelection();
+    const support = normalProfile({ club, normal: range, mode: 'normal' });
     const equipment = store.equipment(club, range);
     for (const field of ['powerBonus', 'cardBonus', 'maxSpin']) profileForm.elements[field].value = equipment[field] ?? '';
     byId('profile-summary').textContent = `ปัจจุบัน ${profile.current}y · ก่อนหน้า ${profile.previous ?? '—'} · ` +
-      `ประวัติ ${profile.upgrades.map(entry => `${entry.from}→${entry.to}y`).join(', ') || '—'}`;
+      `ประวัติ ${profile.upgrades.map(entry => `${entry.from}→${entry.to}y`).join(', ') || '—'} · ` +
+      (support ? `${support.type} · ${support.source}` : 'Unsupported · ไม่มีสูตรสำหรับไม้และระยะนี้');
+    savedRange.replaceChildren(...Object.keys(profile.ranges).map(value => new Option(value + 'y', value)));
+    savedRange.value = String(profile.current);
+    if (savedRange.selectedIndex === -1 && savedRange.options.length) savedRange.selectedIndex = 0;
+    byId('activate-club-range').disabled = !savedRange.options.length;
     renderHistory();
   }
 
   function renderHistory() {
+    renderDashboard();
     const [club, range] = profileSelection();
     const shots = store.shots();
     const proposal = calibrationProposal(shots, club, range);
@@ -81,6 +94,16 @@ export function initShotLearning(applyProfile, loadWorkbook) {
       showProfile(true);
       applyProfile(club, range);
       status.textContent = 'บันทึกโปรไฟล์แล้ว';
+    } catch (error) { status.textContent = error.message; }
+  });
+  byId('activate-club-range').addEventListener('click', () => {
+    try {
+      const club = profileForm.elements.club.value;
+      const range = Number(savedRange.value);
+      store.activateProfile(club, range);
+      showProfile(true);
+      applyProfile(club, range);
+      status.textContent = 'ใช้โปรไฟล์ที่บันทึกแล้ว';
     } catch (error) { status.textContent = error.message; }
   });
   for (const [id, action] of [['save-calibration', 'saveCalibration'], ['rollback-calibration', 'rollback']]) {
@@ -124,9 +147,15 @@ export function initShotLearning(applyProfile, loadWorkbook) {
 
   function renderAim() {
     const aim = optionalNumber(form.elements.aim);
-    byId('aim-minus').disabled = aim === null || aim === 0;
-    byId('aim-plus').disabled = aim === null || aim === 180;
-    const prediction = selectedPrediction()?.aim;
+    const selected = selectedPrediction();
+    const prediction = selected?.aim;
+    const base = aim ?? prediction?.aimDegrees;
+    byId('aim-minus').disabled = base == null || base === 0;
+    byId('aim-plus').disabled = base == null || base === 180;
+    byId('confirm-calculated-shot').disabled = !selected;
+    byId('record-calculated').textContent = selected
+      ? `คำนวณ · Caliper ${selected.caliper.toFixed(2)}y · Spin ${selected.spin ?? '—'} · ${selected.source}`
+      : 'เลือกตารางอ้างอิงที่ใช้ยิง';
     const measured = optionalNumber(form.elements.lateral);
     const lateral = measured ?? lateralFromAim(snapshot?.input.distance, aim);
     byId('aim-comparison').textContent = `Aim คำนวณ ${aimText(prediction?.aimDegrees, prediction?.side, prediction?.lateralYards)} · ` +
@@ -136,19 +165,64 @@ export function initShotLearning(applyProfile, loadWorkbook) {
 
   for (const [id, direction] of [['aim-minus', -1], ['aim-plus', 1]]) {
     byId(id).addEventListener('click', () => {
-      const next = aimStep(optionalNumber(form.elements.aim), direction);
+      const next = aimStep(optionalNumber(form.elements.aim) ?? selectedPrediction()?.aim?.aimDegrees, direction);
       if (next === null) return;
       form.elements.aim.value = next;
       renderAim();
     });
   }
-  form.addEventListener('input', renderAim);
+  for (const button of form.querySelectorAll('[data-step-field]')) {
+    button.addEventListener('click', () => {
+      const { stepField, step } = button.dataset;
+      const input = form.elements[stepField];
+      const base = optionalNumber(input) ?? selectedPrediction()?.[stepField] ?? (input.step === '1' ? 0 : null);
+      if (base === null) return;
+      input.value = Math.max(Number(input.min), Math.min(Number(input.max), Number((base + Number(step)).toFixed(10))));
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+  function setOutcomeCounts(outcome) {
+    const atLeastOne = outcome && outcome !== 'unknown';
+    form.elements.success.value = atLeastOne ? Number(outcome === 'holed') : '';
+    form.elements.failure.value = atLeastOne ? Number(outcome !== 'holed') : '';
+  }
+  form.addEventListener('input', event => {
+    if (['success', 'failure'].includes(event.target.name)) countsEdited = true;
+    if (event.target.name === 'outcome' && !countsEdited) setOutcomeCounts(event.target.value);
+    renderAim();
+  });
+  byId('confirm-calculated-shot').addEventListener('click', () => {
+    const prediction = selectedPrediction();
+    if (!prediction) return;
+    const options = form.elements;
+    for (const field of ['caliper', 'spin']) options[field].value = prediction[field] ?? '';
+    options.aim.value = prediction.aim?.aimDegrees ?? '';
+    options.side.value = prediction.aim?.side ?? '';
+    byId('record-status').textContent = 'กรอกค่าตามโปรแกรมแล้ว · ตรวจทิศและกดยืนยันบันทึก';
+    renderAim();
+  });
 
-  open.addEventListener('click', () => {
+  function openRecord(outcome = '') {
     if (!snapshot) return;
+    const { input, wind } = snapshot;
+    form.reset();
+    countsEdited = false;
+    byId('record-advanced').open = false;
+    form.elements.actualClub.value = input.club;
+    form.elements.actualNormal.value = input.normal;
+    form.elements.outcome.value = outcome;
+    setOutcomeCounts(outcome);
+    byId('shot-record-context').textContent =
+      `${input.club} Normal ${input.normal}y · ระยะหลุม ${input.distance}y · ${input.elevation}m · ลม ${input.wind}m · Excel ${wind.angle}° ${wind.windSide}`;
     form.hidden = false;
     renderAim();
     byId('record-status').textContent = '';
+    form.scrollIntoView({ block: 'nearest' });
+  }
+  open.addEventListener('click', () => openRecord());
+  quick.addEventListener('click', event => {
+    const outcome = event.target.closest('button')?.dataset.outcome;
+    if (outcome) openRecord(outcome);
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -156,6 +230,10 @@ export function initShotLearning(applyProfile, loadWorkbook) {
     const { input, wind } = snapshot;
     const options = form.elements;
     const prediction = selectedPrediction();
+    if (!prediction) {
+      byId('record-status').textContent = 'เลือกตารางอ้างอิงที่ใช้ยิงก่อนบันทึก';
+      return;
+    }
     const predicted = prediction ? { source: prediction.source, percent: prediction.percent, caliper: prediction.caliper,
       pb: prediction.pb, spin: prediction.spin ?? null, aim: prediction.aim?.aimDegrees ?? null, side: prediction.aim?.side ?? null,
       lateral: prediction.aim?.lateralYards ?? null, anchorRange: prediction.range ?? null } : null;
@@ -172,9 +250,11 @@ export function initShotLearning(applyProfile, loadWorkbook) {
     actual.aimRange = min === null ? null : { min, max, side };
     try {
       store.import([{ id: crypto.randomUUID(), at: new Date().toISOString(), input, wind, predicted, actual,
-        outcome: options.outcome.value, equipment: store.equipment(input.club, input.normal) }]);
+        outcome: options.outcome.value, equipment: store.equipment(input.club, input.normal),
+        recording: { build: byId('build-id').title || null, inputSources: snapshot.inputSources,
+          success: optionalNumber(options.success), failure: optionalNumber(options.failure) } }]);
       form.reset();
-      renderAim();
+      form.hidden = true;
       byId('record-status').textContent = 'บันทึกผลยิงแล้ว';
       byId('shot-learning').open = true;
       profileForm.elements.club.value = input.club;
@@ -204,7 +284,7 @@ export function initShotLearning(applyProfile, loadWorkbook) {
       snapshot = value;
       form.hidden = true;
       form.reset();
-      open.hidden = !value;
+      quick.hidden = open.hidden = !value || (value.result.error && !value.candidates.length);
       if (!value) return;
       optionsForCandidates(value.candidates);
     },

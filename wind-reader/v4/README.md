@@ -174,3 +174,11 @@ Compass detection accepts a dark blue-grey backing in addition to the previously
 Advanced → ดูภาพครอปและคะแนน OCR shows each field's source crop, processed crop, original pixel bounds, OCR text, score, and validation decision. A readable, high-score value that lacks supporting evidence can be confirmed manually, while conflicting readings remain empty. Hole distance skips confirmation only when all three passes independently return the same value with strong OCR scores and at least two readings include the yard unit.
 
 `MISSING_REAL_FIXTURE IMG_0678.jpeg` means the original file was unavailable for automated validation. Set `OCR_ICE_SPA` to the path of that original to run the dedicated regression in `tests/shot-hud-browser.cjs`. The check uses the reported Ice Spa values but does not assert an exact image angle. The original Blue Lagoon Power Shot reference can be supplied via `WIND_SCREENSHOT`.
+
+### V4.11 · Smart Shot Learning
+
+กดผลยิงด่วนใต้ผลคำนวณ เลือกตารางที่ใช้จริงหากมีหลาย Spin แล้วแก้เฉพาะค่าที่ใช้ยิง สามารถกด **ยืนยันว่าใช้ค่าตามโปรแกรม** เพื่อเติม Caliper, Aim และ Spin จากตารางที่เลือก จากนั้นตรวจทิศเล็งและกด **ยืนยันบันทึกผลยิง** ช่องค่าจริงที่เว้นว่างจะถูกเก็บเป็นไม่ทราบ ผลยิงไม่แน่ใจที่เว้นจำนวนเข้าทั้งสองช่องจะถูกนับเป็นการยิงไม่ทราบผลหนึ่งครั้ง
+
+หน้า **สรุปประวัติยิง** ใช้ประวัติเดิมและผลภาคสนาม #006–#009 เป็นข้อมูลอ้างอิงอ่านอย่างเดียว จัดกลุ่มด้วยบริบทของหลุมที่มีข้อมูล ไม้ ระยะไม้ ระยะหลุม ความสูง ลม มุม และ Spin จริง รายการในเงื่อนไขเดียวกันมีน้ำหนักเท่ากับเงื่อนไขอื่นในการสรุป MAE ข้อมูลประวัติและที่มาของช่องต่าง ๆ ส่งออกด้วย JSON/CSV เดิมได้ ส่วนชุดภาคสนามยังเก็บแยกจากไฟล์ประวัติส่วนตัว การนำเข้าไฟล์เดิมซ้ำจะข้าม Shot ID ที่มีอยู่
+
+Aim แบบมีเครื่องหมายให้ซ้ายเป็นลบและขวาเป็นบวก ต้องทราบทั้งทิศของผลคำนวณและทิศที่ผู้เล่นใช้จึงจะคำนวณส่วนต่างแบบมีเครื่องหมาย หากมีเพียงขนาดมุมจะแสดงส่วนต่างขนาดมุมเท่านั้น ส่วน Power เทียบเกจใช้ Caliper จริงหารด้วยระยะ Normal ที่ใช้จริง โปรไฟล์ไม้และผลสอบเทียบแยกตามชนิดไม้และระยะ โปรแกรมยังใช้สูตรเดิมโดยไม่มีการนำค่าชดเชยไปปรับการยิงอัตโนมัติ

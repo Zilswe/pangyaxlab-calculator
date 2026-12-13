@@ -6,6 +6,20 @@ const between = (value, min, max) => Number.isFinite(value) && value >= min && v
 const integer = (value, min, max) => Number.isInteger(value) && between(value, min, max);
 const optional = (value, check) => value === null || check(value);
 const date = value => typeof value === 'string' && value.length <= 32 && Number.isFinite(Date.parse(value));
+const inputSourceFields = ['club', 'normal', 'mode', 'distance', 'elevation', 'wind', 'windAngle'];
+const sourceKinds = ['OCR', 'Manual', 'Profile'];
+
+function validateRecording(recording, outcome) {
+  const { build, success, failure, inputSources } = recording;
+  const countsValid = (outcome === 'unknown' && success === null && failure === null) ||
+    (integer(success, 0, 99999) && integer(failure, 0, 99999) && success + failure > 0 &&
+      (outcome === 'unknown' || (outcome === 'holed' ? success > 0 : failure > 0)));
+  if (!countsValid || !optional(build, value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value)) ||
+      !inputSources || !inputSourceFields.every(field => sourceKinds.includes(inputSources[field]))) {
+    throw Error('จำนวนครั้งหรือข้อมูลที่มาของช็อตไม่ถูกต้อง');
+  }
+  return { build, success, failure, inputSources: Object.fromEntries(inputSourceFields.map(field => [field, inputSources[field]])) };
+}
 
 export function validateShot(record) {
   const { id, at, input, wind, predicted, actual, outcome, equipment } = record ?? {};
@@ -27,9 +41,10 @@ export function validateShot(record) {
         between(v.pb, -999, 999) && optional(v.spin, n => integer(n, 0, 30)) &&
         optional(v.lateral ?? null, n => between(n, 0, 999)) &&
         optional(v.aim, n => between(n, 0, 180)) && optional(v.side, n => sides.includes(n)) &&
-        optional(v.anchorRange, n => integer(n, 280, 302)))) throw Error('ข้อมูลประวัติช็อตไม่ถูกต้อง');
+        optional(v.anchorRange, n => integer(n, 1, 999)))) throw Error('ข้อมูลประวัติช็อตไม่ถูกต้อง');
   // Copy only recognized data. In particular, an imported screenshot is never stored.
-  return { id, at, outcome, input: Object.fromEntries(['club', 'shot', 'mode', 'normal', 'distance', 'elevation', 'wind']
+  const stored = { id, at, outcome, ...(record.recording != null ? { recording: validateRecording(record.recording, outcome) } : {}),
+    input: Object.fromEntries(['club', 'shot', 'mode', 'normal', 'distance', 'elevation', 'wind']
     .map(key => [key, input[key]])), wind: { dial: wind.dial, angle: wind.angle, windSide: wind.windSide,
       source: wind.source === 'manual' ? 'manual' : 'image', imageAngle: between(wind.imageAngle, 0, 360) ? wind.imageAngle : null,
       axis: wind.axis === 'mirrored' ? 'mirrored' : 'aligned' },
@@ -39,13 +54,78 @@ export function validateShot(record) {
       .map(key => [key, actual[key]])),
     aimRange: aimRange && { min: aimRange.min, max: aimRange.max, side: aimRange.side } },
     equipment: equipment && { powerBonus: equipment.powerBonus, cardBonus: equipment.cardBonus, maxSpin: equipment.maxSpin } };
+  if (stored.recording) stored.recording.eligibility = calibrationEligibility(stored);
+  return stored;
+}
+
+export function shotCounts(row) {
+  if (row.recording) return [row.recording.success, row.recording.failure];
+  if (row.outcome === 'holed') return [1, 0];
+  return row.outcome === 'unknown' ? [null, null] : [0, 1];
+}
+
+export function shotCorrections({ actual, predicted }) {
+  const delta = metric => Number.isFinite(actual[metric]) && Number.isFinite(predicted?.[metric])
+    ? actual[metric] - predicted[metric] : null;
+  const aimMagnitude = delta('aim');
+  const signed = (value, side) => side === 'left' ? -value : value;
+  return {
+    caliper: delta('caliper'), spin: delta('spin'), aimMagnitude,
+    signedAim: aimMagnitude !== null && sides.includes(actual.side) && sides.includes(predicted.side)
+      ? signed(actual.aim, actual.side) - signed(predicted.aim, predicted.side) : null,
+    power: Number.isFinite(actual.caliper) && actual.normal > 0 ? actual.caliper / actual.normal * 100 : null,
+  };
+}
+
+export function calibrationEligibility(row) {
+  const [success] = shotCounts(row);
+  if (!success) return 'NoConfirmedSuccess';
+  if (row.input.club !== row.actual.club || row.input.normal !== row.actual.normal) return 'ProfileMismatch';
+  if (!row.predicted || !Number.isFinite(row.actual.caliper) || !Number.isFinite(row.actual.aim) ||
+      !row.actual.side || !Number.isFinite(row.actual.spin)) return 'Incomplete';
+  return row.predicted.anchorRange != null ? 'ReferenceOnly' : 'Eligible';
+}
+
+export function summarizeShots(rows, filters = {}) {
+  const matches = rows.filter(({ input, wind, actual }) =>
+    (!filters.club || input.club === filters.club) &&
+    (filters.normal == null || input.normal === filters.normal) &&
+    (filters.spin == null || actual.spin === filters.spin) &&
+    (filters.wind == null || input.wind === filters.wind) &&
+    (!filters.side || wind.windSide === filters.side));
+  const metrics = ['caliper', 'aimMagnitude', 'spin', 'signedAim'];
+  const groups = new Map();
+  let success = 0, failure = 0, unknown = 0;
+  for (const row of matches) {
+    const [made, missed] = shotCounts(row);
+    if (made === null || missed === null) unknown++;
+    else { success += made; failure += missed; }
+    const { input, wind, actual } = row;
+    const key = JSON.stringify([row.course ?? null, row.hole ?? null, input.club, input.normal, input.shot, input.mode,
+      input.distance, input.elevation, input.wind, wind.dial, wind.angle, wind.windSide, actual.spin]);
+    const condition = groups.get(key) ?? Object.fromEntries(metrics.map(metric => [metric, { sum: 0, count: 0 }]));
+    groups.set(key, condition);
+    const errors = shotCorrections(row);
+    for (const metric of metrics) {
+      if (errors[metric] === null) continue;
+      condition[metric].sum += Math.abs(errors[metric]);
+      condition[metric].count++;
+    }
+  }
+  const errors = Object.fromEntries(metrics.map(metric => {
+    const available = [...groups.values()].map(group => group[metric]).filter(value => value.count);
+    return [metric, { count: available.length, mae: available.length
+      ? available.reduce((total, value) => total + value.sum / value.count, 0) / available.length : null }];
+  }));
+  return { matches, conditions: groups.size, total: success + failure + unknown, success, failure, unknown,
+    rate: success + failure ? success / (success + failure) * 100 : null, errors };
 }
 
 export function calibrationProposal(shots, club, normal) {
   const fields = ['caliper', 'spin', 'aim'];
   const errors = Object.fromEntries(fields.map(field => [field, []]));
   for (const row of shots) {
-    if (row.input.club !== club || row.input.normal !== normal || row.outcome !== 'holed' ||
+    if (row.input.club !== club || row.input.normal !== normal || !shotCounts(row)[0] ||
         row.actual.club !== club || row.actual.normal !== normal || !row.predicted || row.predicted.anchorRange !== null) continue;
     for (const field of fields) {
       if (!Number.isFinite(row.actual[field]) || !Number.isFinite(row.predicted[field])) continue;
@@ -90,7 +170,12 @@ export function createShotLearning(getStorage) {
       const changed = old.current !== range;
       saveProfile(club, { ...old, current: range, previous: changed ? old.current : old.previous,
         upgrades: changed ? [...old.upgrades, { from: old.current, to: range, at: new Date().toISOString() }] : old.upgrades,
-        ranges: { ...old.ranges, [range]: { ...equipment(club, range), ...values } } });
+        ranges: { [old.current]: equipment(club, old.current), ...old.ranges, [range]: { ...equipment(club, range), ...values } } });
+    },
+    activateProfile(club, range) {
+      const old = profile(club);
+      if (!Object.hasOwn(old.ranges, range)) throw Error('ไม่พบโปรไฟล์ที่บันทึก');
+      if (old.current !== range) saveProfile(club, { ...old, current: range, previous: old.current });
     },
     shots: () => state.shots.slice(),
     import(entries) {

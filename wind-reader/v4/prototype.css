@@ -35,6 +35,10 @@ output:not([hidden]){display:block;margin-top:6px;padding:9px 12px;background:#1
 #shot-learning summary{cursor:pointer;margin-bottom:8px}
 #calibration-proposal,#calibration-version{white-space:pre-line}
 #adaptive-candidates article{margin-top:8px;padding:8px;background:#192638;border-radius:8px}
+.shot-buttons:not([hidden]){display:flex;flex-wrap:wrap;gap:4px;margin-block:5px}
+.shot-buttons button{min-height:44px;min-width:44px;padding:4px 8px}
+#shot-history{margin-block:12px;overflow-wrap:anywhere}
+#record-advanced{margin-block:8px}
 
 .wind-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(43px,1fr));gap:3px;margin:4px 0}
 .wind-quick button{padding:2px;min-width:0}
