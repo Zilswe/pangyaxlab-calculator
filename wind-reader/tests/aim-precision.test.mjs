@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { aimStep, compareWindImages, lateralFromAim } from '../v4/aim-precision.mjs';
-import { compareFieldPredictions, proposeFieldCalibration, sample006, sample007 } from '../v4/field-validation.mjs';
+import { compareFieldPredictions, compareReportedShot, proposeFieldCalibration, sample006, sample007, sample008 } from '../v4/field-validation.mjs';
 import { calculateAdaptiveShot } from '../v4/adaptive-shot.mjs';
 import { screenshotWind } from '../v4/integration.mjs';
 import { calibrationProposal, exportShots, importShots } from '../v4/shot-learning.mjs';
@@ -86,4 +86,26 @@ test('#007 uses the V4.8 anchors separately, with absolute errors to an Aim inte
   assert.equal(proposal.aimOffset, null);
   assert.equal(proposal.conditions, 1);
   assert.equal(proposeFieldCalibration([ultimate, { ...chopper, direction: 'mismatch' }]), null);
+});
+
+test('#008 preserves the 291y field observation and matches the recorded baseline candidate', async () => {
+  const { baseline, aggregate, reference } = sample008;
+  const { actual, reportedPrediction, reportedMiss } = reference;
+  assert.equal(baseline, '9038fe0885c5');
+  assert.deepEqual([aggregate.made, aggregate.attempts, actual.side, reportedMiss.aim], [30, 30, 'right', 0.60]);
+  assert.equal((100 * actual.caliper / reference.normal).toFixed(4), actual.power.toFixed(4));
+  const wind = screenshotWind({ status: 'Returned Angle', currentAngle: reference.imageAngle }, 'aligned');
+  assert.deepEqual([wind.angle, wind.windSide], [reference.angle, reference.windSide]);
+  const load = async name => JSON.parse(await readFile(new URL(`../v4/calculator-v1.5/${name}.json`, import.meta.url)));
+  const { result, candidates } = await calculateAdaptiveShot(load, reference, wind);
+  assert.match(result.error, /Spin ของชุดอ้างอิงต่างกัน/);
+  const chopper = candidates.find(row => row.source === reportedPrediction.source);
+  assert.deepEqual([chopper.caliper.toFixed(2), chopper.percent.toFixed(2), chopper.spin, chopper.pb.toFixed(3),
+    chopper.aim.aimDegrees.toFixed(2), chopper.aim.lateralYards.toFixed(2), chopper.aim.side],
+  [reportedPrediction.caliper.toFixed(2), reportedPrediction.power.toFixed(2), reportedPrediction.spin,
+    reportedPrediction.pb.toFixed(3), reportedPrediction.aim.toFixed(2), reportedPrediction.lateral.toFixed(2),
+    reportedPrediction.side]);
+  const delta = compareReportedShot(actual, reportedPrediction);
+  assert.deepEqual([delta.caliper.toFixed(2), delta.power.toFixed(4), delta.spin, delta.aim.toFixed(2), delta.lateral.toFixed(2)],
+    ['-1.24', '-0.4254', 0, '-0.05', '-0.21']);
 });

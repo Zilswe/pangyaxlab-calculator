@@ -59,6 +59,12 @@ const { chromium, webkit, devices } = require('playwright');
     await page.locator('#sample-007-predictions').getByText(/286.*Spin 11.*1\.08y.*0\.0055°/).waitFor();
     await page.locator('#sample-007-predictions').getByText(/302.*Spin 10.*1\.40y.*0\.0000°/).waitFor();
     await page.locator('#sample-007-proposal').getByText(/-1\.40y.*สูตรไม่เปลี่ยน/).waitFor();
+    await page.locator('#field-validation-008 summary').click();
+    await page.locator('#sample-008-aggregate').getByText(/30\/30.*1W Normal 291y/).waitFor();
+    await page.locator('#sample-008-conditions').getByText(/Ice Spa หลุม 2.*239\.41y.*-7\.55m.*ลม 4m.*209°.*29° VB/).waitFor();
+    await page.locator('#sample-008-errors').getByText(/Caliper.*271\.40y.*272\.64y.*-1\.24y/).waitFor();
+    await page.locator('#sample-008-errors').getByText(/ขนาดมุมเล็ง.*0\.55°.*0\.60°.*-0\.05°/).waitFor();
+    await page.locator('#sample-008-observation').getByText(/0\.55° ขวา.*0\.60° ไม่ลง.*หนึ่งเงื่อนไข/).waitFor();
     if (process.env.WIND_SCREENSHOT) {
       await page.locator('#wind-pair summary').click();
       await page.locator('#wind-before').setInputFiles(process.env.WIND_SCREENSHOT);

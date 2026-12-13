@@ -23,6 +23,29 @@ export const sample007 = {
   },
 };
 
+export const sample008 = {
+  baseline: '9038fe0885c5',
+  aggregate: { club: '1W', normal: 291, made: 30, attempts: 30 },
+  reference: {
+    course: 'Ice Spa', hole: 2, club: '1W', normal: 291, distance: 239.41, elevation: -7.55, wind: 4,
+    shot: 'dunk', mode: 'normal', imageAngle: 209, angle: 29, windSide: 'VB',
+    actual: { caliper: 271.4, power: 93.2646, spin: 10, aim: 0.55, side: 'right', lateral: 2.3 },
+    reportedPrediction: { range: 302, source: 'My_ChoppeR 302/+8', caliper: 272.64, power: 93.69, spin: 10,
+      pb: 7.522, aim: 0.60, side: null, lateral: 2.51 },
+    reportedMiss: { aim: 0.60 },
+  },
+};
+
+export function compareReportedShot(actual, predicted) {
+  return {
+    caliper: actual.caliper - predicted.caliper,
+    power: actual.power - predicted.power,
+    spin: actual.spin - predicted.spin,
+    aim: actual.aim - predicted.aim,
+    lateral: actual.lateral - predicted.lateral,
+  };
+}
+
 export function compareFieldPredictions(actual, candidates) {
   const { min, max, side } = actual.aimRange;
   return candidates.map(candidate => {

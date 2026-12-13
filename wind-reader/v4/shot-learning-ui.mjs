@@ -2,7 +2,7 @@ import { createRealAnalyzer } from '../real-regression.mjs';
 import { aimStep, compareWindImages, lateralFromAim } from './aim-precision.mjs';
 import { calculateAdaptiveShot } from './adaptive-shot.mjs';
 import { screenshotWind } from './integration.mjs';
-import { compareFieldPredictions, proposeFieldCalibration, sample006, sample007 } from './field-validation.mjs';
+import { compareFieldPredictions, compareReportedShot, proposeFieldCalibration, sample006, sample007, sample008 } from './field-validation.mjs';
 import { calibrationProposal, createShotLearning, exportShots, importShots } from './shot-learning.mjs';
 
 const byId = id => document.getElementById(id);
@@ -24,6 +24,7 @@ export function initShotLearning(applyProfile, loadWorkbook) {
   let snapshot;
   setupFieldValidation();
   setupSample007(loadWorkbook);
+  setupSample008();
 
   const profileSelection = () => [profileForm.elements.club.value, profileForm.elements.normal.valueAsNumber];
   function formatProposal(proposal) {
@@ -286,4 +287,31 @@ function setupSample007(loadWorkbook) {
       ? `ข้อเสนอทดลองเฉพาะเงื่อนไข #007 · เทียบ ${proposal.source} (Spin ${proposal.spin}) · ส่วนต่าง Caliper (จริง − คำนวณ) ${proposal.caliperOffset.toFixed(2)}y · ขนาด Aim อยู่ในช่วงลง แกนและทิศคำนวณยังไม่ยืนยัน · มีรายละเอียด ${proposal.conditions} เงื่อนไข · สูตรไม่เปลี่ยน`
       : 'ข้อมูลยังไม่พอสำหรับข้อเสนอทดลอง';
   });
+}
+
+function setupSample008() {
+  const { aggregate, baseline, reference } = sample008;
+  const { actual, reportedPrediction: predicted } = reference;
+  const errors = compareReportedShot(actual, predicted);
+  byId('sample-008-aggregate').textContent =
+    `ผู้เล่นรายงานลง ${aggregate.made}/${aggregate.attempts} · ${aggregate.club} Normal ${aggregate.normal}y`;
+  byId('sample-008-conditions').textContent =
+    `${reference.course} หลุม ${reference.hole} · Dunk · ${reference.distance}y · ${reference.elevation}m · ลม ${reference.wind}m · ภาพ ${reference.imageAngle}° / Excel ${reference.angle}° ${reference.windSide}`;
+  byId('sample-008-prediction').textContent =
+    `ผลอ้างอิงจาก Build ${baseline} · ${predicted.source} · PB ${predicted.pb.toFixed(3)} · ส่วนต่าง = ค่าจริง − ค่าคำนวณ`;
+
+  const metrics = [
+    ['caliper', 'Caliper', 'y', 2, 2],
+    ['power', 'Power เทียบเกจ', '%', 4, 2, ' จุดเปอร์เซ็นต์'],
+    ['spin', 'Spin', '', 0, 0],
+    ['aim', 'ขนาดมุมเล็ง', '°', 2, 2],
+    ['lateral', 'ระยะด้านข้าง', 'y', 2, 2],
+  ];
+  byId('sample-008-errors').replaceChildren(...metrics.map(([key, label, unit, actualPrecision, precision, errorUnit = unit]) => {
+    const row = document.createElement('li');
+    row.textContent = `${label} · จริง ${actual[key].toFixed(actualPrecision)}${unit} · คำนวณ ${predicted[key].toFixed(precision)}${unit} · ส่วนต่าง ${errors[key].toFixed(precision)}${errorUnit}`;
+    return row;
+  }));
+  byId('sample-008-observation').textContent =
+    `ผู้เล่นรายงานว่าเล็ง ${aimText(actual.aim, actual.side)} แล้วลง และรายงานว่า ${reference.reportedMiss.aim.toFixed(2)}° ไม่ลง · ข้อมูลสำหรับ Adaptive Calibration หนึ่งเงื่อนไข ยังไม่ใช้เป็นค่าชดเชยอัตโนมัติ`;
 }
