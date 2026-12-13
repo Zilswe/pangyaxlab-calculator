@@ -14,7 +14,7 @@ async function saveDiagnostics(page, filename, engine) {
     let mode;
     await inspectShotHud(file, value => { mode = value; }, (field, value) => { results[field] = value; },
       () => true, attempt => {
-        if (['distance', 'elevation', 'wind', 'club'].includes(attempt.field)) attempts.push(attempt);
+        attempts.push(attempt);
       });
     return { mode, results, attempts };
   }, { bytes, name: path.basename(filename), type: /\.jpe?g$/i.test(filename) ? 'image/jpeg' : 'image/png' });
@@ -47,7 +47,7 @@ async function run() {
     });
     await page.goto(new URL('v4/', process.env.TEST_URL || 'http://127.0.0.1:3000/').href);
     if (process.env.OCR_DIAGNOSTICS) {
-      for (const fixture of [process.env.WIND_SCREENSHOT, process.env.OCR_SAMPLE_002, process.env.OCR_SAMPLE_0622, process.env.OCR_NON_GAME_SCREENSHOT].filter(Boolean)) {
+      for (const fixture of [process.env.WIND_SCREENSHOT, process.env.OCR_ICE_SPA, process.env.OCR_SAMPLE_002, process.env.OCR_SAMPLE_0622, process.env.OCR_NON_GAME_SCREENSHOT].filter(Boolean)) {
         await saveDiagnostics(page, fixture, engine.name());
       }
     }
@@ -122,6 +122,7 @@ async function run() {
       assert.equal(await page.locator('#shot [name=elevation]').inputValue(), '-7.53');
       assert.equal(await page.locator('#shot [name=wind]').inputValue(), '6');
       assert.equal(await page.locator('#shot [name=club]').inputValue(), '1W');
+      assert.equal(await mode.inputValue(), 'normal');
       await page.locator('#upgrade-caption').getByText(/291y.*289y/).waitFor();
       await page.locator('#use-observed-normal').click();
       assert.equal(await normal.inputValue(), '291');

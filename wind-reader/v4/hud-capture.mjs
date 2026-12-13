@@ -1,7 +1,7 @@
 import { agreeOnClub, locateClubBadge } from './club-badge.mjs';
 import { loadScreenshot } from '../image-loader.mjs';
 import { locateScreenshot } from '../screenshot-analysis.mjs';
-import { detectShotMode, resolveHudLayout, ocrFields, parseHudOcr, pixelBounds, resolveClubRange, resolveWindLabels,
+import { detectShotMode, resolveHudLayout, ocrFields, parseHudOcr, pixelBounds, resolveRangeEvidence, resolveWindLabels,
   reviewCandidate, validateCriticalPasses } from './shot-hud.mjs';
 
 const assets = new URL('./ocr-assets/', import.meta.url);
@@ -28,6 +28,9 @@ function ocrWorker() {
 
 function textCrop(image, roi, ink, field, options = {}) {
   const { x, y, width, height } = pixelBounds(roi, image.naturalWidth, image.naturalHeight);
+  if (x < 0 || y < 0 || x + width > image.naturalWidth || y + height > image.naturalHeight) {
+    throw new Error('OCR_CROP_OUT_OF_BOUNDS');
+  }
   const padding = 18;
   const scale = options.scale ?? (field === 'range' ? 3 : 4);
   const canvas = document.createElement('canvas');
@@ -100,7 +103,7 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     }
     onAttempt?.({
       field, layout: layout.name, roi, psm, chars, options,
-      pixels: bounds, originalCrop,
+      pixels: bounds, originalCrop, maskEmpty: !crop,
       parsed: parseHudOcr(field, reading.text, reading.confidence),
       crop: crop?.toDataURL('image/png') ?? null,
     });
@@ -113,27 +116,24 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     // accepting it. Keep the existing gauge conflict protection.
     const originalRange = await run({ rawColor: true, psm: '7', scale: 5, smooth: false });
     const originalParsed = parseHudOcr(field, originalRange.text, originalRange.confidence);
-    if (primary.value !== null && originalParsed.value !== null && primary.value !== originalParsed.value) {
-      return { ...primary, value: null, reason: 'OCR_RANGE_CONFLICT' };
-    }
     if (!layout.rangeGauge) return primary;
     const readGauge = async options => {
       const row = await run({ roi: layout.rangeGauge, ...options });
       return parseHudOcr(field, row.text, row.confidence);
     };
     const gauge = await readGauge({ threshold: 170, trim: true });
-    if (primary.value !== null && gauge.value !== null) return resolveClubRange(primary, gauge);
+    const firstEvidence = resolveRangeEvidence(primary, originalParsed, gauge);
+    if (firstEvidence.reason === 'OCR_RANGE_CONFLICT' || (firstEvidence.value !== null && gauge.value !== null)) return firstEvidence;
     const badge = await run({ threshold: 165, trim: true, smooth: false, scale: 5, psm: '8' });
     const alternate = parseHudOcr(field, badge.text, badge.confidence);
-    if (primary.value !== null && alternate.value !== null && primary.value !== alternate.value) {
-      return { ...primary, value: null, reason: 'OCR_RANGE_CONFLICT' };
-    }
+    const evidence = resolveRangeEvidence(primary, originalParsed, gauge, alternate);
+    if (evidence.reason === 'OCR_RANGE_CONFLICT' || evidence.value !== null) return evidence;
     if (alternate.value !== null && (primary.value !== null || gauge.value !== null)) {
-      return resolveClubRange(alternate, gauge);
+      return resolveRangeEvidence(alternate, originalParsed, gauge);
     }
     if (gauge.value !== null) {
       const repeat = await readGauge({ threshold: 195, smooth: false, trim: true, scale: 4 });
-      return resolveClubRange(primary, gauge, repeat);
+      return resolveRangeEvidence(primary, originalParsed, gauge, alternate, repeat);
     }
     return primary;
   }
@@ -325,10 +325,16 @@ export async function inspectShotHud(file, onMode, onField, stillCurrent = () =>
             attempts.push(attempt);
             if (stillCurrent()) onAttempt?.(attempt);
           });
-          if (stillCurrent()) onField(field, { ...result, candidate: reviewCandidate(field, result, attempts) });
+          if (stillCurrent()) {
+            const reason = result.value === null && attempts.length && attempts.every(attempt => attempt.maskEmpty)
+              ? 'OCR_MASK_EMPTY' : result.reason;
+            onField(field, { ...result, reason, candidate: reviewCandidate(field, result, attempts) });
+          }
         } catch (error) {
           console.warn('OCR_FIELD_FAILED', field, error);
-          onField(field, { value: null, reason: 'OCR_FIELD_FAILED' });
+          if (stillCurrent()) onField(field, { value: null,
+            reason: error.message === 'OCR_CROP_OUT_OF_BOUNDS' ? error.message : 'OCR_FIELD_FAILED',
+            processingError: error.message });
         }
       }
     });

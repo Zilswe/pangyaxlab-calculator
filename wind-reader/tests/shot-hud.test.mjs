@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { detectShotMode, parseClubDistance, parseHudOcr, resolveClubRange, resolveHudLayout, resolveWindLabels,
-  reviewCandidate, validateCriticalPasses } from '../v4/shot-hud.mjs';
+  resolveRangeEvidence, reviewCandidate, validateCriticalPasses } from '../v4/shot-hud.mjs';
 import { sharedShot } from '../v4/integration.mjs';
 
 function frame({ gauge, active = false, width = 1000, height = 563 }) {
@@ -116,6 +116,15 @@ test('competing range values are withheld and gauge-only recovery requires a sec
   assert.equal(resolveClubRange(parse('291y'), parse('289y')).reason, 'OCR_RANGE_CONFLICT');
   assert.equal(resolveClubRange(parse(''), parse('291y'), parse('291')).value, null);
   assert.equal(resolveClubRange(parse(''), parse('291y'), parse('291y')).value, 291);
+});
+
+test('original-color range recovers a missing binary result only with corroborating evidence', () => {
+  const parse = text => parseHudOcr('range', text, 90);
+  assert.equal(resolveRangeEvidence(parse(''), parse('291y'), parse('291')).value, 291);
+  assert.equal(resolveRangeEvidence(parse(''), parse('291y'), parse('')).value, null);
+  assert.equal(resolveRangeEvidence(parse(''), parse('291y'), parse('289y')).reason, 'OCR_RANGE_CONFLICT');
+  assert.equal(resolveRangeEvidence(parse(''), parse('291'), parse('291')).value, null);
+  assert.equal(resolveRangeEvidence(parse(''), parse('291y'), parse(''), parse('291')).consensus, true);
 });
 
 test('distance auto-fill requires three agreeing readings and never discards conflicting digits', () => {

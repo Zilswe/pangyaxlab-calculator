@@ -188,3 +188,16 @@ export function resolveClubRange(primary, gauge, repeatGauge) {
   }
   return primary;
 }
+
+export function resolveRangeEvidence(primary, original, gauge, badge, repeatGauge) {
+  const usable = [primary, original, gauge, badge, repeatGauge].filter(row => row?.value != null);
+  if (new Set(usable.map(row => row.value)).size > 1) {
+    return { ...usable[0], value: null, reason: 'OCR_RANGE_CONFLICT' };
+  }
+  if (primary.value !== null) return resolveClubRange(primary, gauge, repeatGauge);
+  if (original?.value != null && (gauge?.value === original.value || badge?.value === original.value) &&
+      usable.some(row => /y$/i.test(row.raw))) {
+    return { ...original, confidence: Math.min(...usable.map(row => row.confidence)), consensus: true };
+  }
+  return resolveClubRange(primary, gauge, repeatGauge);
+}

@@ -136,6 +136,37 @@ const { chromium, webkit, devices } = require('playwright');
     await fresh.locator('#screenshot-result').getByText(/Caliper/).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
+
+    // Stub the OCR boundary to exercise the profile/UI state with known
+    // results. This does not simulate a game screenshot or measure OCR.
+    const state = await browser.newPage(devices['iPhone 15 Pro Max']);
+    await state.route('**/v4/hud-capture.mjs', route => route.fulfill({
+      contentType: 'text/javascript',
+      body: `export async function inspectShotHud(_file, mode, field) {
+        mode({mode:'normal'});
+        for (const [key,value] of Object.entries({distance:218.46,elevation:-1.25,wind:3,club:'1W',range:291}))
+          field(key,{value,confidence:96,auto:true});
+      }`,
+    }));
+    await state.goto(page.url());
+    await state.locator('#shot-learning > summary').click();
+    await state.locator('#club-upgrade [name=normal]').fill('289');
+    await state.locator('#club-upgrade button[type=submit]').click();
+    await state.reload();
+    await state.locator('#photo').setInputFiles(missing);
+    await state.locator('#ocr-distance[data-state=detected]').waitFor();
+    await state.locator('#photo-status').getByText(/EMPTY_FILE/).waitFor();
+    await state.locator('#shot [name=fallbackAngle]').fill('15');
+    await state.locator('#result-status').getByText(/291y.*289y/).waitFor();
+    assert.equal(await state.locator('#calculate').isDisabled(), true);
+    await state.locator('#advanced summary').click();
+    await state.locator('#ocr-diagnostic-field').selectOption('range');
+    await state.locator('#ocr-effective-value').getByText(/289.*Profile/).waitFor();
+    await state.locator('#use-observed-normal').click();
+    await state.locator('#ocr-effective-value').getByText(/291.*OCR/).waitFor();
+    assert.equal(await state.locator('#calculate').isEnabled(), true);
+    await state.locator('#shot [name=normal]').fill('288');
+    await state.locator('#ocr-effective-value').getByText(/288.*Manual/).waitFor();
     console.log(`PASS ${engine.name()} · 289y scenarios, shot record, upgrade and profile reload`);
   } finally {
     await browser.close();

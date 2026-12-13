@@ -36,6 +36,7 @@ const history = createInputHistory(() => window.localStorage);
 const historyFields = [...Object.keys(formOcr), 'normal'];
 const clearHistory = byId('clear-history');
 let normalClub = '';
+let normalSource = '';
 let historyRenderTimer;
 const learning = initShotLearning(applyClubProfile, loadWorkbook);
 const showWindCrop = initWindCrop(byId, result => {
@@ -78,6 +79,7 @@ function syncNormalForClub(club, manual) {
     const fallback = club && (manual || detectedMode === 'normal')
       ? (manual ? learning.current(club) : learning.confirmedCurrent(club)) : '';
     input.value = fallback;
+    normalSource = fallback ? 'Profile' : '';
     autofilled.delete('normal');
     if (fallback) autofilled.set('normal', input.value);
     edited.delete('normal');
@@ -109,6 +111,8 @@ renderHistory();
 
 const ocrReason = {
   OCR_EMPTY: 'ไม่พบตัวอักษร', OCR_LOW_CONFIDENCE: 'ความมั่นใจต่ำ',
+  OCR_MASK_EMPTY: 'ไม่เหลือพิกเซลตัวอักษรหลังแยกสีในกรอบ',
+  OCR_CROP_OUT_OF_BOUNDS: 'กรอบ OCR เกินขอบภาพ',
   OCR_INVALID_FORMAT: 'รูปแบบไม่ตรงกับค่าบน HUD', OCR_UNSUPPORTED_LAYOUT: 'ยังไม่มีกรอบ HUD สำหรับภาพขนาดนี้',
   OCR_WORKER_INIT: 'โหลดไลบรารี Worker หรือไฟล์ภาษาไม่สำเร็จ', OCR_FIELD_FAILED: 'ประมวลผลช่องนี้ไม่สำเร็จ',
   OCR_CLUB_INSUFFICIENT: 'หลักฐานจากกรอบป้ายไม้ยังไม่พอ',
@@ -129,6 +133,7 @@ function prepareOcr() {
     if (form.elements[name].value === value) form.elements[name].value = '';
   }
   autofilled.clear();
+  if (!form.elements.normal.value) normalSource = '';
   if (!form.elements.club.value) normalClub = '';
   renderHistory();
   for (const name of Object.keys(formOcr)) fieldStatus(name);
@@ -175,8 +180,10 @@ function showOcrField(name, reading) {
     if (detectedMode === 'normal' && form.elements.mode.value === 'normal' &&
         (!lastOcr.get('club')?.value || lastOcr.get('club').value === form.elements.club.value) &&
         Number.isInteger(reading.value) && reading.value > 0 &&
-        !form.elements.normal.value && !edited.has('normal') && !upgradeObservation()) {
+        (!form.elements.normal.value || (normalSource === 'Profile' && form.elements.normal.valueAsNumber === reading.value)) &&
+        !edited.has('normal') && !upgradeObservation()) {
       form.elements.normal.value = String(reading.value);
+      normalSource = 'OCR';
       autofilled.set('normal', form.elements.normal.value);
       byId('club-distance-status').textContent += ' · เติมระยะ Normal แล้ว';
       byId('normal-status').textContent = `OCR จากระยะบนจอ · คะแนน ${Math.round(reading.confidence)}/100`;
@@ -221,6 +228,7 @@ for (const name of [...Object.keys(formOcr), 'range']) {
       input.dispatchEvent(new Event('input', { bubbles: true }));
       if (detectedMode === 'normal' && form.elements.mode.value === 'normal' && !edited.has('normal')) {
         form.elements.normal.value = String(value);
+        normalSource = 'OCR';
         autofilled.set('normal', String(value));
         byId('normal-status').textContent = 'ระยะจากภาพที่ยืนยันสำหรับช็อตนี้';
       }
@@ -242,19 +250,28 @@ const useDisplayed = byId('use-displayed-distance');
 const modeLabel = value => value === 'power' ? 'Power Shot' : 'Normal';
 
 const diagnosticField = byId('ocr-diagnostic-field');
+function renderOcrOutcome() {
+  const name = diagnosticField.value;
+  const verdict = lastOcr.get(name);
+  const isRange = name === 'range';
+  const input = form.elements[isRange ? 'normal' : name];
+  const source = !input.value ? '—' : isRange ? normalSource :
+    autofilled.has(name) ? 'OCR' : 'Manual';
+  byId('ocr-effective-value').textContent = `${isRange ? 'Normal ที่ใช้' : 'ค่าที่ใช้'} ${input.value || '—'} · Source: ${source}`;
+  byId('ocr-diagnostic-verdict').textContent = !verdict ? 'กำลังรอผล OCR' : verdict.value !== null
+    ? `OCR ผ่าน · ${verdict.value} · ${Math.round(verdict.confidence) || 0}/100`
+    : `OCR งดเติม · ${verdict.reason}${verdict.candidate ? ' · ค่ารอยืนยัน ' + verdict.candidate.value : ''}${verdict.processingError ? ' · ' + verdict.processingError : ''}`;
+}
 function renderOcrDiagnostics() {
   const field = diagnosticField.value;
-  const verdict = lastOcr.get(field);
-  byId('ocr-diagnostic-verdict').textContent = verdict
-    ? (verdict.value !== null ? `OCR ผ่าน · ${verdict.value}` : `OCR งดเติม · ${verdict.reason}`)
-    : 'กำลังรอผล OCR';
-  byId('ocr-attempts').replaceChildren(...(ocrAttempts.get(field) ?? []).map(({ pixels, parsed, crop, originalCrop, layout }, index) => {
+  renderOcrOutcome();
+  byId('ocr-attempts').replaceChildren(...(ocrAttempts.get(field) ?? []).map(({ pixels, parsed, crop, originalCrop, layout, maskEmpty, options }, index) => {
     const figure = document.createElement('figure');
     const description = document.createElement('figcaption');
     const { x, y, width, height } = pixels;
-    description.textContent = `รอบ ${index + 1} · ${layout} · X ${x}, Y ${y}, ${width}×${height} px · ${parsed.raw || 'ไม่มีข้อความ'} · ${Math.round(parsed.confidence) || 0}/100 · ${parsed.reason ?? 'รูปแบบผ่าน'}`;
+    description.textContent = `รอบ ${index + 1} · ${layout} · X ${x}, Y ${y}, ${width}×${height} px · Raw: ${parsed.raw || '—'} · Candidate: ${parsed.value ?? '—'} · ${Math.round(parsed.confidence) || 0}/100 · ${maskEmpty ? 'OCR_MASK_EMPTY' : parsed.reason ?? 'รูปแบบผ่าน'}`;
     figure.append(description);
-    for (const [url, alt] of [[originalCrop, 'ภาพกรอบจากต้นฉบับ'], [crop, 'ภาพหลังแยกสีตัวอักษร']]) {
+    for (const [url, alt] of [[originalCrop, 'ภาพกรอบจากต้นฉบับ'], [crop, options?.rawColor ? 'ภาพสีสำหรับ OCR' : 'ภาพหลังแยกสีตัวอักษร']]) {
       if (!url) continue;
       const image = document.createElement('img');
       image.alt = alt;
@@ -280,6 +297,7 @@ displayedDistance.addEventListener('input', () => {
 useDisplayed.addEventListener('click', () => {
   if (useDisplayed.disabled) return;
   form.elements.normal.value = displayedDistance.value;
+  normalSource = rangeEdited ? 'Manual' : 'OCR';
   if (rangeEdited) {
     autofilled.delete('normal');
     edited.add('normal');
@@ -316,7 +334,14 @@ function calculationInput() {
   const fromImage = screenshotWind(cropReading ?? reading, handedness.value);
   const manual = manualWind(form.elements.manual.valueAsNumber) ??
     (!fromImage ? manualWind(form.elements.fallbackAngle.valueAsNumber) : null);
-  return { values, shot: dunkNormal(values), wind: manual ?? fromImage, manual: Boolean(manual) };
+  const shot = dunkNormal(values);
+  const photoRange = lastOcr.get('range')?.value ?? lastOcr.get('range')?.candidate?.value;
+  const profileConflict = normalSource === 'Profile' && normalMismatch(values.normal, photoRange, detectedMode);
+  const profilePending = normalSource === 'Profile' && detectedMode === 'normal' && !lastOcr.has('range');
+  const holdProfile = profileConflict
+    ? `ระยะจากภาพ ${photoRange}y ต่างจากโปรไฟล์ ${values.normal}y · ยืนยันระยะจากภาพหรือกรอกระยะที่ต้องการ`
+    : profilePending ? 'กำลังตรวจระยะไม้จากภาพก่อนใช้โปรไฟล์' : '';
+  return { values, shot, wind: manual ?? fromImage, manual: Boolean(manual), holdProfile };
 }
 
 function applyClubProfile(club, range) {
@@ -324,6 +349,8 @@ function applyClubProfile(club, range) {
   form.elements.club.dispatchEvent(new Event('input', { bubbles: true }));
   form.elements.normal.value = range;
   form.elements.normal.dispatchEvent(new Event('input', { bubbles: true }));
+  normalSource = 'Profile';
+  invalidate();
 }
 
 function upgradeObservation() {
@@ -344,6 +371,7 @@ byId('use-observed-normal').addEventListener('click', () => {
   const found = upgradeObservation();
   if (!found) return;
   form.elements.normal.value = found.range;
+  normalSource = 'OCR';
   autofilled.set('normal', form.elements.normal.value);
   edited.delete('normal');
   byId('normal-status').textContent = 'ยืนยันระยะจากภาพสำหรับช็อตนี้';
@@ -358,7 +386,7 @@ function showNormalMismatch(normal) {
   const warning = byId('normal-mismatch');
   const imageNormal = lastOcr.get('range')?.value;
   warning.hidden = !normalMismatch(normal, imageNormal, detectedMode);
-  warning.textContent = warning.hidden ? '' : `ภาพอ่านระยะ Normal ${imageNormal}y แต่เครื่องคำนวณใช้ ${normal}y · ตรวจระยะก่อนตี`;
+  warning.textContent = warning.hidden ? '' : `ภาพอ่านระยะ Normal ${imageNormal}y แต่ช่องคำนวณมี ${normal}y · ตรวจระยะก่อนตี`;
 
 }
 
@@ -378,8 +406,9 @@ function showShotDiagnostics(values) {
 
 function invalidate() {
   revision++;
-  const { values, shot, wind, manual } = calculationInput();
+  const { values, shot, wind, manual, holdProfile } = calculationInput();
   showShotDiagnostics(values);
+  renderOcrOutcome();
   const windReading = cropReading ?? reading;
   byId('manual-fallback').hidden = !windReading || windReading.status === 'Returned Angle';
   form.elements.fallbackAngle.disabled = byId('manual-fallback').hidden;
@@ -393,12 +422,18 @@ function invalidate() {
   byId('adaptive-candidates').hidden = true;
   const isReading = byId('selected-photo').textContent && (!reading || lastOcr.size < 5);
   const unsupported = form.elements.mode.value === 'power' || (form.elements.shot.value && form.elements.shot.value !== 'dunk');
-  calculate.disabled = Boolean(shot.error || !wind);
+  const missing = [
+    !values.mode && 'โหมด', !values.club && 'ไม้', !(values.distance > 0) && 'ระยะหลุม',
+    !Number.isFinite(values.elevation) && 'ความสูง', !Number.isFinite(values.wind) && 'ความเร็วลม',
+    !(Number.isInteger(values.normal) && values.normal > 0) && 'ระยะ Normal', !wind && 'มุมลม',
+  ].filter(Boolean);
+  calculate.disabled = Boolean(shot.error || !wind || holdProfile);
   resultStatus.textContent = unsupported ? shot.error :
+    holdProfile ? holdProfile :
     !calculate.disabled ? 'พร้อมคำนวณ' :
     isReading ? 'กำลังอ่านภาพ' :
     !byId('selected-photo').textContent && !wind ? 'เลือกภาพเกมเพื่อเริ่ม' :
-    shot.error ?? 'ยังไม่มีมุมลม · กรอกมุมหน้าปัดเพื่อคำนวณ';
+    missing.length ? `กรอกข้อมูลที่ขาด · ${missing.join(', ')}` : shot.error;
 }
 
 function applyDetectedMode() {
@@ -421,6 +456,7 @@ function restoreConfirmedNormal() {
   const fallback = learning.confirmedCurrent(club);
   if (!fallback) return;
   normal.value = fallback;
+  normalSource = 'Profile';
   autofilled.set('normal', normal.value);
   byId('normal-status').textContent = 'ระยะจากโปรไฟล์ไม้ที่บันทึกไว้ · ตรวจเทียบกับภาพนี้';
 }
@@ -481,6 +517,7 @@ file.addEventListener('change', async () => {
   lastOcr.clear();
   ocrAttempts.clear();
   byId('ocr-diagnostics').hidden = false;
+  byId('ocr-image-size').textContent = 'กำลังถอดรหัสภาพ';
   renderOcrDiagnostics();
   form.elements.manual.value = '';
   form.elements.fallbackAngle.value = '';
@@ -537,6 +574,9 @@ file.addEventListener('change', async () => {
   const analyzed = await createRealAnalyzer({ adaptive: true, gameHud: true })(image);
   if (current !== photoRevision) return;
   reading = analyzed;
+  byId('ocr-image-size').textContent = analyzed.width && analyzed.height
+    ? `ขนาดหลังถอดรหัส ${analyzed.width}×${analyzed.height} px · สัดส่วน ${(analyzed.width / analyzed.height).toFixed(3)} · ${analyzed.width >= analyzed.height ? 'แนวนอน' : 'แนวตั้ง'}`
+    : `ขนาดภาพไม่พร้อม · ${analyzed.reason ?? analyzed.status}`;
   const show = analyzed.status === 'Returned Angle';
   if (!cropReading) showWindReading(analyzed);
   showHudCandidates(analyzed.candidates ?? []);
@@ -553,7 +593,10 @@ file.addEventListener('change', async () => {
 
 form.addEventListener('input', event => {
   const name = event.target.name;
-  if (name === 'normal') byId('normal-status').textContent = 'กรอกเอง';
+  if (name === 'normal') {
+    normalSource = event.target.value ? 'Manual' : '';
+    byId('normal-status').textContent = 'กรอกเอง';
+  }
   if (name === 'normal' || Object.hasOwn(formOcr, name)) {
     edited.add(name);
     autofilled.delete(name);
@@ -583,8 +626,8 @@ function formatResult(result) {
 }
 form.addEventListener('submit', async event => {
   event.preventDefault();
-  const { shot, wind, manual } = calculationInput();
-  if (shot.error || !wind) return;
+  const { shot, wind, manual, holdProfile } = calculationInput();
+  if (shot.error || !wind || holdProfile) return;
   const current = ++revision;
   calculate.disabled = true;
   resultStatus.textContent = 'กำลังคำนวณ';
