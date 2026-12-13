@@ -36,14 +36,22 @@ export const sample008 = {
   },
 };
 
+export const sample009 = {
+  baseline: '9038fe0885c5',
+  aggregate: { club: '1W', normal: 291, made: 50, attempts: 50 },
+  reference: {
+    course: 'Blue Lagoon', hole: 2, club: '1W', normal: 291, distance: 230.83, elevation: -3.10, wind: 1,
+    shot: 'dunk', mode: 'normal', imageAngle: 159.1, angle: 20.9, windSide: 'VB',
+    actual: { caliper: 263.6, power: null, spin: null, assumedSpin: 11, aim: 0.10, side: 'left', lateral: 0.4 },
+    reportedPrediction: { source: 'Ultimate 286/+6 / My_ChoppeR 302/+8', caliper: 263.63, power: 90.66, spin: 11,
+      pb: 1.297, pb4: 0.32, aim: 0.11, side: null, lateral: 0.43 },
+  },
+};
+
 export function compareReportedShot(actual, predicted) {
-  return {
-    caliper: actual.caliper - predicted.caliper,
-    power: actual.power - predicted.power,
-    spin: actual.spin - predicted.spin,
-    aim: actual.aim - predicted.aim,
-    lateral: actual.lateral - predicted.lateral,
-  };
+  return Object.fromEntries(['caliper', 'power', 'spin', 'aim', 'lateral'].map(metric =>
+    [metric, Number.isFinite(actual[metric]) && Number.isFinite(predicted[metric])
+      ? actual[metric] - predicted[metric] : null]));
 }
 
 export function compareFieldPredictions(actual, candidates) {

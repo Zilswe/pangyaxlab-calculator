@@ -65,6 +65,14 @@ const { chromium, webkit, devices } = require('playwright');
     await page.locator('#sample-008-errors').getByText(/Caliper.*271\.40y.*272\.64y.*-1\.24y/).waitFor();
     await page.locator('#sample-008-errors').getByText(/ขนาดมุมเล็ง.*0\.55°.*0\.60°.*-0\.05°/).waitFor();
     await page.locator('#sample-008-observation').getByText(/0\.55° ขวา.*0\.60° ไม่ลง.*หนึ่งเงื่อนไข/).waitFor();
+    await page.locator('#field-validation-009 summary').click();
+    await page.locator('#sample-009-aggregate').getByText(/50\/50.*1W Normal 291y/).waitFor();
+    await page.locator('#sample-009-conditions').getByText(/Blue Lagoon หลุม 2.*230\.83y.*-3\.1m.*ลม 1m.*159\.1°.*20\.9° VB/).waitFor();
+    await page.locator('#sample-009-prediction').getByText(/PB 1\.297.*PB\/4 0\.32/).waitFor();
+    await page.locator('#sample-009-errors').getByText(/Spin.*จริง —.*คำนวณ 11.*ส่วนต่าง —/).waitFor();
+    await page.locator('#sample-009-observation').getByText(/0\.10° ซ้าย.*Spin 11.*รอยืนยัน/).waitFor();
+    await page.locator('#sample-009-comparison').getByText(/#008.*-1\.24y.*-0\.05°.*-0\.21y/).waitFor();
+    await page.locator('#sample-009-comparison').getByText(/#009.*-0\.03y.*-0\.01°.*-0\.03y/).waitFor();
     if (process.env.WIND_SCREENSHOT) {
       await page.locator('#wind-pair summary').click();
       await page.locator('#wind-before').setInputFiles(process.env.WIND_SCREENSHOT);

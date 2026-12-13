@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { aimStep, compareWindImages, lateralFromAim } from '../v4/aim-precision.mjs';
-import { compareFieldPredictions, compareReportedShot, proposeFieldCalibration, sample006, sample007, sample008 } from '../v4/field-validation.mjs';
+import { compareFieldPredictions, compareReportedShot, proposeFieldCalibration, sample006, sample007, sample008, sample009 } from '../v4/field-validation.mjs';
 import { calculateAdaptiveShot } from '../v4/adaptive-shot.mjs';
 import { screenshotWind } from '../v4/integration.mjs';
 import { calibrationProposal, exportShots, importShots } from '../v4/shot-learning.mjs';
+import { formatPB4 } from '../v4/calculator-v1.5/result-format.mjs';
 
 test('#006 keeps 18/18 separate from the reported Aim interval and reproduces V4.8 precision', async () => {
   const { reference, aggregate } = sample006;
@@ -108,4 +109,26 @@ test('#008 preserves the 291y field observation and matches the recorded baselin
   const delta = compareReportedShot(actual, reportedPrediction);
   assert.deepEqual([delta.caliper.toFixed(2), delta.power.toFixed(4), delta.spin, delta.aim.toFixed(2), delta.lateral.toFixed(2)],
     ['-1.24', '-0.4254', 0, '-0.05', '-0.21']);
+});
+
+test('#009 reproduces the baseline and retains unknown measured Power and Spin', async () => {
+  const { aggregate, baseline, reference } = sample009;
+  const { actual, reportedPrediction: predicted } = reference;
+  assert.equal(baseline, sample008.baseline);
+  assert.deepEqual([aggregate.made, aggregate.attempts, actual.side, actual.spin, actual.assumedSpin],
+    [50, 50, 'left', null, 11]);
+  assert.equal(reference.normal, sample008.reference.normal);
+  assert.notEqual(reference.course, sample008.reference.course);
+  assert.notEqual(reference.wind, sample008.reference.wind);
+  const wind = screenshotWind({ status: 'Returned Angle', currentAngle: reference.imageAngle }, 'aligned');
+  assert.deepEqual([wind.angle, wind.windSide], [20.9, 'VB']);
+  const load = async name => JSON.parse(await readFile(new URL(`../v4/calculator-v1.5/${name}.json`, import.meta.url)));
+  const { result } = await calculateAdaptiveShot(load, reference, wind);
+  assert.deepEqual([result.source, result.percent.toFixed(2), result.caliper.toFixed(2), result.pb.toFixed(3),
+    formatPB4(result.pb), result.spin, result.aim.aimDegrees.toFixed(2), result.aim.lateralYards.toFixed(2)],
+  [predicted.source, predicted.power.toFixed(2), predicted.caliper.toFixed(2), predicted.pb.toFixed(3),
+    predicted.pb4.toFixed(2), predicted.spin, predicted.aim.toFixed(2), predicted.lateral.toFixed(2)]);
+  const delta = compareReportedShot(actual, predicted);
+  assert.deepEqual([delta.caliper.toFixed(2), delta.aim.toFixed(2), delta.lateral.toFixed(2), delta.power, delta.spin],
+    ['-0.03', '-0.01', '-0.03', null, null]);
 });
