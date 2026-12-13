@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { detectShotMode, parseClubDistance, parseHudOcr, resolveClubRange, resolveHudLayout, resolveWindLabels,
+import { corroborateRangeDigits, corroborateWindDigit, detectShotMode, parseClubDistance, parseHudOcr, resolveClubRange, resolveHudLayout, resolveWindLabels,
   resolveRangeEvidence, reviewCandidate, validateCriticalPasses } from '../v4/shot-hud.mjs';
 import { sharedShot } from '../v4/integration.mjs';
 
@@ -125,6 +125,22 @@ test('original-color range recovers a missing binary result only with corroborat
   assert.equal(resolveRangeEvidence(parse(''), parse('291y'), parse('289y')).reason, 'OCR_RANGE_CONFLICT');
   assert.equal(resolveRangeEvidence(parse(''), parse('291'), parse('291')).value, null);
   assert.equal(resolveRangeEvidence(parse(''), parse('291y'), parse(''), parse('291')).consensus, true);
+});
+
+test('an isolated wind digit corroborates a full label with the unit and cannot overrule disagreement', () => {
+  const read = (text, confidence = 96) => ({ text, confidence });
+  assert.equal(corroborateWindDigit([read('4m', 74)], read('4')).evidence, 'wind-label-and-digit');
+  assert.equal(corroborateWindDigit([read('4', 96)], read('4')), undefined);
+  assert.equal(corroborateWindDigit([read('4m', 74)], read('4', 89)), null);
+  assert.equal(corroborateWindDigit([read('4m', 74), read('5m', 80)], read('4')).reason, 'OCR_WIND_CONFLICT');
+});
+
+test('the gauge digit crop must agree with a complete club HUD label', () => {
+  const parse = (text, confidence = 96) => parseHudOcr('range', text, confidence);
+  assert.equal(corroborateRangeDigits(parse('284y', 83), parse('284')).evidence, 'range-badge-and-gauge');
+  assert.equal(corroborateRangeDigits(parse('284', 83), parse('284')), null);
+  assert.equal(corroborateRangeDigits(parse('284y', 83), parse('284', 89)), null);
+  assert.equal(corroborateRangeDigits(parse('284y', 83), parse('283')).reason, 'OCR_RANGE_CONFLICT');
 });
 
 test('distance auto-fill requires three agreeing readings and never discards conflicting digits', () => {

@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const { mkdir, readFile, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 const { chromium, webkit, devices } = require('playwright');
@@ -113,10 +114,15 @@ async function run() {
       console.log('Non-game screenshot: no fields autofilled');
     }
     if (process.env.OCR_ICE_SPA) {
+      const original = await readFile(process.env.OCR_ICE_SPA);
+      assert.equal(createHash('sha256').update(original).digest('hex'),
+        '56e7df1977ede5d9e42b32c45153b87bfc948f5f572bf11696b55d173fd8ee43',
+        'OCR_ICE_SPA must point to the original IMG_0678.PNG');
       await file.setInputFiles(process.env.OCR_ICE_SPA);
+      await page.locator('#ocr-image-size').getByText(/2796×1290/).waitFor();
       await page.locator('#candidate-list').getByText(/COMPASS_SELECTED/).waitFor();
-      await page.locator('#photo-status').getByText(/มุมภาพ|Unable to determine angle/).waitFor();
-      await ocr.filter({ hasText: /291y/ }).waitFor({ timeout: 60_000 });
+      await page.locator('#photo-status').getByText(/อ่านหัว–ท้ายลูกศรได้/).waitFor();
+      await ocr.filter({ hasText: /Detected 291y/ }).waitFor({ timeout: 60_000 });
       await confirmDistance();
       assert.equal(await page.locator('#shot [name=distance]').inputValue(), '231.68');
       assert.equal(await page.locator('#shot [name=elevation]').inputValue(), '-7.53');
@@ -124,13 +130,16 @@ async function run() {
       assert.equal(await page.locator('#shot [name=club]').inputValue(), '1W');
       assert.equal(await mode.inputValue(), 'normal');
       await page.locator('#upgrade-caption').getByText(/291y.*289y/).waitFor();
-      await page.locator('#use-observed-normal').click();
       assert.equal(await normal.inputValue(), '291');
-      console.log('IMG_0678 original: Ice Spa fields and compass verified');
+      for (const field of ['distance', 'elevation', 'wind', 'club', 'range']) {
+        await page.locator('#ocr-diagnostic-field').selectOption(field);
+        await page.locator('#ocr-effective-value').getByText(/Source: OCR/).waitFor();
+      }
+      console.log('IMG_0678.PNG original: five values from OCR, Normal mode and wind compass located');
       await page.reload();
       await page.locator('#advanced summary').click();
     } else {
-      console.log('MISSING_REAL_FIXTURE IMG_0678.jpeg');
+      console.log('MISSING_REAL_FIXTURE IMG_0678.PNG');
     }
     if (process.env.OCR_SAMPLE_0622) {
       await file.setInputFiles(process.env.OCR_SAMPLE_0622);

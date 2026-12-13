@@ -133,6 +133,16 @@ export function resolveWindLabels(fixedText, readings) {
   return { value: null, reason: labels.length ? 'OCR_WIND_NO_CONSENSUS' : null };
 }
 
+export function corroborateWindDigit(labels, isolated) {
+  const digit = parseHudOcr('wind', isolated.text, isolated.confidence);
+  if (digit.value === null || !/^\d$/.test(digit.raw) || digit.confidence < 90) return null;
+  const full = labels.map(({ text, confidence }) => parseHudOcr('wind', text, confidence))
+    .filter(reading => reading.value !== null && /^\d\s*m$/i.test(reading.raw));
+  if (full.some(reading => reading.value !== digit.value)) return { ...digit, value: null, reason: 'OCR_WIND_CONFLICT' };
+  const label = full.sort((a, b) => b.confidence - a.confidence)[0];
+  return label && { ...label, consensus: true, evidence: 'wind-label-and-digit' };
+}
+
 export function parseHudOcr(field, text, confidence) {
   const raw = (text ?? '').trim().replace(/−/g, '-');
   if (!raw) return { value: null, reason: 'OCR_EMPTY', confidence, raw };
@@ -200,4 +210,12 @@ export function resolveRangeEvidence(primary, original, gauge, badge, repeatGaug
     return { ...original, confidence: Math.min(...usable.map(row => row.confidence)), consensus: true };
   }
   return resolveClubRange(primary, gauge, repeatGauge);
+}
+
+export function corroborateRangeDigits(label, digits) {
+  if (label.value === null || !/y$/i.test(label.raw) || digits.value === null ||
+      !/^\d{2,3}$/.test(digits.raw) || digits.confidence < 90) return null;
+  if (label.value !== digits.value) return { ...label, value: null, reason: 'OCR_RANGE_CONFLICT' };
+  return { ...label, confidence: Math.min(label.confidence, digits.confidence),
+    consensus: true, evidence: 'range-badge-and-gauge' };
 }

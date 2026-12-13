@@ -1,7 +1,7 @@
 import { agreeOnClub, locateClubBadge } from './club-badge.mjs';
 import { loadScreenshot } from '../image-loader.mjs';
 import { locateScreenshot } from '../screenshot-analysis.mjs';
-import { detectShotMode, resolveHudLayout, ocrFields, parseHudOcr, pixelBounds, resolveRangeEvidence, resolveWindLabels,
+import { corroborateRangeDigits, corroborateWindDigit, detectShotMode, resolveHudLayout, ocrFields, parseHudOcr, pixelBounds, resolveRangeEvidence, resolveWindLabels,
   reviewCandidate, validateCriticalPasses } from './shot-hud.mjs';
 
 const assets = new URL('./ocr-assets/', import.meta.url);
@@ -26,17 +26,44 @@ function ocrWorker() {
   })().catch(error => { workerPromise = null; throw error; });
 }
 
+function removeEdgeInk(data, width, height, pad) {
+  const stack = [];
+  const visit = (x, y) => {
+    if (x < pad || x >= width - pad || y < pad || y >= height - pad) return;
+    const index = (y * width + x) * 4;
+    if (data[index] !== 0) return;
+    data[index] = data[index + 1] = data[index + 2] = 255;
+    stack.push([x, y]);
+  };
+  for (let x = pad; x < width - pad; x++) {
+    visit(x, pad);
+    visit(x, height - pad - 1);
+  }
+  for (let y = pad; y < height - pad; y++) {
+    visit(pad, y);
+    visit(width - pad - 1, y);
+  }
+  while (stack.length) {
+    const [x, y] = stack.pop();
+    visit(x - 1, y); visit(x + 1, y); visit(x, y - 1); visit(x, y + 1);
+  }
+}
+
 function textCrop(image, roi, ink, field, options = {}) {
   const { x, y, width, height } = pixelBounds(roi, image.naturalWidth, image.naturalHeight);
   if (x < 0 || y < 0 || x + width > image.naturalWidth || y + height > image.naturalHeight) {
     throw new Error('OCR_CROP_OUT_OF_BOUNDS');
   }
-  const padding = 18;
+  const padding = options.padding ?? 18;
   const scale = options.scale ?? (field === 'range' ? 3 : 4);
   const canvas = document.createElement('canvas');
   canvas.width = width * scale + padding * 2;
   canvas.height = height * scale + padding * 2;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (options.rawColor && options.padding) {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
   ctx.imageSmoothingEnabled = options.smooth ?? field !== 'elevation';
   ctx.drawImage(image, x, y, width, height, padding, padding, width * scale, height * scale);
   // Preserve the original coloured glyphs for a fallback Tesseract pass.
@@ -56,7 +83,7 @@ function textCrop(image, roi, ink, field, options = {}) {
       : Math.min(r, g, b) > whiteThreshold;
     // The speed label can have blue/cyan ink. A separate pass rejects the
     // silver ring and the dark blue arrow by requiring a bright blue tint.
-    const cyan = g >= whiteThreshold && b >= g && b - r >= 30 && b - g <= 105;
+    const cyan = g >= whiteThreshold && b >= g && b - r >= (options.cyanDelta ?? 30) && b - g <= 105;
     const isGlyph = data[i + 3] > 128 && (options.cyan ? cyan : color);
     inkPixels += Number(isGlyph);
     if (isGlyph && options.trim) {
@@ -69,6 +96,10 @@ function textCrop(image, roi, ink, field, options = {}) {
     }
     data[i] = data[i + 1] = data[i + 2] = isGlyph ? 0 : 255;
     data[i + 3] = 255;
+  }
+  if (options.removeEdgeInk) {
+    removeEdgeInk(data, canvas.width, canvas.height, padding);
+    if (!data.some((value, index) => index % 4 === 0 && value === 0)) return null;
   }
   if (!inkPixels) return null;
   ctx.putImageData(pixels, 0, 0);
@@ -133,7 +164,23 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     }
     if (gauge.value !== null) {
       const repeat = await readGauge({ threshold: 195, smooth: false, trim: true, scale: 4 });
-      return resolveRangeEvidence(primary, originalParsed, gauge, alternate, repeat);
+      const verified = resolveRangeEvidence(primary, originalParsed, gauge, alternate, repeat);
+      if (verified.value !== null || verified.reason === 'OCR_RANGE_CONFLICT') return verified;
+    }
+    // The dark outline encloses the near-white fill above the club badge.
+    // At the gauge, omit the trailing unit and clear the bright frame.
+    const bright = await run({ threshold: 230, padding: 35, scale: 4, smooth: false });
+    const brightLabel = parseHudOcr(field, bright.text, bright.confidence);
+    if (brightLabel.value !== null) {
+      if (gauge.value !== null && gauge.value !== brightLabel.value) {
+        return { ...brightLabel, value: null, reason: 'OCR_RANGE_CONFLICT' };
+      }
+      const [left, top, right, bottom] = layout.rangeGauge;
+      const w = right - left, h = bottom - top;
+      const digits = await readGauge({ roi: [left + .08 * w, top + .16 * h, left + .72 * w, top + .85 * h],
+        chars: '0123456789', threshold: 225, padding: 35, scale: 4, smooth: false, removeEdgeInk: true });
+      const verified = corroborateRangeDigits(brightLabel, digits);
+      if (verified) return verified;
     }
     return primary;
   }
@@ -187,6 +234,17 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     for (const sample of badgeSamples) {
       const candidate = parseHudOcr(field, sample.text, sample.confidence);
       if (candidate.value !== null) return candidate;
+    }
+    if (badge) {
+      // The single-line original retains the thin stroke of the club digit
+      // and its separation from W, which the binary mask can distort.
+      const options = { roi: badge, rawColor: true, padding: 35, scale: 5 };
+      const color = [await run({ ...options, smooth: false }), await run({ ...options, smooth: true })];
+      const combined = agreeOnClub([...samples, ...color]);
+      if (combined.reason === 'OCR_CLUB_CONFLICT') return { ...strongestFailure([...samples, ...color], result), reason: combined.reason };
+      const verified = agreeOnClub(color);
+      if (verified.value !== null) return { ...verified, evidence: 'club-badge-original' };
+      samples.push(...color);
     }
     const failure = strongestFailure(samples, result);
     return failure.raw ? { ...failure, reason: 'OCR_CLUB_INSUFFICIENT' } : failure;
@@ -243,13 +301,13 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     await run({ roi, psm: '7', threshold: 175 }),
     await run({ roi, psm: '7', cyan: true, threshold: 112, trim: true, scale: 5 }),
   ];
+  const tighter = [bound(x + .22 * r, frame.width), bound(y + .46 * r, frame.height),
+    bound(x + 1.04 * r, frame.width), bound(y + .98 * r, frame.height)];
   let resolved = resolveWindLabels(label, recropped);
   if (resolved.value !== null) return resolved;
   if (resolved.reason !== 'OCR_WIND_CONFLICT') {
     // A tighter cyan crop keeps the label near the lower rim while avoiding
     // adjacent HUD elements. Keep the same confidence and conflict checks.
-    const tighter = [bound(x + .22 * r, frame.width), bound(y + .46 * r, frame.height),
-      bound(x + 1.04 * r, frame.width), bound(y + .98 * r, frame.height)];
     recropped.push(await run({ roi: tighter, psm: '7', cyan: true, threshold: 106, scale: 5 }));
     resolved = resolveWindLabels(label, recropped);
     if (resolved.value !== null) return resolved;
@@ -263,6 +321,14 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
       await run({ roi: lowerRim, psm: '7', cyan: true, threshold: 125, trim: true, scale: 5, smooth: false }));
     resolved = resolveWindLabels(label, recropped);
     if (resolved.value !== null) return resolved;
+  }
+  if (resolved.reason === 'OCR_WIND_NO_CONSENSUS') {
+    // Clear adjacent background connected to the crop boundary. The isolated
+    // digit can corroborate a readable full label, but cannot replace it.
+    const digit = await run({ roi: tighter, chars: '0123456789', cyan: true, cyanDelta: 60,
+      threshold: 125, scale: 5, padding: 35, smooth: false, removeEdgeInk: true });
+    const agreement = corroborateWindDigit([...attempts, ...recropped], digit);
+    if (agreement) return agreement;
   }
   const failure = strongestFailure([...attempts, ...recropped], result);
   return resolved.reason ? { ...failure, reason: resolved.reason } : failure;

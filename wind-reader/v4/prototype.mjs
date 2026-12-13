@@ -177,11 +177,14 @@ function showOcrField(name, reading) {
       return;
     }
     displayedDistance.value = reading.value;
+    const corroborated = reading.evidence === 'range-badge-and-gauge' &&
+      lastOcr.get('club')?.value === form.elements.club.value;
     if (detectedMode === 'normal' && form.elements.mode.value === 'normal' &&
         (!lastOcr.get('club')?.value || lastOcr.get('club').value === form.elements.club.value) &&
         Number.isInteger(reading.value) && reading.value > 0 &&
-        (!form.elements.normal.value || (normalSource === 'Profile' && form.elements.normal.valueAsNumber === reading.value)) &&
-        !edited.has('normal') && !upgradeObservation()) {
+        (!form.elements.normal.value || (normalSource === 'Profile' &&
+          (corroborated || form.elements.normal.valueAsNumber === reading.value))) &&
+        !edited.has('normal') && (corroborated || !upgradeObservation())) {
       form.elements.normal.value = String(reading.value);
       normalSource = 'OCR';
       autofilled.set('normal', form.elements.normal.value);
