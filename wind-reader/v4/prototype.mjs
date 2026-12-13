@@ -4,12 +4,21 @@ import { beyondNominalRange, engineRangeWarning, normalMismatch, normalProfile }
 import { createInputHistory } from './input-history.mjs';
 import { formatPB4 } from './calculator-v1.5/result-format.mjs';
 import { inspectShotHud } from './hud-capture.mjs';
+import { sha256 } from './ocr-fingerprint.mjs';
 import { initWindCrop } from './manual-wind-crop.mjs';
 import { calculateAdaptiveShot } from './adaptive-shot.mjs';
 import { initShotLearning } from './shot-learning-ui.mjs';
 import { dunkNormal, manualWind, screenshotWind } from './integration.mjs';
 
 const byId = id => document.getElementById(id);
+void fetch(new URL('./build-info.json', import.meta.url), { cache: 'no-store' })
+  .then(response => response.ok ? response.json() : null)
+  .then(build => {
+    if (/^[a-f0-9]{40}$/.test(build?.commit ?? '')) {
+      byId('build-id').textContent = 'Build: ' + build.commit.slice(0, 12);
+      byId('build-id').title = build.commit;
+    }
+  }).catch(() => {});
 const form = byId('shot');
 const file = byId('photo');
 const photoStatus = byId('photo-status');
@@ -149,14 +158,17 @@ function fieldStatus(name) {
   const unit = name === 'range' ? 'y' : formOcr[name];
   const candidate = result?.candidate?.value ?? (name === 'distance' && !result?.auto ? result?.value : null);
   const pending = candidate != null && !manual && !autofilled.has(name);
+  const reviewedWind = name === 'wind' && result?.value === null &&
+    candidate != null && autofilled.get(name) === String(candidate) && !manual;
   const confirm = confirmOcrButtons.get(name);
   confirm.hidden = !pending;
   confirm.textContent = pending ? `ยืนยัน ${candidate}${unit} จากภาพ` : '';
-  status.dataset.source = manual ? 'manual' : pending ? 'none' : result?.value != null ? 'ocr' : 'none';
-  status.dataset.state = result ? pending ? 'pending' : result.value === null ? 'failed' : 'detected' : 'reading';
+  status.dataset.source = manual ? 'manual' : pending ? 'none' : result?.value != null || reviewedWind ? 'ocr' : 'none';
+  status.dataset.state = result ? pending ? 'pending' : result.value === null && !reviewedWind ? 'failed' : 'detected' : 'reading';
   status.title = result?.raw ? `OCR: ${result.raw}` : '';
-  const text = !result ? 'กำลังอ่านภาพ' : result.value === null
-    ? `Failed [${result.reason}] · ${ocrReason[result.reason] ?? 'ตรวจภาพไม่ได้'}`
+  const text = !result ? 'กำลังอ่านภาพ' : reviewedWind ? `ผู้ใช้ยืนยัน ${candidate}m จาก OCR`
+    : result.value === null
+    ? `${name === 'wind' && pending ? 'รอยืนยัน' : 'Failed'} [${result.reason}] · ${ocrReason[result.reason] ?? 'ตรวจภาพไม่ได้'}`
     : `${pending ? 'รอตรวจค่าจากภาพ' : 'Detected'} ${result.value}${unit}${result.consensus ? ' · ตรวจซ้ำตรงกัน' : ''}`;
   status.textContent = label + (manual ? 'Manual · กรอกเอง · ' : '') +
     (result ? `OCR ${text} · คะแนน ${score}` : manual && !photoRevision ? 'ยังไม่มีภาพ' : text);
@@ -241,7 +253,7 @@ for (const name of [...Object.keys(formOcr), 'range']) {
       edited.delete(name);
       if (name === 'club') syncNormalForClub(input.value, false);
       fieldStatus(name);
-      if (result.value === null) byId('ocr-' + name).textContent += ` · ผู้ใช้ยืนยัน ${value}`;
+      if (result.value === null && name !== 'wind') byId('ocr-' + name).textContent += ` · ผู้ใช้ยืนยัน ${value}`;
     }
     updateShotFields();
     invalidate();
@@ -268,11 +280,15 @@ function renderOcrOutcome() {
 function renderOcrDiagnostics() {
   const field = diagnosticField.value;
   renderOcrOutcome();
-  byId('ocr-attempts').replaceChildren(...(ocrAttempts.get(field) ?? []).map(({ pixels, parsed, crop, originalCrop, layout, maskEmpty, options }, index) => {
+  byId('ocr-attempts').replaceChildren(...(ocrAttempts.get(field) ?? []).map(({ pixels, parsed, crop, originalCrop, layout, maskEmpty, options, psm, chars, pixelSha256 }, index) => {
     const figure = document.createElement('figure');
     const description = document.createElement('figcaption');
     const { x, y, width, height } = pixels;
     description.textContent = `รอบ ${index + 1} · ${layout} · X ${x}, Y ${y}, ${width}×${height} px · Raw: ${parsed.raw || '—'} · Candidate: ${parsed.value ?? '—'} · ${Math.round(parsed.confidence) || 0}/100 · ${maskEmpty ? 'OCR_MASK_EMPTY' : parsed.reason ?? 'รูปแบบผ่าน'}`;
+    if (field === 'wind') {
+      description.textContent += ` · PSM ${psm} · ${chars} · ${options?.leadingDigit ? 'แยกตัวเลข' : options?.rawColor ? 'สีต้นฉบับ' : 'กรองสี'}`;
+      if (pixelSha256) description.textContent += ' · Decoded RGBA SHA-256: ' + pixelSha256;
+    }
     figure.append(description);
     for (const [url, alt] of [[originalCrop, 'ภาพกรอบจากต้นฉบับ'], [crop, options?.rawColor ? 'ภาพสีสำหรับ OCR' : 'ภาพหลังแยกสีตัวอักษร']]) {
       if (!url) continue;
@@ -521,6 +537,11 @@ file.addEventListener('change', async () => {
   ocrAttempts.clear();
   byId('ocr-diagnostics').hidden = false;
   byId('ocr-image-size').textContent = 'กำลังถอดรหัสภาพ';
+  const fileId = byId('ocr-file-id');
+  fileId.textContent = `${image.type || 'ไม่ระบุชนิด'} · ${image.size} bytes`;
+  void image.arrayBuffer().then(sha256).then(digest => {
+    if (digest && current === photoRevision) fileId.textContent += ' · File SHA-256: ' + digest;
+  }).catch(() => {});
   renderOcrDiagnostics();
   form.elements.manual.value = '';
   form.elements.fallbackAngle.value = '';

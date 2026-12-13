@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { corroborateRangeDigits, corroborateWindDigit, detectShotMode, parseClubDistance, parseHudOcr, resolveClubRange, resolveHudLayout, resolveWindLabels,
-  resolveRangeEvidence, reviewCandidate, validateCriticalPasses } from '../v4/shot-hud.mjs';
+  resolveRangeEvidence, reviewCandidate, summarizeWindFailure, validateCriticalPasses } from '../v4/shot-hud.mjs';
 import { sharedShot } from '../v4/integration.mjs';
 
 function frame({ gauge, active = false, width = 1000, height = 563 }) {
@@ -133,6 +133,28 @@ test('an isolated wind digit corroborates a full label with the unit and cannot 
   assert.equal(corroborateWindDigit([read('4', 96)], read('4')), undefined);
   assert.equal(corroborateWindDigit([read('4m', 74)], read('4', 89)), null);
   assert.equal(corroborateWindDigit([read('4m', 74), read('5m', 80)], read('4')).reason, 'OCR_WIND_CONFLICT');
+});
+
+test('wind status uses the later nonempty read instead of inheriting OCR_EMPTY', () => {
+  const pass = (text, score) => ({ parsed: parseHudOcr('wind', text, score) });
+  const empty = pass('', 0);
+  const outcome = summarizeWindFailure(empty.parsed, [empty, pass('m', 66)]);
+  assert.deepEqual([outcome.reason, outcome.raw, outcome.confidence, outcome.candidate],
+    ['OCR_LOW_CONFIDENCE', 'm', 66, null]);
+  assert.equal(summarizeWindFailure(empty.parsed, [empty]).reason, 'OCR_EMPTY');
+});
+
+test('uncertain wind candidates are review-only and are withheld on disagreement', () => {
+  const pass = (text, score, leadingDigit) => ({ parsed: parseHudOcr('wind', text, score), options: { leadingDigit } });
+  const empty = pass('', 0).parsed;
+  for (const attempts of [[pass('6m', 66)], [pass('6', 96, true)], [pass('6m', 66), pass('6', 96, true)]]) {
+    const result = summarizeWindFailure(empty, attempts);
+    assert.equal(result.value, null);
+    assert.equal(result.candidate.value, 6);
+  }
+  assert.equal(summarizeWindFailure(empty, [pass('7m', 66), pass('6', 96, true)]).reason, 'OCR_WIND_CONFLICT');
+  assert.equal(summarizeWindFailure(empty, [pass('6', 96)]).candidate, null);
+  assert.equal(summarizeWindFailure(empty, [pass('6m', 59)]).candidate, null);
 });
 
 test('the gauge digit crop must agree with a complete club HUD label', () => {

@@ -2,7 +2,8 @@ import { agreeOnClub, locateClubBadge } from './club-badge.mjs';
 import { loadScreenshot } from '../image-loader.mjs';
 import { locateScreenshot } from '../screenshot-analysis.mjs';
 import { corroborateRangeDigits, corroborateWindDigit, detectShotMode, resolveHudLayout, ocrFields, parseHudOcr, pixelBounds, resolveRangeEvidence, resolveWindLabels,
-  reviewCandidate, validateCriticalPasses } from './shot-hud.mjs';
+  reviewCandidate, summarizeWindFailure, validateCriticalPasses } from './shot-hud.mjs';
+import { sha256 } from './ocr-fingerprint.mjs';
 
 const assets = new URL('./ocr-assets/', import.meta.url);
 let workerPromise;
@@ -47,6 +48,44 @@ function removeEdgeInk(data, width, height, pad) {
     const [x, y] = stack.pop();
     visit(x - 1, y); visit(x + 1, y); visit(x, y - 1); visit(x, y + 1);
   }
+}
+
+function leadingWindGlyph(canvas, pixels, pad) {
+  const { data, width, height } = pixels;
+  const cropWidth = width - 2 * pad, cropHeight = height - 2 * pad;
+  let left = -1, right = -1, top = height, bottom = 0;
+  for (let x = pad; x < width - pad; x++) {
+    let first = height, last = 0;
+    for (let y = pad; y < height - pad; y++) {
+      if (data[(y * width + x) * 4] !== 0) continue;
+      first = Math.min(first, y);
+      last = y;
+    }
+    if (first === height) {
+      if (left !== -1) break;
+      continue;
+    }
+    if (left === -1) left = x;
+    right = x;
+    top = Math.min(top, first);
+    bottom = Math.max(bottom, last);
+  }
+  const glyphWidth = right - left + 1, glyphHeight = bottom - top + 1;
+  // A suffix by itself must not qualify. The first glyph starts on the left
+  // half of the compass-relative label crop and spans a plausible digit height.
+  if (left < 0 || left - pad >= cropWidth * .50 || glyphWidth < cropWidth * .04 ||
+      glyphWidth > cropWidth * .48 || glyphHeight < cropHeight * .25) return null;
+  const targetHeight = 96;
+  const targetWidth = Math.round(glyphWidth * targetHeight / glyphHeight);
+  const result = Object.assign(document.createElement('canvas'), {
+    width: targetWidth + 2 * pad, height: targetHeight + 2 * pad,
+  });
+  const ctx = result.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, result.width, result.height);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(canvas, left, top, glyphWidth, glyphHeight, pad, pad, targetWidth, targetHeight);
+  return result;
 }
 
 function textCrop(image, roi, ink, field, options = {}) {
@@ -103,6 +142,7 @@ function textCrop(image, roi, ink, field, options = {}) {
   }
   if (!inkPixels) return null;
   ctx.putImageData(pixels, 0, 0);
+  if (options.leadingDigit) return leadingWindGlyph(canvas, pixels, padding);
   if (!options.trim) return canvas;
 
   const widthGlyphs = right - left + 1, heightGlyphs = bottom - top + 1;
@@ -117,6 +157,7 @@ function textCrop(image, roi, ink, field, options = {}) {
 }
 
 async function recognizeField(worker, image, layout, field, { whitelist, ink }, getCompass, onAttempt) {
+  let windFingerprintRecorded = false;
   const run = async ({ roi = layout[field], psm = '7', chars = whitelist, ...options } = {}) => {
     const crop = textCrop(image, roi, ink, field, options);
     let reading = { text: '', confidence: 0 };
@@ -126,15 +167,20 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
       reading = data;
     }
     const bounds = pixelBounds(roi, image.naturalWidth, image.naturalHeight);
-    let originalCrop;
+    let originalCrop, pixelSha256;
     if (onAttempt) {
       const original = Object.assign(document.createElement('canvas'), { width: bounds.width, height: bounds.height });
-      original.getContext('2d').drawImage(image, bounds.x, bounds.y, bounds.width, bounds.height, 0, 0, bounds.width, bounds.height);
+      const ctx = original.getContext('2d');
+      ctx.drawImage(image, bounds.x, bounds.y, bounds.width, bounds.height, 0, 0, bounds.width, bounds.height);
+      if (field === 'wind' && !windFingerprintRecorded) {
+        windFingerprintRecorded = true;
+        pixelSha256 = await sha256(ctx.getImageData(0, 0, bounds.width, bounds.height).data);
+      }
       originalCrop = original.toDataURL('image/png');
     }
     onAttempt?.({
       field, layout: layout.name, roi, psm, chars, options,
-      pixels: bounds, originalCrop, maskEmpty: !crop,
+      pixels: bounds, originalCrop, maskEmpty: !crop, pixelSha256,
       parsed: parseHudOcr(field, reading.text, reading.confidence),
       crop: crop?.toDataURL('image/png') ?? null,
     });
@@ -330,8 +376,15 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     const agreement = corroborateWindDigit([...attempts, ...recropped], digit);
     if (agreement) return agreement;
   }
-  const failure = strongestFailure([...attempts, ...recropped], result);
-  return resolved.reason ? { ...failure, reason: resolved.reason } : failure;
+  if (resolved.reason !== 'OCR_WIND_CONFLICT') {
+    // Run even if all full labels fell below their automatic threshold.
+    // A deterministic, digit-only crop can supply a value for review.
+    const digit = await run({ roi: tighter, chars: '0123456789', psm: '10', leadingDigit: true,
+      cyan: true, cyanDelta: 60, threshold: 125, scale: 1, smooth: false, removeEdgeInk: true });
+    const agreement = corroborateWindDigit([...attempts, ...recropped], digit);
+    if (agreement) return agreement;
+  }
+  return { ...result, reason: resolved.reason ?? result.reason };
 }
 
 function strongestFailure(attempts, result) {
@@ -392,9 +445,11 @@ export async function inspectShotHud(file, onMode, onField, stillCurrent = () =>
             if (stillCurrent()) onAttempt?.(attempt);
           });
           if (stillCurrent()) {
-            const reason = result.value === null && attempts.length && attempts.every(attempt => attempt.maskEmpty)
-              ? 'OCR_MASK_EMPTY' : result.reason;
-            onField(field, { ...result, reason, candidate: reviewCandidate(field, result, attempts) });
+            const outcome = field === 'wind' ? summarizeWindFailure(result, attempts) :
+              { ...result, candidate: reviewCandidate(field, result, attempts) };
+            const reason = outcome.value === null && attempts.length && attempts.every(attempt => attempt.maskEmpty)
+              ? 'OCR_MASK_EMPTY' : outcome.reason;
+            onField(field, { ...outcome, reason });
           }
         } catch (error) {
           console.warn('OCR_FIELD_FAILED', field, error);

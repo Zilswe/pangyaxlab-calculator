@@ -53,4 +53,5 @@ output:not([hidden]){display:block;margin-top:6px;padding:9px 12px;background:#1
 #crop-result { width: min(100%, 15rem); height: auto; }
 #candidate-list { padding-inline-start: 1.4rem; overflow-wrap: anywhere; }
 #ocr-attempts figure { margin: .7rem 0; overflow-wrap: anywhere; }
+#ocr-file-id, #build-id { overflow-wrap: anywhere; }
 #ocr-attempts img { max-width: 100%; height: auto; vertical-align: middle; margin: .2rem .2rem .2rem 0; }

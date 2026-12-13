@@ -143,6 +143,25 @@ export function corroborateWindDigit(labels, isolated) {
   return label && { ...label, consensus: true, evidence: 'wind-label-and-digit' };
 }
 
+export function summarizeWindFailure(result, attempts) {
+  if (result.value !== null) return result;
+  const nonempty = attempts.map(attempt => attempt.parsed).filter(row => row.raw)
+    .sort((a, b) => b.confidence - a.confidence);
+  if (!nonempty.length) return { ...result, raw: '', reason: 'OCR_EMPTY', confidence: 0 };
+  const strongest = nonempty[0];
+  const full = attempts.map(attempt => attempt.parsed).filter(row => /^\d\s*m$/i.test(row.raw) && row.confidence >= 60);
+  const digits = attempts.filter(attempt => attempt.options?.leadingDigit)
+    .map(attempt => attempt.parsed).filter(row => /^\d$/.test(row.raw) && row.confidence >= 90);
+  const evidence = [...full, ...digits].sort((a, b) => b.confidence - a.confidence);
+  const conflict = result.reason === 'OCR_WIND_CONFLICT' ||
+    new Set(evidence.map(row => Number.parseInt(row.raw, 10))).size > 1;
+  const best = evidence[0] ?? strongest;
+  return { ...result, raw: best.raw, confidence: best.confidence,
+    reason: conflict ? 'OCR_WIND_CONFLICT' : evidence.length ? 'OCR_WIND_NO_CONSENSUS'
+      : strongest.reason ?? 'OCR_WIND_NO_CONSENSUS',
+    candidate: !conflict && evidence.length ? { ...best, value: Number.parseInt(best.raw, 10) } : null };
+}
+
 export function parseHudOcr(field, text, confidence) {
   const raw = (text ?? '').trim().replace(/−/g, '-');
   if (!raw) return { value: null, reason: 'OCR_EMPTY', confidence, raw };
