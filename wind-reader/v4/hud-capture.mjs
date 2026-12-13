@@ -36,6 +36,10 @@ function textCrop(image, roi, ink, field, options = {}) {
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   ctx.imageSmoothingEnabled = options.smooth ?? field !== 'elevation';
   ctx.drawImage(image, x, y, width, height, padding, padding, width * scale, height * scale);
+  // Preserve the original coloured glyphs for a fallback Tesseract pass.
+  // Some Pangya HUD labels have cyan interiors and dark outlines; binary
+  // thresholding can erase the digit even when it is visible to the player.
+  if (options.rawColor) return canvas;
   const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const { data } = pixels;
   const whiteThreshold = options.threshold ?? (field === 'range' ? 180 : field === 'elevation' ? 175 : 185);
@@ -105,6 +109,13 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
   const first = await run();
   if (field === 'range') {
     const primary = parseHudOcr(field, first.text, first.confidence);
+    // Cross-check the club-range label with the original pixels before
+    // accepting it. Keep the existing gauge conflict protection.
+    const originalRange = await run({ rawColor: true, psm: '7', scale: 5, smooth: false });
+    const originalParsed = parseHudOcr(field, originalRange.text, originalRange.confidence);
+    if (primary.value !== null && originalParsed.value !== null && primary.value !== originalParsed.value) {
+      return { ...primary, value: null, reason: 'OCR_RANGE_CONFLICT' };
+    }
     if (!layout.rangeGauge) return primary;
     const readGauge = async options => {
       const row = await run({ roi: layout.rangeGauge, ...options });
@@ -184,6 +195,13 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
 
   const label = first.text.trim().toLowerCase().replace(/[^\S\r\n]+/g, '');
   const attempts = [first];
+  // Read the coloured original as well as the binary mask. Use the existing
+  // two-pass consensus rules: a single isolated digit must not autofill wind.
+  const rawLabel = await run({ rawColor: true, psm: '7', scale: 5, smooth: false });
+  const rawLabelRepeat = await run({ rawColor: true, psm: '8', scale: 4, smooth: true });
+  attempts.push(rawLabel, rawLabelRepeat);
+  const rawResolved = resolveWindLabels(label, [rawLabel, rawLabelRepeat]);
+  if (rawResolved.value !== null || rawResolved.reason === 'OCR_WIND_CONFLICT') return rawResolved;
   if (layout.windDigit) {
     const options = { roi: layout.windDigit, threshold: 175, psm: '8', chars: '0123456789' };
     const digit = await run({ ...options, smooth: false });
