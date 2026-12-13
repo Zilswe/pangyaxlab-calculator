@@ -114,6 +114,26 @@ const { chromium, webkit, devices } = require('playwright');
     await fresh.reload();
     await fresh.locator('#shot-learning > summary').click();
     await fresh.locator('#profile-summary').getByText(/291y.*ก่อนหน้า 289/).waitFor();
+    // The confirmed 291y profile survives image replacement, even if neither
+    // file can supply an angle or an OCR result.
+    const missing = { name: 'empty.png', mimeType: 'image/png', buffer: Buffer.alloc(0) };
+    const freshField = name => fresh.locator(`#shot [name=${name}]`);
+    await fresh.locator('#photo').setInputFiles(missing);
+    await fresh.locator('#photo-status').getByText(/EMPTY_FILE/).waitFor();
+    await freshField('club').selectOption('1W');
+    await freshField('mode').selectOption('normal');
+    assert.equal(await freshField('normal').inputValue(), '291');
+    await freshField('fallbackAngle').fill('279.4');
+    await fresh.locator('#photo').setInputFiles(missing);
+    await fresh.locator('#photo-status').getByText(/EMPTY_FILE/).waitFor();
+    assert.equal(await freshField('fallbackAngle').inputValue(), '');
+    await freshField('mode').selectOption('normal');
+    assert.equal(await freshField('normal').inputValue(), '291');
+    for (const [name, value] of Object.entries({ distance: '224.42', elevation: '-3.41', wind: '4', fallbackAngle: '279.4' })) {
+      await freshField(name).fill(value);
+    }
+    await fresh.locator('#calculate').click();
+    await fresh.locator('#screenshot-result').getByText(/Caliper/).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
     console.log(`PASS ${engine.name()} · 289y scenarios, shot record, upgrade and profile reload`);

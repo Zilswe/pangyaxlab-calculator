@@ -166,3 +166,11 @@ OCR เดิมยอมรับสัดส่วน 1.68–1.89 หรือ
 กรณีสังเคราะห์ทำซ้ำได้ว่าตัวค้นหาเดิมเลือกวงลักษณะปุ่มเมื่อวงลมจริงไม่มีลูกศรที่อ่านได้ รุ่นนี้งดตอบ และยังงดตอบเมื่อมีวงลักษณะเดียวกันสองวงที่คะแนนใกล้กัน ส่วนความเร็วลมยังประเมินจากตัวเลขของตนเอง แม้การอ่านลูกศรจะล้มเหลว
 
 ไฟล์ที่ต้องใช้ยืนยันเพิ่มเติม (`MISSING_REAL_FIXTURE`) ได้แก่ `IMG_0664.jpeg` (Ice Spa), ภาพต้นฉบับ `IMG_0667`, ภาพต้นฉบับ `IMG_0671` และภาพ Blue Lagoon 4m/7m ที่ตรงกับกรณี 289y จากเกมจริง ข้อมูลผลยิงที่บันทึกไว้ใช้ตรวจเทียบเครื่องคำนวณเดิม แกนภาพเทียบหน้าปัดยังไม่ยืนยันอิสระ
+
+### OCR follow-up · Ice Spa
+
+Compass detection accepts a dark blue-grey backing in addition to the previously supported dark backgrounds. The framing and arrow checks still apply. A verified compass position can recover text ROIs when the landscape aspect ratio falls between known layouts and the gauge evidence is inconclusive. Mode still depends on its own gauge evidence. Wind-speed OCR can retry the nominal label with colour segmentation even if compass localisation fails.
+
+Advanced → ดูภาพครอปและคะแนน OCR shows each field's source crop, processed crop, original pixel bounds, OCR text, score, and validation decision. A readable, high-score value that lacks supporting evidence can be confirmed manually, while conflicting readings remain empty. Hole distance skips confirmation only when all three passes independently return the same value with strong OCR scores and at least two readings include the yard unit.
+
+`MISSING_REAL_FIXTURE IMG_0678.jpeg` means the original file was unavailable for automated validation. Set `OCR_ICE_SPA` to the path of that original to run the dedicated regression in `tests/shot-hud-browser.cjs`. The check uses the reported Ice Spa values but does not assert an exact image angle. The original Blue Lagoon Power Shot reference can be supplied via `WIND_SCREENSHOT`.

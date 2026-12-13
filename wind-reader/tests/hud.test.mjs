@@ -62,6 +62,13 @@ test('game locator rejects blue controls in the search zone and accepts the comp
   assert.ok(angularError(result.selected.arrow.degrees, 150) <= 4);
 });
 
+test('dark cool compass backing does not require a green interior', () => {
+  const coolCompass = { x: 470, y: 219, r: 28, angle: 22, backing: [52, 65, 100, 255] };
+  const result = locateWindHud(scene(520, 260, [coolCompass]), { adaptive: true, gameHud: true });
+  assert.ok(result.selected, result.reason);
+  assert.ok(angularError(result.selected.arrow.degrees, 22) <= 4);
+});
+
 test('game locator withholds tied compass candidates without a fallback for wind OCR', () => {
   const image = scene(680, 314, [
     { x: 525, y: 245, r: 26, angle: 135 }, { x: 625, y: 245, r: 26, angle: 135 },

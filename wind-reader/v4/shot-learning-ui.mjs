@@ -185,6 +185,10 @@ export function initShotLearning(applyProfile, loadWorkbook) {
 
   const api = {
     current: club => store.profile(club).current,
+    confirmedCurrent(club) {
+      const profile = store.profile(club);
+      return Object.hasOwn(profile.ranges, profile.current) ? profile.current : null;
+    },
     confirmUpgrade(club, range) {
       try {
         const { powerBonus, cardBonus, maxSpin } = store.equipment(club, range);

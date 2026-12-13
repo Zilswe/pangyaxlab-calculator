@@ -108,7 +108,9 @@ function compassInterior(image, { x, y, r }) {
     const py = Math.round(y + dy * r * .65);
     const i = (py * image.width + px) * 4;
     const [red, green, blue] = image.data.subarray(i, i + 3);
-    if (blue - green <= 25 && (red + 2 * green + blue) / 4 < 140) backing++;
+    const light = (red + 2 * green + blue) / 4;
+    const chroma = Math.max(red, green, blue) - Math.min(red, green, blue);
+    if (light < 140 && (blue - green <= 25 || (light < 100 && chroma <= 80))) backing++;
   }
   return backing / arc.length;
 }

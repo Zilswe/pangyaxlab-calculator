@@ -51,7 +51,7 @@ function stripScores(image, [left, top, right, bottom]) {
   });
 }
 
-export function resolveHudLayout(image) {
+export function resolveHudLayout(image, compass) {
   const known = hudLayout(image.width, image.height);
   if (known) return known;
   const ratio = image.width / image.height;
@@ -67,8 +67,17 @@ export function resolveHudLayout(image) {
     const result = detectShotMode(image, candidate);
     return result.mode && result.evidence.frame >= .55 && Math.max(result.evidence.red, result.evidence.blue) >= .55;
   });
-  // Geometry must identify one layout. Never pick one based on plausible OCR text.
-  return supported.length === 1 ? supported[0] : null;
+  if (supported.length === 1) return supported[0];
+  // An independently located compass can identify text ROIs even if the shot
+  // gauge is not readable. It cannot establish Normal or Power Shot.
+  if (compass && Math.abs(compass.y - .83) <= .065) {
+    const anchored = layouts.filter(layout => {
+      const x = layout.name === 'desktop' ? .956 : .876;
+      return Math.abs(compass.x - x) <= .032;
+    });
+    if (anchored.length === 1) return { ...anchored[0], name: anchored[0].name + '-compass' };
+  }
+  return null;
 }
 
 export function detectShotMode(image, layout = hudLayout(image.width, image.height)) {
@@ -139,22 +148,32 @@ export function parseHudOcr(field, text, confidence) {
   return { value, reason: value === null ? 'OCR_INVALID_FORMAT' : null, confidence, raw };
 }
 
-// Confidence measures character recognition. Two compatible reads are needed
-// before presenting critical numbers, and height must include its unit.
-export function compareCriticalOcr(field, first, second) {
-  const readings = [first, second].map(row => parseHudOcr(field, row.text, row.confidence));
-  const [a, b] = readings;
+// Confidence measures character recognition. Keep every credible reading
+// in the cross-check so a retry cannot discard a disagreement.
+export function validateCriticalPasses(field, passes) {
+  const readings = passes.map(({ text, confidence }) => parseHudOcr(field, text, confidence));
+  const usable = readings.filter(row => row.value !== null);
+  const values = new Set(usable.map(row => row.value));
   const strongest = readings.reduce((best, row) =>
-    (row.confidence ?? 0) > (best.confidence ?? 0) && row.raw ? row : best);
-  if (a.value !== null && b.value !== null && a.value !== b.value) {
-    return { ...strongest, value: null, reason: 'OCR_CRITICAL_CONFLICT' };
+    row.raw && (!best.raw || row.confidence > best.confidence) ? row : best);
+  if (values.size > 1) return { ...strongest, value: null, reason: 'OCR_CRITICAL_CONFLICT' };
+  if (!readings.some(row => row.raw)) return strongest;
+  if (usable.length < 2 || (field === 'elevation' && !usable.some(row => /m$/i.test(row.raw)))) {
+    return { ...strongest, value: null, reason: field === 'elevation' ? 'OCR_ELEVATION_UNCERTAIN' : 'OCR_DISTANCE_UNCERTAIN' };
   }
-  if (a.value === null || b.value === null ||
-      (field === 'elevation' && !readings.some(row => /m$/i.test(row.raw)))) {
-    return { ...strongest, value: null, reason: field === 'elevation'
-      ? 'OCR_ELEVATION_UNCERTAIN' : 'OCR_DISTANCE_UNCERTAIN' };
-  }
-  return { ...a, confidence: Math.min(a.confidence, b.confidence), consensus: true };
+  const confidence = Math.min(...usable.map(row => row.confidence));
+  const auto = field === 'distance' && usable.length === 3 && confidence >= 90 &&
+    usable.filter(row => /y$/i.test(row.raw)).length >= 2;
+  return { ...usable[0], confidence, consensus: true, auto };
+}
+
+export function reviewCandidate(field, result, attempts) {
+  if (result.value !== null || result.reason?.includes('CONFLICT')) return null;
+  const valid = attempts.map(({ parsed }) => parsed).filter(row => row.value !== null);
+  if (new Set(valid.map(row => row.value)).size !== 1) return null;
+  const unit = { distance: /y$/i, elevation: /m$/i, wind: /m$/i, range: /y$/i };
+  return valid.filter(row => row.confidence >= 85 && (!unit[field] || unit[field].test(row.raw)))
+    .sort((a, b) => b.confidence - a.confidence)[0] ?? null;
 }
 
 export function resolveClubRange(primary, gauge, repeatGauge) {

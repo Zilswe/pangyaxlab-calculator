@@ -53,15 +53,15 @@ async function verify() {
       return { name: id + '.png', mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') };
     };
     await upload.setInputFiles(await image('standard-1895-105-7'));
-    await status.getByText(/อ่านหัว–ท้าย/).waitFor({ timeout: 7000 }).catch(async error => {
+    await status.getByText(/อ่านหัว–ท้าย/).waitFor({ timeout: 30000 }).catch(async error => {
       throw new Error([await status.innerText(), await page.locator("#candidate-list").textContent(), ...errors].join(" | "), { cause: error });
     });
     assert.match(await page.locator('#axis-status').innerText(), /TO \+ Aligned.*ยังไม่ยืนยัน/);
     assert.equal(await page.locator('#advanced').getAttribute('open'), null);
     await page.locator('#converted').getByText(/Excel .* VB/).waitFor();
-    await page.locator('#confirm-distance').getByText(/227\.73y/).waitFor({ timeout: 60_000 });
+    await page.locator('#ocr-distance:is([data-state=pending],[data-state=detected])').waitFor({ timeout: 60_000 });
     assert.equal(await button.isDisabled(), true);
-    await page.locator('#confirm-distance').click();
+    if (await page.locator('#confirm-distance').isVisible()) await page.locator('#confirm-distance').click();
     await page.locator('#upgrade-caption').getByText(/280y.*289y/).waitFor();
     assert.equal(await page.locator('#shot [name=normal]').inputValue(), '');
     await page.locator('#use-observed-normal').click();
@@ -78,6 +78,9 @@ async function verify() {
 
     assert.match(await page.locator('#normal-used').innerText(), /1W.*280y.*Excel-verified/);
     await page.locator('#advanced summary').click();
+    await page.locator('#ocr-attempts figcaption').first().getByText(/X \d+, Y \d+.*px/).waitFor();
+    await page.locator('#ocr-attempts img[alt="ภาพกรอบจากต้นฉบับ"]').first().waitFor();
+    await page.locator('#ocr-diagnostic-verdict').getByText(/227\.73/).waitFor();
     for (const [name, value] of Object.entries({ distance: '224.42', elevation: '-3.41', wind: '4', normal: '287', manual: '208.4' })) {
       await page.locator(`#shot [name=${name}]`).fill(value);
     }

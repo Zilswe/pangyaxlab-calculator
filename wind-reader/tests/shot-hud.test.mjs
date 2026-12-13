@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareCriticalOcr, detectShotMode, parseClubDistance, parseHudOcr, resolveClubRange, resolveHudLayout, resolveWindLabels } from '../v4/shot-hud.mjs';
+import { detectShotMode, parseClubDistance, parseHudOcr, resolveClubRange, resolveHudLayout, resolveWindLabels,
+  reviewCandidate, validateCriticalPasses } from '../v4/shot-hud.mjs';
 import { sharedShot } from '../v4/integration.mjs';
 
 function frame({ gauge, active = false, width = 1000, height = 563 }) {
@@ -86,17 +87,17 @@ test('ring-relative wind readings require a complete label, strength and matchin
 test('two high scores cannot override an 8 versus 3 conflict in the hole distance', () => {
   const first = { text: '231.83y', confidence: 87 };
   const second = { text: '281.83y', confidence: 92 };
-  assert.deepEqual(compareCriticalOcr('distance', first, second),
+  assert.deepEqual(validateCriticalPasses('distance', [first, second]),
     { value: null, raw: '281.83y', confidence: 92, reason: 'OCR_CRITICAL_CONFLICT' });
-  assert.equal(compareCriticalOcr('distance', second, { text: '', confidence: 0 }).value, null);
-  assert.equal(compareCriticalOcr('distance', second, { text: '281.83', confidence: 83 }).value, 281.83);
+  assert.equal(validateCriticalPasses('distance', [second, { text: '', confidence: 0 }]).value, null);
+  assert.equal(validateCriticalPasses('distance', [second, { text: '281.83', confidence: 83 }]).value, 281.83);
 });
 
 test('elevation with missing evidence is withheld and near-zero heights remain valid', () => {
   const read = (text, confidence = 92) => ({ text, confidence });
-  assert.equal(compareCriticalOcr('elevation', read('-3.65'), read('-3.65')).reason, 'OCR_ELEVATION_UNCERTAIN');
-  assert.equal(compareCriticalOcr('elevation', read('-3.65m'), read('')).value, null);
-  assert.equal(compareCriticalOcr('elevation', read('0.00m'), read('0.00')).value, 0);
+  assert.equal(validateCriticalPasses('elevation', [read('-3.65'), read('-3.65')]).reason, 'OCR_ELEVATION_UNCERTAIN');
+  assert.equal(validateCriticalPasses('elevation', [read('-3.65m'), read('')]).value, null);
+  assert.equal(validateCriticalPasses('elevation', [read('0.00m'), read('0.00')]).value, 0);
 });
 
 test('the landscape aspect gap needs positive gauge evidence and rejects empty or portrait frames', () => {
@@ -115,4 +116,30 @@ test('competing range values are withheld and gauge-only recovery requires a sec
   assert.equal(resolveClubRange(parse('291y'), parse('289y')).reason, 'OCR_RANGE_CONFLICT');
   assert.equal(resolveClubRange(parse(''), parse('291y'), parse('291')).value, null);
   assert.equal(resolveClubRange(parse(''), parse('291y'), parse('291y')).value, 291);
+});
+
+test('distance auto-fill requires three agreeing readings and never discards conflicting digits', () => {
+  const read = (text, confidence = 94) => ({ text, confidence });
+  assert.equal(validateCriticalPasses('distance', [read('212.46y'), read('212.46'), read('212.46y')]).auto, true);
+  assert.equal(validateCriticalPasses('distance', [read('212.46y'), read('212.46'), read('212.46y', 89)]).auto, false);
+  assert.equal(validateCriticalPasses('distance', [read(''), read('212.46y'), read('212.46y')]).value, 212.46);
+  assert.equal(validateCriticalPasses('distance', [read('212.46y'), read('213.46y'), read('212.46y')]).reason, 'OCR_CRITICAL_CONFLICT');
+  assert.equal(validateCriticalPasses('distance', [read(''), read('')]).reason, 'OCR_EMPTY');
+});
+
+test('a review suggestion requires a valid strong value, known units and no conflicting candidates', () => {
+  const attempts = (field, ...texts) => texts.map(text => ({ parsed: parseHudOcr(field, text, 90) }));
+  const result = { value: null, reason: 'OCR_ELEVATION_UNCERTAIN' };
+  assert.equal(reviewCandidate('elevation', result, attempts('elevation', '-1.23m', '')).value, -1.23);
+  assert.equal(reviewCandidate('elevation', result, attempts('elevation', '-1.23', '')), null);
+  assert.equal(reviewCandidate('elevation', result, attempts('elevation', '-1.23m', '1.23m')), null);
+  assert.equal(reviewCandidate('elevation', { ...result, reason: 'OCR_CRITICAL_CONFLICT' }, attempts('elevation', '-1.23m')), null);
+});
+
+test('verified compass anchor can locate text ROIs without a readable gauge in the aspect gap', () => {
+  const image = frame({ width: 980, height: 500 });
+  const layout = resolveHudLayout(image, { x: .88, y: .8 });
+  assert.equal(layout.name, 'phone-landscape-compass');
+  assert.equal(detectShotMode(image, layout).mode, null);
+  assert.equal(resolveHudLayout(image, { x: .25, y: .8 }), null);
 });

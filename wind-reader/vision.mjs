@@ -113,7 +113,10 @@ function inspectSupport(image, points, runnerUp, arrow, coarseDegrees) {
 export function detectWindArrow(image, verification) {
   const size = Math.min(image.width, image.height);
   let mask = largestComponent(image);
-  if (verification?.adaptive && mask.points.length < size ** 2 * .003) mask = largestComponent(image, true);
+  // An empty mask misses dark ink. An overfilled mask can include a cool
+  // compass backing. In either case compare blue excess against the backing.
+  if (verification?.adaptive && (mask.points.length < size ** 2 * .003 ||
+      mask.points.length > size ** 2 * .25)) mask = largestComponent(image, true);
   const { points, runnerUp } = mask;
   const pixels = points.length;
   if (pixels < size ** 2 * 0.003 || pixels > size ** 2 * 0.25) return { reason: 'ARROW_MASK', pixels };

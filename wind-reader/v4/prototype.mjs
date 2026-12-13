@@ -27,6 +27,7 @@ let modeSource = '';
 let rangeEdited = false;
 let detectedMode = null;
 const lastOcr = new Map();
+const ocrAttempts = new Map();
 const resetPhotoValues = byId('reset-photo-values');
 const autofilled = new Map();
 const edited = new Set();
@@ -74,12 +75,13 @@ function syncNormalForClub(club, manual) {
   const keepUnassigned = !normalClub && input.value !== '' && !autofilled.has('normal');
   normalClub = club;
   if (!keepUnassigned) {
-    const fallback = manual && club ? learning.current(club) : '';
+    const fallback = club && (manual || detectedMode === 'normal')
+      ? (manual ? learning.current(club) : learning.confirmedCurrent(club)) : '';
     input.value = fallback;
     autofilled.delete('normal');
     if (fallback) autofilled.set('normal', input.value);
     edited.delete('normal');
-    byId('normal-status').textContent = fallback ? 'ระยะปัจจุบันของไม้ที่เลือก' : '';
+    byId('normal-status').textContent = fallback ? 'ระยะจากโปรไฟล์ไม้ที่บันทึกไว้ · ตรวจเทียบกับภาพนี้' : '';
   }
   renderHistory();
 }
@@ -127,6 +129,7 @@ function prepareOcr() {
     if (form.elements[name].value === value) form.elements[name].value = '';
   }
   autofilled.clear();
+  if (!form.elements.club.value) normalClub = '';
   renderHistory();
   for (const name of Object.keys(formOcr)) fieldStatus(name);
 }
@@ -139,18 +142,17 @@ function fieldStatus(name) {
   const label = name === 'range' ? 'ระยะไม้บนจอ (OCR) · ' : '';
   const score = Number.isFinite(result?.confidence) ? Math.round(result.confidence) + '/100' : '—';
   const unit = name === 'range' ? 'y' : formOcr[name];
-  const pendingDistance = name === 'distance' && result?.value != null && !manual && !autofilled.has(name);
-  if (name === 'distance') {
-    const confirm = byId('confirm-distance');
-    confirm.hidden = !pendingDistance;
-    confirm.textContent = pendingDistance ? `ยืนยัน ${result.value}y จากภาพ` : '';
-  }
-  status.dataset.source = manual ? 'manual' : pendingDistance ? 'none' : result?.value != null ? 'ocr' : 'none';
-  status.dataset.state = result ? result.value === null ? 'failed' : pendingDistance ? 'pending' : 'detected' : 'reading';
+  const candidate = result?.candidate?.value ?? (name === 'distance' && !result?.auto ? result?.value : null);
+  const pending = candidate != null && !manual && !autofilled.has(name);
+  const confirm = confirmOcrButtons.get(name);
+  confirm.hidden = !pending;
+  confirm.textContent = pending ? `ยืนยัน ${candidate}${unit} จากภาพ` : '';
+  status.dataset.source = manual ? 'manual' : pending ? 'none' : result?.value != null ? 'ocr' : 'none';
+  status.dataset.state = result ? pending ? 'pending' : result.value === null ? 'failed' : 'detected' : 'reading';
   status.title = result?.raw ? `OCR: ${result.raw}` : '';
   const text = !result ? 'กำลังอ่านภาพ' : result.value === null
     ? `Failed [${result.reason}] · ${ocrReason[result.reason] ?? 'ตรวจภาพไม่ได้'}`
-    : `${pendingDistance ? 'รอตรวจระยะจากภาพ' : 'Detected'} ${result.value}${unit}${result.consensus ? ' · ตรวจซ้ำตรงกัน' : ''}`;
+    : `${pending ? 'รอตรวจค่าจากภาพ' : 'Detected'} ${result.value}${unit}${result.consensus ? ' · ตรวจซ้ำตรงกัน' : ''}`;
   status.textContent = label + (manual ? 'Manual · กรอกเอง · ' : '') +
     (result ? `OCR ${text} · คะแนน ${score}` : manual && !photoRevision ? 'ยังไม่มีภาพ' : text);
 }
@@ -183,7 +185,7 @@ function showOcrField(name, reading) {
     invalidate();
     return;
   }
-  if (name === 'distance') {
+  if (name === 'distance' && !reading.auto) {
     invalidate();
     return;
   }
@@ -194,21 +196,75 @@ function showOcrField(name, reading) {
   field.value = String(reading.value);
   autofilled.set(name, field.value);
   if (name === 'club') syncNormalForClub(field.value, false);
+  if (name === 'distance') fieldStatus(name);
   invalidate();
 }
-byId('confirm-distance').addEventListener('click', () => {
-  const result = lastOcr.get('distance');
-  if (result?.value == null || byId('confirm-distance').hidden) return;
-  const input = form.elements.distance;
-  input.value = String(result.value);
-  autofilled.set('distance', input.value);
-  fieldStatus('distance');
-  invalidate();
-});
+
+const confirmOcrButtons = new Map();
+for (const name of [...Object.keys(formOcr), 'range']) {
+  const confirm = name === 'distance' ? byId('confirm-distance') : document.createElement('button');
+  confirm.type = 'button';
+  confirm.hidden = true;
+  if (name !== 'distance') {
+    confirm.id = 'confirm-' + name;
+    const status = name === 'range' ? byId('club-distance-status') : byId('ocr-' + name).closest('label');
+    status.after(confirm);
+  }
+  confirmOcrButtons.set(name, confirm);
+  confirm.addEventListener('click', () => {
+    const result = lastOcr.get(name);
+    const value = result?.candidate?.value ?? result?.value;
+    if (value == null || confirm.hidden) return;
+    const input = name === 'range' ? displayedDistance : form.elements[name];
+    input.value = String(value);
+    if (name === 'range') {
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      if (detectedMode === 'normal' && form.elements.mode.value === 'normal' && !edited.has('normal')) {
+        form.elements.normal.value = String(value);
+        autofilled.set('normal', String(value));
+        byId('normal-status').textContent = 'ระยะจากภาพที่ยืนยันสำหรับช็อตนี้';
+      }
+    }
+    else {
+      autofilled.set(name, input.value);
+      edited.delete(name);
+      if (name === 'club') syncNormalForClub(input.value, false);
+      fieldStatus(name);
+      if (result.value === null) byId('ocr-' + name).textContent += ` · ผู้ใช้ยืนยัน ${value}`;
+    }
+    updateShotFields();
+    invalidate();
+  });
+}
 
 const displayedDistance = byId('displayed-distance');
 const useDisplayed = byId('use-displayed-distance');
 const modeLabel = value => value === 'power' ? 'Power Shot' : 'Normal';
+
+const diagnosticField = byId('ocr-diagnostic-field');
+function renderOcrDiagnostics() {
+  const field = diagnosticField.value;
+  const verdict = lastOcr.get(field);
+  byId('ocr-diagnostic-verdict').textContent = verdict
+    ? (verdict.value !== null ? `OCR ผ่าน · ${verdict.value}` : `OCR งดเติม · ${verdict.reason}`)
+    : 'กำลังรอผล OCR';
+  byId('ocr-attempts').replaceChildren(...(ocrAttempts.get(field) ?? []).map(({ pixels, parsed, crop, originalCrop, layout }, index) => {
+    const figure = document.createElement('figure');
+    const description = document.createElement('figcaption');
+    const { x, y, width, height } = pixels;
+    description.textContent = `รอบ ${index + 1} · ${layout} · X ${x}, Y ${y}, ${width}×${height} px · ${parsed.raw || 'ไม่มีข้อความ'} · ${Math.round(parsed.confidence) || 0}/100 · ${parsed.reason ?? 'รูปแบบผ่าน'}`;
+    figure.append(description);
+    for (const [url, alt] of [[originalCrop, 'ภาพกรอบจากต้นฉบับ'], [crop, 'ภาพหลังแยกสีตัวอักษร']]) {
+      if (!url) continue;
+      const image = document.createElement('img');
+      image.alt = alt;
+      image.src = url;
+      figure.append(image);
+    }
+    return figure;
+  }));
+}
+diagnosticField.addEventListener('change', renderOcrDiagnostics);
 
 function updateShotFields() {
   byId('shot-choice').hidden = form.elements.mode.value !== 'power';
@@ -224,10 +280,15 @@ displayedDistance.addEventListener('input', () => {
 useDisplayed.addEventListener('click', () => {
   if (useDisplayed.disabled) return;
   form.elements.normal.value = displayedDistance.value;
-  autofilled.delete('normal');
-  edited.add('normal');
-  recordManualInput('normal');
-  byId('normal-status').textContent = 'เลือกใช้ระยะบนจอเอง';
+  if (rangeEdited) {
+    autofilled.delete('normal');
+    edited.add('normal');
+    recordManualInput('normal');
+  } else {
+    autofilled.set('normal', form.elements.normal.value);
+    edited.delete('normal');
+  }
+  byId('normal-status').textContent = 'เลือกใช้ระยะบนจอสำหรับช็อตนี้';
   invalidate();
 });
 
@@ -346,10 +407,22 @@ function applyDetectedMode() {
     modeSource = 'image';
     if (detectedMode === 'normal') {
       form.elements.shot.value = 'dunk';
+      restoreConfirmedNormal();
     }
   }
   updateShotFields();
   invalidate();
+}
+
+function restoreConfirmedNormal() {
+  const club = form.elements.club.value;
+  const normal = form.elements.normal;
+  if (!club || normal.value || edited.has('normal')) return;
+  const fallback = learning.confirmedCurrent(club);
+  if (!fallback) return;
+  normal.value = fallback;
+  autofilled.set('normal', normal.value);
+  byId('normal-status').textContent = 'ระยะจากโปรไฟล์ไม้ที่บันทึกไว้ · ตรวจเทียบกับภาพนี้';
 }
 
 resetPhotoValues.addEventListener('click', () => {
@@ -376,7 +449,9 @@ function showWindReading(result, manualCrop = false) {
   photoStatus.textContent = show
     ? `${manualCrop ? 'จากกรอบที่เลือก' : 'อ่านหัว–ท้ายลูกศรได้'} · มุมภาพ ${result.currentAngle.toFixed(1)}°`
     : `Unable to determine angle [${result.reason ?? result.status}] · เลือกกรอบหรือกรอกมุมเอง`;
-  byId('raw').textContent = `มุมบนภาพ ${show ? result.currentAngle.toFixed(1) + '°' : '—'} · Detection Quality Score ${result.score == null ? '—' : result.score + '/100'}`;
+  const bounds = result.bounds;
+  const roi = bounds ? ` · กรอบ X ${bounds.x}, Y ${bounds.y}, ${bounds.size}×${bounds.size} px` : '';
+  byId('raw').textContent = `มุมบนภาพ ${show ? result.currentAngle.toFixed(1) + '°' : '—'} · Detection Quality Score ${result.score == null ? '—' : result.score + '/100'}${roi}`;
 }
 
 function showHudCandidates(candidates) {
@@ -404,6 +479,9 @@ file.addEventListener('change', async () => {
   byId('dial-original').removeAttribute('src');
   detectedMode = null;
   lastOcr.clear();
+  ocrAttempts.clear();
+  byId('ocr-diagnostics').hidden = false;
+  renderOcrDiagnostics();
   form.elements.manual.value = '';
   form.elements.fallbackAngle.value = '';
   resetPhotoValues.disabled = true;
@@ -432,7 +510,11 @@ file.addEventListener('change', async () => {
     lastOcr.set(name, result);
     if (result.value !== null) resetPhotoValues.disabled = false;
     showOcrField(name, result);
-  }, () => current === photoRevision).catch(error => {
+    if (diagnosticField.value === name) renderOcrDiagnostics();
+  }, () => current === photoRevision, attempt => {
+    if (!ocrAttempts.has(attempt.field)) ocrAttempts.set(attempt.field, []);
+    ocrAttempts.get(attempt.field).push(attempt);
+  }).catch(error => {
     if (current !== photoRevision) return;
     const reason = error.message === 'EMPTY_FILE' ? 'EMPTY_FILE' : 'IMAGE_DECODE';
     if (reason !== 'EMPTY_FILE') console.warn('OCR_CAPTURE_FAILED', error);
@@ -444,6 +526,7 @@ file.addEventListener('change', async () => {
       lastOcr.set(name, result);
       showOcrField(name, result);
     }
+    renderOcrDiagnostics();
     invalidate();
   });
   preview.replaceChildren();
@@ -479,7 +562,10 @@ form.addEventListener('input', event => {
   if (name === 'club') syncNormalForClub(form.elements.club.value, true);
   if (event.target === form.elements.mode) {
     modeSource = 'manual';
-    if (form.elements.mode.value === 'normal') form.elements.shot.value = 'dunk';
+    if (form.elements.mode.value === 'normal') {
+      form.elements.shot.value = 'dunk';
+      restoreConfirmedNormal();
+    }
     byId('mode-status').textContent = `เครื่องคำนวณใช้โหมดที่เลือกเอง ${form.elements.mode.value ? modeLabel(form.elements.mode.value) : '—'}`;
   }
   updateShotFields();

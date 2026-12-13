@@ -1,7 +1,8 @@
 import { agreeOnClub, locateClubBadge } from './club-badge.mjs';
 import { loadScreenshot } from '../image-loader.mjs';
 import { locateScreenshot } from '../screenshot-analysis.mjs';
-import { compareCriticalOcr, detectShotMode, resolveHudLayout, ocrFields, parseHudOcr, pixelBounds, resolveClubRange, resolveWindLabels } from './shot-hud.mjs';
+import { detectShotMode, resolveHudLayout, ocrFields, parseHudOcr, pixelBounds, resolveClubRange, resolveWindLabels,
+  reviewCandidate, validateCriticalPasses } from './shot-hud.mjs';
 
 const assets = new URL('./ocr-assets/', import.meta.url);
 let workerPromise;
@@ -77,7 +78,7 @@ function textCrop(image, roi, ink, field, options = {}) {
   return cropped;
 }
 
-async function recognizeField(worker, image, layout, field, { whitelist, ink }, onAttempt) {
+async function recognizeField(worker, image, layout, field, { whitelist, ink }, getCompass, onAttempt) {
   const run = async ({ roi = layout[field], psm = '7', chars = whitelist, ...options } = {}) => {
     const crop = textCrop(image, roi, ink, field, options);
     let reading = { text: '', confidence: 0 };
@@ -86,8 +87,16 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
       const { data } = await worker.recognize(crop);
       reading = data;
     }
+    const bounds = pixelBounds(roi, image.naturalWidth, image.naturalHeight);
+    let originalCrop;
+    if (onAttempt) {
+      const original = Object.assign(document.createElement('canvas'), { width: bounds.width, height: bounds.height });
+      original.getContext('2d').drawImage(image, bounds.x, bounds.y, bounds.width, bounds.height, 0, 0, bounds.width, bounds.height);
+      originalCrop = original.toDataURL('image/png');
+    }
     onAttempt?.({
       field, layout: layout.name, roi, psm, chars, options,
+      pixels: bounds, originalCrop,
       parsed: parseHudOcr(field, reading.text, reading.confidence),
       crop: crop?.toDataURL('image/png') ?? null,
     });
@@ -102,18 +111,29 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
       return parseHudOcr(field, row.text, row.confidence);
     };
     const gauge = await readGauge({ threshold: 170, trim: true });
-    const repeat = primary.value === null && gauge.value !== null
-      ? await readGauge({ threshold: 195, smooth: false, trim: true, scale: 4 }) : null;
-    return resolveClubRange(primary, gauge, repeat);
+    if (primary.value !== null && gauge.value !== null) return resolveClubRange(primary, gauge);
+    const badge = await run({ threshold: 165, trim: true, smooth: false, scale: 5, psm: '8' });
+    const alternate = parseHudOcr(field, badge.text, badge.confidence);
+    if (primary.value !== null && alternate.value !== null && primary.value !== alternate.value) {
+      return { ...primary, value: null, reason: 'OCR_RANGE_CONFLICT' };
+    }
+    if (alternate.value !== null && (primary.value !== null || gauge.value !== null)) {
+      return resolveClubRange(alternate, gauge);
+    }
+    if (gauge.value !== null) {
+      const repeat = await readGauge({ threshold: 195, smooth: false, trim: true, scale: 4 });
+      return resolveClubRange(primary, gauge, repeat);
+    }
+    return primary;
   }
   if (field === 'distance' || field === 'elevation') {
     const alternate = await run({ core: field === 'distance', trim: true,
       smooth: false, scale: 5, threshold: 175 });
-    const checked = compareCriticalOcr(field, first, alternate);
-    if (!['OCR_ELEVATION_UNCERTAIN', 'OCR_DISTANCE_UNCERTAIN'].includes(checked.reason)) return checked;
+    const checked = validateCriticalPasses(field, [first, alternate]);
+    if (checked.reason === 'OCR_CRITICAL_CONFLICT' || (field === 'elevation' && checked.value !== null)) return checked;
     // Another scan can clarify faint punctuation without overruling a conflict.
     const third = await run({ trim: true, smooth: true, scale: 3, threshold: 180, psm: field === 'distance' ? '7' : '8' });
-    return compareCriticalOcr(field, first, third);
+    return validateCriticalPasses(field, [first, alternate, third]);
   }
   const parsed = parseHudOcr(field, first.text, first.confidence);
   const result = field === 'wind' && parsed.value !== null && !/^\d\s*m$/i.test(parsed.raw)
@@ -180,11 +200,19 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
       }
     }
   }
+  // The nominal phone label is useful even when the compass rim is occluded.
+  const fixedColor = await run({ cyan: true, threshold: 106, trim: true, smooth: false });
+  const fixedColorRepeat = await run({ cyan: true, threshold: 125, trim: true, scale: 5 });
+  attempts.push(fixedColor, fixedColorRepeat);
+  const fixed = resolveWindLabels(label, [fixedColor, fixedColorRepeat]);
+  if (fixed.value !== null || fixed.reason === 'OCR_WIND_CONFLICT') return fixed;
 
-  const frame = document.createElement('canvas');
-  const hud = locateScreenshot(image, frame, { adaptive: true, gameHud: true });
+  const { frame, hud } = getCompass();
   const selected = hud.selected ?? hud.ringOnly;
-  if (!selected) return strongestFailure(attempts, result);
+  if (!selected) {
+    const failure = strongestFailure(attempts, result);
+    return { ...failure, reason: fixed.reason ?? failure.reason };
+  }
   // Locate the lower-right label from the selected ring, retaining space
   // beyond its rim for the unit. The arrow's bearing is not used in OCR.
   const { x, y, r } = selected;
@@ -241,7 +269,20 @@ export async function inspectShotHud(file, onMode, onField, stillCurrent = () =>
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const layout = resolveHudLayout(pixels);
+    let compass;
+    const getCompass = () => {
+      if (compass) return compass;
+      const frame = document.createElement('canvas');
+      const hud = locateScreenshot(image, frame, { adaptive: true, gameHud: true });
+      return compass = { frame, hud };
+    };
+    let layout = resolveHudLayout(pixels);
+    if (!layout && image.naturalWidth > image.naturalHeight) {
+      const { frame, hud } = getCompass();
+      if (hud.selected) layout = resolveHudLayout(pixels, {
+        x: hud.selected.x / frame.width, y: hud.selected.y / frame.height,
+      });
+    }
     if (!layout) {
       onMode({ mode: null, reason: 'Unsupported HUD layout' });
       for (const field of Object.keys(ocrFields)) onField(field, { value: null, reason: 'OCR_UNSUPPORTED_LAYOUT' });
@@ -261,7 +302,12 @@ export async function inspectShotHud(file, onMode, onField, stillCurrent = () =>
       for (const [field, { whitelist, ink }] of Object.entries(ocrFields)) {
         if (!stillCurrent()) break;
         try {
-          onField(field, await recognizeField(worker, image, layout, field, { whitelist, ink }, onAttempt));
+          const attempts = [];
+          const result = await recognizeField(worker, image, layout, field, { whitelist, ink }, getCompass, attempt => {
+            attempts.push(attempt);
+            if (stillCurrent()) onAttempt?.(attempt);
+          });
+          if (stillCurrent()) onField(field, { ...result, candidate: reviewCandidate(field, result, attempts) });
         } catch (error) {
           console.warn('OCR_FIELD_FAILED', field, error);
           onField(field, { value: null, reason: 'OCR_FIELD_FAILED' });

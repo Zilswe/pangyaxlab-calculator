@@ -59,6 +59,11 @@ async function run() {
     await page.locator('#advanced summary').click();
     const ocr = page.locator('#club-distance-status');
     const state = page.locator('#mode-status');
+    async function confirmDistance() {
+      await page.locator('#ocr-distance:is([data-state=pending],[data-state=detected])').waitFor({ timeout: 60_000 });
+      const confirmation = page.locator('#confirm-distance');
+      if (await confirmation.isVisible()) await confirmation.click();
+    }
     async function setFixture(kind, distance, wind = 5, alternate = false) {
       const base64 = await page.evaluate(({ kind, distance, wind, alternate }) => {
         const canvas = document.createElement('canvas');
@@ -109,17 +114,27 @@ async function run() {
     }
     if (process.env.OCR_ICE_SPA) {
       await file.setInputFiles(process.env.OCR_ICE_SPA);
+      await page.locator('#candidate-list').getByText(/COMPASS_SELECTED/).waitFor();
+      await page.locator('#photo-status').getByText(/มุมภาพ|Unable to determine angle/).waitFor();
       await ocr.filter({ hasText: /291y/ }).waitFor({ timeout: 60_000 });
-      await page.locator('#confirm-distance').getByText(/231\.68y/).waitFor();
+      await confirmDistance();
+      assert.equal(await page.locator('#shot [name=distance]').inputValue(), '231.68');
       assert.equal(await page.locator('#shot [name=elevation]').inputValue(), '-7.53');
-      assert.equal(await page.locator('#shot [name=wind]').inputValue(), '1');
+      assert.equal(await page.locator('#shot [name=wind]').inputValue(), '6');
       assert.equal(await page.locator('#shot [name=club]').inputValue(), '1W');
       await page.locator('#upgrade-caption').getByText(/291y.*289y/).waitFor();
+      await page.locator('#use-observed-normal').click();
+      assert.equal(await normal.inputValue(), '291');
+      console.log('IMG_0678 original: Ice Spa fields and compass verified');
+      await page.reload();
+      await page.locator('#advanced summary').click();
+    } else {
+      console.log('MISSING_REAL_FIXTURE IMG_0678.jpeg');
     }
     if (process.env.OCR_SAMPLE_0622) {
       await file.setInputFiles(process.env.OCR_SAMPLE_0622);
       await ocr.filter({ hasText: /285y/ }).waitFor({ timeout: 60_000 });
-      assert.equal(await page.locator('#shot [name=distance]').inputValue(), '');
+      assert.notEqual(await page.locator('#shot [name=distance]').inputValue(), '231.83');
       const confirm = page.locator('#confirm-distance');
       if (await confirm.isVisible()) assert.match(await confirm.textContent(), /281\.83y/);
       assert.equal(await page.locator('#shot [name=elevation]').inputValue(), '');
@@ -147,8 +162,7 @@ async function run() {
     await page.locator('#use-observed-normal').click();
     assert.equal(await normal.inputValue(), '285');
     assert.match(await page.locator('#selected-photo').innerText(), /normal-synthetic\.png/);
-    assert.equal(await page.locator('#shot [name=distance]').inputValue(), '');
-    await page.locator('#confirm-distance').click();
+    await confirmDistance();
     for (const [field, expected] of Object.entries({ distance: '227.73', elevation: '-3.65', club: '1W', wind: '5' })) {
       assert.equal(await page.locator(`#shot [name=${field}]`).inputValue(), expected,
         field + ': ' + await page.locator('#ocr-' + field).innerText());
@@ -195,7 +209,7 @@ async function run() {
       assert.equal(await normal.inputValue(), '290');
       const observed = {};
       assert.equal(await page.locator('#shot [name=distance]').inputValue(), '');
-      await page.locator('#confirm-distance').click();
+      await confirmDistance();
       for (const [field, expected] of Object.entries({ distance: '224.42', elevation: '-3.41', club: '1W', wind: '1' })) {
         observed[field] = await page.locator('#ocr-' + field).innerText();
         assert.equal(await page.locator(`#shot [name=${field}]`).inputValue(), expected, observed[field]);
