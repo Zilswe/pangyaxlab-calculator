@@ -98,9 +98,20 @@ async function verify() {
     assert.equal(await output.isHidden(), true);
     assert.equal(await page.locator('#shot [name=fallbackAngle]').isVisible(), true);
 
+    await page.locator('#dial-minus').tap();
+    await page.locator('#dial-reading').getByText(/359°.*1° VF/).waitFor();
+    await page.locator('#dial-plus').tap();
+    await page.locator('#dial-reading').getByText(/0°.*0° VF/).waitFor();
+    await page.locator('#apply-dial').tap();
+    await page.locator('#converted').getByText(/มุมกรอกเอง.*0\.0°/).waitFor();
+    await page.locator('#wind-quick').getByRole('button', { name: '1', exact: true }).tap();
+    assert.equal(await page.locator('#shot [name=wind]').inputValue(), '1');
+    assert.equal(await page.locator('#ocr-wind').getAttribute('data-source'), 'manual');
+
     if (process.env.WIND_SCREENSHOT) {
       await upload.setInputFiles(process.env.WIND_SCREENSHOT);
       await status.getByText(/อ่านหัว–ท้าย.*75\.[01]°/).waitFor();
+      await page.locator('#dial-original:not([hidden])').waitFor({ state: 'attached' });
       await page.locator('#result-status').getByText(/Power Shot ยังไม่รองรับ/).waitFor();
       assert.equal(await button.isDisabled(), true);
       assert.equal(await output.isHidden(), true);

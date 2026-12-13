@@ -11,15 +11,29 @@ export function imageDegrees(x, y) {
   return Math.round(degrees * 10) % 3600 / 10;
 }
 
-function largestComponent({ data, width, height }) {
+function largestComponent({ data, width, height }, adaptive = false) {
   const mask = new Uint8Array(width * height);
   const radius = Math.min(width, height) * 0.38;
+  const background = [];
+  if (adaptive) {
+    for (let i = 0; i < 24; i++) {
+      const angle = i * Math.PI / 12;
+      const x = Math.round(width / 2 + .87 * radius * Math.cos(angle));
+      const y = Math.round(height / 2 + .87 * radius * Math.sin(angle));
+      const at = (y * width + x) * 4;
+      background.push(data[at + 2] - Math.max(data[at], data[at + 1]));
+    }
+    background.sort((a, b) => a - b);
+  }
+  const minExcess = adaptive ? Math.max(8, background[18] + 10) : 0;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       if ((x - width / 2) ** 2 + (y - height / 2) ** 2 > radius ** 2) continue;
       const index = y * width + x;
       const [red, green, blue, alpha] = data.subarray(index * 4, index * 4 + 4);
-      if (alpha > 128 && blue > 70 && blue > green * 1.12 && blue > red * 1.35 && blue - red > 25) {
+      const blueInk = adaptive ? blue >= 38 && blue - Math.max(red, green) >= minExcess
+        : blue > 70 && blue > green * 1.12 && blue > red * 1.35 && blue - red > 25;
+      if (alpha > 128 && blueInk) {
         mask[index] = 1;
       }
     }
@@ -97,9 +111,11 @@ function inspectSupport(image, points, runnerUp, arrow, coarseDegrees) {
 }
 
 export function detectWindArrow(image, verification) {
-  const { points, runnerUp } = largestComponent(image);
-  const pixels = points.length;
   const size = Math.min(image.width, image.height);
+  let mask = largestComponent(image);
+  if (verification?.adaptive && mask.points.length < size ** 2 * .003) mask = largestComponent(image, true);
+  const { points, runnerUp } = mask;
+  const pixels = points.length;
   if (pixels < size ** 2 * 0.003 || pixels > size ** 2 * 0.25) return { reason: 'ARROW_MASK', pixels };
   const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
   const x = mean(points.map(p => p[0]));

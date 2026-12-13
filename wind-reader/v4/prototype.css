@@ -35,3 +35,12 @@ output:not([hidden]){display:block;margin-top:6px;padding:9px 12px;background:#1
 #shot-learning summary{cursor:pointer;margin-bottom:8px}
 #calibration-proposal,#calibration-version{white-space:pre-line}
 #adaptive-candidates article{margin-top:8px;padding:8px;background:#192638;border-radius:8px}
+
+.wind-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(43px,1fr));gap:3px;margin:4px 0}
+.wind-quick button{padding:2px;min-width:0}
+#manual-wind-dial{margin:10px 0}
+#manual-wind-dial summary{cursor:pointer;min-height:44px}
+.dial-comparison{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#dial-face,#dial-original{width:112px;max-width:100%;aspect-ratio:1}
+#dial-face{border-radius:50%;background:#152419;border:2px solid #ccd4d0;position:relative}
+#dial-face span{position:absolute;width:18%;height:70%;left:41%;top:15%;background:#93d8ff;clip-path:polygon(50% 0,100% 30%,70% 30%,70% 92%,30% 92%,30% 30%,0 30%);transform:rotate(var(--dial,0deg))}

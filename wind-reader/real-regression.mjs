@@ -10,7 +10,7 @@ export const realBaselines = [
 ];
 export const baselineDimensions = { width: 2796, height: 1290 };
 
-export function createRealAnalyzer() {
+export function createRealAnalyzer(options) {
   const frame = document.createElement('canvas');
   const crop = Object.assign(document.createElement('canvas'), { width: 250, height: 250 });
   const thumbnail = document.createElement('canvas');
@@ -27,12 +27,12 @@ export function createRealAnalyzer() {
         const thumb = thumbnail.toDataURL('image/jpeg', .75);
         const result = { filename: file.name, width, height, status: 'Abstained', location: 'Not located', thumb };
         try {
-          const hud = locateScreenshot(image, frame);
-          result.location = hud.selected ? 'Located' : hud.ranked.length ? 'Unconfirmed candidate' : 'Not located';
+          const hud = locateScreenshot(image, frame, options);
+          result.location = hud.selected ? 'Located' : (hud.ranked.length || hud.ringOnly) ? 'Unconfirmed candidate' : 'Not located';
           result.bounds = hud.bounds ?? null;
           result.reason = hud.reason ?? null;
           if (hud.selected) {
-            const reading = readCrop(image, hud.bounds, crop, hud.selected);
+            const reading = readCrop(image, hud.bounds, crop, hud.selected, options);
             result.score = Math.round(reading.score * 100);
             result.reason = reading.reason;
             if (!reading.reason) {
@@ -45,6 +45,7 @@ export function createRealAnalyzer() {
               });
               result.head = toOriginal(head);
               result.tail = toOriginal(tail);
+              if (options?.adaptive) result.originalCrop = crop.toDataURL('image/jpeg', .86);
               outline(reading.ctx, reading.arrow);
             }
             result.crop = crop.toDataURL('image/jpeg', .86);

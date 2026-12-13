@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareCriticalOcr, detectShotMode, parseClubDistance, parseHudOcr, resolveWindLabels } from '../v4/shot-hud.mjs';
+import { compareCriticalOcr, detectShotMode, parseClubDistance, parseHudOcr, resolveClubRange, resolveHudLayout, resolveWindLabels } from '../v4/shot-hud.mjs';
 import { sharedShot } from '../v4/integration.mjs';
 
 function frame({ gauge, active = false, width = 1000, height = 563 }) {
@@ -97,4 +97,22 @@ test('elevation with missing evidence is withheld and near-zero heights remain v
   assert.equal(compareCriticalOcr('elevation', read('-3.65'), read('-3.65')).reason, 'OCR_ELEVATION_UNCERTAIN');
   assert.equal(compareCriticalOcr('elevation', read('-3.65m'), read('')).value, null);
   assert.equal(compareCriticalOcr('elevation', read('0.00m'), read('0.00')).value, 0);
+});
+
+test('the landscape aspect gap needs positive gauge evidence and rejects empty or portrait frames', () => {
+  const gap = frame({ gauge: 'blue', width: 980, height: 500 });
+  assert.equal(detectShotMode(gap).mode, null);
+  const layout = resolveHudLayout(gap);
+  assert.equal(layout.name, 'desktop');
+  assert.equal(detectShotMode(gap, layout).mode, 'normal');
+  assert.equal(resolveHudLayout(frame({ width: 980, height: 500 })), null);
+  assert.equal(resolveHudLayout(frame({ gauge: 'blue', width: 500, height: 980 })), null);
+});
+
+test('competing range values are withheld and gauge-only recovery requires a second full label', () => {
+  const parse = text => parseHudOcr('range', text, 90);
+  assert.equal(resolveClubRange(parse('291y'), parse('291y')).consensus, true);
+  assert.equal(resolveClubRange(parse('291y'), parse('289y')).reason, 'OCR_RANGE_CONFLICT');
+  assert.equal(resolveClubRange(parse(''), parse('291y'), parse('291')).value, null);
+  assert.equal(resolveClubRange(parse(''), parse('291y'), parse('291y')).value, 291);
 });

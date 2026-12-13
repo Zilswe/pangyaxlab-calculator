@@ -107,6 +107,7 @@ const ocrReason = {
   OCR_CRITICAL_CONFLICT: 'อ่านซ้ำได้ตัวเลขต่างกัน · ตรวจจากภาพแล้วกรอกเอง',
   OCR_DISTANCE_UNCERTAIN: 'ระยะหลุมยังไม่ชัด · ตรวจจากภาพแล้วกรอกเอง',
   OCR_ELEVATION_UNCERTAIN: 'ความสูงอ่านไม่ชัดหรืออาจถูกบัง · กรอกเมื่อเห็นค่าครบ',
+  OCR_RANGE_CONFLICT: 'ระยะจากป้ายไม้และปลายเกจไม่ตรงกัน · ตรวจแล้วกรอกเอง',
   OCR_WIND_CONFLICT: 'ผลอ่านความเร็วลมจากหลายกรอบขัดกัน',
   OCR_WIND_NO_CONSENSUS: 'ยังอ่านตัวเลขพร้อมหน่วยซ้ำไม่ตรงกัน',
   IMAGE_DECODE: 'เปิดไฟล์ภาพไม่สำเร็จ', EMPTY_FILE: 'ไฟล์ภาพว่าง',
@@ -363,6 +364,8 @@ file.addEventListener('change', async () => {
   const current = ++photoRevision;
   // Clear the prior angle before any decoding so neither calculation path can reuse it.
   reading = null;
+  byId('dial-original').hidden = true;
+  byId('dial-original').removeAttribute('src');
   detectedMode = null;
   lastOcr.clear();
   form.elements.manual.value = '';
@@ -407,10 +410,16 @@ file.addEventListener('change', async () => {
   byId('raw').textContent = 'มุมบนภาพ — · Detection Quality Score —';
   invalidate();
   // The V3.3 analyzer reuses its canvases. Give each selection its own analyzer.
-  const analyzed = await createRealAnalyzer()(image);
+  const analyzed = await createRealAnalyzer({ adaptive: true })(image);
   if (current !== photoRevision) return;
   reading = analyzed;
   const show = analyzed.status === 'Returned Angle';
+  const original = analyzed.originalCrop ?? (!show ? analyzed.crop : null);
+  if (original) {
+    byId('dial-original').src = original;
+    byId('dial-original').hidden = false;
+  }
+  if (!show) byId('manual-wind-dial').open = true;
   photoStatus.textContent = show ? `อ่านหัว–ท้ายลูกศรได้ · มุมภาพ ${analyzed.currentAngle.toFixed(1)}°` :
     `Unable to determine angle [${analyzed.reason ?? analyzed.status}] · ใช้ช่องกรอกมุมเองได้`;
   byId('raw').textContent = `มุมบนภาพ ${show ? analyzed.currentAngle.toFixed(1) + '°' : '—'} · Detection Quality Score ${analyzed.score == null ? '—' : analyzed.score + '/100'}`;
@@ -497,4 +506,34 @@ function showCandidates(candidates) {
       (row.percent > 100 ? ' · เกินสเกลระยะไม้' : '');
     container.append(article);
   }
+}
+
+const slider = byId('dial-slider');
+function showDial() {
+  const angle = Number(slider.value);
+  const wind = manualWind(angle);
+  byId('dial-face').style.setProperty('--dial', angle + 'deg');
+  byId('dial-reading').textContent = `หน้าปัด ${angle}° · Excel ${wind.angle}° ${wind.windSide}`;
+}
+slider.addEventListener('input', showDial);
+for (const [id, delta] of [['dial-minus', -1], ['dial-plus', 1]]) {
+  byId(id).addEventListener('click', () => {
+    slider.value = (Number(slider.value) + delta + 360) % 360;
+    showDial();
+  });
+}
+byId('apply-dial').addEventListener('click', () => {
+  form.elements.manual.value = slider.value;
+  form.elements.manual.dispatchEvent(new Event('input', { bubbles: true }));
+});
+showDial();
+for (let speed = 0; speed <= 9; speed++) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = speed;
+  button.addEventListener('click', () => {
+    form.elements.wind.value = speed;
+    for (const event of ['input', 'change']) form.elements.wind.dispatchEvent(new Event(event, { bubbles: true }));
+  });
+  byId('wind-quick').append(button);
 }

@@ -99,17 +99,25 @@ export function arrowConfidence(arrow) {
   return Math.min(1, arrow.contrast / 0.65) * 0.7 + Math.min(1, (arrow.aspect - 1) / 2) * 0.3;
 }
 
-export function locateWindHud(image) {
+export function locateWindHud(image, { adaptive = false } = {}) {
   const frame = ringPixels(image);
   let sawRing = false;
+  let ringOnly;
   for (const lowerRight of [true, false]) {
     const rings = findRings(frame, lowerRight);
     sawRing ||= rings.length > 0;
+    if (adaptive && lowerRight) {
+      const [first, second] = rings.filter(point => point.x > image.width * .68 && point.y > image.height * .58)
+        .sort((a, b) => b.ring - a.ring);
+      if (first?.ring >= .91 && (!second || first.ring - second.ring >= .09)) ringOnly = first;
+    }
     const ranked = rings.flatMap(point => {
       const { x, y, r, ring } = point;
       const bounds = cropBounds(image.width, image.height, x / image.width * 100,
         y / image.height * 100, r / image.width * 114);
-      const arrow = detectWindArrow(squarePixels(image, bounds));
+      const pixels = squarePixels(image, bounds);
+      let arrow = detectWindArrow(pixels);
+      if (adaptive && arrow.reason === 'ARROW_MASK') arrow = detectWindArrow(pixels, { adaptive: true });
       if (arrow.reason) return [];
       const prior = (x / image.width + y / image.height) / 2;
       const score = 0.58 * ring + 0.36 * arrowConfidence(arrow) + 0.06 * prior;
@@ -123,5 +131,5 @@ export function locateWindHud(image) {
       return { selected: best, ranked };
     }
   }
-  return { reason: sawRing ? 'HUD_ARROW' : 'HUD_RING', ranked: [] };
+  return { reason: sawRing ? 'HUD_ARROW' : 'HUD_RING', ranked: [], ...(ringOnly ? { ringOnly } : {}) };
 }

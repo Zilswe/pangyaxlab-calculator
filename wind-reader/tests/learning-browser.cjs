@@ -92,7 +92,7 @@ const { chromium, webkit, devices } = require('playwright');
     }
     await page.locator('#club-upgrade [name=normal]').fill('290');
     await page.locator('#club-upgrade [name=maxSpin]').fill('27');
-    await page.locator('#club-upgrade').getByRole('button').click();
+    await page.locator('#club-upgrade button[type=submit]').click();
     assert.equal(await field('normal').inputValue(), '290');
     await page.reload();
     await page.locator('#shot-learning > summary').click();
@@ -102,6 +102,18 @@ const { chromium, webkit, devices } = require('playwright');
     await page.locator('#recent-shots').getByText(/259\.7/).waitFor();
     await page.locator('#club-upgrade [name=club]').selectOption('2W');
     assert.equal(await page.locator('#club-upgrade [name=normal]').inputValue(), '260');
+    await page.locator('#club-upgrade [name=club]').selectOption('1W');
+    // A separate browser context checks the upgrade prompt for the initial 289y profile.
+    const fresh = await browser.newPage(devices['iPhone 15 Pro Max']);
+    await fresh.goto(page.url());
+    await fresh.locator('#shot-learning > summary').click();
+    await fresh.locator('#profile-summary').getByText(/289y/).waitFor();
+    await fresh.locator('#confirm-291').click();
+    await fresh.locator('#profile-summary').getByText(/291y.*ก่อนหน้า 289/).waitFor();
+    assert.equal(await fresh.locator('#shot [name=normal]').inputValue(), '291');
+    await fresh.reload();
+    await fresh.locator('#shot-learning > summary').click();
+    await fresh.locator('#profile-summary').getByText(/291y.*ก่อนหน้า 289/).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
     console.log(`PASS ${engine.name()} · 289y scenarios, shot record, upgrade and profile reload`);

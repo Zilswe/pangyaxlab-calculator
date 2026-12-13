@@ -59,17 +59,18 @@ async function run() {
     await page.locator('#advanced summary').click();
     const ocr = page.locator('#club-distance-status');
     const state = page.locator('#mode-status');
-    async function setFixture(kind, distance, wind = 5) {
-      const base64 = await page.evaluate(({ kind, distance, wind }) => {
+    async function setFixture(kind, distance, wind = 5, alternate = false) {
+      const base64 = await page.evaluate(({ kind, distance, wind, alternate }) => {
         const canvas = document.createElement('canvas');
-        canvas.width = 1895;
-        canvas.height = 1067;
+        canvas.width = alternate ? 1950 : 1895;
+        canvas.height = alternate ? 1000 : 1067;
         const ctx = canvas.getContext('2d');
         function fill(color, x, y, width, height) {
           ctx.fillStyle = color;
           ctx.fillRect(x, y, width, height);
         }
-        fill('#208750', 0, 0, 1895, 1067);
+        ctx.scale(canvas.width / 1895, canvas.height / 1067);
+        fill(alternate ? '#51597a' : '#208750', 0, 0, 1895, 1067);
         fill('#d2dbdc', 530, 873, 900, 10);
         fill(kind === 'normal' ? '#246482' : '#9d4039', 530, 885, 910, 17);
         if (kind === 'power') {
@@ -88,9 +89,10 @@ async function run() {
         ctx.font = 'bold 30px sans-serif';
         ctx.fillStyle = '#e00025';
         ctx.fillText('227.73y', 890, 156);
-        return canvas.toDataURL().split(',')[1];
-      }, { kind, distance, wind });
-      await file.setInputFiles({ name: kind + '-synthetic.png', mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') });
+        return canvas.toDataURL(alternate ? 'image/jpeg' : 'image/png', .84).split(',')[1];
+      }, { kind, distance, wind, alternate });
+      await file.setInputFiles({ name: kind + (alternate ? '-alternate.jpg' : '-synthetic.png'),
+        mimeType: alternate ? 'image/jpeg' : 'image/png', buffer: Buffer.from(base64, 'base64') });
     }
     if (process.env.OCR_NON_GAME_SCREENSHOT) {
       await file.setInputFiles(process.env.OCR_NON_GAME_SCREENSHOT);
@@ -104,6 +106,15 @@ async function run() {
       assert.equal(await normal.inputValue(), '');
       assert.equal(await range.inputValue(), '');
       console.log('Non-game screenshot: no fields autofilled');
+    }
+    if (process.env.OCR_ICE_SPA) {
+      await file.setInputFiles(process.env.OCR_ICE_SPA);
+      await ocr.filter({ hasText: /291y/ }).waitFor({ timeout: 60_000 });
+      await page.locator('#confirm-distance').getByText(/231\.68y/).waitFor();
+      assert.equal(await page.locator('#shot [name=elevation]').inputValue(), '-7.53');
+      assert.equal(await page.locator('#shot [name=wind]').inputValue(), '1');
+      assert.equal(await page.locator('#shot [name=club]').inputValue(), '1W');
+      await page.locator('#upgrade-caption').getByText(/291y.*289y/).waitFor();
     }
     if (process.env.OCR_SAMPLE_0622) {
       await file.setInputFiles(process.env.OCR_SAMPLE_0622);
@@ -142,6 +153,11 @@ async function run() {
       assert.equal(await page.locator(`#shot [name=${field}]`).inputValue(), expected,
         field + ': ' + await page.locator('#ocr-' + field).innerText());
     }
+
+    await setFixture('normal', 285, 5, true);
+    await state.filter({ hasText: /ภาพ Normal/ }).waitFor();
+    await ocr.filter({ hasText: /285y/ }).waitFor({ timeout: 60_000 });
+    assert.equal(await page.locator('#shot [name=club]').inputValue(), '1W');
 
     await setFixture('normal', 285, 7);
     await ocr.filter({ hasText: /285y/ }).waitFor({ timeout: 60_000 });

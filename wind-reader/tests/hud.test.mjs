@@ -79,3 +79,12 @@ test('calibration persists separately from image loading and preserves Unverifie
   history.add({ ...sample, reference: 1 });
   assert.deepEqual(calibrationHistory(storage).list().map(item => angularError(item.predicted, item.reference)), [2, null]);
 });
+
+test('an unambiguous lower-right rim is available for manual comparison without an arrow angle', () => {
+  const data = scene(420, 220, [{ x: 359, y: 179, r: 24, angle: 90, arrow: 'none' }]);
+  const result = locateWindHud(data, { adaptive: true });
+  assert.equal(result.reason, 'HUD_ARROW');
+  assert.equal(result.selected, undefined);
+  assert.ok(result.ringOnly);
+  assert.ok(Math.hypot(result.ringOnly.x - 359, result.ringOnly.y - 179) <= 4);
+});

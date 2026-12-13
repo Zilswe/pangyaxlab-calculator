@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PangyaXlab V4.9 · Dunk จากภาพ</title>
+<title>PangyaXlab V4.10 · Dunk จากภาพ</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../dashboard.css">
 <link rel="stylesheet" href="./prototype.css">
@@ -11,7 +11,7 @@
 </head>
 <body>
 <main>
-<h1>PangyaXlab V4.9 · Dunk จากภาพ</h1>
+<h1>PangyaXlab V4.10 · Dunk จากภาพ</h1>
 <section aria-label="ภาพและข้อมูลช็อต">
 <label class="upload-label">เลือกภาพเกม <input id="photo" type="file" accept="image/*"></label>
 <p id="selected-photo"></p>
@@ -24,7 +24,7 @@
 <div class="form-grid">
 <div><label>ระยะหลุม (y)<input name="distance" type="number" inputmode="decimal" min="0" step="any"><small id="ocr-distance"></small></label><button id="confirm-distance" type="button" hidden></button><div class="recent-values" id="recent-distance" aria-label="ค่าล่าสุด"></div></div>
 <div><label>ความสูง (m)<input name="elevation" type="number" step="any"><small id="ocr-elevation"></small></label><div class="recent-values" id="recent-elevation" aria-label="ค่าล่าสุด"></div></div>
-<div><label>ลม (0–9)<input name="wind" type="number" inputmode="decimal" min="0" max="9" step="any"><small id="ocr-wind"></small></label><div class="recent-values" id="recent-wind" aria-label="ค่าล่าสุด"></div></div>
+<div><label>ลม (0–9)<input name="wind" type="number" inputmode="decimal" min="0" max="9" step="any"><small id="ocr-wind"></small></label><div class="wind-quick" id="wind-quick" aria-label="ตั้งความเร็วลม"></div><div class="recent-values" id="recent-wind" aria-label="ค่าล่าสุด"></div></div>
 <div><label>ระยะไม้ Normal (y)<input name="normal" type="number" inputmode="numeric" min="1" step="1"><small id="normal-status"></small></label><div class="recent-values" id="recent-normal" aria-label="ค่าล่าสุด"></div></div>
 <div><label>ไม้<select name="club"><option value="">เลือกไม้</option><option>1W</option><option>2W</option><option>3W</option></select><small id="ocr-club"></small></label><div class="recent-values" id="recent-club" aria-label="ค่าล่าสุด"></div></div>
 <label>โหมดเกจ<select name="mode"><option value="">เลือกโหมด</option><option value="normal">Normal</option><option value="power">Power Shot</option></select></label>
@@ -32,6 +32,18 @@
 <label id="shot-choice" hidden>ท่าที่ใช้คำนวณ<select name="shot"><option value="">เลือกช็อต</option><option value="dunk">Dunk</option><option value="toma">Tomahawk</option><option value="cobra">Cobra</option><option value="spike">Spike</option></select></label>
 <p class="hint">Dunk Normal · พื้น 100% ความเอียงลูกและกรีน 0</p>
 <label id="manual-fallback" hidden>มุมหน้าปัดกรอกเอง (0–360°)<input name="fallbackAngle" type="number" inputmode="decimal" min="0" max="360" step="any"></label>
+<details id="manual-wind-dial">
+<summary>หน้าปัดลมแบบกรอกเอง</summary>
+<div class="dial-comparison">
+<div id="dial-face" aria-hidden="true"><span></span></div>
+<img id="dial-original" alt="ภาพครอปวงลมต้นฉบับ" hidden>
+</div>
+<label>มุม TO บนหน้าปัด<input id="dial-slider" type="range" min="0" max="359" step="1" value="0"></label>
+<button id="dial-minus" type="button" aria-label="ลดมุมลม 1 องศา">−1°</button>
+<button id="dial-plus" type="button" aria-label="เพิ่มมุมลม 1 องศา">+1°</button>
+<button id="apply-dial" type="button">ใช้มุมหน้าปัด</button>
+<p id="dial-reading"></p>
+</details>
 <p id="normal-used" class="hint"></p>
 <p id="normal-mismatch" class="shot-warning" hidden></p>
 <div id="upgrade-offer" class="shot-warning" hidden>
@@ -96,6 +108,7 @@
 <label>Spin สูงสุด<input name="maxSpin" type="number" min="0" max="30" step="1"></label>
 </div>
 <p id="profile-summary"></p>
+<button id="confirm-291" type="button" hidden>ยืนยันอัปเกรด 1W จาก 289y เป็น 291y</button>
 <button type="submit">บันทึกและใช้โปรไฟล์</button>
 </form>
 <p id="calibration-proposal"></p>

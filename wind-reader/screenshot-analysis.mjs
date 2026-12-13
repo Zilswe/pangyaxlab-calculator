@@ -28,7 +28,7 @@ export function outline(ctx, { head, tail }) {
   ctx.fill();
 }
 
-export function locateScreenshot(image, frame) {
+export function locateScreenshot(image, frame, options) {
   const width = image.naturalWidth ?? image.width;
   const height = image.naturalHeight ?? image.height;
   const scale = Math.min(1, 680 / Math.max(width, height));
@@ -38,8 +38,8 @@ export function locateScreenshot(image, frame) {
   ctx.drawImage(image, 0, 0, frame.width, frame.height);
   const pixels = ctx.getImageData(0, 0, frame.width, frame.height);
   verifyPixels(pixels);
-  const hud = locateWindHud(pixels);
-  const candidate = hud.selected ?? hud.ranked[0];
+  const hud = locateWindHud(pixels, options);
+  const candidate = hud.selected ?? hud.ranked[0] ?? hud.ringOnly;
   if (!candidate) return hud;
   const dial = [candidate.x / frame.width * 100, candidate.y / frame.height * 100,
     candidate.r / frame.width * 114].map(value => Math.round(value * 10) / 10);
@@ -50,7 +50,7 @@ function verifyPixels(pixels) {
   if (!pixels.data.some((value, index) => index % 4 === 3 && value > 0)) throw new Error('CANVAS_EMPTY');
 }
 
-export function readCrop(image, bounds, crop, candidate) {
+export function readCrop(image, bounds, crop, candidate, { adaptive = false } = {}) {
   const ctx = context(crop, { willReadFrequently: true });
   let pixels;
   try {
@@ -61,7 +61,7 @@ export function readCrop(image, bounds, crop, candidate) {
     throw new Error('CANVAS_DRAW');
   }
   verifyPixels(pixels);
-  const arrow = detectWindArrow(pixels, { coarseDegrees: candidate?.arrow.degrees });
+  const arrow = detectWindArrow(pixels, { coarseDegrees: candidate?.arrow.degrees, adaptive });
   // Preserve the shape score for debugging even when an independent geometry check withholds the angle.
   const shape = Number.isFinite(arrow.degrees) ? arrowConfidence({ ...arrow, reason: null }) : 0;
   const score = candidate ? (shape + candidate.score) / 2 : shape;

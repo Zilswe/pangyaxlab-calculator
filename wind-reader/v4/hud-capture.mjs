@@ -1,7 +1,7 @@
 import { agreeOnClub, locateClubBadge } from './club-badge.mjs';
 import { loadScreenshot } from '../image-loader.mjs';
 import { locateScreenshot } from '../screenshot-analysis.mjs';
-import { compareCriticalOcr, detectShotMode, hudLayout, ocrFields, parseHudOcr, pixelBounds, resolveWindLabels } from './shot-hud.mjs';
+import { compareCriticalOcr, detectShotMode, resolveHudLayout, ocrFields, parseHudOcr, pixelBounds, resolveClubRange, resolveWindLabels } from './shot-hud.mjs';
 
 const assets = new URL('./ocr-assets/', import.meta.url);
 let workerPromise;
@@ -94,6 +94,18 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     return reading;
   };
   const first = await run();
+  if (field === 'range') {
+    const primary = parseHudOcr(field, first.text, first.confidence);
+    if (!layout.rangeGauge) return primary;
+    const readGauge = async options => {
+      const row = await run({ roi: layout.rangeGauge, ...options });
+      return parseHudOcr(field, row.text, row.confidence);
+    };
+    const gauge = await readGauge({ threshold: 170, trim: true });
+    const repeat = primary.value === null && gauge.value !== null
+      ? await readGauge({ threshold: 195, smooth: false, trim: true, scale: 4 }) : null;
+    return resolveClubRange(primary, gauge, repeat);
+  }
   if (field === 'distance' || field === 'elevation') {
     const alternate = await run({ core: field === 'distance', trim: true,
       smooth: false, scale: 5, threshold: 175 });
@@ -170,7 +182,8 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
   }
 
   const frame = document.createElement('canvas');
-  const { selected } = locateScreenshot(image, frame);
+  const hud = locateScreenshot(image, frame, { adaptive: true });
+  const selected = hud.selected ?? hud.ringOnly;
   if (!selected) return strongestFailure(attempts, result);
   // Locate the lower-right label from the selected ring, retaining space
   // beyond its rim for the unit. The arrow's bearing is not used in OCR.
@@ -222,18 +235,19 @@ export async function inspectShotHud(file, onMode, onField, stillCurrent = () =>
   const loaded = await loadScreenshot(file, () => {});
   try {
     const image = loaded.image;
-    const layout = hudLayout(image.naturalWidth, image.naturalHeight);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.min(960, image.naturalWidth);
+    canvas.height = Math.max(1, Math.round(canvas.width * image.naturalHeight / image.naturalWidth));
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const layout = resolveHudLayout(pixels);
     if (!layout) {
       onMode({ mode: null, reason: 'Unsupported HUD layout' });
       for (const field of Object.keys(ocrFields)) onField(field, { value: null, reason: 'OCR_UNSUPPORTED_LAYOUT' });
       return;
     }
-    const canvas = document.createElement('canvas');
-    canvas.width = 960;
-    canvas.height = Math.round(canvas.width / (image.naturalWidth / image.naturalHeight));
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-    onMode(detectShotMode(ctx.getImageData(0, 0, canvas.width, canvas.height)));
+    onMode(detectShotMode(pixels, layout));
     const read = queue.then(async () => {
       if (!stillCurrent()) return;
       let worker;

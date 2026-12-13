@@ -34,6 +34,7 @@ export function initShotLearning(applyProfile, loadWorkbook) {
   function showProfile(loadCurrent) {
     const club = profileForm.elements.club.value;
     const profile = store.profile(club);
+    byId('confirm-291').hidden = club !== '1W' || profile.current !== 289;
     if (loadCurrent) profileForm.elements.normal.value = profile.current;
     const [, range] = profileSelection();
     const equipment = store.equipment(club, range);
@@ -180,8 +181,9 @@ export function initShotLearning(applyProfile, loadWorkbook) {
     } catch (error) { byId('record-status').textContent = error.message; }
   });
   showProfile(true);
+  byId('confirm-291').addEventListener('click', () => api.confirmUpgrade('1W', 291));
 
-  return {
+  const api = {
     current: club => store.profile(club).current,
     confirmUpgrade(club, range) {
       try {
@@ -201,6 +203,8 @@ export function initShotLearning(applyProfile, loadWorkbook) {
       optionsForCandidates(value.candidates);
     },
   };
+
+  return api;
 
   function optionsForCandidates(candidates) {
     const select = form.elements.candidate;

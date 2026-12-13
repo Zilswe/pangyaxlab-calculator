@@ -5,11 +5,11 @@ const layouts = [
     rim: [.29, .818, .74, .827], strip: [.188, .776, .373, .797], range: [.008, .711, .051, .750],
     distance: [.4665, .120, .534, .153], elevation: [.5055, .088, .559, .114],
     club: [.0111, .790, .0364, .820], wind: [.9668, .9113, .990, .9335],
-    windDigit: [.9673, .912, .9736, .9344] },
+    windDigit: [.9673, .912, .9736, .9344], rangeGauge: [.754, .836, .814, .875] },
   { name: 'phone-landscape', min: 2.03, max: 2.32, gauge: [.30, .807, .71, .822],
     rim: [.30, .791, .71, .800], strip: [.215, .754, .397, .779], range: [.070, .674, .114, .712],
     distance: [.455, .119, .543, .166], elevation: [.508, .080, .575, .116],
-    club: [.073, .749, .100, .797], wind: [.889, .854, .924, .895] },
+    club: [.073, .749, .100, .797], wind: [.889, .854, .924, .895], rangeGauge: [.720, .856, .770, .903] },
 ];
 
 export function hudLayout(width, height) {
@@ -51,8 +51,27 @@ function stripScores(image, [left, top, right, bottom]) {
   });
 }
 
-export function detectShotMode(image) {
-  const layout = hudLayout(image.width, image.height);
+export function resolveHudLayout(image) {
+  const known = hudLayout(image.width, image.height);
+  if (known) return known;
+  const ratio = image.width / image.height;
+  if (ratio < 1.50 || ratio > 2.60) return null;
+  const [desktop, phone] = layouts;
+  const blend = Math.max(0, Math.min(1, (ratio - 1.89) / (2.03 - 1.89)));
+  const interpolated = { name: 'adaptive-landscape' };
+  for (const key of ['gauge', 'rim', 'strip', 'range', 'distance', 'elevation', 'club', 'wind', 'rangeGauge']) {
+    interpolated[key] = desktop[key].map((value, index) => value + blend * (phone[key][index] - value));
+  }
+  const candidates = blend === 0 || blend === 1 ? [interpolated] : [interpolated, desktop, phone];
+  const supported = candidates.filter(candidate => {
+    const result = detectShotMode(image, candidate);
+    return result.mode && result.evidence.frame >= .55 && Math.max(result.evidence.red, result.evidence.blue) >= .55;
+  });
+  // Geometry must identify one layout. Never pick one based on plausible OCR text.
+  return supported.length === 1 ? supported[0] : null;
+}
+
+export function detectShotMode(image, layout = hudLayout(image.width, image.height)) {
   if (!layout) return { mode: null, reason: 'Unsupported HUD layout' };
   const [left, top, right, bottom] = layout.gauge;
   const middle = (left + right) / 2;
@@ -136,4 +155,17 @@ export function compareCriticalOcr(field, first, second) {
       ? 'OCR_ELEVATION_UNCERTAIN' : 'OCR_DISTANCE_UNCERTAIN' };
   }
   return { ...a, confidence: Math.min(a.confidence, b.confidence), consensus: true };
+}
+
+export function resolveClubRange(primary, gauge, repeatGauge) {
+  if (primary.value !== null && gauge.value !== null && primary.value !== gauge.value) {
+    return { ...primary, value: null, reason: 'OCR_RANGE_CONFLICT' };
+  }
+  if (primary.value !== null) return gauge.value === primary.value
+    ? { ...primary, confidence: Math.min(primary.confidence, gauge.confidence), consensus: true } : primary;
+  if (gauge.value !== null && repeatGauge?.value === gauge.value &&
+      /y$/i.test(gauge.raw) && /y$/i.test(repeatGauge.raw)) {
+    return { ...gauge, confidence: Math.min(gauge.confidence, repeatGauge.confidence), consensus: true };
+  }
+  return primary;
 }

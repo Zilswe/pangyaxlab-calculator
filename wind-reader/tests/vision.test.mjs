@@ -69,3 +69,16 @@ test('final read checks circular consistency with the resampled estimate', () =>
   assert.equal(detectWindArrow(image(0), { coarseDegrees: 359 }).reason, undefined);
   assert.equal(detectWindArrow(image(0), { coarseDegrees: 180 }).reason, 'ARROW_DISAGREEMENT');
 });
+
+test('relative blue contrast recovers a dim arrow but still rejects a uniform compass interior', () => {
+  const picture = image(12);
+  for (let i = 0; i < picture.data.length; i += 4) {
+    picture.data.set(picture.data[i + 2] === 180 ? [39, 52, 67] : [44, 45, 47], i);
+  }
+  assert.equal(detectWindArrow(picture).reason, 'ARROW_MASK');
+  const result = detectWindArrow(picture, { adaptive: true, coarseDegrees: 12 });
+  assert.ok(!result.reason, JSON.stringify(result));
+  assert.ok(Math.abs(result.degrees - 12) < 2);
+  for (let i = 0; i < picture.data.length; i += 4) picture.data.set([0, 0, 0], i);
+  assert.equal(detectWindArrow(picture, { adaptive: true }).reason, 'ARROW_MASK');
+});
