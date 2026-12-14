@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wind Reader V3.3 · Test Dashboard</title>
+<link rel="stylesheet" href="./dashboard.css">
+<script type="module" src="./dashboard.mjs"></script>
+<script type="module" src="./real-validation-ui.mjs"></script>
+</head>
+<body><main>
+<a href="./">กลับไป Wind Reader</a>
+<h1>Wind Reader V3.3 · Test Dashboard</h1>
+<p><a href="#real-section">ไปที่ Real Screenshot Validation</a></p>
+<h2>Synthetic Validation</h2>
+<p>ชุดสังเคราะห์สร้างมุมจากเรขาคณิตของภาพ และรันด้วยโค้ดเดียวกับเครื่องอ่าน ผลขึ้นกับเบราว์เซอร์ที่รัน</p>
+<div class="actions"><button type="button" id="run">รันทดสอบทั้งหมด</button><button type="button" id="export" disabled>Export JSON</button></div>
+<p id="progress" role="status" data-state="idle"></p>
+<section id="summary" hidden>
+<h2>ผลตามชุดภาพ</h2>
+<div id="totals"></div>
+<p id="occlusion"></p>
+<div id="groups" class="scroll"></div>
+<p>สถิติมุมคิดจากทุกภาพที่มีมุมอ้างอิงและระบบคืนมุม รวมถึงภาพที่เลือกวงผิด ภาพที่ระบบงดตอบยังนับในจำนวนภาพและอัตราตรวจจับ</p>
+<h2>Angular Error ตามทิศ</h2>
+<p>จุดฟ้า = ภาพปกติ · จุดส้ม = ภาพท้าทาย · ภาพที่งดตอบดูได้ในรายการไม่ผ่าน</p>
+<canvas id="chart" width="720" height="250" aria-label="กราฟความคลาดเคลื่อนแยกตามมุมอ้างอิง"></canvas>
+<h2>Detection Quality Score</h2>
+<p>คะแนนมาจากรูปทรงและขอบวง ยังไม่มีการสอบเทียบให้เป็นเปอร์เซ็นต์ความแม่นยำ</p>
+<div id="scores" class="scroll"></div>
+<h2>ภาพท้าทายแยกตามกรณี</h2>
+<div id="variations" class="scroll"></div>
+<h2>กรณีคลาดเกิน 5°</h2>
+<p id="severe-empty">ไม่มีในชุดทดสอบนี้</p>
+<ul id="severe"></ul>
+<h2 id="fail-title">รายการภาพที่ไม่ผ่าน</h2>
+<div id="failures"></div>
+</section>
+<section>
+<h2>ตรวจภาพ Overlay</h2>
+<label>ภาพสังเคราะห์ <select id="fixture"></select></label>
+<p>วงเขียว = ตำแหน่งอ้างอิง · กรอบเหลือง = ครอปที่ระบบเลือก · จุดเหลือง = หัว · จุดส้ม = ท้าย</p>
+<p id="detail" role="status"></p>
+<div class="previews">
+<canvas id="full-image" width="600" height="300" aria-label="ภาพเต็มกับกรอบที่ระบบเลือก"></canvas>
+<canvas id="overlay" width="250" height="250" aria-label="กรอบครอปและ Overlay หัวท้ายลูกศร" hidden></canvas>
+</div>
+</section>
+<section id="real-section" aria-labelledby="real-title">
+<h2 id="real-title">Real Screenshot Validation</h2>
+<p>เลือกภาพได้หลายไฟล์ แล้วจับคู่ Real-01 ถึง Real-04 ด้วยตนเองเมื่อเป็นไฟล์เดียวกับรายงานเดิม ภาพประมวลผลในเบราว์เซอร์ และ Export JSON มีเฉพาะข้อมูลผลทดสอบ</p>
+<p>Regression Difference เทียบกับผลทำนายเดิม ส่วน Angular Error จะแสดงเมื่อระบุมุมอ้างอิงบนภาพจากแหล่งอิสระและยืนยันแหล่งนั้น</p>
+<div id="real" class="scroll"></div>
+<label for="real-files">เลือก Screenshot จริง</label>
+<input id="real-files" type="file" multiple accept="image/*">
+<p id="real-progress" role="status"></p>
+<button type="button" id="real-export" disabled>Export Real JSON</button>
+<div id="real-results"></div>
+</section>
+</main></body>
+</html>
