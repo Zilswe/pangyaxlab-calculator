@@ -4,10 +4,12 @@
 <style>
 body{padding-bottom:env(safe-area-inset-bottom)}.v412{max-width:740px;margin:auto}.v412 h1{font-size:clamp(1.4rem,6vw,2rem)}.v412 .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.v412 .metric{padding:12px;background:#12221b;border-radius:10px}.v412 .metric b{display:block;font-size:1.5rem;color:#b9efa1;font-variant-numeric:tabular-nums}.v412 .metric small{color:#c2d6c8}.v412 .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.v412 .controls label{font-size:.9rem}.v412 .full{grid-column:1/-1}.v412 select,.v412 input{min-height:48px}.v412 button{min-height:48px}.v412 .sticky{position:sticky;top:0;z-index:2;background:#11201a;padding:8px 0;border-bottom:1px solid #466458}.v412 .warning{border-left:3px solid #e9ba62;padding-left:10px}.v412 .shot{border:1px solid #466458;padding:12px;border-radius:12px;margin:10px 0}.v412 .shot p{margin:6px 0}.v412 .tag{color:#e9ba62}.v412 .small{font-size:.88rem;color:#c2d6c8}.v412 .actions{display:flex;gap:8px;flex-wrap:wrap}.v412 .actions button{flex:1}.v412 details{margin-top:14px}.v412 summary{cursor:pointer;padding:12px 0}@media(max-width:380px){.v412 .metrics{grid-template-columns:1fr 1fr}.v412 .metric b{font-size:1.2rem}}
 </style><link rel="stylesheet" href="./v412.css"></head><body><main class="v412">
-<header><span>1W &nbsp; / &nbsp; NORMAL DUNK</span><h1>PangyaXlab <small>V4.12</small></h1></header>
+<header><span>NORMAL DUNK</span><h1>PangyaXlab <small>V4.12</small></h1></header>
 <nav class="actions"><button id="play" aria-pressed="true">คำนวณ</button><button id="review" aria-pressed="false">ประวัติและเทียบผล</button></nav>
 <div id="live">
 <section class="card controls" id="inputs">
+<label class="full">ไม้<select id="wood"><option>1W</option><option>3W</option></select></label>
+<label id="compare3w" class="experimental-toggle full" hidden><input type="checkbox" id="allow3w">Experimental · เทียบ 3W 246y และ 262y สำหรับเกจ 252y</label>
 <label>Normal (y)<input id="normal" type="number" inputmode="numeric" value="292" min="280" max="302"></label>
 <label>ระยะหลุม (y)<input id="pin" type="number" inputmode="decimal" step="any" placeholder="ระยะถึงธง"></label>
 <label>ความสูง (m)<span class="pair"><button id="sign" aria-label="สลับเครื่องหมายความสูง">±</button><input id="rise" type="number" inputmode="decimal" step="any"></span></label>

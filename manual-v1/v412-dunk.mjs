@@ -1,5 +1,6 @@
 // V4.11 d84e316: integration.mjs (manualWind, calculatePath) and adaptive-shot.mjs.
 // Same formula modules and workbook data as wind-reader/v4/calculator-v1.5.
+import { compareThreeWood } from './v412-three-wood.mjs';
 import { dialDirection, windFromDirection } from './geometry.mjs';
 import { calculate, calculateWorkbook, workbookFor } from './calculator.mjs';
 import { calculateExperimental, estimatePlan } from './universal-engine.mjs';
@@ -53,12 +54,17 @@ export async function calculateAdaptiveShot(load, input, wind) {
 
 export const supportedSpin = spin => Number.isInteger(spin) && spin >= 0 && spin <= 11;
 
-export async function dunk(load, { normal, distance, elevation, wind, dial }) {
+export async function dunk(load, { club='1W', experimental=false, normal, distance, elevation, wind, dial }) {
   const direction = manualWind(dial);
   if (!direction || !Number.isInteger(normal) || !Number.isFinite(distance) || distance <= 0 ||
       !Number.isFinite(elevation) || !Number.isInteger(wind) || wind < 0 || wind > 9)
     return { error: 'กรอกข้อมูลให้ครบ ลม 0–9 และหน้าปัด 0–360°' };
-  const input = { club:'1W', shot:'dunk', mode:'normal', normal, distance, elevation, wind };
+  if (!['1W','3W'].includes(club)) return {error:'ยังไม่รองรับไม้ที่เลือก'};
+  const input = { club, shot:'dunk', mode:'normal', normal, distance, elevation, wind };
+  if (club==='3W' && normal!==240) {
+    if (normal===252 && !experimental) return {error:'3W 252y ยังไม่มีสูตรตรง Spin 0–11 เปิด Experimental เพื่อเทียบสองตาราง'};
+    return compareThreeWood(load,input,direction);
+  }
   const { result, candidates } = await calculateAdaptiveShot(load, input, direction);
   if (result.error && !candidates.length) return result;
   const rows = candidates.length ? candidates : [result];

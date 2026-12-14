@@ -47,6 +47,27 @@ async function run(engine) {
     await get('reset').click();
     assert.equal(await get('actualSpin').inputValue(),'');
     await get('replay').getByText('263.63y').waitFor();
+    await page.setViewportSize({width:375,height:812});
+    await get('play').click();
+    await get('wood').selectOption('3W');
+    assert.equal(await get('normal').inputValue(),'252');
+    for (const [id,value] of Object.entries({pin:181.14,rise:-0.30,speed:4,bearing:128.6}))
+      await get(id).fill(String(value));
+    assert.match(await get('flow').innerText(),/51.4° VB/);
+    await get('answers').getByText(/เปิด Experimental/).waitFor();
+    assert.equal(await get('answers').locator('article').count(),0);
+    await get('allow3w').tap();
+    await get('answers').getByText('211.15y').waitFor();
+    await get('answers').getByText('211.06y').waitFor();
+    await fits();
+    await get('normal').fill('240');
+    await get('answers').getByText('210.67y').waitFor();
+    assert.equal(await get('answers').locator('article').count(),1);
+    await get('wood').selectOption('1W');
+    assert.equal(await get('normal').inputValue(),'292');
+    await get('wood').selectOption('3W');
+    assert.equal(await get('normal').inputValue(),'240');
+    await fits();
     assert.deepEqual(errors,[]);
     console.log('PASS',engine.name());
   } finally {await browser.close();}

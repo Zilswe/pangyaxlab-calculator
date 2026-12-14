@@ -69,7 +69,8 @@ async function render(target, input, actual) {
   if (revision.get(target)!==token) return;
   target.replaceChildren();
   if (answer.error) return add(target,'p',answer.error,'warning');
-  if (answer.rows.length>1) add(target,'p','Spin ต่างกัน • แสดงแยกสองตาราง ไม่เฉลี่ย Spin','warning');
+  if (answer.comparison) add(target,'p','ไม่มีผลยืนยันสำหรับ 252y · แสดง Caliper, PB และ Spin ของไม้ต้นทางแยกกัน เฉพาะ Power เทียบเกจ 252y ไม่ใช่สูตรยิง 252y','warning');
+  if (answer.rows.length>1 && answer.rows[0].spin!==answer.rows[1].spin) add(target,'p','Spin ต่างกัน • แสดงแยกสองตาราง ไม่เฉลี่ย Spin','warning');
   for (const row of answer.rows) {
     const card = add(target,'article','','card');
     add(card,'p',(answer.experimental?'Experimental':'Verified · เทียบสูตร Excel')+' · '+row.source,'tag');
@@ -99,14 +100,25 @@ async function render(target, input, actual) {
   }
 }
 const number = id => $(id).valueAsNumber;
+const ranges = {'1W':'292','3W':'252'};
+let activeClub = '1W';
 function refresh() {
+  if (activeClub!==$('wood').value) {
+    ranges[activeClub] = $('normal').value;
+    activeClub = $('wood').value;
+    $('normal').value = ranges[activeClub];
+    $('normal').min = activeClub==='3W'?240:280;
+    $('normal').max = activeClub==='3W'?252:302;
+  }
+  $('compare3w').hidden = activeClub!=='3W' || number('normal')!==252;
+  if ($('compare3w').hidden) $('allow3w').checked=false;
   const normal = number('normal'), dial = number('bearing');
   const dir = manualWind(dial);
   const power = powerShotRange({normal,powerBonus:10,card:8});
   $('profile').textContent = power ? 'Power Shot '+power+'y (+10 +8) · Dunk ใช้ Normal เท่านั้น' : '';
   draw(dir);
   $('flow').textContent = dir ? dir.angle+'° '+dir.windSide+(dir.crosswind?' ลมขวาง':dir.windSide==='VF'?' ลมส่ง':' ลมต้าน') : 'แตะหน้าปัดลม';
-  render($('answers'),{normal,distance:number('pin'),elevation:number('rise'),wind:number('speed'),dial,side:$('side').value});
+  render($('answers'),{club:activeClub,experimental:$('allow3w').checked,normal,distance:number('pin'),elevation:number('rise'),wind:number('speed'),dial,side:$('side').value});
 }
 $('inputs').oninput = refresh;
 $('sign').onclick = () => { if ($('rise').value) $('rise').value=-number('rise'); refresh(); };
@@ -122,7 +134,7 @@ function compare() {
     $('replay').textContent = invalid?'ตรวจค่าที่กรอก · Spin ต้องเป็นจำนวนเต็ม 0–11':'ขาดมุมลม จึงยังคำนวณซ้ำไม่ได้';
     return;
   }
-  render($('replay'),{...c,normal:c.club,elevation:c.height},actual);
+  render($('replay'),{...c,club:'1W',normal:c.club,elevation:c.height},actual);
 }
 function history() {
   const past = $('past');
