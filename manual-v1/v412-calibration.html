@@ -3,23 +3,42 @@
 <title>PangyaXlab V4.12 · Dunk Calibration</title><link rel="stylesheet" href="./style.css">
 <style>
 body{padding-bottom:env(safe-area-inset-bottom)}.v412{max-width:740px;margin:auto}.v412 h1{font-size:clamp(1.4rem,6vw,2rem)}.v412 .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.v412 .metric{padding:12px;background:#12221b;border-radius:10px}.v412 .metric b{display:block;font-size:1.5rem;color:#b9efa1;font-variant-numeric:tabular-nums}.v412 .metric small{color:#c2d6c8}.v412 .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.v412 .controls label{font-size:.9rem}.v412 .full{grid-column:1/-1}.v412 select,.v412 input{min-height:48px}.v412 button{min-height:48px}.v412 .sticky{position:sticky;top:0;z-index:2;background:#11201a;padding:8px 0;border-bottom:1px solid #466458}.v412 .warning{border-left:3px solid #e9ba62;padding-left:10px}.v412 .shot{border:1px solid #466458;padding:12px;border-radius:12px;margin:10px 0}.v412 .shot p{margin:6px 0}.v412 .tag{color:#e9ba62}.v412 .small{font-size:.88rem;color:#c2d6c8}.v412 .actions{display:flex;gap:8px;flex-wrap:wrap}.v412 .actions button{flex:1}.v412 details{margin-top:14px}.v412 summary{cursor:pointer;padding:12px 0}@media(max-width:380px){.v412 .metrics{grid-template-columns:1fr 1fr}.v412 .metric b{font-size:1.2rem}}
-</style></head><body><main class="v412">
-<div class="sticky"><strong>PangyaXlab V4.12 · Dunk</strong> <span class="small">Calibration / Mobile Preview</span></div>
-<h1>สอบเทียบ Dunk จากผลยิงจริง</h1>
+</style><link rel="stylesheet" href="./v412.css"></head><body><main class="v412">
+<header><span>1W &nbsp; / &nbsp; NORMAL DUNK</span><h1>PangyaXlab <small>V4.12</small></h1></header>
+<nav class="actions"><button id="play" aria-pressed="true">คำนวณ</button><button id="review" aria-pressed="false">ประวัติและเทียบผล</button></nav>
+<div id="live">
+<section class="card controls" id="inputs">
+<label>Normal (y)<input id="normal" type="number" inputmode="numeric" value="292" min="280" max="302"></label>
+<label>ระยะหลุม (y)<input id="pin" type="number" inputmode="decimal" step="any" placeholder="ระยะถึงธง"></label>
+<label>ความสูง (m)<span class="pair"><button id="sign" aria-label="สลับเครื่องหมายความสูง">±</button><input id="rise" type="number" inputmode="decimal" step="any"></span></label>
+<label>ความเร็วลม (m)<input id="speed" type="number" inputmode="numeric" min="0" max="9"></label>
+<div class="full small" id="profile"></div>
+<canvas id="rose" width="480" height="480" aria-label="แตะหรือลากตามหัวลูกศรลม"></canvas>
+<div class="windbox">
+<label>หน้าปัด (°)<input id="bearing" type="number" inputmode="decimal" step="0.1" min="0" max="360"></label>
+<strong id="flow"></strong>
+<label>ทิศเล็ง · เลือกเอง<select id="side"><option value="">ยังไม่ระบุ</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
+</div>
+</section>
+<div id="answers" aria-live="polite"></div>
+</div>
+<div id="archive" hidden>
+<details class="card"><summary>ประวัติในเบราว์เซอร์นี้</summary><div id="past"></div></details>
+<h2>เทียบข้อมูลที่ผู้เล่นรายงาน</h2>
 <p class="warning">หน้านี้เป็นเครื่องมือเปรียบเทียบผลยิงจริง ไม่ใช่สูตร Dunk ใหม่ และไม่ใช่การยืนยันว่า 292y ยิงลงได้ทุกสภาพลม</p>
 <section class="card"><h2>เลือกกรณีทดสอบ</h2><div class="controls">
-<label class="full">ผลยิงที่มีหลักฐาน<select id="case">
+<label class="full">กรณีอ้างอิง<select id="case">
 <option value="285a">285y · 224.42y · ลม 7m · ลง 3/3</option>
 <option value="285b">285y · 227.73y · ลม 6m · ลง 2/2</option>
 <option value="291a">291y · 239.41y · ลม 4m · ลง 30/30</option>
 <option value="291b">291y · 230.83y · ลม 1m · ลง 50/50</option>
 <option value="292a">292y · 227.73y · ลงด้วย Spin 10 (ค่าบางช่องไม่ยืนยัน)</option>
-<option value="292b">292y · 224.42y · ลม 2m · ยังไม่ยืนยันผลยิง</option>
+<option value="292b" selected>292y · 224.42y · ลม 2m · ยังไม่ยืนยันผลยิง</option>
 </select></label>
-<label>มุมเล็งที่ใช้จริง (°)<input id="actualAim" type="number" inputmode="decimal" step="0.01"></label>
+<label>มุมเล็งที่ใช้จริง (°)<input id="actualAim" min="0" max="180" type="number" inputmode="decimal" step="0.01"></label>
 <label>Spin ที่ใช้จริง<input id="actualSpin" type="number" inputmode="numeric" min="0" max="11" step="1"></label>
-<label>Caliper ที่ใช้จริง (y)<input id="actualCaliper" type="number" inputmode="decimal" step="0.01"></label>
-<label>Power ที่ใช้จริง (%)<input id="actualPower" type="number" inputmode="decimal" step="0.01"></label>
+<label>Caliper ที่ใช้จริง (y)<input id="actualCaliper" min="0.01" type="number" inputmode="decimal" step="0.01"></label>
+<label>Power ที่ใช้จริง (%)<input id="actualPower" min="0" max="100" type="number" inputmode="decimal" step="0.0001"></label>
 </div><p class="small">ช่องที่ไม่ทราบจะเว้นว่าง ไม่แทนด้วยค่าที่โปรแกรมคาดการณ์</p></section>
 <section class="card" aria-live="polite"><h2>ข้อมูลอ้างอิง</h2><div class="metrics">
 <div class="metric"><small>ไม้ Normal</small><b id="club"></b></div>
@@ -27,7 +46,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}.v412{max-width:740px;margin:aut
 <div class="metric"><small>ความสูง</small><b id="height"></b></div>
 <div class="metric"><small>ลม</small><b id="wind"></b></div>
 </div><p id="angle" class="small"></p><p id="status"></p>
-<h2>ผลเทียบกับแบบจำลอง</h2><div class="metrics">
+<h2>คำนวณซ้ำด้วยเว็บ</h2><div id="replay"></div>
+<h2>เทียบกับค่าที่เคยรายงาน</h2><div class="metrics">
 <div class="metric"><small>Aim อ้างอิง</small><b id="predAim"></b></div>
 <div class="metric"><small>ส่วนต่าง Aim</small><b id="deltaAim"></b></div>
 <div class="metric"><small>Power อ้างอิง</small><b id="predPower"></b></div>
@@ -35,6 +55,6 @@ body{padding-bottom:env(safe-area-inset-bottom)}.v412{max-width:740px;margin:aut
 <div class="metric"><small>Caliper อ้างอิง</small><b id="predCaliper"></b></div>
 <div class="metric"><small>ส่วนต่าง Caliper</small><b id="deltaCaliper"></b></div>
 </div><p id="notes" class="small"></p><div class="actions"><button id="copy" type="button">คัดลอกผลเปรียบเทียบ</button><button id="reset" type="button">คืนค่าที่บันทึก</button></div>
-<details><summary>ข้อจำกัดและที่มาของค่า</summary><p class="small">ค่าคาดการณ์ในหน้านี้มาจากผลที่เคยรายงาน ไม่ได้คำนวณสดจาก Excel 292; ไม่ใช้ค่าคาดการณ์ของไม้ 285y แทน 292y. ส่วนต่าง = ค่าที่ใช้จริง − ค่าอ้างอิง. หากไม่มีข้อมูลอ้างอิง ระบบแสดง — ไม่สร้างตัวเลขใหม่</p></details></section>
-<p><a class="calibration-link" href="./index.html">กลับไปเครื่องคิดเลขเดิม</a> · <a class="calibration-link" href="./shot-validation.html">Shot Validation เดิม</a></p>
-</main><script type="module" src="./v412-calibration.mjs"></script></body></html>
+<details><summary>ข้อจำกัดและที่มาของค่า</summary><p class="small">ส่วนคำนวณซ้ำใช้ตารางเว็บ V4.11 ส่วนอ้างอิงใช้ค่าที่เคยรายงาน ทั้งสองส่วนแยกจาก Excel 292 ส่วนต่าง = ค่าที่ใช้จริง − ค่าอ้างอิง. หากไม่มีข้อมูลอ้างอิง ระบบแสดง — ไม่สร้างตัวเลขใหม่</p></details></section>
+</div><p><a class="calibration-link" href="./index.html">กลับไปเครื่องคิดเลขเดิม</a> · <a class="calibration-link" href="./shot-validation.html">Shot Validation เดิม</a></p>
+</main><script type="module" src="./v412-calibration.mjs"></script><script type="module" src="./v412-mobile.mjs"></script></body></html>
