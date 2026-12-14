@@ -135,6 +135,15 @@ test('an isolated wind digit corroborates a full label with the unit and cannot 
   assert.equal(corroborateWindDigit([read('4m', 74), read('5m', 80)], read('4')).reason, 'OCR_WIND_CONFLICT');
 });
 
+test('all HUD wind digits can be corroborated without accepting a mismatched digit', () => {
+  for (let digit = 0; digit <= 9; digit++) {
+    const label = { text: digit + ' m', confidence: 74 };
+    const isolated = { text: String(digit), confidence: 96 };
+    assert.equal(corroborateWindDigit([label], isolated).value, digit);
+    assert.equal(corroborateWindDigit([label], { ...isolated, text: String((digit + 1) % 10) }).reason, 'OCR_WIND_CONFLICT');
+  }
+});
+
 test('wind status uses the later nonempty read instead of inheriting OCR_EMPTY', () => {
   const pass = (text, score) => ({ parsed: parseHudOcr('wind', text, score) });
   const empty = pass('', 0);

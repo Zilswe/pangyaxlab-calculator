@@ -5,7 +5,8 @@ const path = require('node:path');
 const { chromium, webkit, devices } = require('playwright');
 
 async function saveDiagnostics(page, filename, engine) {
-  const bytes = (await readFile(filename)).toString('base64');
+  const original = await readFile(filename);
+  const bytes = original.toString('base64');
   const { mode, results, attempts } = await page.evaluate(async ({ bytes, name, type }) => {
     const { inspectShotHud } = await import('./hud-capture.mjs');
     const data = Uint8Array.from(atob(bytes), character => character.charCodeAt(0));
@@ -22,12 +23,16 @@ async function saveDiagnostics(page, filename, engine) {
   const folder = path.join(process.env.OCR_DIAGNOSTICS, engine, path.parse(filename).name);
   await mkdir(folder, { recursive: true });
   const records = [];
-  for (const [index, { crop, ...attempt }] of attempts.entries()) {
-    const image = crop ? `${index + 1}-${attempt.field}.png` : null;
+  for (const [index, { crop, originalCrop, ...attempt }] of attempts.entries()) {
+    const prefix = (index + 1) + '-' + attempt.field;
+    const image = crop ? prefix + '-processed.png' : null;
+    const sourceImage = originalCrop ? prefix + '-source.png' : null;
     if (image) await writeFile(path.join(folder, image), Buffer.from(crop.split(',')[1], 'base64'));
-    records.push({ ...attempt, image });
+    if (sourceImage) await writeFile(path.join(folder, sourceImage), Buffer.from(originalCrop.split(',')[1], 'base64'));
+    records.push({ ...attempt, sourceImage, image });
   }
-  await writeFile(path.join(folder, 'results.json'), JSON.stringify({ mode, results, attempts: records }, null, 2));
+  const fixture = { name: path.basename(filename), bytes: original.length, sha256: createHash('sha256').update(original).digest('hex') };
+  await writeFile(path.join(folder, 'results.json'), JSON.stringify({ fixture, mode, results, attempts: records }, null, 2));
   console.log(`OCR diagnostics written locally to ${folder}`);
 }
 
@@ -48,7 +53,8 @@ async function run() {
     });
     await page.goto(new URL('v4/', process.env.TEST_URL || 'http://127.0.0.1:3000/').href);
     if (process.env.OCR_DIAGNOSTICS) {
-      for (const fixture of [process.env.WIND_SCREENSHOT, process.env.OCR_ICE_SPA, process.env.OCR_SAMPLE_002, process.env.OCR_SAMPLE_0622, process.env.OCR_NON_GAME_SCREENSHOT].filter(Boolean)) {
+      for (const fixture of [process.env.WIND_SCREENSHOT, process.env.OCR_ICE_SPA, process.env.OCR_SAMPLE_0744,
+        process.env.OCR_SAMPLE_002, process.env.OCR_SAMPLE_0622, process.env.OCR_NON_GAME_SCREENSHOT].filter(Boolean)) {
         await saveDiagnostics(page, fixture, engine.name());
       }
     }
@@ -140,6 +146,27 @@ async function run() {
       await page.locator('#advanced summary').click();
     } else {
       console.log('MISSING_REAL_FIXTURE IMG_0678.PNG');
+    }
+    if (process.env.OCR_SAMPLE_0744) {
+      const original = await readFile(process.env.OCR_SAMPLE_0744);
+      assert.equal(original.subarray(0, 3).toString('hex'), 'ffd8ff', 'IMG_0744 must be the original JPEG');
+      await file.setInputFiles(process.env.OCR_SAMPLE_0744);
+      const wind = page.locator('#ocr-wind');
+      await page.locator('#ocr-wind:is([data-state=detected],[data-state=pending],[data-state=failed])').waitFor({ timeout: 120_000 });
+      await page.locator('#ocr-diagnostic-field').selectOption('wind');
+      const attempts = await page.locator('#ocr-attempts figcaption').allTextContents();
+      assert.equal(await page.locator('#shot [name=wind]').inputValue(), '2',
+        ['IMG_0744 wind', await wind.innerText(), ...attempts].join('\n'));
+      assert.equal(await wind.getAttribute('data-source'), 'ocr');
+      await confirmDistance();
+      for (const [name, expected] of Object.entries({ distance: '224.42', elevation: '-3.41', club: '1W' })) {
+        assert.equal(await page.locator('#shot [name=' + name + ']').inputValue(), expected, name);
+      }
+      console.log('IMG_0744.jpeg original: OCR detected 2m, 224.42y, −3.41m and 1W');
+      await page.reload();
+      await page.locator('#advanced summary').click();
+    } else {
+      console.log('MISSING_REAL_FIXTURE IMG_0744.jpeg');
     }
     if (process.env.OCR_SAMPLE_0622) {
       await file.setInputFiles(process.env.OCR_SAMPLE_0622);
@@ -258,7 +285,7 @@ async function run() {
       await file.setInputFiles({ name: 'shifted-phone-hud.png', mimeType: 'image/png', buffer: Buffer.from(bytes, 'base64') });
     }
 
-    for (const [club, wind, lowerRim] of [['1W', '4', true], ['1W', '6'], ['1W', '7'], ['2W', '8']]) {
+    for (const [club, wind, lowerRim] of [['1W', '4', true], ['1W', '6'], ['1W', '7'], ['2W', '8'], ['1W', '9']]) {
       await shiftedPhoneHud(club, wind, lowerRim);
       for (const [field, expected] of Object.entries({ club, wind })) {
         const detail = page.locator('#ocr-' + field);
