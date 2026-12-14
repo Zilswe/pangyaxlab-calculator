@@ -80,6 +80,8 @@ async function run() {
       await page.locator('#ocr-distance[data-state]:not([data-state=reading])').waitFor();
       if (await id('confirm-distance').isVisible()) await id('confirm-distance').tap();
       await id('club-distance-status').filter({hasText:/Detected|Failed/}).waitFor({state:'attached'});
+      // This profile change requires explicit consent, never a relabelled manual entry.
+      if (await id('use-observed-normal').isVisible()) await id('use-observed-normal').tap();
       const report={};
       for(const name of ['distance','elevation','wind','club','normal']) report[name]=await field(name).inputValue();
       console.log('Ice Cannon',report,await id('raw').textContent(),await id('candidate-list').textContent());
@@ -88,7 +90,16 @@ async function run() {
       assert.equal(report.wind,'4');
       assert.equal(report.club,'3W');
       assert.equal(report.normal,'252');
-      if ((await id('photo-status').innerText()).includes('Unable')) assert.match(await id('converted').innerText(),/หน้าปัด —/);
+      // IMG_0836 shows a broad upper-left tail and a lower-right tip.
+      // Check quadrant and conversion, not a predicted bearing as ground truth.
+      const bearing=Number(await id('dial-slider').inputValue());
+      assert.ok(bearing>135 && bearing<180);
+      assert.match(await id('converted').innerText(),new RegExp((180-bearing).toFixed(1)+'° VB'));
+      assert.ok(await id('calculate').isDisabled());
+      const result=await compare();
+      assert.match(result,/246y\s+262y/);
+      assert.equal(await compare(),result);
+      console.log(result);
     } else console.log('MISSING_REAL_FIXTURE Ice Cannon');
     assert.deepEqual(errors,[]);
     console.log('PASS',engine.name(),text);

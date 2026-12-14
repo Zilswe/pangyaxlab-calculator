@@ -228,6 +228,15 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
       const verified = corroborateRangeDigits(brightLabel, digits);
       if (verified) return verified;
     }
+    // Snow or sky connected to the badge crop edges can mask white digits.
+    // Require the isolated label to agree with a second reading, including the unit.
+    const clean = await run({ removeEdgeInk: true, threshold: 175 });
+    const sharp = await run({ removeEdgeInk: true, threshold: 205, smooth: false });
+    const readings = [originalParsed, gauge, alternate, brightLabel,
+      ...[clean, sharp].map(row => parseHudOcr(field, row.text, row.confidence))].filter(r => r.value !== null);
+    if (new Set(readings.map(r => r.value)).size > 1) return { ...primary, reason: 'OCR_RANGE_CONFLICT' };
+    const labels = readings.filter(r => /y$/i.test(r.raw));
+    if (labels.length >= 2) return { ...labels[0], consensus: true, confidence: Math.min(...labels.map(r => r.confidence)) };
     return primary;
   }
   if (field === 'distance' || field === 'elevation') {
@@ -237,7 +246,14 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     if (checked.reason === 'OCR_CRITICAL_CONFLICT' || (field === 'elevation' && checked.value !== null)) return checked;
     // Another scan can clarify faint punctuation without overruling a conflict.
     const third = await run({ trim: true, smooth: true, scale: 3, threshold: 180, psm: field === 'distance' ? '7' : '8' });
-    return validateCriticalPasses(field, [first, alternate, third]);
+    const passes = [first, alternate, third];
+    const result = validateCriticalPasses(field, passes);
+    if (field !== 'elevation' || result.reason !== 'OCR_ELEVATION_UNCERTAIN') return result;
+    // Enlarging the lowercase unit can split it into multiple characters.
+    for (const threshold of [175, 210]) {
+      passes.push(await run({ chars: '0123456789.-+m', scale: 1, trim: true, threshold }));
+    }
+    return validateCriticalPasses(field, passes);
   }
   const parsed = parseHudOcr(field, first.text, first.confidence);
   const result = field === 'wind' && parsed.value !== null && !/^\d\s*m$/i.test(parsed.raw)
@@ -383,6 +399,16 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
       cyan: true, cyanDelta: 60, threshold: 125, scale: 1, smooth: false, removeEdgeInk: true });
     const agreement = corroborateWindDigit([...attempts, ...recropped], digit);
     if (agreement) return agreement;
+  }
+  if (layout.name === 'phone-landscape' && resolved.reason !== 'OCR_WIND_CONFLICT') {
+    // Widen the nominal phone ROI upward and left for labels that straddle the rim.
+    const [left,top,right,bottom] = layout.wind;
+    const expanded = [left - .25*(right-left), top - .75*(bottom-top), right + .15*(right-left), bottom];
+    for (const smooth of [true, false]) {
+      recropped.push(await run({ roi: expanded, psm: '8', cyan: true, cyanDelta: 85, threshold: 110, removeEdgeInk: true, smooth }));
+    }
+    resolved = resolveWindLabels(label, [...attempts, ...recropped]);
+    if (resolved.value !== null) return resolved;
   }
   return { ...result, reason: resolved.reason ?? result.reason };
 }

@@ -112,7 +112,7 @@ function inspectSupport(image, points, runnerUp, arrow, coarseDegrees) {
 
 export function detectWindArrow(image, verification) {
   const size = Math.min(image.width, image.height);
-  let mask = largestComponent(image);
+  let mask = largestComponent(image, verification?.relativeInk);
   // An empty mask misses dark ink. An overfilled mask can include a cool
   // compass backing. In either case compare blue excess against the backing.
   if (verification?.adaptive && (mask.points.length < size ** 2 * .003 ||
@@ -140,6 +140,11 @@ export function detectWindArrow(image, verification) {
     high = Math.max(high, value);
   }
   const span = high - low;
+  // Blue-tinted compass scenery can join the shaft without filling 25% of the crop.
+  // Retry an invalid axis against the local backing, keeping all geometry checks.
+  if (aspect < 1.35 && verification?.adaptive && !verification.relativeInk && pixels > size ** 2 * .10) {
+    return detectWindArrow(image, { ...verification, relativeInk: true });
+  }
   if (aspect < 1.35 || span < size * 0.2) return { reason: 'ARROW_AXIS', pixels, aspect };
 
   // Compare the area at the two axial ends. The pointed end tapers to a tip while the tail is cut flat.
