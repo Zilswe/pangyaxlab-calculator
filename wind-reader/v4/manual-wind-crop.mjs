@@ -1,5 +1,5 @@
 import { loadScreenshot } from '../image-loader.mjs';
-import { outline, readCrop } from '../screenshot-analysis.mjs';
+import { outline, readCrop, reviewBearings } from '../screenshot-analysis.mjs';
 import { cropBounds } from '../vision.mjs';
 
 export function initWindCrop(byId, onReading) {
@@ -44,7 +44,7 @@ export function initWindCrop(byId, onReading) {
       if (!reason) outline(ctx, arrow);
       result.src = canvas.toDataURL('image/jpeg', .86);
       result.hidden = false;
-      reading = { reason, score: Math.round(score * 100), originalCrop, bounds,
+      reading = { reason, review: reason ? reviewBearings(arrow) : [], score: Math.round(score * 100), originalCrop, bounds,
         status: reason ? 'Abstained' : 'Returned Angle', currentAngle: reason ? null : arrow.degrees };
     } catch (error) {
       reading = { reason: error.message, status: 'Failed' };

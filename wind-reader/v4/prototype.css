@@ -59,3 +59,10 @@ output:not([hidden]){display:block;margin-top:6px;padding:9px 12px;background:#1
 #ocr-attempts figure { margin: .7rem 0; overflow-wrap: anywhere; }
 #ocr-file-id, #build-id { overflow-wrap: anywhere; }
 #ocr-attempts img { max-width: 100%; height: auto; vertical-align: middle; margin: .2rem .2rem .2rem 0; }
+#angle-review,#wood-comparison{margin-block:10px;overflow-wrap:anywhere}
+#angle-review button,#compare-woods{min-height:44px;max-width:100%;white-space:normal}
+#angle-review button{margin:4px}
+#wood-results table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:.91rem;font-variant-numeric:tabular-nums}
+#wood-results :is(td,th){padding:8px 2px;border-bottom:1px solid #52667a;text-align:right;white-space:normal}
+#wood-results th:first-child{text-align:left}
+#dial-face[data-empty] span{visibility:hidden}

@@ -147,11 +147,15 @@ export function detectWindArrow(image, verification) {
   const lowEnd = projections.filter(t => t < low + end).length;
   const highEnd = projections.filter(t => t > high - end).length;
   const contrast = Math.abs(lowEnd - highEnd) / Math.max(lowEnd, highEnd);
-  if (contrast < 0.20) return { reason: 'ARROW_TIP', pixels, aspect, contrast };
+  if (contrast < 0.20 && !verification?.reviewAxis) return { reason: 'ARROW_TIP', pixels, aspect, contrast };
 
   const tip = lowEnd < highEnd ? low : high;
   const tail = lowEnd < highEnd ? high : low;
   const arrow = { degrees: imageDegrees((tip - tail) * ux, (tip - tail) * uy), pixels, aspect, contrast,
     head: { x: x + tip * ux, y: y + tip * uy }, tail: { x: x + tail * ux, y: y + tail * uy } };
-  return verification ? inspectSupport(image, points, runnerUp, arrow, verification.coarseDegrees) : arrow;
+  const checked = verification ? inspectSupport(image, points, runnerUp, arrow, verification.coarseDegrees) : arrow;
+  // An undirected axis is review evidence only. Never expose it as an accepted bearing.
+  if (contrast < 0.20) return { reason: checked.reason ?? 'ARROW_TIP', pixels, aspect, contrast,
+    axis: checked.reason ? null : arrow.degrees % 180 };
+  return checked;
 }

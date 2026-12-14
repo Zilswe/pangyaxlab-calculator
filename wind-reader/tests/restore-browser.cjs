@@ -22,12 +22,13 @@ async function run() {
     await field('fallbackAngle').waitFor();
     await id('apply-dial').tap();
     await field('fallbackAngle').fill('128.6');
-    assert.equal(await field('manual').inputValue(),'');
+    assert.equal(await field('manual').inputValue(),'128.6');
+    assert.equal(await id('dial-slider').inputValue(),'128.6');
     assert.match(await id('converted').innerText(),/128\.6°.*51\.4° VB/);
     await id('dial-plus').tap();
     await id('apply-dial').tap();
-    assert.equal(await field('fallbackAngle').inputValue(),'');
-    assert.match(await id('converted').innerText(),/1\.0° VF/);
+    assert.equal(await field('fallbackAngle').inputValue(),'129.6');
+    assert.match(await id('converted').innerText(),/129\.6°.*50\.4° VB/);
     await page.reload();
     await id('advanced').locator('summary').first().tap();
     await field('club').selectOption('3W');

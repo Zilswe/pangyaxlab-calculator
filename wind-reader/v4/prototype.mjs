@@ -1,3 +1,4 @@
+import { renderComparison } from './wood-comparison.mjs';
 import { createRealAnalyzer } from '../real-regression.mjs';
 import { clubReferences } from './calculator-v1.5/club-profiles.mjs';
 import { beyondNominalRange, engineRangeWarning, normalMismatch, normalProfile } from './shot-diagnostics.mjs';
@@ -28,6 +29,9 @@ const handedness = byId('handedness');
 const calculate = byId('calculate');
 const output = byId('screenshot-result');
 const workbooks = new Map();
+const slider = byId('dial-slider');
+// undefined follows the image, null blocks malformed input, otherwise one manual bearing.
+let manualSelection;
 let reading = null;
 let cropReading = null;
 let revision = 0;
@@ -49,7 +53,7 @@ let normalSource = '';
 let historyRenderTimer;
 const learning = initShotLearning(applyClubProfile, loadWorkbook);
 const showWindCrop = initWindCrop(byId, result => {
-  form.elements.fallbackAngle.value = '';
+  manualSelection = undefined;
   cropReading = result;
   showWindReading(result, true);
   invalidate();
@@ -352,9 +356,7 @@ function calculationInput() {
       .map(key => [key, form.elements[key].valueAsNumber])),
   };
   const fromImage = screenshotWind(cropReading ?? reading, handedness.value);
-  const override = form.elements.manual.value !== '' || form.elements.manual.validity.badInput;
-  const manual = override ? manualWind(form.elements.manual.valueAsNumber)
-    : (!fromImage ? manualWind(form.elements.fallbackAngle.valueAsNumber) : null);
+  const wind = manualSelection === undefined ? fromImage : manualSelection;
   const shot = dunkNormal(values);
   const photoRange = lastOcr.get('range')?.value ?? lastOcr.get('range')?.candidate?.value;
   const profileConflict = normalSource === 'Profile' && normalMismatch(values.normal, photoRange, detectedMode);
@@ -362,7 +364,7 @@ function calculationInput() {
   const holdProfile = profileConflict
     ? `ระยะจากภาพ ${photoRange}y ต่างจากโปรไฟล์ ${values.normal}y · ยืนยันระยะจากภาพหรือกรอกระยะที่ต้องการ`
     : profilePending ? 'กำลังตรวจระยะไม้จากภาพก่อนใช้โปรไฟล์' : '';
-  return { values, shot, wind: override ? manual : manual ?? fromImage, manual: Boolean(manual), holdProfile };
+  return { values, shot, wind, manual: Boolean(manualSelection), holdProfile };
 }
 
 function applyClubProfile(club, range) {
@@ -428,6 +430,8 @@ function showShotDiagnostics(values) {
 function invalidate() {
   revision++;
   const { values, shot, wind, manual, holdProfile } = calculationInput();
+  syncDial(wind,manual);
+  byId('wood-results').replaceChildren();
   showShotDiagnostics(values);
   const unsupported252 = values.club === '3W' && values.normal === 252 && values.mode === 'normal';
   byId('wood-comparison').hidden = !unsupported252;
@@ -452,7 +456,7 @@ function invalidate() {
   ].filter(Boolean);
   calculate.disabled = Boolean(shot.error || !wind || holdProfile);
   resultStatus.textContent = unsupported ? shot.error :
-    unsupported252 ? 'Unsupported · 3W 252y ไม่มีสูตรยืนยันสำหรับ Spin 0–11 · รองรับ 240y เท่านั้น ดูตารางทดลองใน Advanced' :
+    unsupported252 ? 'Unsupported · 3W 252y ไม่มีสูตรยืนยันสำหรับ Spin 0–11 · รองรับ 240y เท่านั้น เลือกเปรียบเทียบด้านล่าง' :
     holdProfile ? holdProfile :
     !calculate.disabled ? 'พร้อมคำนวณ' :
     isReading ? 'กำลังอ่านภาพ' :
@@ -499,6 +503,7 @@ resetPhotoValues.addEventListener('click', () => {
 });
 
 function showWindReading(result, manualCrop = false) {
+  showReview(result);
   const show = result.status === 'Returned Angle';
   const original = result.originalCrop ?? (!show ? result.crop : null);
   const comparison = byId('dial-original');
@@ -548,8 +553,8 @@ file.addEventListener('change', async () => {
     if (digest && current === photoRevision) fileId.textContent += ' · File SHA-256: ' + digest;
   }).catch(() => {});
   renderOcrDiagnostics();
-  slider.value = '0';
-  showDial();
+  manualSelection = undefined;
+  showReview(null);
   form.elements.manual.value = '';
   form.elements.fallbackAngle.value = '';
   resetPhotoValues.disabled = true;
@@ -623,12 +628,18 @@ file.addEventListener('change', async () => {
   invalidate();
 });
 
+form.addEventListener('change', event => {
+  if (['manual','fallbackAngle'].includes(event.target.name) && manualSelection) {
+    event.target.value = String(manualSelection.dial);
+  }
+});
 form.addEventListener('input', event => {
   const name = event.target.name;
-  // The dial writes to manual. An older hidden override must never outrank
-  // the user's most recent fallback edit (or reappear when the edit is cleared).
-  if (name === 'manual') form.elements.fallbackAngle.value = '';
-  if (name === 'fallbackAngle') form.elements.manual.value = '';
+  if (name === 'manual' || name === 'fallbackAngle') {
+    const input = event.target;
+    manualSelection = input.value === '' && !input.validity.badInput ? undefined : manualWind(input.valueAsNumber);
+  }
+  if (event.target === handedness) showReview(cropReading ?? reading);
   if (name === 'normal') {
     normalSource = event.target.value ? 'Manual' : '';
     byId('normal-status').textContent = 'กรอกเอง';
@@ -710,25 +721,54 @@ function showCandidates(candidates) {
   }
 }
 
-const slider = byId('dial-slider');
-function showDial() {
-  const angle = Number(slider.value);
-  const wind = manualWind(angle);
-  byId('dial-face').style.setProperty('--dial', angle + 'deg');
-  byId('dial-reading').textContent = `หน้าปัด ${angle}° · Excel ${wind.angle}° ${wind.windSide}`;
+function syncDial(wind, manual) {
+  const text = wind ? String(wind.dial) : '';
+  slider.value = text || '0';
+  byId('dial-face').toggleAttribute('data-empty', !wind);
+  byId('dial-face').style.setProperty('--dial', slider.value + 'deg');
+  byId('dial-reading').textContent = wind
+    ? `หน้าปัด ${text}° · Excel ${wind.angle}° ${wind.windSide}`
+    : 'ยังไม่ได้เลือกมุมลม';
+  for (const input of [form.elements.manual,form.elements.fallbackAngle]) {
+    input.placeholder = !manual && wind ? text + '° จากภาพ' : '';
+    if (input !== document.activeElement) input.value = manual ? text : '';
+  }
 }
-slider.addEventListener('input', showDial);
+
+function chooseAngle(value) {
+  manualSelection = manualWind(value);
+  invalidate();
+}
+slider.addEventListener('input', () => chooseAngle(slider.valueAsNumber));
 for (const [id, delta] of [['dial-minus', -1], ['dial-plus', 1]]) {
   byId(id).addEventListener('click', () => {
-    slider.value = (Number(slider.value) + delta + 360) % 360;
-    showDial();
+    const angle = calculationInput().wind?.dial ?? 0;
+    chooseAngle((angle + delta + 360) % 360);
   });
 }
-byId('apply-dial').addEventListener('click', () => {
-  form.elements.manual.value = slider.value;
-  form.elements.manual.dispatchEvent(new Event('input', { bubbles: true }));
+byId('apply-dial').addEventListener('click', () => chooseAngle(slider.valueAsNumber));
+byId('compare-woods').addEventListener('click', () => {
+  if (byId('wood-comparison').hidden) return;
+  const token = ++revision;
+  void renderComparison(byId('wood-results'), calculationInput(), () => token === revision);
 });
-showDial();
+
+function showReview(result) {
+  const panel = byId('angle-review');
+  panel.hidden = !result?.review?.length;
+  panel.replaceChildren();
+  if (panel.hidden) return;
+  panel.append('แกนที่พบยังไม่ยืนยันหัวลูกศร · เทียบภาพแล้วเลือกมุมเอง');
+  for (const angle of result.review) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const dial = manualWind(handedness.value === 'mirrored' ? (360-angle)%360 : angle).dial;
+    button.textContent = 'เลือก '+dial+'°';
+    button.onclick = () => chooseAngle(dial);
+    panel.append(button);
+  }
+}
+syncDial(null,false);
 for (let speed = 0; speed <= 9; speed++) {
   const button = document.createElement('button');
   button.type = 'button';

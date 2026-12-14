@@ -61,9 +61,18 @@ export function readCrop(image, bounds, crop, candidate, { adaptive = false } = 
     throw new Error('CANVAS_DRAW');
   }
   verifyPixels(pixels);
-  const arrow = detectWindArrow(pixels, { coarseDegrees: candidate?.arrow.degrees, adaptive });
+  const arrow = detectWindArrow(pixels, { coarseDegrees: candidate?.arrow.degrees, adaptive, reviewAxis: adaptive });
   // Preserve the shape score for debugging even when an independent geometry check withholds the angle.
   const shape = Number.isFinite(arrow.degrees) ? arrowConfidence({ ...arrow, reason: null }) : 0;
   const score = candidate ? (shape + candidate.score) / 2 : shape;
   return { ctx, arrow, score, reason: arrow.reason ?? (score < 0.55 ? 'ARROW_QUALITY' : null) };
+}
+
+// A full-resolution recrop may retain an axis lost in the 680px locator pass.
+// Never promote this second look to an automatic angle or trust broken fragments.
+export function reviewBearings(arrow) {
+  if (arrow.reason && arrow.reason !== 'ARROW_TIP') return [];
+  const axis = arrow.axis ?? arrow.degrees;
+  if (!Number.isFinite(axis)) return [];
+  return [axis, axis + 180].map(value => Math.round(value * 10) % 3600 / 10);
 }

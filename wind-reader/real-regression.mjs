@@ -1,6 +1,6 @@
 import { angularError, parseReference } from './calibration.mjs';
 import { loadScreenshot } from './image-loader.mjs';
-import { context, locateScreenshot, outline, readCrop } from './screenshot-analysis.mjs';
+import { context, locateScreenshot, outline, readCrop, reviewBearings } from './screenshot-analysis.mjs';
 
 export const realBaselines = [
   { id: 'Real-01', angle: 108.7, score: 82, wind: 7 },
@@ -36,6 +36,7 @@ export function createRealAnalyzer(options) {
             const reading = readCrop(image, hud.bounds, crop, hud.selected, options);
             result.score = Math.round(reading.score * 100);
             result.reason = reading.reason;
+            if (options?.gameHud && reading.reason) result.review = reviewBearings(reading.arrow);
             if (!reading.reason) {
               const { head, tail, degrees } = reading.arrow;
               result.status = 'Returned Angle';
@@ -52,7 +53,11 @@ export function createRealAnalyzer(options) {
             result.crop = crop.toDataURL('image/jpeg', .86);
           } else if (hud.bounds) {
             const { x, y, size } = hud.bounds;
-            context(crop).drawImage(image, x, y, size, size, 0, 0, crop.width, crop.height);
+            if (options?.gameHud && hud.reason === 'HUD_ARROW' && hud.ringOnly) {
+              const retry = readCrop(image, hud.bounds, crop, null, options);
+              result.review = reviewBearings(retry.arrow);
+              result.reviewReason = retry.reason ?? 'REVIEW_ONLY';
+            } else context(crop).drawImage(image, x, y, size, size, 0, 0, crop.width, crop.height);
             result.crop = crop.toDataURL('image/jpeg', .86);
           }
           if (result.bounds) {
