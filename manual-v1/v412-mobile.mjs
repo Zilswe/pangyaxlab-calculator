@@ -162,4 +162,6 @@ $('review').onclick = () => show(true);
 $('case').addEventListener('change',compare);
 $('reset').addEventListener('click',compare);
 for (const input of document.querySelectorAll('#archive input')) input.addEventListener('input',compare);
+if (location.hash === '#three-wood') $('wood').value = '3W';
 refresh();
+if (location.hash === '#review') show(true);
