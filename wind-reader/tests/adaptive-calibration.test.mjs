@@ -63,3 +63,12 @@ test('JSON round-trip keeps new evidence and accepts existing V4.12 rows',()=>{
   assert.equal(validateShot(legacy).training,undefined);
   assert.deepEqual(importShots(exportShots(rows,'json'),'json'),rows);
 });
+
+test('landing measurements preserve unknown and convert signed counts at configurable scale', async()=>{
+  const {landingMeasurement} = await import('../v4/replay-evidence.mjs');
+  assert.equal(landingMeasurement({yards:null,grids:null,scale:1.5}),null);
+  assert.equal(landingMeasurement({yards:null,grids:-2,scale:1.5}),-3);
+  assert.equal(landingMeasurement({yards:null,grids:.5,scale:2}),1);
+  assert.equal(landingMeasurement({yards:0,grids:null,scale:1.5}),0);
+  assert.throws(()=>landingMeasurement({yards:2,grids:2,scale:1.5}),/อย่างใดอย่างหนึ่ง/);
+});

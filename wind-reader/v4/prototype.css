@@ -72,3 +72,5 @@ output:not([hidden]){display:block;margin-top:6px;padding:9px 12px;background:#1
 #comparison-grid div,#trace{font-size:.9rem;overflow-wrap:anywhere;color:#bfddf1}
 #shot-choice:not([hidden]){margin:0}
 #shot .form-grid select{min-width:0;max-width:100%}
+.replay-evidence{display:block;max-width:100%;max-height:360px;object-fit:contain}
+.replay-evidence[hidden]{display:none}

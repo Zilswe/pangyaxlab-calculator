@@ -95,3 +95,39 @@ export function correctedResult(result, input, evidence) {
   // Spin changes the underlying formulas. Its errors are diagnostic only.
   return corrected;
 }
+
+// Descriptive cohorts can include measured misses. They never approve an offset.
+export function calibrationDiagnostics(shots,input) {
+  const groups = new Map(), ids = new Set();
+  for (const row of shots) {
+    if (ids.has(row.id) || row.input.club!==input.club || row.input.normal!==input.normal ||
+        row.input.shot!==input.shot || row.input.mode!==input.mode ||
+        row.actual.club!==input.club || row.actual.normal!==input.normal) continue;
+    ids.add(row.id);
+    const speed = row.input.wind;
+    const angle = row.wind.angle;
+    const height = row.input.elevation;
+    const power = row.actual.power;
+    const pin = Math.floor(row.input.distance/20)*20;
+    const direction = row.actual.side;
+    const key = [
+      speed>=6?'ลม 6–9m':'ลม 0–5m',
+      angle===90?'ขวาง 90°':row.wind.windSide+' '+(angle<30?'0–<30°':angle<60?'30–<60°':'60–<90°'),
+      height<0?'ต่ำ':height>0?'สูง':'เสมอ',
+      'หลุม '+pin+'–<'+(pin+20)+'y',
+      'Power '+(Number.isFinite(power)?Math.floor(power)+'%':'—'),
+      'Spin '+(row.actual.spin??'—'),
+      direction==='left'?'เล็งซ้าย':direction==='right'?'เล็งขวา':'ทิศเล็งไม่ทราบ',
+    ].join(' · ');
+    const entry = groups.get(key) ?? {key,count:0,depth:[],side:[]};
+    entry.count++;
+    for (const axis of ['depth','side']) {
+      if (row.training?.confirmed && Number.isFinite(row.training[axis])) entry[axis].push(row.training[axis]);
+    }
+    groups.set(key,entry);
+  }
+  return [...groups.values()].map(({key,count,depth,side})=>({
+    key,count,depth:depth.length ? median(depth):null,side:side.length ? median(side):null,
+    depths:depth.length,sides:side.length,
+  }));
+}

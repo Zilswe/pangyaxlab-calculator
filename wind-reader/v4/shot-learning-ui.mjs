@@ -1,3 +1,4 @@
+import {checkReplay, landingMeasurement, replayImage} from './replay-evidence.mjs';
 import { createRealAnalyzer } from '../real-regression.mjs';
 import { calibrationContext } from './adaptive-calibration.mjs';
 import { aimStep, compareWindImages, lateralFromAim } from './aim-precision.mjs';
@@ -207,11 +208,52 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
     renderAim();
   });
 
+  const measure = field => landingMeasurement({
+    grids:optionalNumber(form.elements[field==='missDepth' ? 'depthGrids' : 'sideGrids']),
+    yards:optionalNumber(form.elements[field]),
+    scale:form.elements.gridScale.valueAsNumber,
+  });
+  let replayUrl;
+  function showReplay() {
+    if (replayUrl) URL.revokeObjectURL(replayUrl);
+    replayUrl = undefined;
+    const img = byId('record-replay-preview');
+    const file = form.elements.replay.files[0];
+    img.hidden = true;
+    img.removeAttribute('src');
+    if (!file) return;
+    try {
+      checkReplay(file);
+      replayUrl = URL.createObjectURL(file);
+      img.src = replayUrl;
+      img.hidden = false;
+      byId('record-status').textContent = '';
+    } catch(error) {
+      form.elements.replay.value = '';
+      byId('record-status').textContent = error.message;
+    }
+  }
+  function showLanding() {
+    const target = byId('landing-yards');
+    const label = yards => yards===null ? 'ไม่ทราบ' : yards.toFixed(2)+'y';
+    try {
+      target.textContent = `สั้น/ยาว ${label(measure('missDepth'))} · ซ้าย/ขวา ${label(measure('missSide'))}`;
+    } catch (error) { target.textContent = error.message; }
+  }
+  form.elements.replay.addEventListener('change',showReplay);
+  form.addEventListener('input',showLanding);
   function openRecord(outcome = '') {
     if (!snapshot) return;
     const { input, wind } = snapshot;
     form.reset();
     countsEdited = false;
+    try {
+      const scale = Number(localStorage.getItem('pangyaxlab.greenGridYards'));
+      if (scale>=.01 && scale<=999) form.elements.gridScale.value = scale;
+    } catch {}
+    byId('landing-evidence').open = false;
+    showReplay();
+    showLanding();
     byId('record-advanced').open = false;
     form.elements.actualClub.value = input.club;
     form.elements.actualNormal.value = input.normal;
@@ -229,9 +271,10 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
     const outcome = event.target.closest('button')?.dataset.outcome;
     if (outcome) openRecord(outcome);
   });
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!snapshot) return;
+    const button = form.querySelector('button[type=submit]');
+    if (!snapshot || button.disabled) return;
     const { input, wind } = snapshot;
     const options = form.elements;
     const prediction = selectedPrediction();
@@ -254,15 +297,28 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
     }
     actual.aimRange = min === null ? null : { min, max, side };
     try {
-      store.import([{ id: crypto.randomUUID(), at: new Date().toISOString(), input, wind, predicted, actual,
+      const id = crypto.randomUUID();
+      const depth = measure('missDepth'), side = measure('missSide');
+      const replay = options.replay.files[0];
+      const scale = options.gridScale.valueAsNumber;
+      if (!Number.isFinite(scale) || scale<.01 || scale>999) throw Error('ตรวจหลาต่อช่องกรีน');
+      const row = { id, at: new Date().toISOString(), input, wind, predicted, actual,
         outcome: options.outcome.value, equipment: input.club==='6I' ? null : store.equipment(input.club, input.normal),
         training: [input.powerBonus,input.card].every(n=>Number.isInteger(n) && n>=0 && n<=100) ? {context:calibrationContext(input,wind,prediction),confirmed:options.trainingConfirmed.checked,
-          settings:{powerBonus:input.powerBonus,card:input.card},depth:optionalNumber(options.missDepth),
-          side:optionalNumber(options.missSide)} : null,
+          settings:{powerBonus:input.powerBonus,card:input.card},depth,side} : null,
         recording: { build: byId('build-id').title || null, inputSources: snapshot.inputSources,
-          success: optionalNumber(options.success), failure: optionalNumber(options.failure) } }]);
+          success: optionalNumber(options.success), failure: optionalNumber(options.failure) },
+        landing:{scale,depthGrids:optionalNumber(options.depthGrids),sideGrids:optionalNumber(options.sideGrids),replay:!!replay} };
+      button.disabled = true;
+      if (replay) {
+        checkReplay(replay);
+        await replayImage(id,replay);
+      }
+      store.import([row]);
+      try { localStorage.setItem('pangyaxlab.greenGridYards',String(scale)); } catch {}
       form.reset();
       form.hidden = true;
+      showReplay();
       byId('record-status').textContent = 'บันทึกผลยิงแล้ว';
       byId('shot-learning').open = true;
       if (input.club!=='6I') {
@@ -272,6 +328,7 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
       } else renderHistory();
       onHistoryChange?.();
     } catch (error) { byId('record-status').textContent = error.message; }
+    finally { button.disabled = false; }
   });
   showProfile(true);
   byId('confirm-291').addEventListener('click', () => api.confirmUpgrade('1W', 291));

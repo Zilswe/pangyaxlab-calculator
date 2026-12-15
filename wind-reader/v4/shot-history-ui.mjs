@@ -1,3 +1,4 @@
+import {replayImage} from './replay-evidence.mjs';
 import { sample006, sample007, sample008, sample009 } from './field-validation.mjs';
 import { calibrationEligibility, shotCorrections, shotCounts, summarizeShots } from './shot-learning.mjs';
 
@@ -52,6 +53,32 @@ export function initShotHistory(byId, getShots) {
         ` · Caliper Δ ${format(correction.caliper, 2)} · ขนาด Aim Δ ${format(correction.aimMagnitude, 2)} · Aim แยกทิศ Δ ${format(correction.signedAim, 2)} · Spin Δ ${format(correction.spin, 0)}` +
         ` · Power เทียบเกจ ${correction.power == null ? '—' : correction.power.toFixed(2) + '%'}` +
         (row.training ? ` · ${row.training.confirmed ? 'ยืนยันเงื่อนไขแล้ว' : 'ยังไม่ยืนยัน'} · สั้น/ยาว ${format(row.training.depth,2)}y · ซ้าย/ขวา ${format(row.training.side,2)}y` : '');
+      if (row.landing?.replay) {
+        const review = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = 'ดูภาพรีเพลย์';
+        review.append(summary);
+        review.addEventListener('toggle',async () => {
+          if (!review.open || review.children.length>1) return;
+          const content = document.createElement('div');
+          review.append(content);
+          try {
+            const blob = await replayImage(row.id);
+            if (!blob) {
+              content.textContent = 'ไม่พบภาพในเบราว์เซอร์นี้';
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            const image = document.createElement('img');
+            image.className = 'replay-evidence';
+            image.alt = 'ภาพรีเพลย์ที่บันทึกไว้';
+            image.onload = image.onerror = ()=>URL.revokeObjectURL(url);
+            image.src = url;
+            content.append(image);
+          } catch { content.textContent = 'เปิดภาพรีเพลย์ไม่ได้'; }
+        });
+        item.append(review);
+      }
       return item;
     }));
   };

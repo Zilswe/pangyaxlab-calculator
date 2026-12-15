@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PangyaXlab V4.13 · Smart Shot Learning</title>
+<title>PangyaXlab V4.14 · Smart Shot Learning</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../dashboard.css">
 <link rel="stylesheet" href="./prototype.css">
@@ -11,7 +11,7 @@
 </head>
 <body>
 <main>
-<h1>PangyaXlab V4.13 · คำนวณจากภาพ</h1>
+<h1>PangyaXlab V4.14 · คำนวณจากภาพ</h1>
 <small id="build-id">Build: local</small>
 <section aria-label="ภาพและข้อมูลช็อต">
 <label class="upload-label">เลือกภาพเกม <input id="photo" type="file" accept="image/*"></label>
@@ -89,6 +89,10 @@
 <div class="shot-buttons"><button id="adaptive-approve" type="button" disabled>อนุมัติผลชุดนี้</button>
 <button id="adaptive-rollback" type="button" disabled>ย้อนการอนุมัติล่าสุด</button>
 <button id="adaptive-reset" type="button">รีเซ็ตค่าชดเชย</button></div>
+<details><summary>ดูผลตามลมและสภาพหลุม</summary>
+<p class="hint">ระยะพลาดจากประวัติเป็นข้อมูลสังเกต ค่าชดเชยใช้เฉพาะผลที่ผ่านการทดสอบ</p>
+<output id="adaptive-cohorts"></output>
+</details>
 <details><summary>ประวัติการอนุมัติ และไฟล์ข้อมูล</summary>
 <output id="adaptive-log" style="white-space: pre-line"></output>
 <p class="hint">ไฟล์ JSON มีผลยิงและข้อมูลสำหรับทดสอบ การอนุมัติจัดเก็บในเครื่องนี้</p>
@@ -172,10 +176,23 @@
 <label>ระยะข้างจริง (y)<input name="lateral" type="number" min="0" max="999" step="any"></label>
 </div>
 </details>
+<details id="landing-evidence">
+<summary>จุดตกและภาพรีเพลย์</summary>
+<p class="hint">กรอกช่องกรีนเมื่อเห็นจุดตกและหลุมชัดเจน ช่องว่างหมายถึงไม่ทราบ</p>
+<div class="form-grid">
+<label>สั้น − / ยาว + (ช่อง)<input name="depthGrids" type="number" step="any" inputmode="decimal"></label>
+<label>ซ้าย − / ขวา + (ช่อง)<input name="sideGrids" type="number" step="any" inputmode="decimal"></label>
+<label>หลาต่อช่อง<input name="gridScale" type="number" min="0.01" max="999" step="any" value="1.5" inputmode="decimal"></label>
+</div>
+<p id="landing-yards" aria-live="polite"></p>
+<label>แนบภาพรีเพลย์<input name="replay" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"></label>
+<img id="record-replay-preview" class="replay-evidence" alt="ภาพรีเพลย์สำหรับนับช่องกรีน" hidden>
+<details><summary>กรอกระยะเป็นหลา</summary>
 <div class="form-grid">
 <label>จุดตก สั้น − / ยาว + (y)<input name="missDepth" type="number" min="-999" max="999" step="any" inputmode="decimal"></label>
 <label>จุดตก ซ้าย − / ขวา + (y)<input name="missSide" type="number" min="-999" max="999" step="any" inputmode="decimal"></label>
 </div>
+</details></details>
 <label><input name="trainingConfirmed" type="checkbox"> ยืนยันค่าไม้ โบนัส สภาพหลุม มุมลม พื้น 100% และความลาด 0 ตรงกับช็อตจริง</label>
 <button type="submit">ยืนยันบันทึกผลยิง</button>
 </form>

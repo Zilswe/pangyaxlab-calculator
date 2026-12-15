@@ -65,6 +65,13 @@ export function validateShot(record) {
         !optional(side,n=>between(n,-999,999))) throw Error('ข้อมูล Adaptive ไม่ถูกต้อง');
     stored.training = {context,settings:{powerBonus:settings.powerBonus,card:settings.card},confirmed,depth,side};
   }
+  if (record.landing != null) {
+    const {scale,depthGrids,sideGrids,replay} = record.landing;
+    if (!between(scale,.01,999) || !optional(depthGrids,n=>between(n,-99900,99900)) ||
+        !optional(sideGrids,n=>between(n,-99900,99900)) || typeof replay!=='boolean')
+      throw Error('ข้อมูลช่องกรีนไม่ถูกต้อง');
+    stored.landing = {scale,depthGrids,sideGrids,replay};
+  }
   if (stored.recording) stored.recording.eligibility = calibrationEligibility(stored);
   return stored;
 }

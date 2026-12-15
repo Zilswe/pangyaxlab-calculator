@@ -54,13 +54,29 @@ const assert=require('node:assert/strict');
     assert.equal(await compare.isHidden(),true);
     assert.equal(await field('normal').inputValue(),'280');
     await page.locator('#quick-shot [data-outcome=left]').click();
-    await page.locator('#shot-record [name=missSide]').fill('-1.2');
-    await page.locator('#shot-record [name=missDepth]').fill('0.3');
+    await page.locator('#landing-evidence > summary').click();
+    await page.locator('#shot-record [name=sideGrids]').fill('-0.8');
+    await page.locator('#shot-record [name=depthGrids]').fill('0.2');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==','base64');
+    await page.locator('#shot-record [name=replay]').setInputFiles({name:'replay.png',mimeType:'image/png',buffer:png});
     await page.locator('#shot-record button[type=submit]').click();
-    await page.locator('#shot-record').waitFor({state:'hidden'});
+    await page.locator('#shot-record').waitFor({state:'hidden',timeout:8000}).catch(async error=>{
+      const diagnostics=await page.locator('#shot-record').evaluate(form=>({
+        invalid:[...form.querySelectorAll(':invalid')].map(field=>[field.name,field.validationMessage]),
+        disabled:form.querySelector('button[type=submit]').disabled,
+      }));
+      throw Error(JSON.stringify(diagnostics)+' '+(await page.locator('#record-status').textContent())+' · '+error.message);
+    });
     const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('pangyaxlab.windReader.shotLearning.v1')).shots.at(-1));
-    assert.equal(saved.training.side,-1.2);
-    assert.equal(saved.training.depth,.3);
+    assert.ok(Math.abs(saved.training.side + 1.2)<1e-10);
+    assert.ok(Math.abs(saved.training.depth - .3)<1e-10);
+    assert.equal(saved.landing.replay,true);
+    const savedImage = await page.evaluate(async id => {
+      const {replayImage}=await import('./replay-evidence.mjs');
+      const blob=await replayImage(id);
+      return blob?.type;
+    },saved.id);
+    assert.equal(savedImage,'image/png');
     assert.equal(saved.training.confirmed,false);
     assert.equal(saved.outcome,'left');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

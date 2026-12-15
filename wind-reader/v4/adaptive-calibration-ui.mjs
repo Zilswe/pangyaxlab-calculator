@@ -1,4 +1,4 @@
-import {calibrationContext, correctedResult, evaluateCalibration} from './adaptive-calibration.mjs';
+import {calibrationDiagnostics, calibrationContext, correctedResult, evaluateCalibration} from './adaptive-calibration.mjs';
 
 export function initAdaptiveCalibration(shots,formatResult) {
   const get = id => document.getElementById(id);
@@ -46,6 +46,10 @@ export function initAdaptiveCalibration(shots,formatResult) {
     get('adaptive-metrics').textContent = evidence ? Object.entries(evidence.metrics).map(([name,m])=>
       `${{caliper:'Caliper (y)',power:'Power (จุด %)',aim:'Aim (°)',spin:'Spin'}[name]} · ${m.count} วัน · ฝึก ${m.train} / ทดสอบ ${m.validation}`+
       (m.baseline==null?'':` · MAE ${m.baseline.toFixed(3)} → ${m.adaptive.toFixed(3)} · Δ ${m.offset.toFixed(3)} · ${m.pass?'ดีขึ้น '+m.validation+'/'+m.validation+' วัน':'ยังไม่ผ่าน'}`)).join('\n') : '';
+    get('adaptive-cohorts').textContent = shot ? calibrationDiagnostics(shots(),shot.input).map(g=>{
+      const format = (v,n)=>v===null?'ไม่ทราบ':v.toFixed(2)+'y ('+n+')';
+      return `${g.key} · ${g.count} รายการ · มัธยฐานหน้า/หลัง ${format(g.depth,g.depths)} · ซ้าย/ขวา ${format(g.side,g.sides)}`;
+    }).join('\n') || 'ยังไม่มีประวัติของไม้และท่านี้' : '';
     get('adaptive-log').textContent = versions.map(v=>v.at+' · '+(v.rolledBackAt ? 'ย้อนการอนุมัติ '+v.rolledBackAt : 'อนุมัติ Correction')).reverse().join('\n');
     if (state.enabled && pass && approval) {
       result.textContent = 'Adaptive · ค่าชดเชยจากผลยิงจริง\n'+formatResult(correctedResult(shot.result,shot.input,evidence));
