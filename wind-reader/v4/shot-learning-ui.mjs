@@ -1,4 +1,5 @@
 import { createRealAnalyzer } from '../real-regression.mjs';
+import { calibrationContext } from './adaptive-calibration.mjs';
 import { aimStep, compareWindImages, lateralFromAim } from './aim-precision.mjs';
 import { calculateAdaptiveShot } from './adaptive-shot.mjs';
 import { screenshotWind } from './integration.mjs';
@@ -17,7 +18,7 @@ const aimText = (aim, side, lateral) => aim == null ? '—'
 const rangeText = range => range ? `${range.min.toFixed(2)}–${range.max.toFixed(2)}° ${sideLabel[range.side]}` : '';
 const metricNames = { caliper: 'Caliper (y)', spin: 'Spin', aim: 'ขนาดมุมเล็ง (°)' };
 
-export function initShotLearning(applyProfile, loadWorkbook) {
+export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
   const store = createShotLearning(() => window.localStorage);
   const profileForm = byId('club-upgrade');
   const form = byId('shot-record');
@@ -135,9 +136,13 @@ export function initShotLearning(applyProfile, loadWorkbook) {
       const count = store.shots().length;
       store.import(importShots(await file.text(), /\.csv$/i.test(file.name) ? 'csv' : 'json'));
       status.textContent = `นำเข้า ${store.shots().length - count} รายการใหม่`;
+      onHistoryChange?.();
       renderHistory();
     } catch (error) { status.textContent = error.message; }
   });
+
+  byId('adaptive-export').addEventListener('click',()=>byId('export-json').click());
+  byId('adaptive-import').addEventListener('click',()=>byId('import-shots').click());
 
   function selectedPrediction() {
     if (!snapshot) return null;
@@ -250,22 +255,29 @@ export function initShotLearning(applyProfile, loadWorkbook) {
     actual.aimRange = min === null ? null : { min, max, side };
     try {
       store.import([{ id: crypto.randomUUID(), at: new Date().toISOString(), input, wind, predicted, actual,
-        outcome: options.outcome.value, equipment: store.equipment(input.club, input.normal),
+        outcome: options.outcome.value, equipment: input.club==='6I' ? null : store.equipment(input.club, input.normal),
+        training: [input.powerBonus,input.card].every(n=>Number.isInteger(n) && n>=0 && n<=100) ? {context:calibrationContext(input,wind,prediction),confirmed:options.trainingConfirmed.checked,
+          settings:{powerBonus:input.powerBonus,card:input.card},depth:optionalNumber(options.missDepth),
+          side:optionalNumber(options.missSide)} : null,
         recording: { build: byId('build-id').title || null, inputSources: snapshot.inputSources,
           success: optionalNumber(options.success), failure: optionalNumber(options.failure) } }]);
       form.reset();
       form.hidden = true;
       byId('record-status').textContent = 'บันทึกผลยิงแล้ว';
       byId('shot-learning').open = true;
-      profileForm.elements.club.value = input.club;
-      profileForm.elements.normal.value = input.normal;
-      showProfile(false);
+      if (input.club!=='6I') {
+        profileForm.elements.club.value = input.club;
+        profileForm.elements.normal.value = input.normal;
+        showProfile(false);
+      } else renderHistory();
+      onHistoryChange?.();
     } catch (error) { byId('record-status').textContent = error.message; }
   });
   showProfile(true);
   byId('confirm-291').addEventListener('click', () => api.confirmUpgrade('1W', 291));
 
   const api = {
+    shots: store.shots,
     current: club => store.profile(club).current,
     confirmedCurrent(club) {
       const profile = store.profile(club);

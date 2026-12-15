@@ -50,7 +50,8 @@ export function initShotHistory(byId, getShots) {
         `${row.input.club} ${row.input.normal}y · ${row.input.distance}y · ลม ${row.input.wind}m ${row.wind.windSide} · Spin จริง ${row.actual.spin ?? '—'}` +
         ` · ${made == null ? 'ไม่ทราบผล' : `ลง ${made} / ไม่ลง ${missed}`} · ${shotEligibilityLabel(row)}` +
         ` · Caliper Δ ${format(correction.caliper, 2)} · ขนาด Aim Δ ${format(correction.aimMagnitude, 2)} · Aim แยกทิศ Δ ${format(correction.signedAim, 2)} · Spin Δ ${format(correction.spin, 0)}` +
-        ` · Power เทียบเกจ ${correction.power == null ? '—' : correction.power.toFixed(2) + '%'}`;
+        ` · Power เทียบเกจ ${correction.power == null ? '—' : correction.power.toFixed(2) + '%'}` +
+        (row.training ? ` · ${row.training.confirmed ? 'ยืนยันเงื่อนไขแล้ว' : 'ยังไม่ยืนยัน'} · สั้น/ยาว ${format(row.training.depth,2)}y · ซ้าย/ขวา ${format(row.training.side,2)}y` : '');
       return item;
     }));
   };

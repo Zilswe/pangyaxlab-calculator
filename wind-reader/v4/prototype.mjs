@@ -1,3 +1,4 @@
+import {initAdaptiveCalibration} from './adaptive-calibration-ui.mjs';
 import { renderComparison } from './wood-comparison.mjs';
 import { createRealAnalyzer } from '../real-regression.mjs';
 import { clubReferences } from './calculator-v1.5/club-profiles.mjs';
@@ -57,7 +58,8 @@ const clearHistory = byId('clear-history');
 let normalClub = '';
 let normalSource = '';
 let historyRenderTimer;
-const learning = initShotLearning(applyClubProfile, loadWorkbook);
+const learning = initShotLearning(applyClubProfile, loadWorkbook, ()=>adaptive.refresh());
+const adaptive = initAdaptiveCalibration(learning.shots,formatResult);
 const showWindCrop = initWindCrop(byId, result => {
   manualSelection = undefined;
   cropReading = result;
@@ -462,6 +464,7 @@ function invalidate() {
     : 'หน้าปัด — · Excel —';
   output.hidden = true;
   output.textContent = '';
+  adaptive.update(null);
   learning.useShot(null);
   byId('tomahawk-alternatives').hidden = true;
   byId('tomahawk-alternatives').replaceChildren();
@@ -728,7 +731,8 @@ async function refresh(explicit) {
   if(byId('compare-all').open) void compareConditions(values,wind,result,current);
   if(shot.error)return;
   byId('trace').textContent=result.source||result.error;
-  if(shot.shot==='dunk' && !result.familySpin && (!result.error || candidates.length))
+  adaptive.update({input:shot,wind,result});
+  if (!result.error || candidates.length)
     learning.useShot({ input: shot, result, candidates, inputSources: {
     ...Object.fromEntries(['club', 'distance', 'elevation', 'wind'].map(field => [field, autofilled.has(field) ? 'OCR' : 'Manual'])),
     normal: normalSource || 'Manual', mode: modeSource === 'image' ? 'OCR' : 'Manual', windAngle: manual ? 'Manual' : 'OCR',

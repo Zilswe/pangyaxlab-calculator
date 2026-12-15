@@ -1,5 +1,8 @@
 const storageKey = 'pangyaxlab.windReader.shotLearning.v1';
 const defaults = { '1W': 289, '2W': 260, '3W': 240 };
+const recordClubs = [...Object.keys(defaults), '6I'];
+const validShotMode = (shot,mode) => mode === (['dunk','beam'].includes(shot) ? 'normal' : 'power') &&
+  ['dunk','toma','spike','dunkPower','beam'].includes(shot);
 const sides = ['left', 'right'];
 export const outcomes = ['holed', 'missed', 'left', 'right', 'short', 'long', 'unknown'];
 const between = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
@@ -25,20 +28,20 @@ export function validateShot(record) {
   const { id, at, input, wind, predicted, actual, outcome, equipment } = record ?? {};
   const aimRange = actual?.aimRange ?? null;
   if (typeof id !== 'string' || !/^[a-zA-Z0-9-]{1,64}$/.test(id) || !date(at) || !outcomes.includes(outcome) ||
-      !input || !Object.hasOwn(defaults, input.club) || input.shot !== 'dunk' || input.mode !== 'normal' ||
+      !input || !recordClubs.includes(input.club) || !validShotMode(input.shot,input.mode) || (input.club==='6I')!==(input.shot==='beam') ||
       !integer(input.normal, 1, 999) || !between(input.distance, .01, 999) || !between(input.elevation, -999, 999) ||
       !between(input.wind, 0, 9) || !wind || !between(wind.dial, 0, 360) || !between(wind.angle, 0, 90) ||
       !['VF', 'VB'].includes(wind.windSide) || !actual ||
-      !optional(actual.club, v => Object.hasOwn(defaults, v)) || !optional(actual.normal, v => integer(v, 1, 999)) ||
+      !optional(actual.club, v => recordClubs.includes(v)) || !optional(actual.normal, v => integer(v, 1, 999)) ||
       !optional(actual.caliper, v => between(v, .01, 999)) || !optional(actual.spin, v => integer(v, 0, 30)) ||
       !optional(aimRange, v => v && between(v.min, 0, 180) && between(v.max, v.min, 180) && sides.includes(v.side)) ||
       !optional(actual.aim, v => between(v, 0, 180)) || !optional(actual.side, v => sides.includes(v)) ||
       !optional(actual.power, v => between(v, 0, 100)) || !optional(actual.lateral, v => between(v, 0, 999)) ||
       !optional(equipment, v => v && optional(v.powerBonus, n => integer(n, 0, 100)) && optional(v.cardBonus, n => integer(n, 0, 100)) &&
         optional(v.maxSpin, n => integer(n, 0, 30))) ||
-      !optional(predicted, v => v && typeof v.source === 'string' && v.source.length <= 140 &&
-        /^[\w /+.-]+$/.test(v.source) && between(v.percent, 0, 999) && between(v.caliper, 0, 999) &&
-        between(v.pb, -999, 999) && optional(v.spin, n => integer(n, 0, 30)) &&
+      !optional(predicted, v => v && typeof v.source === 'string' && v.source.length <= 600 &&
+        !/\p{Cc}/u.test(v.source) && between(v.percent, 0, 999) && between(v.caliper, 0, 999) &&
+        between(v.pb, -999, 999) && optional(v.spin, n => between(n, 0, 30)) &&
         optional(v.lateral ?? null, n => between(n, 0, 999)) &&
         optional(v.aim, n => between(n, 0, 180)) && optional(v.side, n => sides.includes(n)) &&
         optional(v.anchorRange, n => integer(n, 1, 999)))) throw Error('ข้อมูลประวัติช็อตไม่ถูกต้อง');
@@ -54,6 +57,14 @@ export function validateShot(record) {
       .map(key => [key, actual[key]])),
     aimRange: aimRange && { min: aimRange.min, max: aimRange.max, side: aimRange.side } },
     equipment: equipment && { powerBonus: equipment.powerBonus, cardBonus: equipment.cardBonus, maxSpin: equipment.maxSpin } };
+  if (record.training != null) {
+    const {context,settings,confirmed,depth,side} = record.training;
+    if (!(context===null || (typeof context==='string' && context.length<=2048)) ||
+        typeof confirmed!=='boolean' || !settings || !integer(settings.powerBonus,0,100) ||
+        !integer(settings.card,0,100) || !optional(depth,n=>between(n,-999,999)) ||
+        !optional(side,n=>between(n,-999,999))) throw Error('ข้อมูล Adaptive ไม่ถูกต้อง');
+    stored.training = {context,settings:{powerBonus:settings.powerBonus,card:settings.card},confirmed,depth,side};
+  }
   if (stored.recording) stored.recording.eligibility = calibrationEligibility(stored);
   return stored;
 }

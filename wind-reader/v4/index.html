@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PangyaXlab V4.12 · Smart Shot Learning</title>
+<title>PangyaXlab V4.13 · Smart Shot Learning</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../dashboard.css">
 <link rel="stylesheet" href="./prototype.css">
@@ -11,7 +11,7 @@
 </head>
 <body>
 <main>
-<h1>PangyaXlab V4.12 · คำนวณจากภาพ</h1>
+<h1>PangyaXlab V4.13 · คำนวณจากภาพ</h1>
 <small id="build-id">Build: local</small>
 <section aria-label="ภาพและข้อมูลช็อต">
 <label class="upload-label">เลือกภาพเกม <input id="photo" type="file" accept="image/*"></label>
@@ -79,6 +79,23 @@
 <div id="wood-results" aria-live="polite"></div>
 </div>
 <output id="screenshot-result" aria-label="ผลคำนวณ" hidden></output>
+<details id="adaptive-calibration">
+<summary>Adaptive Calibration</summary>
+<label><input id="adaptive-enabled" type="checkbox"> ใช้ค่าชดเชยที่อนุมัติแล้ว</label>
+<p class="hint">ต้องมีอย่างน้อย 4 วันสำหรับฝึกและ 3 วันสำหรับทดสอบต่อเงื่อนไข ผลทดสอบต้องดีขึ้นทุกวันและ MAE ลดอย่างน้อย 15% ค่า Spin ใช้วิเคราะห์เท่านั้น</p>
+<p id="adaptive-status" aria-live="polite"></p>
+<output id="adaptive-metrics" style="white-space: pre-line"></output>
+<output id="adaptive-result" style="white-space: pre-line" hidden></output>
+<div class="shot-buttons"><button id="adaptive-approve" type="button" disabled>อนุมัติผลชุดนี้</button>
+<button id="adaptive-rollback" type="button" disabled>ย้อนการอนุมัติล่าสุด</button>
+<button id="adaptive-reset" type="button">รีเซ็ตค่าชดเชย</button></div>
+<details><summary>ประวัติการอนุมัติ และไฟล์ข้อมูล</summary>
+<output id="adaptive-log" style="white-space: pre-line"></output>
+<p class="hint">ไฟล์ JSON มีผลยิงและข้อมูลสำหรับทดสอบ การอนุมัติจัดเก็บในเครื่องนี้</p>
+<button id="adaptive-export" type="button">ส่งออก JSON</button>
+<button id="adaptive-import" type="button">นำเข้า JSON</button>
+</details>
+</details>
 <details id="compare-all"><summary>เทียบไม้และช็อต · เงื่อนไขหลุมเดียวกัน</summary>
 <p class="hint">เปรียบเทียบสูตรที่ระยะ Normal ของแต่ละไม้ ใช้ Auto Spin และโบนัสบนหน้าจอ · Δ เทียบผลหลัก ไม่ทำนายจุดตก</p>
 <div id="comparison-grid"></div></details>
@@ -146,7 +163,7 @@
 <details id="record-advanced">
 <summary>รายละเอียดเพิ่มเติม</summary>
 <div class="form-grid">
-<label>ไม้ที่ใช้จริง<select name="actualClub"><option value="">ไม่ทราบ</option><option>1W</option><option>2W</option><option>3W</option></select></label>
+<label>ไม้ที่ใช้จริง<select name="actualClub"><option value="">ไม่ทราบ</option><option>1W</option><option>2W</option><option>3W</option><option>6I</option></select></label>
 <label>Normal ที่ใช้จริง (y)<input name="actualNormal" type="number" min="1" max="999" step="1"></label>
 <label>Power จริง (%)<input name="power" type="number" min="0" max="100" step="any"></label>
 <label>ช่วงที่ยิงลง ต่ำสุด (°)<input name="aimMin" type="number" min="0" max="180" step="any" inputmode="decimal"></label>
@@ -155,6 +172,11 @@
 <label>ระยะข้างจริง (y)<input name="lateral" type="number" min="0" max="999" step="any"></label>
 </div>
 </details>
+<div class="form-grid">
+<label>จุดตก สั้น − / ยาว + (y)<input name="missDepth" type="number" min="-999" max="999" step="any" inputmode="decimal"></label>
+<label>จุดตก ซ้าย − / ขวา + (y)<input name="missSide" type="number" min="-999" max="999" step="any" inputmode="decimal"></label>
+</div>
+<label><input name="trainingConfirmed" type="checkbox"> ยืนยันค่าไม้ โบนัส สภาพหลุม มุมลม พื้น 100% และความลาด 0 ตรงกับช็อตจริง</label>
 <button type="submit">ยืนยันบันทึกผลยิง</button>
 </form>
 <p id="record-status" role="status"></p>
