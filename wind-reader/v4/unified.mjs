@@ -1,3 +1,4 @@
+import {checkTomahawk302} from './tomahawk-302.mjs';
 import {calculateAdaptiveShot} from './adaptive-shot.mjs';
 import {workbookFor} from './calculator-v1.5/calculator.mjs';
 import {estimateAim} from './calculator-v1.5/estimated-aim.mjs';
@@ -77,7 +78,12 @@ export async function solve(load,library,values,wind) {
     }
     if(s.shot==='toma'&&old&&s.spin===null){
       // Preserve the established table even if another family has the same gauge.
-      return calculateAdaptiveShot(load,s,wind);
+      const answer=await calculateAdaptiveShot(load,s,wind);
+      if(old==='302-8' && answer.result.error){
+        const cells=await load(old);
+        if(cells)return {result:checkTomahawk302(cells,input),candidates:[]};
+      }
+      return answer;
     }
     if(s.club==='6I'&&(s.distance<5||s.distance>60))return fail('6I Beam · ระยะนอกช่วง 5–60y');
     const data=await library();

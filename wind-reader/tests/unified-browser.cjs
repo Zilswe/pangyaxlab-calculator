@@ -25,6 +25,18 @@ const assert=require('node:assert/strict');
       await read(/Caliper 282\.52y/);
       await f('normal').fill('292');
       assert.equal(await read(/Caliper 282\.40y/),first);
+      for(const [key,v] of Object.entries({normal:302,distance:226.18,elevation:-2.5,wind:1,manual:75.8}))
+        await f(key).fill(String(v));
+      const blocked=page.locator('#result-status').filter({hasText:/Tomahawk VF .*320y .*Spin 7 .*221.74y .*INDEX -45/});
+      await blocked.waitFor();
+      assert.ok(await result.isHidden());
+      await f('distance').fill('258');
+      await read(/Caliper 256.00y/);
+      await f('distance').fill('226.18');
+      await blocked.waitFor();
+      assert.ok(await result.isHidden());
+      for(const [key,v] of Object.entries({normal:292,distance:281,elevation:-1.33,wind:4,manual:156.5}))
+        await f(key).fill(String(v));
       await f('shot').selectOption('spike');
       await read(/Caliper 270\.40y/);
       await f('spinChoice').fill('31');
