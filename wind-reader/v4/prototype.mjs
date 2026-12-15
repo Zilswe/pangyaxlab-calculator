@@ -7,7 +7,7 @@ import { formatPB4 } from './calculator-v1.5/result-format.mjs';
 import { inspectShotHud } from './hud-capture.mjs';
 import { sha256 } from './ocr-fingerprint.mjs';
 import { initWindCrop } from './manual-wind-crop.mjs';
-import { prepare, solve, modeFor } from './unified.mjs';
+import { prepare, solve, modeFor, tomahawkAlternatives } from './unified.mjs';
 import { initShotLearning } from './shot-learning-ui.mjs';
 import { manualWind, screenshotWind } from './integration.mjs';
 
@@ -463,6 +463,8 @@ function invalidate() {
   output.hidden = true;
   output.textContent = '';
   learning.useShot(null);
+  byId('tomahawk-alternatives').hidden = true;
+  byId('tomahawk-alternatives').replaceChildren();
   byId('adaptive-candidates').hidden = true;
   const isReading = byId('selected-photo').textContent && (!reading || lastOcr.size < 5);
   const missing = [
@@ -736,6 +738,7 @@ async function refresh(explicit) {
   if (result.error) {
     output.hidden = true;
     resultStatus.textContent = result.error;
+    if (values.shot === 'toma') void showTomahawkAlternatives(values,wind,current);
     if (engineRangeWarning(result.error)) {
       const reach = byId('reach-warning');
       reach.hidden = false;
@@ -747,6 +750,44 @@ async function refresh(explicit) {
   output.hidden = false;
   const source = manual ? 'มุมกรอกเอง' : 'แกนมุมภาพยังไม่ยืนยัน';
   resultStatus.textContent = 'พร้อมคำนวณ · '+(result.level || (result.anchors ? 'Experimental' : 'Excel-verified'))+' · '+source;
+}
+
+async function showTomahawkAlternatives(values,wind,current) {
+  let options;
+  try {
+    options = await tomahawkAlternatives(loadWorkbook,library,values,wind);
+  } catch {
+    return;
+  }
+  if (current !== revision || !options.length) return;
+  const container = byId('tomahawk-alternatives');
+  const heading = document.createElement('h2');
+  heading.textContent = 'โปรไฟล์ Tomahawk อื่นที่คำนวณได้';
+  const note = document.createElement('p');
+  note.textContent = 'เลือกเมื่อไม้และโบนัสตรงกับอุปกรณ์ที่ใช้จริง · ผลจากสูตร Excel';
+  container.append(heading,note);
+  for (const {profile,result} of options) {
+    const {club,normal,card,spin} = profile;
+    const row = document.createElement('p');
+    const label = document.createElement('button');
+    label.type = 'button';
+    label.textContent = `ใช้ ${club} ${normal}y · การ์ด +${card}y`;
+    label.addEventListener('click', () => {
+      if (current !== revision) return;
+      const fields = form.elements;
+      fields.club.value = club;
+      fields.club.dispatchEvent(new Event('input',{bubbles:true}));
+      fields.cardYards.value = card;
+      fields.spinChoice.value = spin;
+      fields.normal.value = normal;
+      fields.normal.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    const detail = document.createElement('span');
+    detail.textContent = ` Power ${result.percent.toFixed(2)}% · Caliper ${result.caliper.toFixed(2)}y · PB ${result.pb.toFixed(3)} · Aim ≈ ${result.aim.aimDegrees.toFixed(2)}° · Spin ${spin}`;
+    row.append(label,detail);
+    container.append(row);
+  }
+  container.hidden = false;
 }
 
 async function compareConditions(values,wind,baseline,current){

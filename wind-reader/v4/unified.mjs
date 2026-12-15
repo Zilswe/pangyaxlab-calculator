@@ -117,3 +117,21 @@ export function woodKnot(m,v){
       (m.shot==='dunk'&&(!Number.isInteger(spin)||spin<0||spin>11)))throw RangeError('wood');
   return {pb,percent,caliper,spin,source:m.club+' '+m.normal+'y CC '+m.pins[side],level:'Experimental · สูตร Excel',aim:estimateAim(pb,v)};
 }
+
+// Suggest only exact wood reference profiles with a complete Spin 7 result.
+export async function tomahawkAlternatives(load, library, values, wind) {
+  if (values.shot !== 'toma' || prepare(values).error ||
+      (values.spin !== null && values.spin !== 7) || values.powerBonus !== 10) return [];
+  const data = await library();
+  const profiles = data.models.filter(model => model.shot === 'toma' &&
+    ['2W','3W'].includes(model.club) && model.spin === 7 &&
+    (model.club !== values.club || model.base !== values.normal || model.card !== values.card));
+  const options = await Promise.all(profiles.map(async model => {
+    const profile = {club:model.club, normal:model.base, card:model.card, spin:model.spin};
+    const {result} = await solve(load, () => data, {...values,...profile}, wind);
+    return result.error ? null : {profile,result};
+  }));
+  return options.filter(Boolean).sort((a,b) =>
+    Math.abs(a.profile.card-values.card)-Math.abs(b.profile.card-values.card) ||
+    Math.abs(a.profile.normal-values.normal)-Math.abs(b.profile.normal-values.normal));
+}
