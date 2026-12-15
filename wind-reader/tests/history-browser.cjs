@@ -28,7 +28,7 @@ async function run() {
     await field('club').selectOption('2W');
     assert.equal(await field('normal').inputValue(), '260');
     await enter('normal', '261');
-    await page.locator('#result-status').getByText(/260y เท่านั้น/).waitFor();
+    await page.locator('#result-status').getByText(/Unsupported.*260y.*266y.*282y/).waitFor();
     assert.equal(await page.locator('#calculate').isDisabled(), true);
     await enter('normal', '260');
     await page.locator('#calculate').click();

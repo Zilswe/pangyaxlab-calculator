@@ -38,3 +38,10 @@ export async function compareThreeWood(load,input,direction) {
     return {error:'โหลดหรือประเมินตาราง 3W ไม่สำเร็จ'};
   }
 }
+
+// Exact 3W knots only. Interpolation is deliberately unavailable.
+export function readWood(load,input,direction) {
+  const ref=references.find(r=>r.range===input.normal);
+  return ref && input.club==='3W' && input.shot==='dunk' && input.mode==='normal'
+    ? readReference(load,input,direction,ref) : null;
+}

@@ -19,6 +19,9 @@ def compile_book(path, model):
     sheets = {sheet.title: {cell.coordinate: cell.value for row in sheet for cell in row
                             if cell.value is not None} for sheet in workbook}
     workbook.close()
+    return compile_cells(sheets, model)
+
+def compile_cells(sheets, model=None, roots=None):
     compiled = {}
     def reference(sheet, token):
         prefix, _, address = token.rpartition('!')
@@ -58,7 +61,7 @@ def compile_book(path, model):
                 args = []
                 if tokens[position].subtype != 'CLOSE':
                     while True:
-                        args.append(expr())
+                        args.append(['value',0] if tokens[position].type == 'SEP' else expr())
                         if tokens[position].type != 'SEP':
                             break
                         take()
@@ -85,6 +88,10 @@ def compile_book(path, model):
         compiled[key] = expr()
         assert position == len(tokens), (key, [(t.value,t.type,t.subtype) for t in tokens[position:position+5]])
         return key
+    if roots is not None:
+        for sheet, address in roots:
+            visit(sheet, address)
+        return compiled
     outputs = {
         '280-8': OUTPUTS,
         '280-8-woods': {

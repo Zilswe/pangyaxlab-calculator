@@ -66,3 +66,9 @@ output:not([hidden]){display:block;margin-top:6px;padding:9px 12px;background:#1
 #wood-results :is(td,th){padding:8px 2px;border-bottom:1px solid #52667a;text-align:right;white-space:normal}
 #wood-results th:first-child{text-align:left}
 #dial-face[data-empty] span{visibility:hidden}
+#compare-all{margin:12px 0}
+#compare-all summary{cursor:pointer;min-height:44px;color:#b6e1ff}
+#comparison-grid article{padding:10px 0;border-top:1px solid #536580;font-variant-numeric:tabular-nums}
+#comparison-grid div,#trace{font-size:.9rem;overflow-wrap:anywhere;color:#bfddf1}
+#shot-choice:not([hidden]){margin:0}
+#shot .form-grid select{min-width:0;max-width:100%}

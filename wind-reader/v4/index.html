@@ -11,7 +11,7 @@
 </head>
 <body>
 <main>
-<h1>PangyaXlab V4.12 · Dunk จากภาพ</h1>
+<h1>PangyaXlab V4.12 · คำนวณจากภาพ</h1>
 <small id="build-id">Build: local</small>
 <section aria-label="ภาพและข้อมูลช็อต">
 <label class="upload-label">เลือกภาพเกม <input id="photo" type="file" accept="image/*"></label>
@@ -40,11 +40,16 @@
 <div><label>ความสูง (m)<input name="elevation" type="number" step="any"><small id="ocr-elevation"></small></label><div class="recent-values" id="recent-elevation" aria-label="ค่าล่าสุด"></div></div>
 <div><label>ลม (0–9)<input name="wind" type="number" inputmode="decimal" min="0" max="9" step="any"><small id="ocr-wind"></small></label><div class="wind-quick" id="wind-quick" aria-label="ตั้งความเร็วลม"></div><div class="recent-values" id="recent-wind" aria-label="ค่าล่าสุด"></div></div>
 <div><label>ระยะไม้ Normal (y)<input name="normal" type="number" inputmode="numeric" min="1" step="1"><small id="normal-status"></small></label><div class="recent-values" id="recent-normal" aria-label="ค่าล่าสุด"></div></div>
-<div><label>ไม้<select name="club"><option value="">เลือกไม้</option><option>1W</option><option>2W</option><option>3W</option></select><small id="ocr-club"></small></label><div class="recent-values" id="recent-club" aria-label="ค่าล่าสุด"></div></div>
+<div><label>ไม้<select name="club"><option value="">เลือกไม้</option><option>1W</option><option>2W</option><option>3W</option><option>6I</option></select><small id="ocr-club"></small></label><div class="recent-values" id="recent-club" aria-label="ค่าล่าสุด"></div></div>
 <label>โหมดเกจ<select name="mode"><option value="">เลือกโหมด</option><option value="normal">Normal</option><option value="power">Power Shot</option></select></label>
 </div>
-<label id="shot-choice" hidden>ท่าที่ใช้คำนวณ<select name="shot"><option value="">เลือกช็อต</option><option value="dunk">Dunk</option><option value="toma">Tomahawk</option><option value="cobra">Cobra</option><option value="spike">Spike</option></select></label>
-<p class="hint">Dunk Normal · พื้น 100% ความเอียงลูกและกรีน 0</p>
+<div class="form-grid"><label id="shot-choice">ท่าที่ใช้คำนวณ<select name="shot"><option value="">เลือกช็อต</option><option value="dunk">Dunk</option><option value="toma">Tomahawk</option><option value="dunkPower">Dunk 1PS · Sp30</option><option value="beam">Beam 6I</option><option value="cobra" disabled>Cobra · ยังไม่รองรับ</option><option value="spike">Spike</option></select></label>
+<label>Spin / ชุดสปิน<input name="spinChoice" type="number" inputmode="numeric" placeholder="Auto" min="0" max="30" step="1"></label>
+<label>โบนัส Power (y)<input name="boost" value="10" type="number" min="0" max="100" inputmode="numeric"></label>
+<label>โบนัสการ์ด (y)<input name="cardYards" value="8" type="number" min="0" max="100" inputmode="numeric"></label>
+<label>ทิศเล็งที่เลือก<select name="aimSide"><option value="">ยังไม่ระบุ</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
+<p class="hint" id="effective"></p></div>
+<p class="hint">พื้น 100% · ความเอียง 0 · เว้น Spin เพื่อใช้ Auto หรือกรอกชุดสปินที่มีตาราง เช่น 7, 11, 20, 30</p>
 <label id="manual-fallback" hidden>มุมหน้าปัดกรอกเอง (0–360°)<input name="fallbackAngle" type="number" inputmode="decimal" min="0" max="360" step="any"></label>
 <details id="manual-wind-dial">
 <summary>หน้าปัดลมแบบกรอกเอง</summary>
@@ -74,6 +79,9 @@
 <div id="wood-results" aria-live="polite"></div>
 </div>
 <output id="screenshot-result" aria-label="ผลคำนวณ" hidden></output>
+<details id="compare-all"><summary>เทียบไม้และช็อต · เงื่อนไขหลุมเดียวกัน</summary>
+<p class="hint">เปรียบเทียบสูตรที่ระยะ Normal ของแต่ละไม้ ใช้ Auto Spin และโบนัสบนหน้าจอ · Δ เทียบผลหลัก ไม่ทำนายจุดตก</p>
+<div id="comparison-grid"></div></details>
 <div id="adaptive-candidates" hidden></div>
 <div id="quick-shot" class="shot-buttons" role="group" aria-label="บันทึกผลยิงด่วน" hidden>
 <button type="button" data-outcome="holed">ลงหลุม</button>
@@ -87,7 +95,7 @@
 <button id="clear-history" type="button" hidden>ล้างประวัติค่ากรอก</button>
 <details id="advanced">
 <summary>Advanced · มุมลมและรายละเอียดการอ่านภาพ</summary>
-<p><a href="../../manual-v1/v412-calibration.html#review" target="_blank" rel="noopener">เทียบผลยิง V4.12</a> ·
+<p id="trace"></p><p><a href="../../manual-v1/v412-calibration.html#review" target="_blank" rel="noopener">เทียบผลยิง V4.12</a> ·
 <a href="../../manual-v1/shot-validation.html" target="_blank" rel="noopener">Shot Validation</a></p>
 <div class="form-grid">
 <label>แกนภาพเทียบหน้าปัด<select id="handedness"><option value="aligned" selected>Aligned · ด้านขวาตรงกัน</option><option value="mirrored">Mirrored · สะท้อนซ้าย–ขวา</option></select></label>

@@ -7,9 +7,9 @@ import { formatPB4 } from './calculator-v1.5/result-format.mjs';
 import { inspectShotHud } from './hud-capture.mjs';
 import { sha256 } from './ocr-fingerprint.mjs';
 import { initWindCrop } from './manual-wind-crop.mjs';
-import { calculateAdaptiveShot } from './adaptive-shot.mjs';
+import { prepare, solve, modeFor } from './unified.mjs';
 import { initShotLearning } from './shot-learning-ui.mjs';
-import { dunkNormal, manualWind, screenshotWind } from './integration.mjs';
+import { manualWind, screenshotWind } from './integration.mjs';
 
 const byId = id => document.getElementById(id);
 void fetch(new URL('./build-info.json', import.meta.url), { cache: 'no-store' })
@@ -34,7 +34,13 @@ const slider = byId('dial-slider');
 let manualSelection;
 let reading = null;
 let cropReading = null;
-let revision = 0;
+let revision = 0, timer, tableRequest;
+let ironRange = 150;
+const library = () => tableRequest ??= fetch(new URL('./physics.json',import.meta.url))
+  .then(res=>res.json()).catch(err=>{tableRequest=null;throw err;});
+function rangeFor(club) {
+  return club==='6I'?ironRange:learning.current(club);
+}
 let photoRevision = 0;
 let modeSource = '';
 let rangeEdited = false;
@@ -90,8 +96,8 @@ function syncNormalForClub(club, manual) {
   const keepUnassigned = !normalClub && input.value !== '' && !autofilled.has('normal');
   normalClub = club;
   if (!keepUnassigned) {
-    const fallback = club && (manual || detectedMode === 'normal')
-      ? (manual ? learning.current(club) : learning.confirmedCurrent(club)) : '';
+    const fallback = club==='6I'?ironRange:club && (manual || detectedMode === 'normal')
+      ? (manual ? rangeFor(club) : learning.confirmedCurrent(club)) : '';
     input.value = fallback;
     normalSource = fallback ? 'Profile' : '';
     autofilled.delete('normal');
@@ -308,7 +314,7 @@ function renderOcrDiagnostics() {
 diagnosticField.addEventListener('change', renderOcrDiagnostics);
 
 function updateShotFields() {
-  byId('shot-choice').hidden = form.elements.mode.value !== 'power';
+  byId('shot-choice').hidden = false;
   useDisplayed.disabled = form.elements.mode.value !== 'normal' ||
     !(Number.isInteger(displayedDistance.valueAsNumber) && displayedDistance.valueAsNumber > 0);
 }
@@ -336,7 +342,7 @@ useDisplayed.addEventListener('click', () => {
 
 function loadWorkbook(name) {
   if (!workbooks.has(name)) {
-    const request = fetch(new URL(`./calculator-v1.5/${name}.json`, import.meta.url))
+    const request = fetch(new URL((name==='woods'?'./':name.endsWith('-3w')?'../../manual-v1/':'./calculator-v1.5/')+name+'.json', import.meta.url))
       .then(response => {
         if (!response.ok) throw new Error('Workbook unavailable');
         return response.json();
@@ -357,7 +363,12 @@ function calculationInput() {
   };
   const fromImage = screenshotWind(cropReading ?? reading, handedness.value);
   const wind = manualSelection === undefined ? fromImage : manualSelection;
-  const shot = dunkNormal(values);
+  const fields=form.elements;
+  values.spin=fields.spinChoice.value===''&&!fields.spinChoice.validity.badInput?null:fields.spinChoice.valueAsNumber;
+  values.card=fields.cardYards.valueAsNumber;
+  values.powerBonus=fields.boost.valueAsNumber;
+  values.aimSide=fields.aimSide.value;
+  const shot = prepare(values);
   const photoRange = lastOcr.get('range')?.value ?? lastOcr.get('range')?.candidate?.value;
   const profileConflict = normalSource === 'Profile' && normalMismatch(values.normal, photoRange, detectedMode);
   const profilePending = normalSource === 'Profile' && detectedMode === 'normal' && !lastOcr.has('range');
@@ -380,7 +391,7 @@ function upgradeObservation() {
   const club = form.elements.club.value;
   const detectedClub = lastOcr.get('club')?.value;
   const range = lastOcr.get('range')?.value;
-  if (!club || detectedMode !== 'normal' || form.elements.mode.value !== 'normal' ||
+  if (!club || club==='6I' || detectedMode !== 'normal' || form.elements.mode.value !== 'normal' ||
       (detectedClub && detectedClub !== club) || !Number.isSafeInteger(range) ||
       range <= 0 || range > 999 || range === learning.current(club)) return null;
   return { club, range };
@@ -415,8 +426,8 @@ function showNormalMismatch(normal) {
 
 function showShotDiagnostics(values) {
   const { club, normal, distance, mode } = values;
-  const profile = normalProfile(values);
-  const current = club ? learning.current(club) : null;
+  const profile = values.shot==='dunk' && ![20,30].includes(values.spin) ? normalProfile(values) : null;
+  const current = club && club!=='6I' ? learning.current(club) : null;
   byId('normal-used').textContent = Number.isFinite(normal)
     ? `Normal ที่ใช้ ${club ? club + ' · ' : ''}${normal}y${profile ? ` · ${profile.type} (${profile.source})` : ''}` +
       (current && current !== normal ? ` · ต่างจากโปรไฟล์ปัจจุบัน ${current}y` : '') : '';
@@ -429,11 +440,17 @@ function showShotDiagnostics(values) {
 
 function invalidate() {
   revision++;
+  clearTimeout(timer);
+  byId('comparison-grid').replaceChildren();
+  byId('trace').textContent='';
   const { values, shot, wind, manual, holdProfile } = calculationInput();
   syncDial(wind,manual);
+  const total=values.normal+values.card+values.powerBonus;
+  byId('effective').textContent = values.club==='6I'?'Beam · 140–156y ทีละ 2y':Number.isFinite(total)?'Power Shot รวม '+total+'y':'ตรวจระยะและโบนัส';
+
   byId('wood-results').replaceChildren();
   showShotDiagnostics(values);
-  const unsupported252 = values.club === '3W' && values.normal === 252 && values.mode === 'normal';
+  const unsupported252 = values.club === '3W' && values.normal === 252 && values.mode === 'normal' && values.shot==='dunk' && values.spin!==20;
   byId('wood-comparison').hidden = !unsupported252;
   renderOcrOutcome();
   const windReading = cropReading ?? reading;
@@ -448,20 +465,21 @@ function invalidate() {
   learning.useShot(null);
   byId('adaptive-candidates').hidden = true;
   const isReading = byId('selected-photo').textContent && (!reading || lastOcr.size < 5);
-  const unsupported = form.elements.mode.value === 'power' || (form.elements.shot.value && form.elements.shot.value !== 'dunk');
   const missing = [
     !values.mode && 'โหมด', !values.club && 'ไม้', !(values.distance > 0) && 'ระยะหลุม',
     !Number.isFinite(values.elevation) && 'ความสูง', !Number.isFinite(values.wind) && 'ความเร็วลม',
     !(Number.isInteger(values.normal) && values.normal > 0) && 'ระยะ Normal', !wind && 'มุมลม',
   ].filter(Boolean);
   calculate.disabled = Boolean(shot.error || !wind || holdProfile);
-  resultStatus.textContent = unsupported ? shot.error :
+  resultStatus.textContent = values.mode==='power' && !values.shot ? 'Power Shot ยังไม่รองรับการเลือกท่าอัตโนมัติ · เลือก Tomahawk หรือ Spike' :
     unsupported252 ? 'Unsupported · 3W 252y ไม่มีสูตรยืนยันสำหรับ Spin 0–11 · รองรับ 240y เท่านั้น เลือกเปรียบเทียบด้านล่าง' :
     holdProfile ? holdProfile :
     !calculate.disabled ? 'พร้อมคำนวณ' :
     isReading ? 'กำลังอ่านภาพ' :
     !byId('selected-photo').textContent && !wind ? 'เลือกภาพเกมเพื่อเริ่ม' :
     missing.length ? `กรอกข้อมูลที่ขาด · ${missing.join(', ')}` : shot.error;
+  if(!calculate.disabled || (byId('compare-all').open && wind && !holdProfile))
+    timer=setTimeout(()=>refresh(false),180);
 }
 
 function applyDetectedMode() {
@@ -469,7 +487,7 @@ function applyDetectedMode() {
     form.elements.mode.value = detectedMode;
     modeSource = 'image';
     if (detectedMode === 'normal') {
-      form.elements.shot.value = 'dunk';
+      form.elements.shot.value = form.elements.club.value==='6I'?'beam':'dunk';
       restoreConfirmedNormal();
     }
   }
@@ -480,7 +498,7 @@ function applyDetectedMode() {
 function restoreConfirmedNormal() {
   const club = form.elements.club.value;
   const normal = form.elements.normal;
-  if (!club || normal.value || edited.has('normal')) return;
+  if (!club || club==='6I' || normal.value || edited.has('normal')) return;
   const fallback = learning.confirmedCurrent(club);
   if (!fallback) return;
   normal.value = fallback;
@@ -560,6 +578,7 @@ file.addEventListener('change', async () => {
   resetPhotoValues.disabled = true;
   form.elements.mode.value = '';
   form.elements.shot.value = '';
+  form.elements.spinChoice.value = '';
   modeSource = '';
   rangeEdited = false;
   displayedDistance.value = '';
@@ -641,6 +660,8 @@ form.addEventListener('input', event => {
   }
   if (event.target === handedness) showReview(cropReading ?? reading);
   if (name === 'normal') {
+    if(form.elements.club.value==='6I' && Number.isInteger(event.target.valueAsNumber) && event.target.valueAsNumber>0)
+      ironRange=event.target.valueAsNumber;
     normalSource = event.target.value ? 'Manual' : '';
     byId('normal-status').textContent = 'กรอกเอง';
   }
@@ -649,11 +670,27 @@ form.addEventListener('input', event => {
     autofilled.delete(name);
     if (name !== 'normal') fieldStatus(name);
   }
-  if (name === 'club') syncNormalForClub(form.elements.club.value, true);
+  if (name==='club') {
+    const club=event.target.value;
+    syncNormalForClub(club,true);
+    if(club==='6I'||form.elements.shot.value==='beam'){
+      form.elements.mode.value='normal';
+      form.elements.shot.value=club==='6I'?'beam':'dunk';
+      modeSource='manual';
+    }
+    form.elements.spinChoice.value='';
+  }
+  if(name==='shot'){
+    form.elements.mode.value=modeFor(event.target.value);
+    modeSource='manual';
+    form.elements.spinChoice.value='';
+  }
   if (event.target === form.elements.mode) {
     modeSource = 'manual';
+    if(form.elements.mode.value!=='normal')form.elements.shot.value='';
+    form.elements.spinChoice.value='';
     if (form.elements.mode.value === 'normal') {
-      form.elements.shot.value = 'dunk';
+      form.elements.shot.value = form.elements.club.value==='6I'?'beam':'dunk';
       restoreConfirmedNormal();
     }
     byId('mode-status').textContent = `เครื่องคำนวณใช้โหมดที่เลือกเอง ${form.elements.mode.value ? modeLabel(form.elements.mode.value) : '—'}`;
@@ -668,20 +705,29 @@ function formatResult(result) {
     `Power ${result.percent.toFixed(2)}% · Caliper ${result.caliper.toFixed(2)}y`,
     `PB ${result.pb.toFixed(3)} · PB/4 ${formatPB4(result.pb)} · Spin ${result.spin ?? '—'}`,
     result.aim ? `Estimated Aim ${result.aim.aimDegrees.toFixed(2)}° · ระยะข้าง ${result.aim.lateralYards.toFixed(2)}y` : '',
+    result.familySpin ? 'ชุด Spin '+result.familySpin+' · ค่า Spin ข้างบนเป็นค่าดิบของสูตร' : '',
+    'ทิศเล็ง '+({left:'ซ้าย',right:'ขวา'}[form.elements.aimSide.value]??'ยังไม่ระบุ')+' · เลือกเอง',
     `ตารางอ้างอิง ${result.source}`,
   ].filter(Boolean).join('\n');
 }
-form.addEventListener('submit', async event => {
+form.addEventListener('submit', event => {
   event.preventDefault();
-  const { shot, wind, manual, holdProfile } = calculationInput();
-  if (shot.error || !wind || holdProfile) return;
-  const current = ++revision;
-  calculate.disabled = true;
-  resultStatus.textContent = 'กำลังคำนวณ';
-  const { result, candidates } = await calculateAdaptiveShot(loadWorkbook, shot, wind);
-  if (current !== revision) return;
-  calculate.disabled = false;
-  learning.useShot({ input: shot, result, candidates, inputSources: {
+  clearTimeout(timer);
+  void refresh(true);
+});
+byId('compare-all').addEventListener('toggle',()=>{if(byId('compare-all').open) invalidate();});
+async function refresh(explicit) {
+  const { values,shot,wind,manual,holdProfile }=calculationInput();
+  if(!wind||holdProfile)return;
+  const current=revision;
+  if(explicit)resultStatus.textContent='กำลังคำนวณ';
+  const {result,candidates}=await solve(loadWorkbook,library,values,wind);
+  if(current!==revision)return;
+  if(byId('compare-all').open) void compareConditions(values,wind,result,current);
+  if(shot.error)return;
+  byId('trace').textContent=result.source||result.error;
+  if(shot.shot==='dunk' && !result.familySpin && (!result.error || candidates.length))
+    learning.useShot({ input: shot, result, candidates, inputSources: {
     ...Object.fromEntries(['club', 'distance', 'elevation', 'wind'].map(field => [field, autofilled.has(field) ? 'OCR' : 'Manual'])),
     normal: normalSource || 'Manual', mode: modeSource === 'image' ? 'OCR' : 'Manual', windAngle: manual ? 'Manual' : 'OCR',
   }, wind: { ...wind, source: manual ? 'manual' : 'image',
@@ -700,8 +746,32 @@ form.addEventListener('submit', async event => {
   output.textContent = formatResult(result);
   output.hidden = false;
   const source = manual ? 'มุมกรอกเอง' : 'แกนมุมภาพยังไม่ยืนยัน';
-  resultStatus.textContent = result.anchors ? `Experimental · ${source}` : `Excel-verified · ${source}`;
-});
+  resultStatus.textContent = 'พร้อมคำนวณ · '+(result.level || (result.anchors ? 'Experimental' : 'Excel-verified'))+' · '+source;
+}
+
+async function compareConditions(values,wind,baseline,current){
+  const grid=byId('comparison-grid');
+  const children=[];
+  for(const club of ['1W','2W','3W','6I']){
+    const normal=club===values.club?values.normal:rangeFor(club);
+    for(const shot of club==='6I'?['beam']:['dunk','toma',...(club==='1W'?['spike']:[])]){
+      const {result:r}=await solve(loadWorkbook,library,{...values,normal,club,shot,mode:modeFor(shot),spin:null},wind);
+      if(current!==revision)return;
+      const row=document.createElement('article');
+      const title=document.createElement('strong');
+      title.textContent=club+' '+normal+'y · '+({dunk:'Dunk',toma:'Tomahawk',spike:'Spike',beam:'Beam'})[shot];
+      const detail=document.createElement('div');
+      detail.textContent=r.error||[(r.level||(r.anchors?'Experimental':'Excel-verified')),
+        ...[['Power %','percent'],['Caliper y','caliper'],['PB','pb'],['Aim °','aim'],['Spin','spin']].map(([k,key])=>{
+          const number=key==='aim'?r.aim?.aimDegrees:r[key];
+          const base=key==='aim'?baseline.aim?.aimDegrees:baseline[key];
+          return k+' '+(number==null?'—':Number(number.toFixed(3)))+(Number.isFinite(base)&&Number.isFinite(number)?' (Δ '+Number((number-base).toFixed(3))+')':'');
+        }),r.source].join(' · ');
+      row.append(title,detail);children.push(row);
+    }
+  }
+  if(current===revision)grid.replaceChildren(...children);
+}
 
 function showCandidates(candidates) {
   const container = byId('adaptive-candidates');

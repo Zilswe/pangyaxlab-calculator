@@ -1,5 +1,5 @@
 const key = 'pangyaxlab.windReader.inputHistory.v1';
-const clubs = ['1W', '2W', '3W'];
+const clubs = ['1W', '2W', '3W', '6I'];
 const fields = ['distance', 'elevation', 'wind', 'club', ...clubs.map(club => 'normal:' + club)];
 
 function normalized(field, value) {
