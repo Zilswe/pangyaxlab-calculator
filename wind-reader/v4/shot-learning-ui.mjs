@@ -6,7 +6,7 @@ import { aimStep, compareWindImages, lateralFromAim } from './aim-precision.mjs'
 import { calculateAdaptiveShot } from './adaptive-shot.mjs';
 import { manualWind, screenshotWind } from './integration.mjs';
 import { compareFieldPredictions, compareReportedShot, proposeFieldCalibration, sample006, sample007, sample008, sample009 } from './field-validation.mjs';
-import { calibrationProposal, createShotLearning, exportShots, importShots } from './shot-learning.mjs';
+import { calibrationProposal, createShotLearning, exportShots, importShotReport } from './shot-learning.mjs';
 import { normalProfile } from './shot-diagnostics.mjs';
 import { initShotHistory } from './shot-history-ui.mjs';
 
@@ -134,17 +134,31 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
     const file = event.target.files[0];
     if (!file) return;
     event.target.value = '';
+    const importStatus = byId('wind-history-import-status');
     try {
       const count = store.shots().length;
-      store.import(importShots(await file.text(), /\.csv$/i.test(file.name) ? 'csv' : 'json'));
-      status.textContent = `นำเข้า ${store.shots().length - count} รายการใหม่`;
+      const {rows,rejected} = importShotReport(await file.text(), /\.csv$/i.test(file.name) ? 'csv' : 'json');
+      if (rows.length) store.import(rows);
+      const added = store.shots().length-count;
+      status.textContent = `นำเข้า ${added} รายการใหม่ · รหัสซ้ำ ${rows.length-added} · อ่านไม่ได้ ${rejected.length}`;
+      importStatus.textContent = [status.textContent,...rejected.map(entry=>`แถว ${entry.index} · ${entry.reason}`)].join('\n');
+      byId('shot-import-rejected').replaceChildren(...rejected.map(entry=>{
+        const item=document.createElement('li');
+        item.textContent=`แถว ${entry.index} ${entry.id ?? ''} · ${entry.reason}`;
+        return item;
+      }));
       onHistoryChange?.();
       renderHistory();
-    } catch (error) { status.textContent = error.message; }
+    } catch (error) {
+      status.textContent = error.message;
+      importStatus.textContent = error.message;
+      byId('shot-import-rejected').replaceChildren();
+    }
   });
 
   byId('adaptive-export').addEventListener('click',()=>byId('export-json').click());
   byId('adaptive-import').addEventListener('click',()=>byId('import-shots').click());
+  byId('wind-history-import').addEventListener('click',()=>byId('import-shots').click());
 
   function selectedPrediction() {
     if (!snapshot) return null;

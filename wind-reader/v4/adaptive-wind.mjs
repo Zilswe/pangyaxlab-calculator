@@ -104,54 +104,97 @@ const conditionKey = (input,wind) => JSON.stringify([
   input.wind,wind.dial,Math.round(input.distance*2),Math.round(input.elevation*2),
 ]);
 
+// Read only observations and provenance already captured in Shot History.
+function inspectObservation(row,engine) {
+  const {input,actual,wind} = row;
+  const reject = reason => ({reason});
+  if (row.outcome!=='holed' || (row.recording && (!(row.recording.success>0) || row.recording.failure!==0)))
+    return reject('รายการไม่ได้ยืนยันผลลงหลุมอย่างเดียว');
+  if (!input || !actual || !wind) return reject('ข้อมูลช็อตไม่สมบูรณ์');
+  if (!Number.isFinite(input.wind) || input.wind<0 || input.wind>9) return reject('ขาดความเร็วลมที่ใช้ยิง');
+  if (!Number.isFinite(input.distance) || input.distance<=0 || !Number.isFinite(input.elevation))
+    return reject('ขาดระยะธงหรือความสูง');
+  if (!input.club || !Number.isInteger(input.normal) || actual.club!==input.club || actual.normal!==input.normal)
+    return reject('Club Profile ขาดหรือต่างจากไม้ที่ใช้จริง');
+  if (!Number.isFinite(actual.aim) || actual.aim<0 || actual.aim>=90) return reject('ขาด Actual Aim ที่ใช้ได้');
+  if (!Number.isInteger(actual.spin)) return reject('ขาด Spin จริง');
+  if (!['left','right'].includes(actual.side)) return reject('ขาดทิศเล็งจริง');
+  const bearingConfirmed = wind.source==='manual' || row.recording?.inputSources?.windAngle==='Manual' ||
+    row.training?.confirmed===true;
+  const dial = actual.windDial ?? (bearingConfirmed ? wind.dial : null);
+  const recordedWind = dial==null ? null : manualWind(dial);
+  if (!recordedWind) return reject('ยังไม่ยืนยันมุมลมจริง');
+  if (!Number.isFinite(wind.dial) || degreesApart(recordedWind.dial,wind.dial)>0.1)
+    return reject('มุมลมจริงต่างจากมุมที่ใช้คำนวณช็อต');
+  // A C shot can still contain a separately recorded, unadjusted Excel
+  // prediction. That prediction is valid for the Excel cohort too.
+  const prediction = engine==='c' ? row.cEngine : row.predicted;
+  if (!Number.isFinite(prediction?.aim) || (engine==='excel' && !prediction.source))
+    return reject(engine==='excel' ? 'ขาด Aim หรือแหล่งสูตร Excel' : 'ขาด Aim จาก C Engine');
+  if (prediction.side && prediction.side!==actual.side)
+    return reject('ทิศเล็งที่คำนวณต่างจากทิศจริง');
+  const at = Date.parse(row.at);
+  if (!Number.isFinite(at)) return reject('เวลาในช็อตไม่สมบูรณ์');
+  return {input,actual,prediction,recordedWind,at};
+}
+
+function observationIdentity(sample) {
+  const {at,input,actual,recordedWind} = sample;
+  return JSON.stringify([at,input.club,input.normal,input.shot,input.mode,input.distance,
+    input.elevation,input.wind,recordedWind.dial,actual.spin,actual.side,actual.aim]);
+}
+
+export function inspectWindHistory(shots) {
+  const ids = new Set(), measurements = new Set();
+  return shots.map(row=>{
+    const entry = {id:row.id,at:row.at,club:row.input?.club,normal:row.input?.normal,
+      speed:row.input?.wind,spin:row.actual?.spin,aim:row.actual?.aim};
+    if (ids.has(row.id)) return {...entry,reason:'รหัสช็อตซ้ำ'};
+    ids.add(row.id);
+    const excel = inspectObservation(row,'excel'), c = inspectObservation(row,'c');
+    const engines = [...(!excel.reason ? ['Excel']:[]),...(!c.reason ? ['C']:[])];
+    if (!engines.length) return {...entry,reason:excel.reason===c.reason ? excel.reason :
+      `Excel: ${excel.reason} · C: ${c.reason}`};
+    const sample = !excel.reason ? excel : c;
+    const identity = observationIdentity(sample);
+    if (measurements.has(identity)) return {...entry,reason:'ช็อตซ้ำจากเวลาและค่าที่วัด'};
+    measurements.add(identity);
+    return {...entry,engines,dial:sample.recordedWind.dial};
+  });
+}
+
 export function recommendWindAim(shots,target,wind,baseline,spin,engine='c',dismissed=new Set()) {
   const excluded = {};
-  const reject = reason => { excluded[reason] = (excluded[reason]??0)+1; };
-  const unsupported = (reason,evidence={}) => ({count:0,train:0,validation:0,excluded,...evidence,reason});
+  const rejects = [];
+  const reject = (row,reason) => {
+    excluded[reason] = (excluded[reason]??0)+1;
+    rejects.push({id:row.id,reason});
+  };
+  const unsupported = (reason,evidence={}) => ({count:0,train:0,validation:0,excluded,rejects,...evidence,reason});
   if (!Number.isInteger(spin) || !['left','right'].includes(baseline?.side) ||
       !Number.isFinite(baseline?.aim) || !wind || !Number.isFinite(target.wind))
     return unsupported('ต้องมี Aim คำนวณ มุมลม ทิศเล็ง และ Spin');
   const matches = [], ids = new Set(), measurements = new Set();
   for (const row of shots) {
-    if (ids.has(row.id)) { reject('รหัสช็อตซ้ำ'); continue; }
+    if (ids.has(row.id)) { reject(row,'รหัสช็อตซ้ำ'); continue; }
     ids.add(row.id);
-    if (row.outcome!=='holed' || (row.recording && (!(row.recording.success>0) || row.recording.failure!==0))) {
-      reject('รายการไม่ได้ยืนยันผลลงหลุมอย่างเดียว'); continue;
-    }
-    const {input,actual} = row;
-    const prediction = engine==='c' ? row.cEngine : !row.cEngine ? row.predicted : null;
-    if (!Number.isFinite(prediction?.aim) || (engine==='excel' && baseline.source!==prediction.source) ||
+    const sample = inspectObservation(row,engine);
+    if (sample.reason) { reject(row,sample.reason); continue; }
+    const {input,actual,prediction,recordedWind,at} = sample;
+    if ((engine==='excel' && baseline.source!==prediction.source) ||
         (engine==='c' && (prediction.height!==baseline.heightAdjustment || prediction.wind!==baseline.windAdjustment))) {
-      reject('ไม่มี Aim คำนวณจากสูตรเดียวกัน'); continue;
-    }
-    if (!Number.isFinite(actual.aim) || actual.aim<0 || actual.aim>=90 ||
-        !['left','right'].includes(actual.side) || !Number.isInteger(actual.spin)) {
-      reject('ขาด Actual Aim ทิศเล็งจริง หรือ Spin จริง'); continue;
-    }
-    if (actual.club!==input.club || actual.normal!==input.normal) {
-      reject('ไม้ที่ใช้จริงต่างจากไม้ที่คำนวณ'); continue;
-    }
-    const dial = actual.windDial ?? ((row.wind.source==='manual' || row.training?.confirmed) ? row.wind.dial : null);
-    const recordedWind = dial==null ? null : manualWind(dial);
-    if (!recordedWind) { reject('ยังไม่ยืนยันมุมลมจริง'); continue; }
-    if (degreesApart(recordedWind.dial,row.wind.dial)>0.1) {
-      reject('มุมลมจริงต่างจากมุมที่ใช้คำนวณช็อต'); continue;
+      reject(row,'ผลมาจากสูตรหรือค่าปรับคนละชุด'); continue;
     }
     if (input.club!==target.club || input.normal!==target.normal || input.shot!==target.shot ||
-        input.mode!==target.mode || actual.spin!==spin || actual.side!==baseline.side ||
-        (prediction.side && prediction.side!==actual.side)) {
-      reject('ไม้ ระยะไม้ ท่าตี Spin หรือทิศเล็งต่างกัน'); continue;
-    }
-    const at = Date.parse(row.at);
-    if (!Number.isFinite(at) || ![input.distance,input.elevation,input.wind].every(Number.isFinite)) {
-      reject('ข้อมูลหรือเวลาในช็อตไม่สมบูรณ์'); continue;
+        input.mode!==target.mode || actual.spin!==spin || actual.side!==baseline.side) {
+      reject(row,'ไม้ ระยะไม้ ท่าตี Spin หรือทิศเล็งต่างกัน'); continue;
     }
     const identity = JSON.stringify([at,engine,input.club,input.normal,input.shot,input.mode,input.distance,
       input.elevation,input.wind,recordedWind.dial,actual.spin,actual.side,actual.aim]);
-    if (measurements.has(identity)) { reject('ช็อตซ้ำจากเวลาและค่าที่วัด'); continue; }
+    if (measurements.has(identity)) { reject(row,'ช็อตซ้ำจากเวลาและค่าที่วัด'); continue; }
     measurements.add(identity);
-    if (dismissed.has(identity)) { reject('ยกเลิกค่าชดเชยแล้ว'); continue; }
-    matches.push({at,key:conditionKey(input,recordedWind),features:windFeatures(input,recordedWind),
+    if (dismissed.has(identity)) { reject(row,'ยกเลิกค่าชดเชยแล้ว'); continue; }
+    matches.push({id:row.id,at,key:conditionKey(input,recordedWind),features:windFeatures(input,recordedWind),
       original:prediction.aim,residual:actual.aim-prediction.aim});
   }
   matches.sort((a,b)=>a.at-b.at);
@@ -166,8 +209,8 @@ export function recommendWindAim(shots,target,wind,baseline,spin,engine='c',dism
     return unsupported('เงื่อนไขในชุดฝึกยังไม่หลากหลาย',evidence);
   const inSupport = supportFor(training);
   const holdout = matches.slice(split).filter(row=>{
-    if (trainedConditions.has(row.key)) { reject('เงื่อนไขทดสอบซ้ำกับชุดฝึก'); return false; }
-    if (!inSupport(row.features)) { reject('ช็อตทดสอบอยู่นอกขอบเขตชุดฝึก'); return false; }
+    if (trainedConditions.has(row.key)) { reject(row,'เงื่อนไขทดสอบซ้ำกับชุดฝึก'); return false; }
+    if (!inSupport(row.features)) { reject(row,'ช็อตทดสอบอยู่นอกขอบเขตชุดฝึก'); return false; }
     return true;
   });
   evidence.validation=holdout.length;
@@ -190,7 +233,7 @@ export function recommendWindAim(shots,target,wind,baseline,spin,engine='c',dism
   if (target.wind===0 || !inSupport(features))
     return unsupported('เงื่อนไขปัจจุบันอยู่นอกขอบเขตที่ใช้ค่าชดเชย',evidence);
   const aim = apply(baseline.aim,features);
-  return { ...evidence,excluded,correction:aim-baseline.aim,aim };
+  return { ...evidence,excluded,rejects,correction:aim-baseline.aim,aim };
 }
 
 // User-reported case for review. The bearing and aim direction are unconfirmed.

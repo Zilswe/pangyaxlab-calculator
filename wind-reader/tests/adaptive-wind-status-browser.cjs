@@ -10,8 +10,24 @@ const assert=require('node:assert/strict');
     const errors=[];
     page.on('pageerror',err=>errors.push(err.message));
     await page.goto(new URL('v4/',process.env.TEST_URL).href);
-    await page.evaluate(rows=>localStorage.setItem('pangyaxlab.windReader.shotLearning.v1',
-      JSON.stringify({profiles:{},shots:rows})),rows.slice(0,13));
+    // Import a V4.15–V4.17 style schema-1 file into a browser origin
+    // with no history, including both usable and incomplete records.
+    const old=structuredClone(rows.slice(0,13));
+    delete old[0].actual.windDial;
+    old[0].wind.source='image';
+    old[1].cEngine={base:.6,final:.6,height:0,wind:0,squares:1,pb:4.5,lateral:1.5,aim:.4,side:'right'};
+    delete old[1].predicted.anchorRange;
+    const incomplete={...old[2],id:'missing-spin',actual:{...old[2].actual,spin:null}};
+    const invalid={...old[2],id:'invalid-spin',actual:{...old[2].actual,spin:31}};
+    const historyCount=page.locator('#wind-history-count');
+    await page.locator('#advanced > summary').click();
+    await page.locator('#adaptive-wind > summary').click();
+    await historyCount.filter({hasText:/ทั้งหมด 0/}).waitFor();
+    await page.locator('#import-shots').setInputFiles({name:'legacy.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify({schema:1,shots:[...old,incomplete,invalid]}))});
+    await page.locator('#wind-history-import-status').filter({hasText:/นำเข้า 14 รายการใหม่.*อ่านไม่ได้ 1/}).waitFor();
+    await historyCount.filter({hasText:/ทั้งหมด 14 · ข้อมูลใช้ได้ 13 · คัดออก 1/}).waitFor();
+    assert.match(await page.locator('#wind-history-rows').textContent(),/missing-spin.*ขาด Spin จริง/);
     await page.reload();
     const field=name=>page.locator(`#shot [name=${name}]`);
     const advanced=page.locator('#advanced > summary');
@@ -57,7 +73,8 @@ const assert=require('node:assert/strict');
     await evidence.filter({hasText:/OFF · สูตรที่ใช้ Original/}).waitFor();
     assert.equal(await output.innerText(),original);
     const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('pangyaxlab.windReader.shotLearning.v1')).shots);
-    assert.equal(stored.length,14);
+    assert.equal(stored.length,15);
+    await historyCount.filter({hasText:/ทั้งหมด 15 · ข้อมูลใช้ได้ 14 · คัดออก 1/}).waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.deepEqual(errors,[]);
     console.log('PASS',process.env.BROWSER,'trained and validated after save, new conditions, fallback, reload and history');

@@ -103,6 +103,16 @@
 <span>เปิดใช้ Aim ที่ผ่านการทดสอบ</span><strong id="adaptive-wind-switch-state" aria-hidden="true">ON</strong>
 </label>
 <p class="hint">ใช้ผลยิงลงที่ยืนยันแล้ว ฝึกอย่างน้อย 10 ช็อตจาก 6 เงื่อนไข และทดสอบอย่างน้อย 4 ช็อตจากเงื่อนไขที่แยกจากชุดฝึก</p>
+<p class="hint">Shot History เก็บแยกตามโดเมน Preview เปิดหน้าเดิมเพื่อส่งออก JSON แล้วนำเข้าที่หน้านี้</p>
+<button type="button" id="wind-history-import">นำเข้า Shot History JSON</button>
+<p id="wind-history-import-status" role="status"></p>
+<p id="wind-history-count" role="status"></p>
+<details><summary>ตรวจประวัติทีละช็อต</summary>
+<ul id="wind-history-rows"></ul>
+</details>
+<details><summary>รายการที่คัดออกสำหรับช็อตปัจจุบัน</summary>
+<ul id="wind-current-rejects"></ul>
+</details>
 <output id="adaptive-wind-status"></output>
 <ul id="adaptive-wind-exclusions" aria-label="เหตุผลที่ช็อตไม่เข้าเกณฑ์" hidden></ul>
 <output id="adaptive-wind-groups"></output>
@@ -247,6 +257,7 @@
 <button id="export-json" type="button">ส่งออก JSON</button>
 <button id="export-csv" type="button">ส่งออก CSV</button>
 <label>นำเข้าประวัติ JSON หรือ CSV <input id="import-shots" type="file" accept=".json,.csv"></label>
+<ul id="shot-import-rejected" aria-label="รายการในไฟล์ที่นำเข้าไม่ได้"></ul>
 <p id="learning-status" role="status"></p>
 <details id="shot-history">
 <summary>สรุปประวัติยิง</summary>

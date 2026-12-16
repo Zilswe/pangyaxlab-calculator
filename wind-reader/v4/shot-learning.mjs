@@ -24,7 +24,20 @@ function validateRecording(recording, outcome) {
   return { build, success, failure, inputSources: Object.fromEntries(inputSourceFields.map(field => [field, inputSources[field]])) };
 }
 
+// V4.15–V4.18 use the same history key and export schema. Missing optional
+// fields in older rows remain unknown. Do not copy predicted values into Actual.
+function normalizeLegacyShot(row) {
+  if (!row || typeof row!=='object' || !row.actual) return row;
+  const actual = {club:null,normal:null,caliper:null,spin:null,aim:null,side:null,
+    power:null,lateral:null,...row.actual};
+  const predicted = row.predicted==null ? null : {spin:null,aim:null,side:null,anchorRange:null,...row.predicted};
+  const training = row.training==null ? row.training :
+    {context:null,depth:null,side:null,...row.training};
+  return {...row,actual,predicted,equipment:row.equipment ?? null,...(training==null?{}:{training})};
+}
+
 export function validateShot(record) {
+  record = normalizeLegacyShot(record);
   const { id, at, input, wind, predicted, actual, outcome, equipment } = record ?? {};
   const aimRange = actual?.aimRange ?? null;
   if (typeof id !== 'string' || !/^[a-zA-Z0-9-]{1,64}$/.test(id) || !date(at) || !outcomes.includes(outcome) ||
@@ -205,7 +218,7 @@ export function createShotLearning(getStorage) {
       if (!Object.hasOwn(old.ranges, range)) throw Error('ไม่พบโปรไฟล์ที่บันทึก');
       if (old.current !== range) saveProfile(club, { ...old, current: range, previous: old.current });
     },
-    shots: () => state.shots.slice(),
+    shots: () => state.shots.map(normalizeLegacyShot),
     import(entries) {
       if (!Array.isArray(entries)) throw Error('รูปแบบประวัติไม่ถูกต้อง');
       const found = new Map(state.shots.map(row => [row.id, row]));
@@ -239,7 +252,7 @@ export function exportShots(rows, type) {
 
 export function importShots(text, type) {
   if (type === 'json') {
-    const file = JSON.parse(text);
+    const file = JSON.parse(text.replace(/^\uFEFF/,''));
     if (file.schema !== 1 || !Array.isArray(file.shots)) throw Error('ไม่รองรับ Schema ของ JSON');
     return file.shots.map(validateShot);
   }
@@ -252,4 +265,17 @@ export function importShots(text, type) {
     if (!row) throw Error('แถว CSV ไม่ถูกต้อง');
     return validateShot(JSON.parse(row[1].replaceAll('""', '"')));
   });
+}
+
+// Report per-row JSON import failures while keeping valid rows from the file.
+export function importShotReport(text,type) {
+  if (type!=='json') return {rows:importShots(text,type),rejected:[]};
+  const file = JSON.parse(text.replace(/^\uFEFF/,''));
+  if (file.schema !== 1 || !Array.isArray(file.shots)) throw Error('ไม่รองรับ Schema ของ JSON');
+  const rows=[],rejected=[];
+  for (const [index,row] of file.shots.entries()) {
+    try { rows.push(validateShot(row)); }
+    catch (error) { rejected.push({index:index+1,id:row?.id,reason:error.message}); }
+  }
+  return {rows,rejected};
 }

@@ -1,4 +1,4 @@
-import {blueLagoon16, recommendWindAim, windDiagnostics} from './adaptive-wind.mjs';
+import {blueLagoon16, inspectWindHistory, recommendWindAim, windDiagnostics} from './adaptive-wind.mjs';
 import { calculateC } from './c-engine.mjs';
 import { negativeHeightCalibration } from './negative-height-calibration.mjs';
 import {initAdaptiveCalibration} from './adaptive-calibration-ui.mjs';
@@ -85,9 +85,11 @@ let normalSource = '';
 let historyRenderTimer;
 const learning = initShotLearning(applyClubProfile, loadWorkbook, ()=>{
   adaptive.refresh();
+  showWindHistory();
   void refresh(false);
 });
 const adaptive = initAdaptiveCalibration(learning.shots,formatResult);
+showWindHistory();
 const adaptiveWindToggle = byId('adaptive-wind-enabled');
 const aimPrefsKey = 'pangyaxlab.oneShotAim.v1';
 let aimPrefs = {enabled:true,dismissed:[]};
@@ -554,6 +556,7 @@ function invalidate() {
   excelDetails.hidden = true;
   excelDetails.textContent = '';
   byId('adaptive-wind-exclusions').hidden = true;
+  byId('wind-current-rejects').replaceChildren();
   byId('adaptive-wind-status').textContent = '';
   byId('adaptive-wind-groups').textContent = '';
   negativeHeightBaseline = undefined;
@@ -884,9 +887,32 @@ async function refresh(explicit) {
     : 'พร้อมคำนวณ · '+(result.level || (result.anchors ? 'Experimental' : 'Excel-verified'))+' · '+source;
 }
 
+function renderWindRows(id,rows,empty) {
+  byId(id).replaceChildren(...(rows.length ? rows : [empty]).map(line=>{
+    const item=document.createElement('li');
+    item.textContent=line;
+    return item;
+  }));
+}
+
+function showWindHistory() {
+  const rows = inspectWindHistory(learning.shots());
+  const usable = rows.filter(row=>row.engines?.length).length;
+  byId('wind-history-count').textContent =
+    `ประวัติทั้งหมด ${rows.length} · ข้อมูลใช้ได้ ${usable} · คัดออก ${rows.length-usable} ช็อต`;
+  renderWindRows('wind-history-rows',rows.map(row=>
+    `${row.id} · ${row.at ?? '—'} · ${row.club ?? '—'} ${row.normal ?? '—'}y · ลม ${row.speed ?? '—'}m · `+
+    `Spin ${row.spin ?? '—'} · Actual Aim ${row.aim ?? '—'}° · `+
+    (row.reason ?? `ใช้ได้กับ ${row.engines.join(' / ')} · มุมลมจริง ${row.dial}°`)),
+    'ยังไม่มีประวัติใน Preview นี้ · นำเข้าไฟล์ JSON จากหน้าเดิมได้');
+}
+
 function showAdaptiveWindEvidence(evidence,baseline,adaptiveAim) {
   const active = adaptiveAim==null ? 'Original' : 'Adaptive';
   const status = adaptiveWindToggle.checked ? 'ON' : 'OFF';
+  const currentRows = (evidence.rejects ?? []).map(({id,reason})=>`${id} · ${reason}`);
+  renderWindRows('wind-current-rejects',currentRows,
+    evidence.reason ?? 'ไม่มีรายการที่ถูกคัดออก');
   const exclusions = byId('adaptive-wind-exclusions');
   exclusions.replaceChildren(...Object.entries(evidence?.excluded ?? {}).map(([reason,count])=>{
     const item = document.createElement('li');
