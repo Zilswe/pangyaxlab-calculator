@@ -53,6 +53,7 @@ async function run() {
       const inputs = {distance:'231.68',elevation:'-7.53',wind:'6',club:'1W',normal:'291',mode:'normal'};
       for (const [name,value] of Object.entries(inputs)) assert.equal(await field(name).inputValue(),value);
       const angle = (await id('converted').innerText()).match(/หน้าปัด ([\d.]+)°/)[1];
+      await id('advanced').locator('summary').first().tap();
       const snapshot = await submit('adaptive-candidates');
       assert.match(snapshot,/286.*Spin 11[\s\S]*302.*Spin 10/);
       await id('apply-upgrade').tap();
