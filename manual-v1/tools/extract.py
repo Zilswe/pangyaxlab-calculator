@@ -19,6 +19,9 @@ def compile_book(path, model):
     sheets = {sheet.title: {cell.coordinate: cell.value for row in sheet for cell in row
                             if cell.value is not None} for sheet in workbook}
     workbook.close()
+    return compile_cells(sheets, model)
+
+def compile_cells(sheets, model=None, roots=None):
     compiled = {}
     def reference(sheet, token):
         prefix, _, address = token.rpartition('!')
@@ -58,7 +61,7 @@ def compile_book(path, model):
                 args = []
                 if tokens[position].subtype != 'CLOSE':
                     while True:
-                        args.append(expr())
+                        args.append(['value',0] if tokens[position].type == 'SEP' else expr())
                         if tokens[position].type != 'SEP':
                             break
                         take()
@@ -85,6 +88,10 @@ def compile_book(path, model):
         compiled[key] = expr()
         assert position == len(tokens), (key, [(t.value,t.type,t.subtype) for t in tokens[position:position+5]])
         return key
+    if roots is not None:
+        for sheet, address in roots:
+            visit(sheet, address)
+        return compiled
     outputs = {
         '280-8': OUTPUTS,
         '280-8-woods': {
@@ -93,6 +100,8 @@ def compile_book(path, model):
             'toma3': [['E20','E21','E19'], ['F20','F21','F19']],
             'dunk3': [['I20','I21','I19','I22'], ['J20','J21','J19','J22']],
         },
+        '286-6-3w': {'dunk3': [['I19','I20','I18','I21'], ['J19','J20','J18','J21']]},
+        '302-8-3w': {'dunk3': [['I20','I21','I19','I22'], ['J20','J21','J19','J22']]},
         '286-6': {'dunk': [['I4','I5','I3','I6'], ['J4','J5','J3','J6']]},
         '302-8-dunk': {'dunk': [['I4','I5','I3','I6'], ['J4','J5','J3','J6']]},
         '302-8': {'toma': [['E4','E5','E3','E6'], ['F4','F5','F3','F6']]},
@@ -113,6 +122,6 @@ if __name__ == '__main__':
     cli = argparse.ArgumentParser()
     cli.add_argument('workbook', type=Path)
     cli.add_argument('output', type=Path)
-    cli.add_argument('--model', choices=['280-8', '280-8-woods', '286-6', '302-8', '302-8-dunk'], default='280-8')
+    cli.add_argument('--model', choices=['286-6-3w', '302-8-3w', '280-8', '280-8-woods', '286-6', '302-8', '302-8-dunk'], default='280-8')
     args = cli.parse_args()
     args.output.write_text(json.dumps(compile_book(args.workbook, args.model), ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

@@ -1,0 +1,875 @@
+{
+ "conditions": [
+  {
+   "club": "1W",
+   "normal": 285,
+   "power": 303,
+   "powerBonus": 10,
+   "card": 8,
+   "shot": "dunk",
+   "mode": "normal",
+   "id": "early-001",
+   "distance": 230.83,
+   "elevation": -3.1,
+   "wind": 4,
+   "angle": 34.4,
+   "windSide": "VB",
+   "angleSource": "ค่าที่กรอก · ความเชื่อมั่นปานกลาง",
+   "result": "Hole-in-One",
+   "actual": {
+    "caliper": 264.5,
+    "aimDegrees": 0.68,
+    "lateralYards": 2.7,
+    "direction": "ซ้าย",
+    "aim": 0.68
+   },
+   "reference": {
+    "caliper": 264.44,
+    "pb": 9.009
+   },
+   "predictions": [
+    {
+     "percent": 93.07040859355965,
+     "caliper": 265.19444444444366,
+     "pb": 8.67910907745877,
+     "spin": 11,
+     "aim": {
+      "lateralYards": 2.8930363591529233,
+      "aimDegrees": 0.7180613221772315,
+      "side": null,
+      "calibrationMatch": false
+     },
+     "anchors": [
+      {
+       "range": 280,
+       "workbook": "280-8",
+       "label": "Special 280/+8"
+      },
+      {
+       "range": 286,
+       "workbook": "286-6",
+       "label": "Ultimate 286/+6"
+      }
+     ],
+     "source": "Special 280/+8 / Ultimate 286/+6",
+     "delta": {
+      "aim": 0.03806132217723146,
+      "caliper": 0.6944444444436613
+     }
+    }
+   ]
+  },
+  {
+   "club": "1W",
+   "normal": 285,
+   "power": 303,
+   "powerBonus": 10,
+   "card": 8,
+   "shot": "dunk",
+   "mode": "normal",
+   "id": "early-002",
+   "distance": 227.73,
+   "elevation": -3.65,
+   "wind": 4,
+   "angle": 23.3,
+   "windSide": "VF",
+   "angleSource": "ประมาณจากภาพ · ความเชื่อมั่นต่ำ",
+   "result": "Hole-in-One 3 ครั้งติดต่อกัน",
+   "actual": {
+    "caliper": 256,
+    "aimDegrees": 0.35,
+    "lateralYards": 1.4,
+    "spin": 11,
+    "aim": 0.35
+   },
+   "reference": {
+    "caliper": 255.89,
+    "pb": 5.836
+   },
+   "predictions": [
+    {
+     "percent": 89.98494501950762,
+     "caliper": 256.48611111111035,
+     "pb": 5.6585086034771575,
+     "spin": 11,
+     "aim": {
+      "lateralYards": 1.8861695344923857,
+      "aimDegrees": 0.4745403886258885,
+      "side": null,
+      "calibrationMatch": false
+     },
+     "anchors": [
+      {
+       "range": 280,
+       "workbook": "280-8",
+       "label": "Special 280/+8"
+      },
+      {
+       "range": 286,
+       "workbook": "286-6",
+       "label": "Ultimate 286/+6"
+      }
+     ],
+     "source": "Special 280/+8 / Ultimate 286/+6",
+     "delta": {
+      "aim": 0.12454038862588851,
+      "caliper": 0.4861111111103469,
+      "spin": 0
+     }
+    }
+   ]
+  },
+  {
+   "club": "1W",
+   "normal": 285,
+   "power": 303,
+   "powerBonus": 10,
+   "card": 8,
+   "shot": "dunk",
+   "mode": "normal",
+   "id": "early-003",
+   "distance": 230.83,
+   "elevation": -3.1,
+   "wind": 7,
+   "angle": 82.8,
+   "windSide": "VB",
+   "angleSource": "ค่าที่รายงาน · ข้อมูลบางช่องในภาพถูกบัง",
+   "result": "Hole-in-One",
+   "reference": {
+    "caliper": 262.11,
+    "pb": 27.214
+   },
+   "actual": {
+    "caliper": 262.9,
+    "aimDegrees": 2.12,
+    "lateralYards": 8.5,
+    "direction": "ขวา",
+    "aim": 2.12
+   },
+   "predictions": [
+    {
+     "percent": 92.25517316358166,
+     "caliper": 262.81944444444366,
+     "pb": 26.231239763202417,
+     "spin": 11,
+     "aim": {
+      "lateralYards": 8.743746587734138,
+      "aimDegrees": 2.1693036872779423,
+      "side": null,
+      "calibrationMatch": false
+     },
+     "anchors": [
+      {
+       "range": 280,
+       "workbook": "280-8",
+       "label": "Special 280/+8"
+      },
+      {
+       "range": 286,
+       "workbook": "286-6",
+       "label": "Ultimate 286/+6"
+      }
+     ],
+     "source": "Special 280/+8 / Ultimate 286/+6",
+     "delta": {
+      "aim": 0.04930368727794221,
+      "caliper": -0.080555555556316
+     }
+    }
+   ]
+  },
+  {
+   "club": "1W",
+   "normal": 285,
+   "power": 303,
+   "powerBonus": 10,
+   "card": 8,
+   "shot": "dunk",
+   "mode": "normal",
+   "id": "early-004",
+   "distance": 230.83,
+   "elevation": -3.1,
+   "wind": 3,
+   "dial": 197.4,
+   "angle": 17.4,
+   "windSide": "VB",
+   "angleSource": "มุมที่ผู้ใช้กรอก",
+   "result": "Hole-in-One ตามคำยืนยันผู้ใช้",
+   "reference": {
+    "normal": 280,
+    "caliper": 264.44,
+    "percent": 94.3,
+    "pb": 3.565,
+    "pb4": 0.89125,
+    "spin": 10,
+    "aimDegrees": 0.29,
+    "lateralYards": 1.2
+   },
+   "actual": {
+    "caliper": 265.1,
+    "aimDegrees": 0.19,
+    "lateralYards": 0.8,
+    "direction": "ขวา",
+    "aim": 0.19
+   },
+   "predictions": [
+    {
+     "percent": 92.94233938518009,
+     "caliper": 265.19444444444366,
+     "pb": 3.4350111132987946,
+     "spin": 10,
+     "aim": {
+      "lateralYards": 1.1450037044329315,
+      "aimDegrees": 0.2842063065039975,
+      "side": null,
+      "calibrationMatch": false
+     },
+     "anchors": [
+      {
+       "range": 280,
+       "workbook": "280-8",
+       "label": "Special 280/+8"
+      },
+      {
+       "range": 286,
+       "workbook": "286-6",
+       "label": "Ultimate 286/+6"
+      }
+     ],
+     "source": "Special 280/+8 / Ultimate 286/+6",
+     "delta": {
+      "aim": 0.09420630650399747,
+      "caliper": 0.09444444444363853
+     }
+    }
+   ]
+  },
+  {
+   "dial": 114,
+   "club": "1W",
+   "distance": 224.42,
+   "height": -3.41,
+   "wind": 7,
+   "angle": 66,
+   "status": "ยืนยันลง 3/3",
+   "actual": {
+    "aim": 1.92
+   },
+   "pred": {
+    "aim": 1.96,
+    "power": 90.78,
+    "caliper": 258.86
+   },
+   "notes": "ผลยิงจริงยืนยันมุมเล็ง 1.92°; Power และ Caliper ที่ใช้จริงยังไม่ยืนยัน",
+   "id": "285a",
+   "normal": 285,
+   "elevation": -3.41,
+   "windSide": "VB",
+   "crosswind": false,
+   "shot": "dunk",
+   "mode": "normal",
+   "predictions": [
+    {
+     "percent": 90.78230329891717,
+     "caliper": 258.86111111111035,
+     "pb": 22.981510708517934,
+     "spin": 11,
+     "aim": {
+      "lateralYards": 7.660503569505978,
+      "aimDegrees": 1.9550136871455857,
+      "side": null,
+      "calibrationMatch": false
+     },
+     "anchors": [
+      {
+       "range": 280,
+       "workbook": "280-8",
+       "label": "Special 280/+8"
+      },
+      {
+       "range": 286,
+       "workbook": "286-6",
+       "label": "Ultimate 286/+6"
+      }
+     ],
+     "source": "Special 280/+8 / Ultimate 286/+6",
+     "delta": {
+      "aim": 0.035013687145585726
+     }
+    }
+   ]
+  },
+  {
+   "dial": 40.7,
+   "club": "1W",
+   "distance": 227.73,
+   "height": -3.65,
+   "wind": 6,
+   "angle": 40.7,
+   "status": "ยืนยันลง 2/2 ที่ Aim 1.17° และ 1.18°",
+   "actual": {
+    "aim": 1.17
+   },
+   "pred": {
+    "aim": 1.17,
+    "power": 89.77,
+    "caliper": 255.69
+   },
+   "notes": "ค่าคาดการณ์ไม่ใช่ค่าที่อ่านจากเกจจริง",
+   "id": "285b",
+   "normal": 285,
+   "elevation": -3.65,
+   "windSide": "VF",
+   "crosswind": false,
+   "shot": "dunk",
+   "mode": "normal",
+   "predictions": [
+    {
+     "percent": 89.76979256183382,
+     "caliper": 255.6944444444437,
+     "pb": 13.92162387446954,
+     "spin": 11,
+     "aim": {
+      "lateralYards": 4.640541291489846,
+      "aimDegrees": 1.1673764467371919,
+      "side": null,
+      "calibrationMatch": false
+     },
+     "anchors": [
+      {
+       "range": 280,
+       "workbook": "280-8",
+       "label": "Special 280/+8"
+      },
+      {
+       "range": 286,
+       "workbook": "286-6",
+       "label": "Ultimate 286/+6"
+      }
+     ],
+     "source": "Special 280/+8 / Ultimate 286/+6",
+     "delta": {
+      "aim": -0.002623553262808054
+     }
+    }
+   ]
+  },
+  {
+   "dial": null,
+   "club": "1W",
+   "distance": 227.73,
+   "height": -3.65,
+   "wind": 1,
+   "angle": null,
+   "gauge": 260.5,
+   "status": "ผู้ใช้ยืนยันลงด้วย Spin 10",
+   "actual": {
+    "spin": 10,
+    "aim": 0.23,
+    "side": "right"
+   },
+   "pred": {},
+   "notes": "เล็งขวาประมาณ 0.23° · เกจประมาณ 260.5y ยังไม่ยืนยันว่าเป็น Caliper",
+   "id": "292a",
+   "normal": 292,
+   "elevation": -3.65,
+   "shot": "dunk",
+   "mode": "normal"
+  },
+  {
+   "dial": 235.7,
+   "club": "1W",
+   "distance": 224.42,
+   "height": -3.41,
+   "wind": 2,
+   "angle": 55.7,
+   "status": "ยังไม่ยืนยันผลยิง",
+   "actual": {},
+   "pred": {},
+   "notes": "Excel ทดลองแสดง Power 95.92282321%, Caliper 280.6y, Aim 1.9456°, Spin 10; ค่านี้เป็นผลทดลองที่ยังไม่ผ่านการสอบเทียบ ไม่ใช้เป็น prediction",
+   "id": "292b",
+   "normal": 292,
+   "elevation": -3.41,
+   "windSide": "VB",
+   "crosswind": false,
+   "shot": "dunk",
+   "mode": "normal",
+   "predictions": [
+    {
+     "error": "Spin ของชุดอ้างอิงต่างกันหรือขาดข้อมูล จึงงดประมาณผล"
+    },
+    {
+     "range": 286,
+     "source": "Ultimate 286/+6",
+     "percent": 88.15068493150659,
+     "excelPercent": 89.9931034333692,
+     "caliper": 257.39999999999924,
+     "pb": 5.837764649053395,
+     "spin": 11,
+     "aim": {
+      "lateralYards": 1.9459215496844648,
+      "aimDegrees": 0.4967930576926647,
+      "side": null,
+      "calibrationMatch": false
+     },
+     "delta": {}
+    },
+    {
+     "range": 302,
+     "source": "My_ChoppeR 302/+8",
+     "percent": 88.77283105022805,
+     "excelPercent": 85.69718547674753,
+     "caliper": 259.2166666666659,
+     "pb": 5.208680008418211,
+     "spin": 10,
+     "aim": {
+      "lateralYards": 1.736226669472737,
+      "aimDegrees": 0.44326029675588463,
+      "side": null,
+      "calibrationMatch": false
+     },
+     "delta": {}
+    }
+   ]
+  },
+  {
+   "id": "004",
+   "normal": 287,
+   "calculatorNormal": 285,
+   "distance": 224.42,
+   "elevation": -3.41,
+   "wind": 4,
+   "dial": 208.4,
+   "angle": 28.4,
+   "windSide": "VB",
+   "crosswind": false,
+   "actual": {
+    "caliper": 259.7,
+    "spin": 10,
+    "aim": 0.5,
+    "side": "right"
+   },
+   "attempts": 5,
+   "made": 5,
+   "club": "1W",
+   "shot": "dunk",
+   "mode": "normal",
+   "predictions": [
+    {
+     "error": "Spin ของชุดอ้างอิงต่างกันหรือขาดข้อมูล จึงงดประมาณผล"
+    },
+    {
+     "range": 286,
+     "source": "Ultimate 286/+6",
+     "percent": 90.51684088269427,
+     "excelPercent": 90.69681280178527,
+     "caliper": 259.78333333333256,
+     "pb": 6.826885775903917,
+     "spin": 10,
+     "aim": {
+      "lateralYards": 2.275628591967972,
+      "aimDegrees": 0.5809617931659703,
+      "side": null,
+      "calibrationMatch": false
+     },
+     "delta": {
+      "aim": 0.0809617931659703,
+      "caliper": 0.08333333333257542,
+      "spin": 0
+     }
+    },
+    {
+     "range": 302,
+     "source": "My_ChoppeR 302/+8",
+     "percent": 90.90398761130443,
+     "excelPercent": 86.32628536953209,
+     "caliper": 260.8944444444437,
+     "pb": 6.081327717814235,
+     "spin": 11,
+     "aim": {
+      "lateralYards": 2.0271092392714114,
+      "aimDegrees": 0.5175191403043284,
+      "side": null,
+      "calibrationMatch": false
+     },
+     "delta": {
+      "aim": 0.01751914030432844,
+      "caliper": 1.1944444444437181,
+      "spin": 1
+     }
+    }
+   ],
+   "asPlayed": {
+    "result": {
+     "percent": 90.98070898294708,
+     "caliper": 259.65277777777703,
+     "pb": 6.867209096172608,
+     "spin": 10,
+     "aim": {
+      "lateralYards": 2.2890696987242025,
+      "aimDegrees": 0.5843930338965321,
+      "side": null,
+      "calibrationMatch": false
+     },
+     "anchors": [
+      {
+       "range": 280,
+       "workbook": "280-8",
+       "label": "Special 280/+8"
+      },
+      {
+       "range": 286,
+       "workbook": "286-6",
+       "label": "Ultimate 286/+6"
+      }
+     ],
+     "source": "Special 280/+8 / Ultimate 286/+6"
+    },
+    "candidates": []
+   }
+  },
+  {
+   "id": "006",
+   "aggregate": {
+    "club": "1W",
+    "normal": 289,
+    "made": 18,
+    "attempts": 18,
+    "usedManualAim": true
+   },
+   "course": "Blue Lagoon",
+   "hole": 2,
+   "club": "1W",
+   "normal": 289,
+   "distance": 224.42,
+   "elevation": -3.41,
+   "wind": 4,
+   "imageAngle": 279.4,
+   "angle": 80.6,
+   "windSide": "VF",
+   "calculated": {
+    "caliper": 256.14,
+    "spin": 11,
+    "pb": 13.518,
+    "aim": 1.15
+   },
+   "actual": {
+    "caliper": 256.1,
+    "spin": 11,
+    "aim": null,
+    "aimRange": {
+     "min": 1.12,
+     "max": 1.15,
+     "side": "right"
+    }
+   },
+   "observation": "ผู้เล่นรายงานว่า 1.15° เข้าชิดขอบขวาของหลุม",
+   "shot": "dunk",
+   "mode": "normal",
+   "predictions": [
+    {
+     "percent": 88.71071588988615,
+     "caliper": 256.1350694444437,
+     "pb": 13.517863464388752,
+     "spin": 11,
+     "aim": {
+      "lateralYards": 4.505954488129584,
+      "aimDegrees": 1.1502428058637126,
+      "side": null,
+      "calibrationMatch": false
+     },
+     "anchors": [
+      {
+       "range": 286,
+       "workbook": "286-6",
+       "label": "Ultimate 286/+6"
+      },
+      {
+       "range": 302,
+       "workbook": "302-8-dunk",
+       "label": "My_ChoppeR 302/+8"
+      }
+     ],
+     "source": "Ultimate 286/+6 / My_ChoppeR 302/+8",
+     "delta": {
+      "aim": 0.00024280586371272506,
+      "caliper": 0.0350694444436499,
+      "spin": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "007",
+   "aggregate": {
+    "club": "1W",
+    "normal": 289,
+    "made": 18,
+    "attempts": 18
+   },
+   "course": "Blue Lagoon",
+   "hole": 2,
+   "club": "1W",
+   "normal": 289,
+   "distance": 227.73,
+   "elevation": -3.65,
+   "wind": 7,
+   "imageAngle": 354.8,
+   "angle": 5.2,
+   "windSide": "VF",
+   "actual": {
+    "caliper": 255.3,
+    "spin": 10,
+    "aim": null,
+    "aimRange": {
+     "min": 0.16,
+     "max": 0.18,
+     "side": "right"
+    }
+   },
+   "reportedPredictions": [
+    {
+     "range": 286,
+     "source": "Ultimate 286/+6",
+     "caliper": 254.22,
+     "spin": 11,
+     "aim": 0.19
+    },
+    {
+     "range": 302,
+     "source": "My_ChoppeR 302/+8",
+     "caliper": 256.7,
+     "spin": 10,
+     "aim": 0.17
+    }
+   ],
+   "shot": "dunk",
+   "mode": "normal",
+   "predictions": [
+    {
+     "error": "Spin ของชุดอ้างอิงต่างกันหรือขาดข้อมูล จึงงดประมาณผล"
+    },
+    {
+     "range": 286,
+     "source": "Ultimate 286/+6",
+     "percent": 87.96616685890018,
+     "excelPercent": 88.90313993161429,
+     "caliper": 254.2222222222215,
+     "pb": 2.211649216684438,
+     "spin": 11,
+     "aim": {
+      "lateralYards": 0.7372164055614793,
+      "aimDegrees": 0.18547947602488785,
+      "side": null,
+      "calibrationMatch": false
+     },
+     "delta": {
+      "aim": 0.005479476024887853,
+      "caliper": -1.0777777777785218,
+      "spin": 1
+     }
+    },
+    {
+     "range": 302,
+     "source": "My_ChoppeR 302/+8",
+     "percent": 88.82352941176444,
+     "excelPercent": 84.81211939069439,
+     "caliper": 256.69999999999925,
+     "pb": 1.992588600322704,
+     "spin": 10,
+     "aim": {
+      "lateralYards": 0.664196200107568,
+      "aimDegrees": 0.16710811543597692,
+      "side": null,
+      "calibrationMatch": false
+     },
+     "delta": {
+      "aim": 0,
+      "caliper": 1.3999999999992383,
+      "spin": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "008",
+   "aggregate": {
+    "club": "1W",
+    "normal": 291,
+    "made": 30,
+    "attempts": 30
+   },
+   "course": "Ice Spa",
+   "hole": 2,
+   "club": "1W",
+   "normal": 291,
+   "distance": 239.41,
+   "elevation": -7.55,
+   "wind": 4,
+   "shot": "dunk",
+   "mode": "normal",
+   "imageAngle": 209,
+   "angle": 29,
+   "windSide": "VB",
+   "actual": {
+    "caliper": 271.4,
+    "power": 93.2646,
+    "spin": 10,
+    "aim": 0.55,
+    "side": "right",
+    "lateral": 2.3
+   },
+   "reportedPrediction": {
+    "range": 302,
+    "source": "My_ChoppeR 302/+8",
+    "caliper": 272.64,
+    "power": 93.69,
+    "spin": 10,
+    "pb": 7.522,
+    "aim": 0.6,
+    "side": null,
+    "lateral": 2.51
+   },
+   "reportedMiss": {
+    "aim": 0.6
+   },
+   "predictions": [
+    {
+     "error": "Spin ของชุดอ้างอิงต่างกันหรือขาดข้อมูล จึงงดประมาณผล"
+    },
+    {
+     "range": 286,
+     "source": "Ultimate 286/+6",
+     "percent": 92.82168766704821,
+     "excelPercent": 94.46512243512983,
+     "caliper": 270.1111111111103,
+     "pb": 8.24483137968579,
+     "spin": 11,
+     "aim": {
+      "lateralYards": 2.7482771265619297,
+      "aimDegrees": 0.6576908405670545,
+      "side": null,
+      "calibrationMatch": false
+     },
+     "delta": {
+      "aim": 0.10769084056705447,
+      "caliper": -1.2888888888896872,
+      "spin": 1
+     }
+    },
+    {
+     "range": 302,
+     "source": "My_ChoppeR 302/+8",
+     "percent": 93.69033982436015,
+     "excelPercent": 90.02054827316955,
+     "caliper": 272.63888888888806,
+     "pb": 7.5215169850315595,
+     "spin": 10,
+     "aim": {
+      "lateralYards": 2.507172328343853,
+      "aimDegrees": 0.5999964159433171,
+      "side": null,
+      "calibrationMatch": false
+     },
+     "delta": {
+      "aim": 0.04999641594331705,
+      "caliper": 1.2388888888880842,
+      "spin": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "009",
+   "aggregate": {
+    "club": "1W",
+    "normal": 291,
+    "made": 50,
+    "attempts": 50
+   },
+   "course": "Blue Lagoon",
+   "hole": 2,
+   "club": "1W",
+   "normal": 291,
+   "distance": 230.83,
+   "elevation": -3.1,
+   "wind": 1,
+   "shot": "dunk",
+   "mode": "normal",
+   "imageAngle": 159.1,
+   "angle": 20.9,
+   "windSide": "VB",
+   "actual": {
+    "caliper": 263.6,
+    "power": null,
+    "spin": null,
+    "assumedSpin": 11,
+    "aim": 0.1,
+    "side": "left",
+    "lateral": 0.4
+   },
+   "reportedPrediction": {
+    "source": "Ultimate 286/+6 / My_ChoppeR 302/+8",
+    "caliper": 263.63,
+    "power": 90.66,
+    "spin": 11,
+    "pb": 1.297,
+    "pb4": 0.32,
+    "aim": 0.11,
+    "side": null,
+    "lateral": 0.43
+   },
+   "predictions": [
+    {
+     "percent": 90.65581649053266,
+     "caliper": 263.62604166666586,
+     "pb": 1.2974440558701923,
+     "spin": 11,
+     "aim": {
+      "lateralYards": 0.43248135195673076,
+      "aimDegrees": 0.10734881597091409,
+      "side": null,
+      "calibrationMatch": false
+     },
+     "anchors": [
+      {
+       "range": 286,
+       "workbook": "286-6",
+       "label": "Ultimate 286/+6"
+      },
+      {
+       "range": 302,
+       "workbook": "302-8-dunk",
+       "label": "My_ChoppeR 302/+8"
+      }
+     ],
+     "source": "Ultimate 286/+6 / My_ChoppeR 302/+8",
+     "delta": {
+      "aim": 0.00734881597091408,
+      "caliper": 0.026041666665832963
+     }
+    }
+   ]
+  }
+ ],
+ "aggregateOnly": [
+  {
+   "id": "005",
+   "normal": 285,
+   "made": 17,
+   "attempts": 18,
+   "miss": {
+    "usedAim": 0.28,
+    "predictedAim": 0.27,
+    "cause": null
+   }
+  },
+  {
+   "id": "003",
+   "wind": 4,
+   "attempts": 3,
+   "made": 3,
+   "angle": null
+  }
+ ]
+}

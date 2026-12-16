@@ -1,0 +1,1509 @@
+{
+  "replays": 268,
+  "parity": {
+    "light": {
+      "PB": {
+        "n": 123,
+        "errors": 11,
+        "max": 4.973799150320701e-14,
+        "sum": 1.2153611450571589e-12,
+        "mae": 9.880984919163893e-15
+      },
+      "Power": {
+        "n": 123,
+        "errors": 11,
+        "max": 4.831690603168681e-13,
+        "sum": 7.23332505003782e-12,
+        "mae": 5.88075207320148e-14
+      },
+      "Caliper": {
+        "n": 87,
+        "errors": 47,
+        "max": 0,
+        "sum": 0,
+        "mae": 0
+      },
+      "Spin": {
+        "n": 123,
+        "errors": 10,
+        "max": 4.973799150320701e-14,
+        "sum": 1.8314239014216582e-12,
+        "mae": 1.488962521481023e-14
+      }
+    },
+    "strong": {
+      "PB": {
+        "n": 120,
+        "errors": 14,
+        "max": 4.973799150320701e-14,
+        "sum": 2.3316903963177538e-12,
+        "mae": 1.943075330264795e-14
+      },
+      "Power": {
+        "n": 120,
+        "errors": 14,
+        "max": 4.547473508864641e-13,
+        "sum": 7.178257988016412e-12,
+        "mae": 5.981881656680343e-14
+      },
+      "Caliper": {
+        "n": 83,
+        "errors": 51,
+        "max": 0,
+        "sum": 0,
+        "mae": 0
+      },
+      "Spin": {
+        "n": 120,
+        "errors": 13,
+        "max": 5.3290705182007514e-14,
+        "sum": 1.9486634528220748e-12,
+        "mae": 1.6238862106850624e-14
+      }
+    }
+  },
+  "sweep": {
+    "strong": {
+      "valid": 25027,
+      "rejected": 43301
+    },
+    "light": {
+      "valid": 38428,
+      "rejected": 64064
+    }
+  },
+  "byModel": [
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 266_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 266,
+      "valid": 339,
+      "rejected": 391
+    },
+    {
+      "club": "2W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 266_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 246,
+      "valid": 366,
+      "rejected": 364
+    },
+    {
+      "club": "3W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 266_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 226,
+      "valid": 380,
+      "rejected": 350
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 7,
+      "source": "Excel 266_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 266,
+      "valid": 247,
+      "rejected": 483
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 266_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 266,
+      "valid": 369,
+      "rejected": 361
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 266_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 246,
+      "valid": 363,
+      "rejected": 367
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 266_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 226,
+      "valid": 362,
+      "rejected": 368
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 30,
+      "source": "Excel 266_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 266,
+      "valid": 173,
+      "rejected": 557
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 30,
+      "source": "Excel 266_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 266,
+      "valid": 259,
+      "rejected": 471
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 30,
+      "source": "Excel 266_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 266,
+      "valid": 0,
+      "rejected": 730
+    },
+    {
+      "club": "1W",
+      "shot": "dunkPower",
+      "spin": 30,
+      "source": "Excel 266_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 266,
+      "valid": 165,
+      "rejected": 565
+    },
+    {
+      "club": "6I",
+      "shot": "beam",
+      "spin": null,
+      "source": "Excel 266_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": null,
+      "valid": 3339,
+      "rejected": 3231
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 280_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 280,
+      "valid": 325,
+      "rejected": 405
+    },
+    {
+      "club": "2W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 280_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 260,
+      "valid": 356,
+      "rejected": 374
+    },
+    {
+      "club": "3W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 280_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 240,
+      "valid": 366,
+      "rejected": 364
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 7,
+      "source": "Excel 280_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 280,
+      "valid": 265,
+      "rejected": 465
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 280_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 280,
+      "valid": 372,
+      "rejected": 358
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 280_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 260,
+      "valid": 372,
+      "rejected": 358
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 280_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 240,
+      "valid": 365,
+      "rejected": 365
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 30,
+      "source": "Excel 280_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 280,
+      "valid": 170,
+      "rejected": 560
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 30,
+      "source": "Excel 280_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 280,
+      "valid": 250,
+      "rejected": 480
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 30,
+      "source": "Excel 280_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 280,
+      "valid": 166,
+      "rejected": 564
+    },
+    {
+      "club": "1W",
+      "shot": "dunkPower",
+      "spin": 30,
+      "source": "Excel 280_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 280,
+      "valid": 165,
+      "rejected": 565
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 286_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 286,
+      "valid": 321,
+      "rejected": 409
+    },
+    {
+      "club": "2W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 286_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 266,
+      "valid": 353,
+      "rejected": 377
+    },
+    {
+      "club": "3W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 286_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 246,
+      "valid": 364,
+      "rejected": 366
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 7,
+      "source": "Excel 286_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 286,
+      "valid": 254,
+      "rejected": 476
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 286_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 286,
+      "valid": 372,
+      "rejected": 358
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 286_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 266,
+      "valid": 372,
+      "rejected": 358
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 286_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 246,
+      "valid": 363,
+      "rejected": 367
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 30,
+      "source": "Excel 286_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 286,
+      "valid": 169,
+      "rejected": 561
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 30,
+      "source": "Excel 286_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 286,
+      "valid": 248,
+      "rejected": 482
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 30,
+      "source": "Excel 286_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 286,
+      "valid": 172,
+      "rejected": 558
+    },
+    {
+      "club": "1W",
+      "shot": "dunkPower",
+      "spin": 30,
+      "source": "Excel 286_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 286,
+      "valid": 162,
+      "rejected": 568
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 290_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 290,
+      "valid": 316,
+      "rejected": 414
+    },
+    {
+      "club": "2W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 290_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 270,
+      "valid": 347,
+      "rejected": 383
+    },
+    {
+      "club": "3W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 290_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 250,
+      "valid": 363,
+      "rejected": 367
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 7,
+      "source": "Excel 290_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 290,
+      "valid": 354,
+      "rejected": 376
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 290_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 290,
+      "valid": 374,
+      "rejected": 356
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 290_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 270,
+      "valid": 372,
+      "rejected": 358
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 290_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 250,
+      "valid": 360,
+      "rejected": 370
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 30,
+      "source": "Excel 290_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 290,
+      "valid": 169,
+      "rejected": 561
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 30,
+      "source": "Excel 290_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 290,
+      "valid": 248,
+      "rejected": 482
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 30,
+      "source": "Excel 290_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 290,
+      "valid": 0,
+      "rejected": 730
+    },
+    {
+      "club": "1W",
+      "shot": "dunkPower",
+      "spin": 30,
+      "source": "Excel 290_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 290,
+      "valid": 161,
+      "rejected": 569
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 292_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 292,
+      "valid": 321,
+      "rejected": 409
+    },
+    {
+      "club": "2W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 292_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 272,
+      "valid": 353,
+      "rejected": 377
+    },
+    {
+      "club": "3W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 292_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 252,
+      "valid": 364,
+      "rejected": 366
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 7,
+      "source": "Excel 292_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 292,
+      "valid": 254,
+      "rejected": 476
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 292_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 292,
+      "valid": 374,
+      "rejected": 356
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 292_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 272,
+      "valid": 370,
+      "rejected": 360
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 292_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 252,
+      "valid": 360,
+      "rejected": 370
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 30,
+      "source": "Excel 292_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 292,
+      "valid": 168,
+      "rejected": 562
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 30,
+      "source": "Excel 292_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 292,
+      "valid": 248,
+      "rejected": 482
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 30,
+      "source": "Excel 292_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 292,
+      "valid": 172,
+      "rejected": 558
+    },
+    {
+      "club": "1W",
+      "shot": "dunkPower",
+      "spin": 30,
+      "source": "Excel 292_0 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 292,
+      "valid": 162,
+      "rejected": 568
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 292_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 292,
+      "valid": 307,
+      "rejected": 423
+    },
+    {
+      "club": "2W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 292_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 272,
+      "valid": 345,
+      "rejected": 385
+    },
+    {
+      "club": "3W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 292_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 252,
+      "valid": 359,
+      "rejected": 371
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 7,
+      "source": "Excel 292_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 292,
+      "valid": 330,
+      "rejected": 400
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 292_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 292,
+      "valid": 374,
+      "rejected": 356
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 292_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 272,
+      "valid": 370,
+      "rejected": 360
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 292_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 252,
+      "valid": 360,
+      "rejected": 370
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 30,
+      "source": "Excel 292_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 292,
+      "valid": 168,
+      "rejected": 562
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 30,
+      "source": "Excel 292_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 292,
+      "valid": 248,
+      "rejected": 482
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 30,
+      "source": "Excel 292_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 292,
+      "valid": 0,
+      "rejected": 730
+    },
+    {
+      "club": "1W",
+      "shot": "dunkPower",
+      "spin": 30,
+      "source": "Excel 292_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 292,
+      "valid": 162,
+      "rejected": 568
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 302_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 302,
+      "valid": 290,
+      "rejected": 440
+    },
+    {
+      "club": "2W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 302_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 282,
+      "valid": 317,
+      "rejected": 413
+    },
+    {
+      "club": "3W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 302_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 262,
+      "valid": 347,
+      "rejected": 383
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 7,
+      "source": "Excel 302_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 302,
+      "valid": 197,
+      "rejected": 533
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 302_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 302,
+      "valid": 373,
+      "rejected": 357
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 302_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 282,
+      "valid": 364,
+      "rejected": 366
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 302_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 262,
+      "valid": 358,
+      "rejected": 372
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 30,
+      "source": "Excel 302_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 302,
+      "valid": 162,
+      "rejected": 568
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 30,
+      "source": "Excel 302_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 302,
+      "valid": 246,
+      "rejected": 484
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 30,
+      "source": "Excel 302_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 302,
+      "valid": 0,
+      "rejected": 730
+    },
+    {
+      "club": "1W",
+      "shot": "dunkPower",
+      "spin": 30,
+      "source": "Excel 302_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 302,
+      "valid": 160,
+      "rejected": 570
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 304_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 304,
+      "valid": 290,
+      "rejected": 440
+    },
+    {
+      "club": "2W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 304_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 284,
+      "valid": 317,
+      "rejected": 413
+    },
+    {
+      "club": "3W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 304_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 264,
+      "valid": 347,
+      "rejected": 383
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 7,
+      "source": "Excel 304_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 304,
+      "valid": 197,
+      "rejected": 533
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 304_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 304,
+      "valid": 373,
+      "rejected": 357
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 304_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 284,
+      "valid": 360,
+      "rejected": 370
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 304_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 264,
+      "valid": 358,
+      "rejected": 372
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 30,
+      "source": "Excel 304_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 304,
+      "valid": 158,
+      "rejected": 572
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 30,
+      "source": "Excel 304_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 304,
+      "valid": 246,
+      "rejected": 484
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 30,
+      "source": "Excel 304_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 304,
+      "valid": 0,
+      "rejected": 730
+    },
+    {
+      "club": "1W",
+      "shot": "dunkPower",
+      "spin": 30,
+      "source": "Excel 304_6 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 304,
+      "valid": 160,
+      "rejected": 570
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 314_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 314,
+      "valid": 269,
+      "rejected": 461
+    },
+    {
+      "club": "2W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 314_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 294,
+      "valid": 299,
+      "rejected": 431
+    },
+    {
+      "club": "3W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 314_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 274,
+      "valid": 329,
+      "rejected": 401
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 7,
+      "source": "Excel 314_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 314,
+      "valid": 127,
+      "rejected": 603
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 314_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 314,
+      "valid": 369,
+      "rejected": 361
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 314_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 294,
+      "valid": 361,
+      "rejected": 369
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 314_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 274,
+      "valid": 360,
+      "rejected": 370
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 30,
+      "source": "Excel 314_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 314,
+      "valid": 150,
+      "rejected": 580
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 30,
+      "source": "Excel 314_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 314,
+      "valid": 242,
+      "rejected": 488
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 30,
+      "source": "Excel 314_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 314,
+      "valid": 0,
+      "rejected": 730
+    },
+    {
+      "club": "1W",
+      "shot": "dunkPower",
+      "spin": 30,
+      "source": "Excel 314_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 314,
+      "valid": 155,
+      "rejected": 575
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 320_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 320,
+      "valid": 260,
+      "rejected": 470
+    },
+    {
+      "club": "2W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 320_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 300,
+      "valid": 290,
+      "rejected": 440
+    },
+    {
+      "club": "3W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 320_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 280,
+      "valid": 321,
+      "rejected": 409
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 7,
+      "source": "Excel 320_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 320,
+      "valid": 112,
+      "rejected": 618
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 320_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 320,
+      "valid": 364,
+      "rejected": 366
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 320_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 300,
+      "valid": 358,
+      "rejected": 372
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 320_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 280,
+      "valid": 359,
+      "rejected": 371
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 30,
+      "source": "Excel 320_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 320,
+      "valid": 149,
+      "rejected": 581
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 30,
+      "source": "Excel 320_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 320,
+      "valid": 236,
+      "rejected": 494
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 30,
+      "source": "Excel 320_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 320,
+      "valid": 0,
+      "rejected": 730
+    },
+    {
+      "club": "1W",
+      "shot": "dunkPower",
+      "spin": 30,
+      "source": "Excel 320_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 320,
+      "valid": 149,
+      "rejected": 581
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 338_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 338,
+      "valid": 233,
+      "rejected": 497
+    },
+    {
+      "club": "2W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 338_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 318,
+      "valid": 241,
+      "rejected": 489
+    },
+    {
+      "club": "3W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 338_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 298,
+      "valid": 275,
+      "rejected": 455
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 7,
+      "source": "Excel 338_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 338,
+      "valid": 90,
+      "rejected": 640
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 338_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 338,
+      "valid": 349,
+      "rejected": 381
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 338_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 318,
+      "valid": 351,
+      "rejected": 379
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 338_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 298,
+      "valid": 340,
+      "rejected": 390
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 30,
+      "source": "Excel 338_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 338,
+      "valid": 233,
+      "rejected": 497
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 30,
+      "source": "Excel 338_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 338,
+      "valid": 219,
+      "rejected": 511
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 30,
+      "source": "Excel 338_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 338,
+      "valid": 0,
+      "rejected": 730
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 342_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 342,
+      "valid": 224,
+      "rejected": 506
+    },
+    {
+      "club": "2W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 342_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 322,
+      "valid": 237,
+      "rejected": 493
+    },
+    {
+      "club": "3W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 342_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 302,
+      "valid": 268,
+      "rejected": 462
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 7,
+      "source": "Excel 342_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 342,
+      "valid": 138,
+      "rejected": 592
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 342_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 342,
+      "valid": 348,
+      "rejected": 382
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 342_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 322,
+      "valid": 350,
+      "rejected": 380
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "spin": 20,
+      "source": "Excel 342_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 302,
+      "valid": 339,
+      "rejected": 391
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 30,
+      "source": "Excel 342_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 342,
+      "valid": 146,
+      "rejected": 584
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 30,
+      "source": "Excel 342_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 342,
+      "valid": 217,
+      "rejected": 513
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "spin": 30,
+      "source": "Excel 342_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 342,
+      "valid": 0,
+      "rejected": 730
+    },
+    {
+      "club": "1W",
+      "shot": "dunkPower",
+      "spin": 30,
+      "source": "Excel 342_8 - My_ChoppeR - Renewal Spin20.xlsm",
+      "normal": 342,
+      "valid": 0,
+      "rejected": 730
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "spin": 7,
+      "source": "Excel 230-276 - My_ChoppeR - Renewal Spin11.xlsm",
+      "normal": null,
+      "valid": 16020,
+      "rejected": 18290
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "spin": 11,
+      "source": "Excel 230-276 - My_ChoppeR - Renewal Spin11.xlsm",
+      "normal": null,
+      "valid": 10041,
+      "rejected": 24269
+    }
+  ],
+  "runtime": [
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "normal": 280,
+      "card": 8,
+      "light": {
+        "valid": 219,
+        "rejected": 219
+      },
+      "strong": {
+        "valid": 145,
+        "rejected": 147
+      }
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "normal": 286,
+      "card": 6,
+      "light": {
+        "valid": 209,
+        "rejected": 229
+      },
+      "strong": {
+        "valid": 166,
+        "rejected": 126
+      }
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "normal": 280,
+      "card": 8,
+      "light": {
+        "valid": 158,
+        "rejected": 280
+      },
+      "strong": {
+        "valid": 110,
+        "rejected": 182
+      }
+    },
+    {
+      "club": "1W",
+      "shot": "toma",
+      "normal": 302,
+      "card": 8,
+      "light": {
+        "valid": 143,
+        "rejected": 295
+      },
+      "strong": {
+        "valid": 121,
+        "rejected": 171
+      }
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "normal": 260,
+      "card": 8,
+      "light": {
+        "valid": 186,
+        "rejected": 252
+      },
+      "strong": {
+        "valid": 118,
+        "rejected": 174
+      }
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "normal": 266,
+      "card": 6,
+      "light": {
+        "valid": 154,
+        "rejected": 284
+      },
+      "strong": {
+        "valid": 118,
+        "rejected": 174
+      }
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "normal": 282,
+      "card": 8,
+      "light": {
+        "valid": 156,
+        "rejected": 282
+      },
+      "strong": {
+        "valid": 118,
+        "rejected": 174
+      }
+    },
+    {
+      "club": "2W",
+      "shot": "toma",
+      "normal": 260,
+      "card": 8,
+      "light": {
+        "valid": 182,
+        "rejected": 256
+      },
+      "strong": {
+        "valid": 118,
+        "rejected": 174
+      }
+    },
+    {
+      "club": "2W",
+      "shot": "toma",
+      "normal": 266,
+      "card": 6,
+      "light": {
+        "valid": 160,
+        "rejected": 278
+      },
+      "strong": {
+        "valid": 120,
+        "rejected": 172
+      }
+    },
+    {
+      "club": "2W",
+      "shot": "toma",
+      "normal": 282,
+      "card": 8,
+      "light": {
+        "valid": 137,
+        "rejected": 301
+      },
+      "strong": {
+        "valid": 106,
+        "rejected": 186
+      }
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "normal": 240,
+      "card": 8,
+      "light": {
+        "valid": 190,
+        "rejected": 248
+      },
+      "strong": {
+        "valid": 118,
+        "rejected": 174
+      }
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "normal": 246,
+      "card": 6,
+      "light": {
+        "valid": 158,
+        "rejected": 280
+      },
+      "strong": {
+        "valid": 119,
+        "rejected": 173
+      }
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "normal": 262,
+      "card": 8,
+      "light": {
+        "valid": 162,
+        "rejected": 276
+      },
+      "strong": {
+        "valid": 121,
+        "rejected": 171
+      }
+    },
+    {
+      "club": "3W",
+      "shot": "toma",
+      "normal": 240,
+      "card": 8,
+      "light": {
+        "valid": 204,
+        "rejected": 234
+      },
+      "strong": {
+        "valid": 130,
+        "rejected": 162
+      }
+    },
+    {
+      "club": "3W",
+      "shot": "toma",
+      "normal": 246,
+      "card": 6,
+      "light": {
+        "valid": 172,
+        "rejected": 266
+      },
+      "strong": {
+        "valid": 131,
+        "rejected": 161
+      }
+    },
+    {
+      "club": "3W",
+      "shot": "toma",
+      "normal": 262,
+      "card": 8,
+      "light": {
+        "valid": 163,
+        "rejected": 275
+      },
+      "strong": {
+        "valid": 123,
+        "rejected": 169
+      }
+    }
+  ]
+}
