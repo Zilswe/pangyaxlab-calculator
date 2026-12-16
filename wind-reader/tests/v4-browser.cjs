@@ -78,6 +78,70 @@ async function verify() {
     assert.match(await page.locator('#result-status').innerText(), /แกนมุมภาพยังไม่ยืนยัน/);
 
     assert.match(await page.locator('#normal-used').innerText(), /1W.*280y.*Excel-verified/);
+    if (process.env.TEST_SPECIAL_SHOTS === '1') {
+      const lib = name => page.locator('#special-' + name);
+      const ed = name => lib('editor').locator('[name=' + name + ']');
+      const synthetic = await image('standard-1895-105-7');
+      await lib('result-source').filter({hasText:'Original Formula'}).waitFor();
+      await page.locator('#special-library > summary').tap();
+      await lib('list').getByText(/Chronicle 1 Chaos/).waitFor();
+      await lib('use-inputs').tap();
+      assert.equal(await ed('caliper').inputValue(),'');
+      assert.equal(await ed('spin').inputValue(),'');
+      assert.notEqual(await ed('dial').inputValue(),'');
+      for (const [key,value] of Object.entries({course:'Synthetic library fixture',hole:'2',
+        caliper:'258.2',power:'92.214',aim:'1.23',spin:'10'})) await ed(key).fill(value);
+      await ed('aimSide').selectOption('right');
+      await ed('result').selectOption('holed');
+      await lib('use-image').tap();
+      await lib('thumb').waitFor();
+      await lib('save').tap();
+      await lib('result-source').filter({hasText:'Exact Match'}).waitFor();
+      await output.getByText(/Caliper 258\.20y.*Power 92\.21%/s).waitFor();
+      await lib('count').getByText(/2 ช็อต.*2/).waitFor();
+      const downloaded = page.waitForEvent('download');
+      await lib('export').tap();
+      const backup = await (await downloaded).path();
+      await lib('import').setInputFiles(backup);
+      await lib('status').getByText(/นำเข้า 0 · ซ้ำ 2/).waitFor();
+      await page.reload();
+      await upload.setInputFiles(synthetic);
+      await page.locator('#ocr-distance:is([data-state=pending],[data-state=detected])').waitFor({timeout:60_000});
+      if (await page.locator('#confirm-distance').isVisible()) await page.locator('#confirm-distance').tap();
+      await page.locator('#use-observed-normal').tap();
+      await lib('result-source').filter({hasText:'Exact Match'}).waitFor();
+      await page.locator('#special-library > summary').tap();
+      await lib('search').fill('Synthetic library');
+      await lib('list').getByRole('button',{name:'ดู / แก้ไข',exact:true}).tap();
+      await lib('thumb').waitFor();
+      assert.equal(await ed('caliper').inputValue(),'258.2');
+      await ed('caliper').fill('258.3');
+      await lib('save').tap();
+      await output.getByText(/Caliper 258\.30y/).waitFor();
+      await lib('list').getByRole('button',{name:'ดู / แก้ไข',exact:true}).tap();
+      page.once('dialog',dialog=>dialog.accept());
+      await lib('delete').tap();
+      await lib('result-source').filter({hasText:'Original Formula'}).waitFor();
+      await lib('import').setInputFiles(backup);
+      await lib('status').getByText(/นำเข้า 1 · ซ้ำ 1/).waitFor();
+      await lib('result-source').filter({hasText:'Exact Match'}).waitFor();
+      // Confirm that a full shot import scales beyond the initial page.
+      const large = Array.from({length:1500},(_,i)=>({
+        id:'synthetic-load-'+i,course:'Synthetic bulk',distance:200+i/100,elevation:-70,
+      }));
+      await lib('import').setInputFiles({name:'load.json',mimeType:'application/json',
+        buffer:Buffer.from(JSON.stringify({schema:1,shots:large}))});
+      await lib('status').getByText(/นำเข้า 1500/).waitFor();
+      await lib('search').fill('Synthetic bulk');
+      assert.equal(await lib('list').locator('article').count(),20);
+      await lib('next').tap();
+      await lib('page').getByText(/1500 รายการ · หน้า 2/).waitFor();
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      assert.deepEqual(errors,[]);
+      assert.deepEqual(outbound,[]);
+      console.log(`PASS ${engine.name()} · IndexedDB, screenshot matching, CRUD, JSON round-trip and 1,500-record import`);
+      return;
+    }
     await page.locator('#advanced > summary').click();
     await page.locator('#ocr-attempts figcaption').first().getByText(/X \d+, Y \d+.*px/).waitFor();
     await page.locator('#ocr-attempts img[alt="ภาพกรอบจากต้นฉบับ"]').first().waitFor();

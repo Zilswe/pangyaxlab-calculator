@@ -15,6 +15,7 @@ import { initWindCrop } from './manual-wind-crop.mjs';
 import { prepare, solve, modeFor, tomahawkAlternatives } from './unified.mjs';
 import { initShotLearning } from './shot-learning-ui.mjs';
 import { manualWind, screenshotWind } from './integration.mjs';
+import { initSpecialShots } from './special-shot-ui.mjs';
 
 const byId = id => document.getElementById(id);
 void fetch(new URL('./build-info.json', import.meta.url), { cache: 'no-store' })
@@ -27,6 +28,9 @@ void fetch(new URL('./build-info.json', import.meta.url), { cache: 'no-store' })
   }).catch(() => {});
 const form = byId('shot');
 const file = byId('photo');
+const specialSource = byId('special-result-source');
+const freshSpecialInputs = new Set();
+let gameImage;
 const photoStatus = byId('photo-status');
 const preview = byId('photo-preview');
 const resultStatus = byId('result-status');
@@ -532,6 +536,26 @@ function showCEngine(values,wind,holdProfile) {
   ].filter(Boolean).join('\n');
 }
 
+function specialInputs(values,wind) {
+  return {...values,dial:wind?.dial,windSide:wind?.windSide?.toLowerCase()};
+}
+
+function canUseSpecial(values,wind,holdProfile) {
+  if (holdProfile || !wind || !values.shot || !values.mode) return false;
+  if (!gameImage) return true;
+  const current = key => freshSpecialInputs.has(key) ||
+    (autofilled.has(key) && autofilled.get(key) === form.elements[key].value);
+  const normal = current('normal') || values.mode === 'power' &&
+    [values.normal,values.powerBonus,values.card].every(Number.isFinite) &&
+    lastOcr.get('range')?.value === values.normal + values.powerBonus + values.card;
+  return normal && ['distance','elevation','wind','club'].every(current);
+}
+
+function showSpecialSource(source, detail = '') {
+  specialSource.hidden = !source;
+  specialSource.textContent = source + (detail ? ' · ' + detail : '');
+}
+
 function invalidate() {
   revision++;
   clearTimeout(timer);
@@ -557,6 +581,7 @@ function invalidate() {
     : 'หน้าปัด — · Excel —';
   output.hidden = true;
   output.textContent = '';
+  showSpecialSource('');
   excelDetails.hidden = true;
   excelDetails.textContent = '';
   byId('adaptive-wind-exclusions').hidden = true;
@@ -576,7 +601,9 @@ function invalidate() {
     !Number.isFinite(values.elevation) && 'ความสูง', !Number.isFinite(values.wind) && 'ความเร็วลม',
     !(Number.isInteger(values.normal) && values.normal > 0) && 'ระยะ Normal', !wind && 'มุมลม',
   ].filter(Boolean);
-  calculate.disabled = Boolean(shot.error || !wind || holdProfile);
+  const specialReady = canUseSpecial(values,wind,holdProfile);
+  const specialMatch = specialReady && specialLibrary.find(specialInputs(values,wind));
+  calculate.disabled = !specialMatch && Boolean(shot.error || !wind || holdProfile);
   resultStatus.textContent = values.mode==='power' && !values.shot ? 'Power Shot ยังไม่รองรับการเลือกท่าอัตโนมัติ · เลือก Tomahawk หรือ Spike' :
     unsupported252 ? 'Unsupported · 3W 252y ไม่มีสูตรยืนยันสำหรับ Spin 0–11 · รองรับ 240y เท่านั้น · เปิดเทียบใน Advanced Settings' :
     holdProfile ? holdProfile :
@@ -586,6 +613,8 @@ function invalidate() {
     missing.length ? `กรอกข้อมูลที่ขาด · ${missing.join(', ')}` : shot.error;
   if(!calculate.disabled || (byId('compare-all').open && wind && !holdProfile))
     timer=setTimeout(()=>refresh(false),180);
+  else if (gameImage && !isReading || wind && values.shot && values.mode)
+    showSpecialSource('Insufficient Data','ตรวจค่าที่ขาดหรือยังไม่ได้ยืนยัน');
 }
 
 function applyDetectedMode() {
@@ -656,6 +685,8 @@ function showHudCandidates(candidates) {
 file.addEventListener('change', async () => {
   const image = file.files[0];
   if (!image) return;
+  gameImage = image;
+  freshSpecialInputs.clear();
   file.value = ''; // Permit reopening the same file without losing the displayed filename.
   byId('selected-photo').textContent = `ภาพที่กำลังใช้ · ${image.name}`;
   const current = ++photoRevision;
@@ -760,6 +791,7 @@ form.addEventListener('change', event => {
 });
 form.addEventListener('input', event => {
   const name = event.target.name;
+  if (name === 'normal' || Object.hasOwn(formOcr,name)) freshSpecialInputs.add(name);
   if (name === 'manual' || name === 'fallbackAngle') {
     const input = event.target;
     manualSelection = input.value === '' && !input.validity.badInput ? undefined : manualWind(input.valueAsNumber);
@@ -835,12 +867,24 @@ byId('compare-all').addEventListener('toggle',()=>{if(byId('compare-all').open) 
 async function refresh(explicit) {
   const { values,shot,wind,manual,holdProfile }=calculationInput();
   if(!wind||holdProfile)return;
+  const match = canUseSpecial(values,wind,holdProfile) && specialLibrary.find(specialInputs(values,wind));
+  if (match) {
+    const {caliper,power,aim,aimSide,spin} = match.values;
+    output.textContent = formatShotSummary({caliper,percent:power,spin},{aim,side:aimSide},null);
+    output.hidden = false;
+    resultStatus.textContent = match.source === 'Exact Match' ? 'ใช้ค่าจากผลยิงจริง' : 'Experimental · ค่าประมาณจากช็อตสนามพิเศษ';
+    showSpecialSource(match.source,`${match.count} ${match.source === 'Exact Match' ? 'รายการที่ตรงกัน' : 'เงื่อนไขที่บันทึก'}`);
+    return;
+  }
   const current=revision;
   if(explicit)resultStatus.textContent='กำลังคำนวณ';
   const {result,candidates}=await solve(loadWorkbook,library,values,wind);
   if(current!==revision)return;
   if(byId('compare-all').open) void compareConditions(values,wind,result,current);
-  if(shot.error)return;
+  if(shot.error) {
+    showSpecialSource('Insufficient Data','ข้อมูลไม่ครบหรือสูตรอยู่นอกช่วง');
+    return;
+  }
   byId('trace').textContent=result.source||result.error;
   adaptive.update({input:shot,wind,result});
   const preferred = byId('aim-engine').value;
@@ -874,6 +918,8 @@ async function refresh(explicit) {
   const hasResult = !result.error || !!baseline;
   output.textContent = hasResult ? formatShotSummary(result,baseline,baseline?.engine==='c' ? values.spin : null,adaptiveAim) : '';
   output.hidden = !hasResult;
+  showSpecialSource(hasResult ? 'Original Formula' : 'Insufficient Data',
+    hasResult ? (aimSource + (adaptiveAim == null ? '' : ' · Adaptive Aim')) : 'ไม่มีค่าจากคลังหรือสูตรที่รองรับ');
   showAdaptiveWindEvidence(recommendation,baseline,adaptiveAim);
   if (result.error) {
     resultStatus.textContent = hasResult
@@ -1070,6 +1116,16 @@ function showReview(result) {
     panel.append(button);
   }
 }
+const specialLibrary = initSpecialShots(byId('special-library'),{
+  currentInputs: () => {
+    const {values,wind} = calculationInput();
+    const {aimSide,spin,...input} = specialInputs(values,wind);
+    return values.mode === 'power' && [values.normal,values.powerBonus,values.card].every(Number.isFinite)
+      ? {...input,totalPower:values.normal+values.powerBonus+values.card} : input;
+  },
+  currentImage: () => gameImage,
+  changed: invalidate,
+});
 syncDial(null,false);
 for (let speed = 0; speed <= 9; speed++) {
   const button = document.createElement('button');
