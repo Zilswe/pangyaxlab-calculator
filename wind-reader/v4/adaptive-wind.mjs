@@ -61,8 +61,10 @@ function adjustedAim(baseline,offset,distance) {
   return Math.atan2(lateral,distance)*180/Math.PI;
 }
 
+export const windAimMinimum = Object.freeze({ train:5, validation:3 });
+
 export function recommendWindAim(shots, target, wind, baseline,spin) {
-  const inactive = reason => ({count:0,reason});
+  const inactive = reason => ({count:0,train:0,validation:0,phase:'unavailable',reason,excluded:{}});
   if (target.wind<6 || target.wind>9) return inactive('ใช้สูตรเดิมสำหรับลมต่ำกว่า 6m');
   if (baseline?.error || !baseline || !wind || !Number.isInteger(spin) ||
       (baseline.side!=='left' && baseline.side!=='right') || crosswind(target.wind,wind.angle)<1)
@@ -70,40 +72,61 @@ export function recommendWindAim(shots, target, wind, baseline,spin) {
   if (baseline.heightAdjustment!==0 || baseline.windAdjustment!==0)
     return inactive('ใช้ค่าปรับ Manual ของ C ตามที่กรอก');
   const eligible = [], ids = new Set(), measurements = new Set();
+  const excluded = {};
+  const reject = reason => { excluded[reason] = (excluded[reason]??0)+1; };
   for (const row of shots) {
-    if (ids.has(row.id) || row.training?.confirmed!==true ||
-        !(row.recording?.success>0) || row.recording.failure!==0) continue;
+    if (ids.has(row.id)) { reject('รหัสช็อตซ้ำ'); continue; }
+    if (row.training?.confirmed!==true) { reject('ยังไม่ยืนยันเงื่อนไขช็อต'); continue; }
+    if (!(row.recording?.success>0) || row.recording.failure!==0 || row.outcome!=='holed') {
+      reject('ไม่มีผลยิงลงที่ยืนยัน หรือมีผลพลาดในรายการ'); continue;
+    }
     ids.add(row.id);
+    if (row.actual.club!==row.input.club || row.actual.normal!==row.input.normal) {
+      reject('ไม้ที่ใช้จริงต่างจากไม้ที่บันทึก'); continue;
+    }
+    if (row.actual.windDial==null) { reject('ไม่มีมุมลมจริง'); continue; }
     const sample = observedSample(row);
-    if (!sample || sample.c===null) continue;
+    if (!sample || sample.c===null) {
+      reject('ค่า Aim จริงหรือองค์ประกอบลมไม่พอสำหรับย้อนหา C'); continue;
+    }
     const {input,actual,wind:historyWind} = sample;
     if (input.club!==target.club || input.normal!==target.normal || input.shot!==target.shot ||
-        input.mode!==target.mode || actual.spin!==spin || actual.side!==baseline.side ||
-        historyWind.windSide!==wind.windSide || input.wind<6 || input.wind>9 ||
+        input.mode!==target.mode || actual.spin!==spin || actual.side!==baseline.side) {
+      reject('ไม้ ระยะไม้ ท่าตี Spin หรือทิศเล็งต่างกัน'); continue;
+    }
+    if (historyWind.windSide!==wind.windSide || input.wind<6 || input.wind>9 ||
         Math.abs(input.wind-target.wind)>1 || degreesApart(historyWind.dial,wind.dial)>15 ||
-        Math.abs(input.elevation-target.elevation)>2 || Math.abs(input.distance-target.distance)>12) continue;
+        Math.abs(input.elevation-target.elevation)>2 || Math.abs(input.distance-target.distance)>12) {
+      reject('ลม มุมลม ความสูง หรือระยะธงไม่ใกล้เคียง'); continue;
+    }
     const at = Date.parse(row.at);
-    if (!Number.isFinite(at)) continue;
+    if (!Number.isFinite(at)) { reject('เวลาในประวัติช็อตไม่ถูกต้อง'); continue; }
     // Each entry is one observation regardless of its success count. An
     // imported copy with a different ID still shares its timestamp and shot
     // measurements. Identical settings can be used again in a later shot.
     const identity = JSON.stringify([at,input.club,input.normal,input.shot,input.mode,
       input.distance,input.elevation,input.wind,historyWind.dial,actual.spin,actual.side,actual.aim]);
-    if (measurements.has(identity)) continue;
+    if (measurements.has(identity)) { reject('ช็อตซ้ำจากเวลาและค่าที่วัด'); continue; }
     measurements.add(identity);
     eligible.push({at,sample});
   }
   eligible.sort((a,b)=>a.at-b.at);
   const count = eligible.length;
-  const insufficient = {count,reason:'Calibration ยังไม่เพียงพอ · ใช้ Aim เดิม'};
-  const minimumTraining = 5, minimumValidation = 3;
-  if (count<minimumTraining+minimumValidation) return insufficient;
-  const split = Math.max(minimumTraining,Math.min(count-minimumValidation,Math.floor(count*.7)));
+  const {train:minimumTraining,validation:minimumValidation} = windAimMinimum;
+  const totalMinimum = minimumTraining+minimumValidation;
+  const split = count<totalMinimum ? Math.min(count,minimumTraining)
+    : Math.max(minimumTraining,Math.min(count-minimumValidation,Math.floor(count*.7)));
   const training = eligible.slice(0,split).map(({sample:s})=>s.c-s.baseline.base);
   const center = median(training);
   const tolerance = Math.max(.02,3*1.4826*median(training.map(v=>Math.abs(v-center))));
-  const kept = training.filter(v=>Math.abs(v-center)<=tolerance);
-  if (kept.length<minimumTraining) return insufficient;
+  // Report provisional counts before the existing fit starts. Once the full
+  // split is available, report only the training rows retained by that fit.
+  const kept = count<totalMinimum ? training : training.filter(v=>Math.abs(v-center)<=tolerance);
+  for (let i=kept.length;i<training.length;i++) reject('ค่านอกกลุ่มในชุดฝึก');
+  const insufficient = {count,train:kept.length,validation:count-split,excluded,
+    phase:kept.length<minimumTraining?'learning':'testing',
+    reason:'Calibration ยังไม่เพียงพอ · ใช้ Aim เดิม'};
+  if (count<totalMinimum || kept.length<minimumTraining) return insufficient;
   const offset = median(kept);
   if (baseline.base+offset<=0) return insufficient;
   const validations = eligible.slice(split).map(({sample:s})=>({
@@ -113,11 +136,11 @@ export function recommendWindAim(shots, target, wind, baseline,spin) {
   }));
   const mean = field => validations.reduce((sum,shot)=>sum+shot[field],0)/validations.length;
   const original = mean('original'), adaptive = mean('adaptive');
-  const evidence = {count,train:kept.length,validation:validations.length,original,adaptive};
+  const evidence = {count,train:kept.length,validation:validations.length,original,adaptive,excluded};
   if (original-adaptive<.005 || adaptive>original*.85 ||
       !validations.every(v=>v.positive && v.adaptive<v.original))
-    return {...evidence,reason:'Calibration ยังไม่ผ่านชุดทดสอบ · ใช้ Aim เดิม'};
-  return {...evidence,offset,aim:adjustedAim(baseline,offset,target.distance)};
+    return {...evidence,phase:'failed',reason:'Calibration ยังไม่ผ่านชุดทดสอบ · ใช้ Aim เดิม'};
+  return {...evidence,phase:'passed',offset,aim:adjustedAim(baseline,offset,target.distance)};
 }
 
 // User-reported case for review. The bearing and aim direction are unconfirmed.

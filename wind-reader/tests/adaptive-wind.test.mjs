@@ -79,3 +79,24 @@ test('holdout cannot influence fitted offset and may reject it on the eighth sho
   assert.equal(evidence.validation,3);
   close(evidence.offset,.04);
 });
+
+test('reports learning, provisional holdout, pass, fail and exclusion counts from the same split',()=>{
+  const fit=rows=>recommendWindAim(rows,input,wind,calc(),spin);
+  const unconfirmed={...fixtures[0],id:'unconfirmed',training:{confirmed:false}};
+  const copy={...fixtures[0],id:'copied-measurement'};
+  const studying=fit([...fixtures.slice(0,4),unconfirmed,copy]);
+  assert.equal(studying.phase,'learning');
+  assert.equal(studying.train,4);
+  assert.equal(studying.validation,0);
+  assert.equal(studying.excluded['ยังไม่ยืนยันเงื่อนไขช็อต'],1);
+  assert.equal(studying.excluded['ช็อตซ้ำจากเวลาและค่าที่วัด'],1);
+  const testing=fit(fixtures.slice(0,7));
+  assert.equal(testing.phase,'testing');
+  assert.equal(testing.train,5);
+  assert.equal(testing.validation,2);
+  assert.equal(testing.original,undefined);
+  assert.equal(fit(fixtures).phase,'passed');
+  const failed=fit([...fixtures.slice(0,7),fixture(8,{},-.04)]);
+  assert.equal(failed.phase,'failed');
+  assert.ok(Number.isFinite(failed.original) && Number.isFinite(failed.adaptive));
+});
