@@ -50,6 +50,8 @@ const assert=require('node:assert/strict');
     await setup();
     const original=await output.innerText();
     assert.match(original,/Final Aim 1\.79°/);
+    assert.equal(await toggle.isChecked(),false);
+    await toggle.check();
     await evidence.filter({hasText:/ช็อตตรงโปรไฟล์ 13 · ฝึก 0 · ทดสอบอิสระ 0/}).waitFor();
     await page.locator('#quick-shot [data-outcome=holed]').click();
     assert.equal(await record.locator('[name=spin]').inputValue(),'10');

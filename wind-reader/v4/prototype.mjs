@@ -1,3 +1,4 @@
+import {selectBaselineAim} from './aim-baseline.mjs';
 import {blueLagoon16, inspectWindHistory, recommendWindAim, windDiagnostics} from './adaptive-wind.mjs';
 import { calculateC } from './c-engine.mjs';
 import { negativeHeightCalibration } from './negative-height-calibration.mjs';
@@ -91,10 +92,14 @@ const learning = initShotLearning(applyClubProfile, loadWorkbook, ()=>{
 const adaptive = initAdaptiveCalibration(learning.shots,formatResult);
 showWindHistory();
 const adaptiveWindToggle = byId('adaptive-wind-enabled');
-const aimPrefsKey = 'pangyaxlab.oneShotAim.v1';
-let aimPrefs = {enabled:true,dismissed:[]};
+// Using a trained correction is opt-in. Previous history and dismissals
+// are kept, but the default Aim always comes from an original engine.
+const aimPrefsKey = 'pangyaxlab.optionalAimModel.v1';
+let aimPrefs = {enabled:false,dismissed:[]};
 try {
   const saved = JSON.parse(localStorage.getItem(aimPrefsKey));
+  const previous = JSON.parse(localStorage.getItem('pangyaxlab.oneShotAim.v1'));
+  if (Array.isArray(previous?.dismissed)) aimPrefs.dismissed = previous.dismissed;
   if (typeof saved?.enabled==='boolean' && Array.isArray(saved.dismissed)) aimPrefs = saved;
 } catch {}
 adaptiveWindToggle.checked = aimPrefs.enabled;
@@ -496,7 +501,6 @@ function showShotDiagnostics(values) {
 }
 
 function cEngineFor(values, wind) {
-  if (byId('aim-engine').value!=='c') return null;
   const manualC = id => {
     const field = byId(id);
     return field.value==='' && !field.validity.badInput ? 0 : field.valueAsNumber;
@@ -812,11 +816,11 @@ function formatResult(result) {
     `ตารางอ้างอิง ${result.source}`,
   ].filter(Boolean).join('\n');
 }
-function formatShotSummary(result, c, spin, adaptiveAim) {
+function formatShotSummary(result, baseline, spin, adaptiveAim) {
   const number = (value, places, unit) => Number.isFinite(value) ? value.toFixed(places)+unit : '—';
-  const aim = c ? (c.error ? null : adaptiveAim ?? c.aim) : adaptiveAim ?? result.aim?.aimDegrees;
-  const side = c ? (c.error ? null : c.side) : result.aim?.side;
-  const excelLabel = c ? ' (Excel)' : '';
+  const aim = adaptiveAim ?? baseline?.aim;
+  const side = baseline?.side;
+  const excelLabel = baseline?.engine==='c' ? ' (Excel)' : '';
   return [
     `Caliper ${number(result.caliper,2,'y')}${excelLabel} · Power ${number(result.percent,2,'%')}${excelLabel}`,
     `Final Aim ${number(aim,2,'°')} · ทิศเล็ง ${{left:'ซ้าย',right:'ขวา'}[side]??'—'} · Spin ${result.spin ?? spin ?? '—'}`,
@@ -839,16 +843,20 @@ async function refresh(explicit) {
   if(shot.error)return;
   byId('trace').textContent=result.source||result.error;
   adaptive.update({input:shot,wind,result});
-  const c = cEngineFor(values,wind);
+  const preferred = byId('aim-engine').value;
+  const tryC = preferred==='c' || result.error || !Number.isFinite(result.aim?.aimDegrees);
+  const c = tryC ? cEngineFor(values,wind) : null;
+  const baseline = selectBaselineAim(result,c,preferred);
+  const fallback = baseline && baseline.engine!==preferred;
+  const aimSource = baseline?.engine==='c' ? 'C Engine · Experimental' : 'Excel Engine (Original)';
   const spin = result.spin ?? values.spin;
   const shots = learning.shots();
-  const baseline = c ?? (!result.error && result.aim ? {
-    aim:result.aim.aimDegrees,side:result.aim.side,source:result.source,
-  } : null);
-  const recommendation = recommendWindAim(shots,values,wind,baseline,spin,c ? 'c' : 'excel',new Set(aimPrefs.dismissed));
-  const adaptiveAim = adaptiveWindToggle.checked ? recommendation?.aim : undefined;
+  const recommendation = adaptiveWindToggle.checked
+    ? recommendWindAim(shots,values,wind,baseline,spin,baseline?.engine ?? preferred,new Set(aimPrefs.dismissed))
+    : {count:0,train:0,validation:0,reason:'ปิด Adaptive · คำนวณจากสูตรเดิมได้ทันที'};
+  const adaptiveAim = recommendation.aim;
 
-  const cEngine = c && !c.error ? {base:c.base,final:c.final,height:c.heightAdjustment,
+  const cEngine = baseline?.engine==='c' ? {base:c.base,final:c.final,height:c.heightAdjustment,
     wind:c.windAdjustment,squares:c.squares,pb:c.pb,lateral:c.lateral,aim:c.aim,side:c.side,spin:spin ?? null,adaptiveAim:adaptiveAim ?? null} : null;
   if (!result.error || candidates.length || cEngine)
     learning.useShot({ input: shot, result, candidates, cEngine, adaptiveAim, inputSources: {
@@ -863,15 +871,14 @@ async function refresh(explicit) {
     ...(c && !result.error ? [`ช่องเทียบจาก PB ${(result.pb*.22).toFixed(3)} · Side Distance เดิม ${result.aim?.lateralYards.toFixed(2)??'—'}y`] : []),
   ].join('\n');
   excelDetails.hidden = false;
-  const hasResult = !result.error || (c && !c.error);
-  output.textContent = hasResult ? formatShotSummary(result,c,c ? values.spin : null,adaptiveAim) : '';
+  const hasResult = !result.error || !!baseline;
+  output.textContent = hasResult ? formatShotSummary(result,baseline,baseline?.engine==='c' ? values.spin : null,adaptiveAim) : '';
   output.hidden = !hasResult;
   showAdaptiveWindEvidence(recommendation,baseline,adaptiveAim);
   if (result.error) {
     resultStatus.textContent = hasResult
-      ? [adaptiveAim==null?'C Engine · Experimental':'Adaptive Aim · Experimental',
-         'Caliper และ Power จาก Excel ยังไม่พร้อม',
-         adaptiveWindToggle.checked ? recommendation?.reason : null].filter(Boolean).join(' · ')
+      ? [fallback ? 'Aim สำรองจาก '+aimSource : aimSource,
+         'Caliper และ Power จาก Excel ยังไม่พร้อม'].join(' · ')
       : result.error;
     if (values.shot === 'toma') void showTomahawkAlternatives(values,wind,current);
     if (engineRangeWarning(result.error)) {
@@ -882,8 +889,8 @@ async function refresh(explicit) {
     return;
   }
   const source = manual ? 'มุมกรอกเอง' : 'แกนมุมภาพยังไม่ยืนยัน';
-  resultStatus.textContent = c
-    ? (c.error ?? 'C Engine · Experimental')
+  resultStatus.textContent = fallback ? 'Aim สำรองจาก '+aimSource
+    : baseline?.engine==='c' ? aimSource
     : 'พร้อมคำนวณ · '+(result.level || (result.anchors ? 'Experimental' : 'Excel-verified'))+' · '+source;
 }
 
