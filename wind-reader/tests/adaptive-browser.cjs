@@ -36,6 +36,26 @@ const assert=require('node:assert/strict');
     await field('aimSide').selectOption('left');
     for(const [key,value] of Object.entries({normal:280,distance:224.42,elevation:-3.41,wind:1,manual:75.8}))
       await field(key).fill(String(value));
+    const baseline = page.locator('#screenshot-result');
+    const negativeToggle = page.locator('#negative-height-enabled');
+    const negativeResult = page.locator('#negative-height-result');
+    await baseline.waitFor();
+    const originalText = await baseline.innerText();
+    assert.equal(await negativeToggle.isChecked(),false);
+    assert.equal(await negativeResult.isHidden(),true);
+    await negativeToggle.check();
+    await negativeResult.filter({hasText:/Correction -0\.18y/}).waitFor();
+    assert.equal(await baseline.innerText(),originalText);
+    for (const height of ['0','3.41']) {
+      await field('elevation').fill(height);
+      await baseline.waitFor();
+      assert.ok(await negativeResult.isHidden());
+    }
+    await field('elevation').fill('-3.41');
+    await negativeResult.waitFor();
+    await negativeToggle.uncheck();
+    assert.ok(await negativeResult.isHidden());
+    assert.equal(await baseline.innerText(),originalText);
     await page.locator('#adaptive-calibration summary').first().click();
     const compare=page.locator('#adaptive-result');
     const toggle=page.locator('#adaptive-enabled');

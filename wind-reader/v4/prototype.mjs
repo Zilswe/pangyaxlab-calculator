@@ -1,3 +1,4 @@
+import { negativeHeightCalibration } from './negative-height-calibration.mjs';
 import {initAdaptiveCalibration} from './adaptive-calibration-ui.mjs';
 import { renderComparison } from './wood-comparison.mjs';
 import { createRealAnalyzer } from '../real-regression.mjs';
@@ -29,6 +30,27 @@ const resultStatus = byId('result-status');
 const handedness = byId('handedness');
 const calculate = byId('calculate');
 const output = byId('screenshot-result');
+const negativeHeightToggle = byId('negative-height-enabled');
+const negativeHeightResult = byId('negative-height-result');
+let negativeHeightBaseline;
+negativeHeightToggle.checked = false;
+// Keep this toggle out of the calculator's general input handler. It only
+// refreshes the experimental readout from the completed calculation.
+negativeHeightToggle.addEventListener('input', event => event.stopPropagation());
+negativeHeightToggle.addEventListener('change', renderNegativeHeight);
+
+function renderNegativeHeight() {
+  const measurement = negativeHeightCalibration(negativeHeightBaseline?.result,
+    negativeHeightBaseline?.elevation, negativeHeightToggle.checked);
+  negativeHeightResult.hidden = !measurement;
+  negativeHeightResult.textContent = measurement ? [
+    'Experimental · Negative Height Calibration',
+    `Original Caliper ${measurement.original.toFixed(2)}y`,
+    `Correction ${measurement.correction.toFixed(2)}y`,
+    `Adjusted Caliper ${measurement.adjusted.toFixed(2)}y`,
+  ].join('\n') : '';
+}
+
 const workbooks = new Map();
 const slider = byId('dial-slider');
 // undefined follows the image, null blocks malformed input, otherwise one manual bearing.
@@ -464,6 +486,8 @@ function invalidate() {
     : 'หน้าปัด — · Excel —';
   output.hidden = true;
   output.textContent = '';
+  negativeHeightBaseline = undefined;
+  renderNegativeHeight();
   adaptive.update(null);
   learning.useShot(null);
   byId('tomahawk-alternatives').hidden = true;
@@ -739,6 +763,8 @@ async function refresh(explicit) {
   }, wind: { ...wind, source: manual ? 'manual' : 'image',
     axis: handedness.value, imageAngle: (cropReading ?? reading)?.currentAngle ?? null } });
   showCandidates(candidates);
+  negativeHeightBaseline = {result, elevation: shot.elevation};
+  renderNegativeHeight();
   if (result.error) {
     output.hidden = true;
     resultStatus.textContent = result.error;
