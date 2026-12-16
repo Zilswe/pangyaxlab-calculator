@@ -82,7 +82,7 @@ export function fingerprint(row) {
 }
 
 function context(row) {
-  if (!row || !['dunk','toma','spike'].includes(row.shot) || !row.club || !['normal','power'].includes(row.mode) ||
+  if (!row || !stringKey(row.course) || !stringKey(row.hole) || !['dunk','toma','spike'].includes(row.shot) || !row.club || !['normal','power'].includes(row.mode) ||
       !(row.normal > 0) || !(row.distance > 0) || ![row.elevation,row.wind,row.dial].every(Number.isFinite) ||
       row.wind < 0 || row.wind > 9 || row.dial < 0 || row.dial > 360 ||
       row.mode === 'power' && ![row.powerBonus,row.card].every(Number.isFinite)) return null;
@@ -100,7 +100,31 @@ function measured(row) {
 const signature = (row, keys) => JSON.stringify(keys.map(key => row[key] ?? null));
 const venueKey = row => JSON.stringify([stringKey(row.course),stringKey(row.hole)]);
 const settingsKey = row => JSON.stringify([row.spin,row.caliper,row.power,row.aim,row.aim === 0 ? null : row.aimSide]);
-const valuesFor = row => Object.fromEntries(results.map(key => [key,row[key] ?? null]));
+const valuesFor = row => Object.fromEntries(results.map(key => [key,key === 'aimSide' && row.aim === 0 ? null : row[key] ?? null]));
+const reference = row => ({id:row.id ?? null,course:row.course,hole:row.hole});
+
+export function missingSpecialFields(row) {
+  const keys = [...profileFields,...conditionFields,'course','hole',...results].filter(key => {
+    if (key === 'windSide' || key === 'aimSide' && row.aim === 0) return false;
+    if (row.mode !== 'power' && ['powerBonus','card'].includes(key)) return false;
+    return row[key] == null || row[key] === '';
+  });
+  const missing = fields.filter(([key]) => keys.includes(key)).map(([,label]) => label);
+  if (!row.result || row.result === 'unconfirmed') missing.push('ยืนยันผลลงหลุม');
+  return missing;
+}
+
+// Incomplete observations are editable leads, never prediction inputs.
+export function incompleteSpecialShots(rows, query) {
+  if (!stringKey(query.course) || !stringKey(query.hole)) return [];
+  const keys = [...profileFields,...conditionFields].filter(key =>
+    key !== 'windSide' && (query.mode === 'power' || !['powerBonus','card'].includes(key)));
+  return rows.filter(row => venueKey(row) === venueKey(query) && row.result !== 'missed' &&
+    keys.every(key => row[key] == null || query[key] == null ||
+      typeof query[key] === 'number' && !Number.isFinite(query[key]) || row[key] === query[key]))
+    .map(row => ({row,missing:missingSpecialFields(row)}))
+    .filter(({missing}) => missing.length);
+}
 
 export function findSpecialShot(rows, request) {
   const query = context(request);
@@ -108,13 +132,12 @@ export function findSpecialShot(rows, request) {
   const eligible = rows.filter(measured).map(context).filter(row => row &&
     signature(row,profileFields) === signature(query,profileFields) &&
     (query.spin == null || query.spin === row.spin) &&
-    (!query.course || stringKey(query.course) === stringKey(row.course)) &&
-    (!query.hole || stringKey(query.hole) === stringKey(row.hole)));
+    venueKey(row) === venueKey(query));
   const key = signature(query,conditionFields);
   const exact = eligible.filter(row => signature(row,conditionFields) === key);
   if (exact.length) {
     if (new Set(exact.map(settingsKey)).size !== 1) return null;
-    return {source:'Exact Match',values:valuesFor(exact[0]),count:exact.length};
+    return {source:'Exact Match',values:valuesFor(exact[0]),count:exact.length,references:exact.map(reference)};
   }
 
   // Conservative experimental neighborhood. Angle distance wraps at 360°.
@@ -126,7 +149,6 @@ export function findSpecialShot(rows, request) {
       Math.abs(row.wind-query.wind),angleDegrees(row.dial,query.dial)/8];
     return deltas.every(delta => delta <= 1) ? [{row,deltas}] : [];
   });
-  if (new Set(nearby.map(({row}) => venueKey(row))).size !== 1) return null;
   const distinct = new Map();
   for (const sample of nearby) {
     const key = signature(sample.row,conditionFields);
@@ -154,5 +176,6 @@ export function findSpecialShot(rows, request) {
   const values = valuesFor(samples[0].row);
   for (const key of ['caliper','power','aim'])
     values[key] = metric(key).reduce((sum,value,i) => sum+value*weights[i],0)/total;
-  return {source:'Learned Estimate',values,count:samples.length};
+  values.aimSide = values.aim === 0 ? null : samples[0].row.aimSide;
+  return {source:'Learned Estimate',values,count:samples.length,references:samples.map(({row}) => reference(row))};
 }

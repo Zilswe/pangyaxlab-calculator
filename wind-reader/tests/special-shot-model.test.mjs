@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {exampleShot,normalizeShot,findSpecialShot,fingerprint} from '../v4/special-shot-model.mjs';
+import {exampleShot,normalizeShot,findSpecialShot,fingerprint,incompleteSpecialShots} from '../v4/special-shot-model.mjs';
 
 const context = {club:'1W',normal:302,shot:'toma',mode:'power',powerBonus:10,card:8,
   totalPower:320,distance:225,elevation:-79.5,wind:2,dial:359,windSide:'vf',course:'Chronicle 1 Chaos',hole:'2'};
@@ -14,16 +14,26 @@ test('the user-confirmed Chronicle result retains unknown fields and never predi
   assert.equal(seed.result,'holed');
   for (const key of ['normal','powerBonus','card','caliper','power','aim','spin','dial'])
     assert.equal(Object.hasOwn(seed,key),false);
-  assert.equal(findSpecialShot([seed],context),null);
+  assert.equal(findSpecialShot([seed],{...context,distance:225.48,elevation:-79.53}),null);
+  const [pending] = incompleteSpecialShots([seed],{...context,distance:225.48,elevation:-79.53});
+  assert.equal(pending.row.id,seed.id);
+  assert.deepEqual(pending.missing,['มุมหน้าปัด TO (°)','ระยะไม้ Normal (y)','โบนัส Power (y)',
+    'โบนัสการ์ด (y)','Spin','Caliper (y)','Power (%)','Aim (°)','ทิศเล็ง']);
 });
 
 test('full context matches at severe negative elevation without a formula range cap', () => {
   assert.deepEqual(findSpecialShot([observation],context),{
     source:'Exact Match',values:{spin:10,caliper:245,power:76.5,aim:.4,aimSide:'right'},count:1,
+    references:[{id:null,course:'Chronicle 1 Chaos',hole:'2'}],
   });
   const north = normalizeShot({...observation,dial:360});
   assert.equal(findSpecialShot([north],{...context,dial:0}).source,'Exact Match');
   assert.equal(findSpecialShot([observation],{...context,shot:'dunk'}),null);
+  for (const place of [{course:''},{hole:''},{course:'Other'},{hole:'3'}])
+    assert.equal(findSpecialShot([observation],{...context,...place}),null);
+  assert.equal(findSpecialShot([observation],{...context,course:' chronicle 1 chaos '}).source,'Exact Match');
+  const headOn = {...observation,aim:0};
+  assert.equal(findSpecialShot([headOn],context).values.aimSide,null);
   assert.equal(findSpecialShot([observation],{...context,club:'2W'}),null);
   assert.equal(findSpecialShot([observation],{...context,normal:301}),null);
   assert.equal(findSpecialShot([observation],{...context,mode:'normal'}),null);
@@ -54,7 +64,9 @@ test('interpolates within three distinct nearby contexts across 360° with agree
   assert.equal(findSpecialShot([rows[0],rows[1],{...rows[2],aimSide:'left'}],context),null);
   assert.equal(findSpecialShot([rows[0],rows[1],{...rows[2],spin:11}],context),null);
   assert.equal(findSpecialShot([rows[0],rows[1],{...rows[2],aim:.8}],context),null);
-  assert.equal(findSpecialShot([rows[0],rows[1],{...rows[2],course:'Other'}],{...context,course:null}),null);
+  assert.equal(findSpecialShot([rows[0],rows[1],{...rows[2],course:'Other'}],context),null);
+  assert.equal(findSpecialShot([rows[0],rows[1],{...rows[2],hole:'3'}],context),null);
+  assert.equal(findSpecialShot(rows,{...context,course:null}),null);
 });
 
 test('validation checks conflicting angles and bonuses and fingerprints ignore cosmetic changes', () => {

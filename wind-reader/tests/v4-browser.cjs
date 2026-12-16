@@ -82,6 +82,12 @@ async function verify() {
       const lib = name => page.locator('#special-' + name);
       const ed = name => lib('editor').locator('[name=' + name + ']');
       const synthetic = await image('standard-1895-105-7');
+      const selectVenue = async (hole='2') => {
+        const venue = lib('venue');
+        if (!(await venue.getAttribute('open') === '')) await venue.locator('summary').tap();
+        await venue.locator('[name=course]').fill('Synthetic library fixture');
+        await venue.locator('[name=hole]').fill(hole);
+      };
       await lib('result-source').filter({hasText:'Original Formula'}).waitFor();
       await page.locator('#special-library > summary').tap();
       await lib('list').getByText(/Chronicle 1 Chaos/).waitFor();
@@ -96,6 +102,11 @@ async function verify() {
       await lib('use-image').tap();
       await lib('thumb').waitFor();
       await lib('save').tap();
+      await lib('count').getByText(/2 ช็อต.*2/).waitFor();
+      await lib('result-source').filter({hasText:'Original Formula'}).waitFor();
+      await selectVenue('3');
+      await lib('result-source').filter({hasText:'Original Formula'}).waitFor();
+      await selectVenue();
       await lib('result-source').filter({hasText:'Exact Match'}).waitFor();
       await output.getByText(/Caliper 258\.20y.*Power 92\.21%/s).waitFor();
       await lib('count').getByText(/2 ช็อต.*2/).waitFor();
@@ -109,6 +120,7 @@ async function verify() {
       await page.locator('#ocr-distance:is([data-state=pending],[data-state=detected])').waitFor({timeout:60_000});
       if (await page.locator('#confirm-distance').isVisible()) await page.locator('#confirm-distance').tap();
       await page.locator('#use-observed-normal').tap();
+      await selectVenue();
       await lib('result-source').filter({hasText:'Exact Match'}).waitFor();
       await page.locator('#special-library > summary').tap();
       await lib('search').fill('Synthetic library');

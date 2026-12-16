@@ -229,6 +229,7 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
     if (!prediction && !c) return;
     const options = form.elements;
     options.caliper.value = prediction?.caliper ?? '';
+    if (prediction?.kind === 'special') options.power.value = prediction.percent;
     fillSpinFromSnapshot();
     options.aim.value = snapshot.adaptiveAim ?? c?.aim ?? prediction?.aim?.aimDegrees ?? '';
     options.side.value = c?.side ?? prediction?.aim?.side ?? '';
@@ -324,7 +325,8 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
     }
     const predicted = prediction ? { source: prediction.source, percent: prediction.percent, caliper: prediction.caliper,
       pb: prediction.pb, spin: prediction.spin ?? null, aim: prediction.aim?.aimDegrees ?? null, side: prediction.aim?.side ?? null,
-      lateral: prediction.aim?.lateralYards ?? null, anchorRange: prediction.range ?? null } : null;
+      lateral: prediction.aim?.lateralYards ?? null, anchorRange: prediction.range ?? null,
+      ...(prediction.kind === 'special' ? {kind:'special'} : {}) } : null;
     const actual = Object.fromEntries(['caliper', 'spin', 'aim', 'power', 'lateral'].map(field => [field, optionalNumber(options[field])]));
     actual.side = options.side.value || null;
     actual.windDial = optionalNumber(options.actualWindDial) ??
@@ -346,7 +348,7 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
       if (!Number.isFinite(scale) || scale<.01 || scale>999) throw Error('ตรวจหลาต่อช่องกรีน');
       const row = { id, cEngine:snapshot.cEngine, at: new Date().toISOString(), input, wind, predicted, actual,
         outcome: options.outcome.value, equipment: input.club==='6I' ? null : store.equipment(input.club, input.normal),
-        training: [input.powerBonus,input.card].every(n=>Number.isInteger(n) && n>=0 && n<=100) ? {context:prediction && !snapshot.cEngine ? calibrationContext(input,wind,prediction) : null,confirmed:options.trainingConfirmed.checked,
+        training: [input.powerBonus,input.card].every(n=>Number.isInteger(n) && n>=0 && n<=100) ? {context:prediction && prediction.kind !== 'special' && !snapshot.cEngine ? calibrationContext(input,wind,prediction) : null,confirmed:options.trainingConfirmed.checked,
           settings:{powerBonus:input.powerBonus,card:input.card},depth,side} : null,
         recording: { build: byId('build-id').title || null, inputSources: snapshot.inputSources,
           success: optionalNumber(options.success), failure: optionalNumber(options.failure) },

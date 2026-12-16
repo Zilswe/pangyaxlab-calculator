@@ -35,6 +35,15 @@
 <img id="crop-result" alt="ภาพครอปพร้อมตำแหน่งหัวและท้ายลูกศรเมื่ออ่านได้" hidden>
 </details>
 <form id="shot">
+<details id="special-venue">
+<summary>สนามและหลุมสำหรับค้นคลังช็อต</summary>
+<div class="form-grid">
+<label>สนาม <input name="course" type="text" list="special-course-options" maxlength="120"></label>
+<datalist id="special-course-options"></datalist>
+<label>หลุม <input name="hole" type="text" inputmode="numeric" maxlength="120"></label>
+</div>
+<p class="hint">ระบุสนามและหลุมจากภาพเพื่อใช้ผลจากคลัง สูตรเดิมใช้ได้โดยไม่ต้องกรอกสองช่องนี้</p>
+</details>
 <div class="form-grid">
 <div><label>ระยะหลุม (y)<input name="distance" type="number" inputmode="decimal" min="0" step="any"><small id="ocr-distance"></small></label><button id="confirm-distance" type="button" hidden></button><div class="recent-values" id="recent-distance" aria-label="ค่าล่าสุด"></div></div>
 <div><label>ความสูง (m)<input name="elevation" type="number" step="any"><small id="ocr-elevation"></small></label><div class="recent-values" id="recent-elevation" aria-label="ค่าล่าสุด"></div></div>
@@ -47,7 +56,7 @@
 <label>Spin / ชุดสปิน<input name="spinChoice" type="number" inputmode="numeric" placeholder="Auto" min="0" max="30" step="1"></label>
 <label>โบนัส Power (y)<input name="boost" value="10" type="number" min="0" max="100" inputmode="numeric"></label>
 <label>โบนัสการ์ด (y)<input name="cardYards" value="8" type="number" min="0" max="100" inputmode="numeric"></label>
-<label>ทิศเล็งที่เลือก<select name="aimSide"><option value="">ยังไม่ระบุ</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
+<label id="manual-aim-choice">ทิศเล็งที่เลือก<select name="aimSide"><option value="">ยังไม่ระบุ</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
 <p class="hint" id="effective"></p></div>
 <p class="hint">พื้น 100% · ความเอียง 0 · เว้น Spin เพื่อใช้ Auto หรือกรอกชุดสปินที่มีตาราง เช่น 7, 11, 20, 30</p>
 <label id="manual-fallback" hidden>มุมหน้าปัดกรอกเอง (0–360°)<input name="fallbackAngle" type="number" inputmode="decimal" min="0" max="360" step="any"></label>
@@ -76,6 +85,7 @@
 <p id="result-status" role="status">เลือกภาพเกมเพื่อเริ่ม</p>
 <label>ระบบเล็ง<select id="aim-engine"><option value="excel">Excel Engine (Original)</option><option value="c">C Engine (Experimental)</option></select></label>
 <p id="special-result-source" class="hint" role="status" hidden></p>
+<div id="special-lookup-gaps" hidden></div>
 <output id="screenshot-result" aria-label="ผลคำนวณ" hidden></output>
 <div id="quick-shot" class="shot-buttons" role="group" aria-label="บันทึกผลยิงด่วน" hidden>
 <button type="button" data-outcome="holed">ลงหลุม</button>
@@ -196,6 +206,7 @@
 <p class="hint">ใช้ช็อตลงหลุมที่มี Caliper, Power, Aim และ Spin ครบ เมื่อท่า ไม้ ระยะไม้ โหมด และโบนัสตรงกัน การประมาณต้องมีอย่างน้อย 3 เงื่อนไขที่ใกล้กัน โดยระยะต่างไม่เกิน 2y ความสูงไม่เกิน 1m ลมไม่เกิน 1m และมุมไม่เกิน 8°</p>
 <p class="hint">หากภาพอ่านบางช่องไม่ได้ ให้ยืนยันหรือกรอกเฉพาะช่องนั้น เลือกท่าตีเมื่อภาพแสดงเพียงโหมด Power Shot</p></details>
 <form id="special-editor" hidden>
+<p id="special-editor-missing" class="hint" role="status" hidden></p>
 <div class="form-grid" id="special-fields"></div>
 <label>รูปเกม <input id="special-image" type="file" accept="image/*"></label>
 <div class="shot-buttons">

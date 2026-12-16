@@ -1,4 +1,4 @@
-import {fields,findSpecialShot,imageLimit} from './special-shot-model.mjs';
+import {fields,findSpecialShot,imageLimit,incompleteSpecialShots,missingSpecialFields} from './special-shot-model.mjs';
 import {
   openSpecialShots,listSpecialShots,readShotImage,saveSpecialShot,deleteSpecialShot,
   exportSpecialShots,importSpecialShots,
@@ -15,7 +15,7 @@ const format = (row,key) => {
   return (typeof type === 'object' ? type[row[key]] : row[key]) ?? '—';
 };
 
-export function initSpecialShots(root,{currentInputs,currentImage,changed}) {
+export function initSpecialShots(root,{currentInputs,currentImage,changed,courseOptions}) {
   const byId = id => root.querySelector('#special-'+id);
   const editor = byId('editor');
   const controls = byId('fields');
@@ -86,6 +86,8 @@ export function initSpecialShots(root,{currentInputs,currentImage,changed}) {
     rows = await listSpecialShots(db);
     rows.sort((a,b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
     render();
+    courseOptions.replaceChildren(...[...new Set(rows.flatMap(row => row.course ? [row.course] : []))]
+      .sort().map(course => new Option(course)));
     changed();
   }
 
@@ -109,6 +111,18 @@ export function initSpecialShots(root,{currentInputs,currentImage,changed}) {
       if (value != null && !(typeof value === 'number' && !Number.isFinite(value)))
         editor.elements[key].value = String(value);
     }
+    const missing = byId('editor-missing');
+    const updateMissing = () => {
+      const fieldsMissing = missingSpecialFields(Object.fromEntries(fields.map(([key]) => {
+        const field = editor.elements[key];
+        return [key,field.value === '' ? null : field.type === 'number' ? field.valueAsNumber : field.value];
+      })));
+      missing.hidden = !fieldsMissing.length;
+      missing.textContent = fieldsMissing.length ? 'ยังขาดสำหรับใช้คำนวณ · '+fieldsMissing.join(', ') : '';
+    };
+    if (editing) updateMissing();
+    else missing.hidden = true;
+    editor.oninput = updateMissing;
     byId('save').disabled = !!editing;
     if (!editing) return;
     try {
@@ -202,5 +216,23 @@ export function initSpecialShots(root,{currentInputs,currentImage,changed}) {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url),1000);
   });
-  return {find: request => findSpecialShot(rows,request)};
+  return {
+    find: request => findSpecialShot(rows,request),
+    showIncomplete(request, panel) {
+      const entries = incompleteSpecialShots(rows,request);
+      panel.hidden = !entries.length;
+      panel.replaceChildren(...entries.slice(0,pageSize).map(({row,missing}) => {
+        const item = element('div');
+        const edit = element('button','ดู / แก้ไขรายการเดิม');
+        edit.type = 'button';
+        edit.onclick = async () => {
+          root.open = true;
+          await openEditor(row);
+          editor.scrollIntoView({block:'nearest'});
+        };
+        item.append(element('p',`${row.course} · หลุม ${row.hole} · ขาด ${missing.join(', ')}`),edit);
+        return item;
+      }));
+    },
+  };
 }

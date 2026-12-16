@@ -40,8 +40,12 @@ export function validateShot(record) {
   record = normalizeLegacyShot(record);
   const { id, at, input, wind, predicted, actual, outcome, equipment } = record ?? {};
   const aimRange = actual?.aimRange ?? null;
+  const special = predicted?.kind === 'special';
+  const supportedShot = input && (special
+    ? ['dunk','toma','spike'].includes(input.shot) && ['normal','power'].includes(input.mode)
+    : validShotMode(input.shot,input.mode) && (input.club==='6I')===(input.shot==='beam'));
   if (typeof id !== 'string' || !/^[a-zA-Z0-9-]{1,64}$/.test(id) || !date(at) || !outcomes.includes(outcome) ||
-      !input || !recordClubs.includes(input.club) || !validShotMode(input.shot,input.mode) || (input.club==='6I')!==(input.shot==='beam') ||
+      !supportedShot || !recordClubs.includes(input.club) ||
       !integer(input.normal, 1, 999) || !between(input.distance, .01, 999) || !between(input.elevation, -999, 999) ||
       !between(input.wind, 0, 9) || !wind || !between(wind.dial, 0, 360) || !between(wind.angle, 0, 90) ||
       !['VF', 'VB'].includes(wind.windSide) || !actual ||
@@ -55,7 +59,7 @@ export function validateShot(record) {
         optional(v.maxSpin, n => integer(n, 0, 30))) ||
       !optional(predicted, v => v && typeof v.source === 'string' && v.source.length <= 600 &&
         !/\p{Cc}/u.test(v.source) && between(v.percent, 0, 999) && between(v.caliper, 0, 999) &&
-        between(v.pb, -999, 999) && optional(v.spin, n => between(n, 0, 30)) &&
+        (special ? v.pb === null : between(v.pb, -999, 999)) && optional(v.spin, n => between(n, 0, 30)) &&
         optional(v.lateral ?? null, n => between(n, 0, 999)) &&
         optional(v.aim, n => between(n, 0, 180)) && optional(v.side, n => sides.includes(n)) &&
         optional(v.anchorRange, n => integer(n, 1, 999)))) throw Error('ข้อมูลประวัติช็อตไม่ถูกต้อง');
@@ -65,7 +69,7 @@ export function validateShot(record) {
     .map(key => [key, input[key]])), wind: { dial: wind.dial, angle: wind.angle, windSide: wind.windSide,
       source: wind.source === 'manual' ? 'manual' : 'image', imageAngle: between(wind.imageAngle, 0, 360) ? wind.imageAngle : null,
       axis: wind.axis === 'mirrored' ? 'mirrored' : 'aligned' },
-    predicted: predicted && { lateral: predicted.lateral ?? null, ...Object.fromEntries(['source', 'percent', 'caliper', 'pb', 'spin', 'aim', 'side', 'anchorRange']
+    predicted: predicted && { ...(special ? {kind:'special'} : {}), lateral: predicted.lateral ?? null, ...Object.fromEntries(['source', 'percent', 'caliper', 'pb', 'spin', 'aim', 'side', 'anchorRange']
       .map(key => [key, predicted[key]])) },
     actual: { ...Object.fromEntries(['club', 'normal', 'caliper', 'spin', 'aim', 'side', 'power', 'lateral']
       .map(key => [key, actual[key]])),
@@ -122,6 +126,7 @@ export function calibrationEligibility(row) {
   const [success] = shotCounts(row);
   if (!success) return 'NoConfirmedSuccess';
   if (row.input.club !== row.actual.club || row.input.normal !== row.actual.normal) return 'ProfileMismatch';
+  if (row.predicted?.kind === 'special') return 'ReferenceOnly';
   if (!row.predicted || !Number.isFinite(row.actual.caliper) || !Number.isFinite(row.actual.aim) ||
       !row.actual.side || !Number.isFinite(row.actual.spin)) return 'Incomplete';
   return row.predicted.anchorRange != null ? 'ReferenceOnly' : 'Eligible';
@@ -167,7 +172,7 @@ export function calibrationProposal(shots, club, normal) {
   const errors = Object.fromEntries(fields.map(field => [field, []]));
   for (const row of shots) {
     if (row.input.club !== club || row.input.normal !== normal || !shotCounts(row)[0] ||
-        row.actual.club !== club || row.actual.normal !== normal || !row.predicted || row.predicted.anchorRange !== null) continue;
+        row.actual.club !== club || row.actual.normal !== normal || !row.predicted || row.predicted.kind === 'special' || row.predicted.anchorRange !== null) continue;
     for (const field of fields) {
       if (!Number.isFinite(row.actual[field]) || !Number.isFinite(row.predicted[field])) continue;
       if (field === 'aim' && !row.actual.side) continue;

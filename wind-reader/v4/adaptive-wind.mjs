@@ -15,7 +15,7 @@ export function observedC(distance, speed, angle, aim) {
 
 function observedSample(row) {
   const {input,actual} = row;
-  if (row.outcome!=='holed' || actual.windDial==null ||
+  if (row.predicted?.kind === 'special' || row.outcome!=='holed' || actual.windDial==null ||
       actual.club!==input.club || actual.normal!==input.normal) return null;
   const wind = manualWind(actual.windDial);
   if (!wind) return null;
@@ -108,6 +108,7 @@ const conditionKey = (input,wind) => JSON.stringify([
 function inspectObservation(row,engine) {
   const {input,actual,wind} = row;
   const reject = reason => ({reason});
+  if (row.predicted?.kind === 'special') return reject('ผลอ้างอิงจากคลังช็อตสนามพิเศษ');
   if (row.outcome!=='holed' || (row.recording && (!(row.recording.success>0) || row.recording.failure!==0)))
     return reject('รายการไม่ได้ยืนยันผลลงหลุมอย่างเดียว');
   if (!input || !actual || !wind) return reject('ข้อมูลช็อตไม่สมบูรณ์');
