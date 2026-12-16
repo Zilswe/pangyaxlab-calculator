@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PangyaXlab V4.16 · Smart Shot Learning</title>
+<title>PangyaXlab V4.17 · Smart Shot Learning</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../dashboard.css">
 <link rel="stylesheet" href="./prototype.css">
@@ -11,7 +11,7 @@
 </head>
 <body>
 <main>
-<h1>PangyaXlab V4.16 · คำนวณจากภาพ</h1>
+<h1>PangyaXlab V4.17 · คำนวณจากภาพ</h1>
 <small id="build-id">Build: local</small>
 <section aria-label="ภาพและข้อมูลช็อต">
 <label class="upload-label">เลือกภาพเกม <input id="photo" type="file" accept="image/*"></label>
@@ -96,6 +96,14 @@
 <p class="hint">ตาราง Dunk 274/280 ไม่มีค่าปรับแยกตามความสูง ลม Spin หรือชนิดไม้ · เว้นว่างเพื่อใช้ C Base</p>
 </div>
 <output id="c-result" aria-label="ผลทดลอง C Engine" hidden></output>
+<details id="adaptive-wind">
+<summary>Adaptive Wind Calibration · Experimental</summary>
+<label><input id="adaptive-wind-enabled" type="checkbox"> ใช้ Adaptive Aim ที่ผ่านการทดสอบกับ C Engine</label>
+<p class="hint">ลม 6–9m · ไม้ ระยะไม้ ท่าและ Spin เดียวกัน · ลม มุม ความสูง และระยะธงใกล้เคียง · ฝึกอย่างน้อย 4 วัน ทดสอบอีกอย่างน้อย 3 วัน</p>
+<output id="adaptive-wind-status"></output>
+<output id="adaptive-wind-groups"></output>
+<p id="wind-field-case" class="hint"></p>
+</details>
 <output id="excel-details" aria-label="รายละเอียด Excel Engine" hidden></output>
 <div id="wood-comparison" hidden>
 <button type="button" id="compare-woods">Experimental · เทียบ 3W 246y / 262y</button>
@@ -168,7 +176,7 @@
 <label id="record-candidate" hidden>กรณีที่ใช้เทียบ<select name="candidate"></select></label>
 <div><label>Caliper จริง (y)<input name="caliper" type="number" min=".01" max="999" step="any" inputmode="decimal"></label><div class="shot-buttons"><button type="button" data-step-field="caliper" data-step="-0.1" aria-label="ลด Caliper 0.1 หลา">−0.1y</button><button type="button" data-step-field="caliper" data-step="0.1" aria-label="เพิ่ม Caliper 0.1 หลา">+0.1y</button></div></div>
 <div><label>Spin จริง<input name="spin" type="number" min="0" max="30" step="1" inputmode="numeric"></label><div class="shot-buttons"><button type="button" data-step-field="spin" data-step="-1" aria-label="ลด Spin">−1</button><button type="button" data-step-field="spin" data-step="1" aria-label="เพิ่ม Spin">+1</button></div></div>
-<div><label>มุมเล็งจริง (°)<input name="aim" type="number" min="0" max="180" step="any" inputmode="decimal"></label>
+<div><label>Actual Successful Aim (°) เมื่อยิงลง<input name="aim" type="number" min="0" max="180" step="any" inputmode="decimal"></label>
 <div class="shot-buttons"><button id="aim-minus" type="button" aria-label="ลดมุมเล็งจริง 0.01 องศา">−0.01°</button>
 <button id="aim-plus" type="button" aria-label="เพิ่มมุมเล็งจริง 0.01 องศา">+0.01°</button></div></div>
 <label>ทิศเล็งจริง<select name="side"><option value="">ไม่ทราบ</option><option value="left">LEFT · ซ้าย</option><option value="right">RIGHT · ขวา</option></select></label>
@@ -182,6 +190,8 @@
 <div class="form-grid">
 <label>ไม้ที่ใช้จริง<select name="actualClub"><option value="">ไม่ทราบ</option><option>1W</option><option>2W</option><option>3W</option><option>6I</option></select></label>
 <label>Normal ที่ใช้จริง (y)<input name="actualNormal" type="number" min="1" max="999" step="1"></label>
+<label>มุมลมจริงจากหน้าปัด (°) <input name="actualWindDial" type="number" min="0" max="360" step="any" inputmode="decimal" placeholder="เว้นว่างหากไม่ทราบ"></label>
+<p id="observed-c" class="hint" aria-live="polite"></p>
 <label>Power จริง (%)<input name="power" type="number" min="0" max="100" step="any"></label>
 <label>ช่วงที่ยิงลง ต่ำสุด (°)<input name="aimMin" type="number" min="0" max="180" step="any" inputmode="decimal"></label>
 <label>ช่วงที่ยิงลง สูงสุด (°)<input name="aimMax" type="number" min="0" max="180" step="any" inputmode="decimal"></label>

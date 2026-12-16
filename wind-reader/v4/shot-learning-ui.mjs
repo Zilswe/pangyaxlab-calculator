@@ -1,9 +1,10 @@
+import {observedC} from './adaptive-wind.mjs';
 import {checkReplay, landingMeasurement, replayImage} from './replay-evidence.mjs';
 import { createRealAnalyzer } from '../real-regression.mjs';
 import { calibrationContext } from './adaptive-calibration.mjs';
 import { aimStep, compareWindImages, lateralFromAim } from './aim-precision.mjs';
 import { calculateAdaptiveShot } from './adaptive-shot.mjs';
-import { screenshotWind } from './integration.mjs';
+import { manualWind, screenshotWind } from './integration.mjs';
 import { compareFieldPredictions, compareReportedShot, proposeFieldCalibration, sample006, sample007, sample008, sample009 } from './field-validation.mjs';
 import { calibrationProposal, createShotLearning, exportShots, importShots } from './shot-learning.mjs';
 import { normalProfile } from './shot-diagnostics.mjs';
@@ -151,11 +152,13 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
     return result.error ? candidates.find(item => String(item.range) === form.elements.candidate.value) ?? null : result;
   }
 
+  form.elements.actualWindDial.addEventListener('input',renderAim);
+
   function renderAim() {
     const aim = optionalNumber(form.elements.aim);
     const selected = selectedPrediction();
     const c = snapshot?.cEngine;
-    const prediction = c ? {aimDegrees:c.aim,side:c.side,lateralYards:c.lateral} : selected?.aim;
+    const prediction = c ? {aimDegrees:c.adaptiveAim ?? c.aim,side:c.side,lateralYards:c.adaptiveAim==null ? c.lateral : lateralFromAim(snapshot.input.distance,c.adaptiveAim)} : selected?.aim;
     const base = aim ?? prediction?.aimDegrees;
     byId('aim-minus').disabled = base == null || base === 0;
     byId('aim-plus').disabled = base == null || base === 180;
@@ -163,6 +166,13 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
     byId('record-calculated').textContent = c ? 'C Engine · Experimental' : selected
       ? `คำนวณ · Caliper ${selected.caliper.toFixed(2)}y · Spin ${selected.spin ?? '—'} · ${selected.source}`
       : 'เลือกตารางอ้างอิงที่ใช้ยิง';
+    const dial = optionalNumber(form.elements.actualWindDial);
+    const measuredWind = dial===null ? null : manualWind(dial);
+    const inverse = snapshot && measuredWind && form.elements.outcome.value==='holed'
+      ? observedC(snapshot.input.distance,snapshot.input.wind,measuredWind.angle,aim) : null;
+    byId('observed-c').textContent = inverse==null
+      ? 'C ย้อนกลับรอ Aim ที่ยิงลงและมุมลมจริงที่วัดได้'
+      : `C ย้อนกลับ ${inverse.toFixed(4)} · มุม ${measuredWind.angle}° ${measuredWind.windSide}`;
     const measured = optionalNumber(form.elements.lateral);
     const lateral = measured ?? lateralFromAim(snapshot?.input.distance, aim);
     byId('aim-comparison').textContent = `Aim คำนวณ ${aimText(prediction?.aimDegrees, prediction?.side, prediction?.lateralYards)} · ` +
@@ -172,7 +182,7 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
 
   for (const [id, direction] of [['aim-minus', -1], ['aim-plus', 1]]) {
     byId(id).addEventListener('click', () => {
-      const next = aimStep(optionalNumber(form.elements.aim) ?? snapshot?.cEngine?.aim ?? selectedPrediction()?.aim?.aimDegrees, direction);
+      const next = aimStep(optionalNumber(form.elements.aim) ?? snapshot?.cEngine?.adaptiveAim ?? snapshot?.cEngine?.aim ?? selectedPrediction()?.aim?.aimDegrees, direction);
       if (next === null) return;
       form.elements.aim.value = next;
       renderAim();
@@ -204,7 +214,7 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
     if (!prediction && !c) return;
     const options = form.elements;
     for (const field of ['caliper', 'spin']) options[field].value = prediction?.[field] ?? '';
-    options.aim.value = c?.aim ?? prediction?.aim?.aimDegrees ?? '';
+    options.aim.value = c?.adaptiveAim ?? c?.aim ?? prediction?.aim?.aimDegrees ?? '';
     options.side.value = c?.side ?? prediction?.aim?.side ?? '';
     byId('record-status').textContent = 'กรอกค่าตามโปรแกรมแล้ว · ตรวจทิศและกดยืนยันบันทึก';
     renderAim();
@@ -289,6 +299,7 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
       lateral: prediction.aim?.lateralYards ?? null, anchorRange: prediction.range ?? null } : null;
     const actual = Object.fromEntries(['caliper', 'spin', 'aim', 'power', 'lateral'].map(field => [field, optionalNumber(options[field])]));
     actual.side = options.side.value || null;
+    actual.windDial = optionalNumber(options.actualWindDial);
     actual.club = options.actualClub.value || null;
     actual.normal = optionalNumber(options.actualNormal);
     const min = optionalNumber(options.aimMin), max = optionalNumber(options.aimMax);

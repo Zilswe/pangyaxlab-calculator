@@ -35,6 +35,7 @@ export function validateShot(record) {
       !optional(actual.club, v => recordClubs.includes(v)) || !optional(actual.normal, v => integer(v, 1, 999)) ||
       !optional(actual.caliper, v => between(v, .01, 999)) || !optional(actual.spin, v => integer(v, 0, 30)) ||
       !optional(aimRange, v => v && between(v.min, 0, 180) && between(v.max, v.min, 180) && sides.includes(v.side)) ||
+      !optional(actual.windDial ?? null, v => between(v,0,360)) ||
       !optional(actual.aim, v => between(v, 0, 180)) || !optional(actual.side, v => sides.includes(v)) ||
       !optional(actual.power, v => between(v, 0, 100)) || !optional(actual.lateral, v => between(v, 0, 999)) ||
       !optional(equipment, v => v && optional(v.powerBonus, n => integer(n, 0, 100)) && optional(v.cardBonus, n => integer(n, 0, 100)) &&
@@ -55,6 +56,7 @@ export function validateShot(record) {
       .map(key => [key, predicted[key]])) },
     actual: { ...Object.fromEntries(['club', 'normal', 'caliper', 'spin', 'aim', 'side', 'power', 'lateral']
       .map(key => [key, actual[key]])),
+    ...(actual.windDial != null ? {windDial:actual.windDial} : {}),
     aimRange: aimRange && { min: aimRange.min, max: aimRange.max, side: aimRange.side } },
     equipment: equipment && { powerBonus: equipment.powerBonus, cardBonus: equipment.cardBonus, maxSpin: equipment.maxSpin } };
   if (record.training != null) {
@@ -73,11 +75,12 @@ export function validateShot(record) {
     stored.landing = {scale,depthGrids,sideGrids,replay};
   }
   if (record.cEngine != null) {
-    const {base,final,height,wind,squares,pb,lateral,aim,side,spin=null} = record.cEngine;
+    const {base,final,height,wind,squares,pb,lateral,aim,side,spin=null,adaptiveAim=null} = record.cEngine;
     if (input.shot!=='dunk' || ![base,final,squares,pb,lateral].every(n=>between(n,0,1e6)) ||
         ![height,wind].every(n=>between(n,-1e6,1e6)) || !between(aim,0,90) ||
-        !optional(side,v=>sides.includes(v)) || !optional(spin,v=>between(v,0,30))) throw Error('ข้อมูล C Engine ไม่ถูกต้อง');
-    stored.cEngine = {base,final,height,wind,squares,pb,lateral,aim,side,spin};
+        !optional(side,v=>sides.includes(v)) || !optional(spin,v=>between(v,0,30)) ||
+        !optional(adaptiveAim,v=>between(v,0,90))) throw Error('ข้อมูล C Engine ไม่ถูกต้อง');
+    stored.cEngine = {base,final,height,wind,squares,pb,lateral,aim,side,spin,adaptiveAim};
   }
   if (stored.recording) stored.recording.eligibility = calibrationEligibility(stored);
   return stored;

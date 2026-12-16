@@ -1,3 +1,4 @@
+import {blueLagoon16, recommendWindAim, windDiagnostics} from './adaptive-wind.mjs';
 import { calculateC } from './c-engine.mjs';
 import { negativeHeightCalibration } from './negative-height-calibration.mjs';
 import {initAdaptiveCalibration} from './adaptive-calibration-ui.mjs';
@@ -82,8 +83,16 @@ const clearHistory = byId('clear-history');
 let normalClub = '';
 let normalSource = '';
 let historyRenderTimer;
-const learning = initShotLearning(applyClubProfile, loadWorkbook, ()=>adaptive.refresh());
+const learning = initShotLearning(applyClubProfile, loadWorkbook, ()=>{
+  adaptive.refresh();
+  void refresh(false);
+});
 const adaptive = initAdaptiveCalibration(learning.shots,formatResult);
+const adaptiveWindToggle = byId('adaptive-wind-enabled');
+adaptiveWindToggle.checked = false;
+const fieldCase = blueLagoon16;
+byId('wind-field-case').textContent =
+  `${fieldCase.course} · ${fieldCase.distance.toFixed(2)}y · ${fieldCase.elevation}m · ${fieldCase.speed}m · ${fieldCase.club} ${fieldCase.normal}y · Spin ${fieldCase.spin} · Caliper ${fieldCase.caliper.toFixed(2)}y · Excel ${fieldCase.excelAim.toFixed(2)}° / C ${fieldCase.cAim.toFixed(2)}° / ลงที่ ${fieldCase.actualAim.toFixed(2)}° · C Base ${fieldCase.base.toFixed(4)} · C ย้อนกลับที่รายงาน ≈ ${fieldCase.reportedC.toFixed(4)} · ยังไม่มีมุมลมจริงสำหรับตรวจซ้ำ`;
 const showWindCrop = initWindCrop(byId, result => {
   manualSelection = undefined;
   cropReading = result;
@@ -524,6 +533,8 @@ function invalidate() {
   output.textContent = '';
   excelDetails.hidden = true;
   excelDetails.textContent = '';
+  byId('adaptive-wind-status').textContent = '';
+  byId('adaptive-wind-groups').textContent = '';
   negativeHeightBaseline = undefined;
   renderNegativeHeight();
   adaptive.update(null);
@@ -777,9 +788,9 @@ function formatResult(result) {
     `ตารางอ้างอิง ${result.source}`,
   ].filter(Boolean).join('\n');
 }
-function formatShotSummary(result, c, spin) {
+function formatShotSummary(result, c, spin, adaptiveAim) {
   const number = (value, places, unit) => Number.isFinite(value) ? value.toFixed(places)+unit : '—';
-  const aim = c ? (c.error ? null : c.aim) : result.aim?.aimDegrees;
+  const aim = c ? (c.error ? null : adaptiveAim ?? c.aim) : result.aim?.aimDegrees;
   const side = c ? (c.error ? null : c.side) : result.aim?.side;
   const excelLabel = c ? ' (Excel)' : '';
   return [
@@ -805,8 +816,13 @@ async function refresh(explicit) {
   byId('trace').textContent=result.source||result.error;
   adaptive.update({input:shot,wind,result});
   const c = cEngineFor(values,wind);
+  const spin = result.spin ?? values.spin;
+  const shots = learning.shots();
+  const recommendation = c && recommendWindAim(shots,values,wind,c,spin);
+  const adaptiveAim = adaptiveWindToggle.checked ? recommendation?.aim : undefined;
+  showAdaptiveWindEvidence(recommendation,c);
   const cEngine = c && !c.error ? {base:c.base,final:c.final,height:c.heightAdjustment,
-    wind:c.windAdjustment,squares:c.squares,pb:c.pb,lateral:c.lateral,aim:c.aim,side:c.side,spin:values.spin ?? result.spin ?? null} : null;
+    wind:c.windAdjustment,squares:c.squares,pb:c.pb,lateral:c.lateral,aim:c.aim,side:c.side,spin:spin ?? null,adaptiveAim:adaptiveAim ?? null} : null;
   if (!result.error || candidates.length || cEngine)
     learning.useShot({ input: shot, result, candidates, cEngine, inputSources: {
     ...Object.fromEntries(['club', 'distance', 'elevation', 'wind'].map(field => [field, autofilled.has(field) ? 'OCR' : 'Manual'])),
@@ -821,10 +837,14 @@ async function refresh(explicit) {
   ].join('\n');
   excelDetails.hidden = false;
   const hasResult = !result.error || (c && !c.error);
-  output.textContent = hasResult ? formatShotSummary(result,c,c ? values.spin : null) : '';
+  output.textContent = hasResult ? formatShotSummary(result,c,c ? values.spin : null,adaptiveAim) : '';
   output.hidden = !hasResult;
   if (result.error) {
-    resultStatus.textContent = hasResult ? 'C Engine · Experimental · Caliper และ Power จาก Excel ยังไม่พร้อม' : result.error;
+    resultStatus.textContent = hasResult
+      ? [adaptiveAim==null?'C Engine · Experimental':'Adaptive Aim · Experimental',
+         'Caliper และ Power จาก Excel ยังไม่พร้อม',
+         adaptiveWindToggle.checked ? recommendation?.reason : null].filter(Boolean).join(' · ')
+      : result.error;
     if (values.shot === 'toma') void showTomahawkAlternatives(values,wind,current);
     if (engineRangeWarning(result.error)) {
       const reach = byId('reach-warning');
@@ -835,8 +855,22 @@ async function refresh(explicit) {
   }
   const source = manual ? 'มุมกรอกเอง' : 'แกนมุมภาพยังไม่ยืนยัน';
   resultStatus.textContent = c
-    ? (c.error ?? 'C Engine · Experimental')
+    ? (c.error ?? (adaptiveAim!=null ? 'Adaptive Aim · Experimental'
+      : adaptiveWindToggle.checked && recommendation?.reason ? recommendation.reason : 'C Engine · Experimental'))
     : 'พร้อมคำนวณ · '+(result.level || (result.anchors ? 'Experimental' : 'Excel-verified'))+' · '+source;
+}
+
+function showAdaptiveWindEvidence(evidence,c) {
+  const measured = windDiagnostics(learning.shots());
+  byId('adaptive-wind-groups').textContent = measured.length ? measured.map(group=>
+    `${group.label} · ${group.count} ช็อต · C ย้อนกลับเฉลี่ย ${group.meanC.toFixed(4)} · MAE C ${group.mae.toFixed(3)}°`+
+    (group.excelMae==null ? '' : ` · Excel ${group.excelMae.toFixed(3)}° (${group.excelCount})`)).join('\n')
+    : 'ยังไม่มีผลยิงลงที่ระบุมุมลมจริงสำหรับวิเคราะห์';
+  byId('adaptive-wind-status').textContent = evidence ? [
+    `${evidence.count} วันเข้าเงื่อนไข · ${evidence.reason ?? (adaptiveWindToggle.checked?'ใช้งาน Adaptive Aim':'มีผลทดสอบพร้อมใช้')}`,
+    evidence.validation==null?'':`ฝึก ${evidence.train} วัน · ทดสอบ ${evidence.validation} วัน · MAE ${evidence.original.toFixed(3)}° → ${evidence.adaptive.toFixed(3)}°`,
+    evidence.aim==null?'':`C Aim ${c.aim.toFixed(2)}° → Adaptive ${evidence.aim.toFixed(2)}° · ΔC ${evidence.offset.toFixed(4)}`,
+  ].filter(Boolean).join('\n') : 'เลือก C Engine เพื่อทดสอบ Adaptive Aim';
 }
 
 async function showTomahawkAlternatives(values,wind,current) {

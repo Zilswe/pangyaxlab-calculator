@@ -53,10 +53,12 @@ export function initShotHistory(byId, getShots) {
         ` · Caliper Δ ${format(correction.caliper, 2)} · ขนาด Aim Δ ${format(correction.aimMagnitude, 2)} · Aim แยกทิศ Δ ${format(correction.signedAim, 2)} · Spin Δ ${format(correction.spin, 0)}` +
         ` · Power เทียบเกจ ${correction.power == null ? '—' : correction.power.toFixed(2) + '%'}` +
         (row.training ? ` · ${row.training.confirmed ? 'ยืนยันเงื่อนไขแล้ว' : 'ยังไม่ยืนยัน'} · สั้น/ยาว ${format(row.training.depth,2)}y · ซ้าย/ขวา ${format(row.training.side,2)}y` : '');
+      if (row.actual.windDial != null)
+        item.append(document.createTextNode(` · มุมลมจริง ${row.actual.windDial}°`));
       if (row.cEngine) {
         const c = row.cEngine;
         item.append(document.createTextNode(` · C Engine ทดลอง · C ${c.final.toFixed(4)} · Aim ${c.aim.toFixed(2)}° · ระยะข้าง ${c.lateral.toFixed(2)}y`+
-          ` · Aim จริง ${format(row.actual.aim,2)}° · ทิศจริง ${row.actual.side==='left'?'ซ้าย':row.actual.side==='right'?'ขวา':'—'}`));
+          ` · Adaptive Aim ${format(c.adaptiveAim,2)}° · Aim จริง ${format(row.actual.aim,2)}° · ทิศจริง ${row.actual.side==='left'?'ซ้าย':row.actual.side==='right'?'ขวา':'—'}`));
       }
       if (row.landing?.replay) {
         const review = document.createElement('details');
