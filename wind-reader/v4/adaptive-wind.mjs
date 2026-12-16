@@ -51,15 +51,66 @@ export function windDiagnostics(shots) {
     excelMae:entry.excelCount ? entry.excelAbs/entry.excelCount : null}));
 }
 
-// A correction belongs to its recorded engine and shot context. Use raw
-// calculated Aim from the record, never the previously adjusted Aim.
+// Continuous correction in degrees. Wind components are signed in the
+// dial frame, with positive longitudinal values for tailwind (VF).
+export function windFeatures(input,wind) {
+  const side = wind.dial>180 ? -1 : 1;
+  const longitudinal = wind.windSide==='VB' ? -1 : 1;
+  return [input.wind/9, side*crosswind(input.wind,wind.angle)/9,
+    longitudinal*input.wind*Math.cos(radians(wind.angle))/9,
+    input.distance/input.normal, input.elevation/20];
+}
+
+const mean = values => values.reduce((sum,value)=>sum+value,0)/values.length;
+const dot = (a,b) => a.reduce((sum,value,i)=>sum+value*b[i],0);
+
+function fitRidge(rows) {
+  const width = rows[0].features.length;
+  const center = Array.from({length:width},(_,i)=>mean(rows.map(row=>row.features[i])));
+  const scale = center.map((value,i)=>Math.max(.1,Math.sqrt(mean(rows.map(row=>(row.features[i]-value)**2)))));
+  const vector = features => [1,...features.map((value,i)=>(value-center[i])/scale[i])];
+  const vectors = rows.map(row=>vector(row.features));
+  const size = width+1;
+  const equations = Array.from({length:size},(_,i)=>Array.from({length:size+1},(_,j)=>
+    vectors.reduce((sum,x,k)=>sum+x[i]*(j===size ? rows[k].residual : x[j]),0) +
+      (i===j ? (i===0 ? .5 : 4) : 0)));
+  // The ridge penalty keeps the system positive definite even if wind
+  // components are correlated or one feature is constant in the cohort.
+  for (let i=0;i<size;i++) {
+    const pivot = equations[i][i];
+    for (let j=i;j<=size;j++) equations[i][j]/=pivot;
+    for (let row=0;row<size;row++) {
+      if (row===i) continue;
+      const factor=equations[row][i];
+      for (let j=i;j<=size;j++) equations[row][j]-=factor*equations[i][j];
+    }
+  }
+  const weights = equations.map(row=>row[size]);
+  const limit = Math.min(.25,.0125*rows.length,Math.max(...rows.map(row=>Math.abs(row.residual))));
+  return features => Math.max(-limit,Math.min(limit,dot(weights,vector(features))));
+}
+
+function supportFor(rows) {
+  const points = rows.map(row=>row.features);
+  const min = points[0].map((_,i)=>Math.min(...points.map(point=>point[i])));
+  const max = points[0].map((_,i)=>Math.max(...points.map(point=>point[i])));
+  const radii = [.25,.25,.25,.08,.15];
+  return features => features.every((x,i)=>x>=min[i]-1e-9 && x<=max[i]+1e-9) &&
+    points.some(point=>features.reduce((distance,x,i)=>distance+((x-point[i])/radii[i])**2,0)<=1);
+}
+
+export const aimModelMinimum = Object.freeze({train:10,validation:4,conditions:6});
+const conditionKey = (input,wind) => JSON.stringify([
+  input.wind,wind.dial,Math.round(input.distance*2),Math.round(input.elevation*2),
+]);
+
 export function recommendWindAim(shots,target,wind,baseline,spin,engine='c',dismissed=new Set()) {
   const excluded = {};
   const reject = reason => { excluded[reason] = (excluded[reason]??0)+1; };
-  const empty = reason => ({count:0,excluded,reason});
+  const unsupported = (reason,evidence={}) => ({count:0,train:0,validation:0,excluded,...evidence,reason});
   if (!Number.isInteger(spin) || !['left','right'].includes(baseline?.side) ||
-      !Number.isFinite(baseline?.aim) || !wind)
-    return empty('ยังคำนวณชดเชยไม่ได้ · ต้องมี Aim คำนวณ มุมลม ทิศเล็ง และ Spin');
+      !Number.isFinite(baseline?.aim) || !wind || !Number.isFinite(target.wind))
+    return unsupported('ต้องมี Aim คำนวณ มุมลม ทิศเล็ง และ Spin');
   const matches = [], ids = new Set(), measurements = new Set();
   for (const row of shots) {
     if (ids.has(row.id)) { reject('รหัสช็อตซ้ำ'); continue; }
@@ -91,31 +142,55 @@ export function recommendWindAim(shots,target,wind,baseline,spin,engine='c',dism
         (prediction.side && prediction.side!==actual.side)) {
       reject('ไม้ ระยะไม้ ท่าตี Spin หรือทิศเล็งต่างกัน'); continue;
     }
-    const angleDiff = degreesApart(recordedWind.dial,wind.dial);
-    const heightDiff = Math.abs(input.elevation-target.elevation);
-    const distanceDiff = Math.abs(input.distance-target.distance);
-    if (input.wind!==target.wind || recordedWind.windSide!==wind.windSide || angleDiff>15 ||
-        Math.sign(input.elevation)!==Math.sign(target.elevation) || heightDiff>2 || distanceDiff>12) {
-      reject('แรงลม มุมลม ความสูง หรือระยะธงไม่ตรงช่วง'); continue;
-    }
     const at = Date.parse(row.at);
-    if (!Number.isFinite(at)) { reject('เวลาในประวัติช็อตไม่ถูกต้อง'); continue; }
+    if (!Number.isFinite(at) || ![input.distance,input.elevation,input.wind].every(Number.isFinite)) {
+      reject('ข้อมูลหรือเวลาในช็อตไม่สมบูรณ์'); continue;
+    }
     const identity = JSON.stringify([at,engine,input.club,input.normal,input.shot,input.mode,input.distance,
       input.elevation,input.wind,recordedWind.dial,actual.spin,actual.side,actual.aim]);
     if (measurements.has(identity)) { reject('ช็อตซ้ำจากเวลาและค่าที่วัด'); continue; }
     measurements.add(identity);
     if (dismissed.has(identity)) { reject('ยกเลิกค่าชดเชยแล้ว'); continue; }
-    const correction = (Math.round(actual.aim*100)-Math.round(prediction.aim*100))/100;
-    matches.push({identity,at,correction,distance:angleDiff/15+heightDiff/2+distanceDiff/12});
+    matches.push({at,key:conditionKey(input,recordedWind),features:windFeatures(input,recordedWind),
+      original:prediction.aim,residual:actual.aim-prediction.aim});
   }
-  matches.sort((a,b)=>a.distance-b.distance || b.at-a.at);
-  const nearest = matches[0];
-  if (!nearest) return empty('รอผลลงหลุมที่ยืนยันและตรงเงื่อนไข');
-  const evidence = {count:matches.length,excluded,identities:matches.map(m=>m.identity)};
-  if (nearest.correction===0) return {...evidence,reason:'Actual Aim ตรงกับค่าคำนวณที่ความละเอียด 0.01°'};
-  const aim = (Math.round(baseline.aim*100)+Math.round(nearest.correction*100))/100;
-  if (aim<0 || aim>=90) return {...evidence,reason:'ค่าชดเชยอยู่นอกช่วง Aim ที่ใช้ได้'};
-  return {...evidence,correction:nearest.correction,aim};
+  matches.sort((a,b)=>a.at-b.at);
+  const count = matches.length;
+  if (count<aimModelMinimum.train+aimModelMinimum.validation)
+    return unsupported('ช็อตยืนยันยังไม่พอสำหรับฝึกและทดสอบ',{count});
+  const split = Math.min(count-aimModelMinimum.validation,Math.max(aimModelMinimum.train,Math.floor(count*.75)));
+  const training = matches.slice(0,split);
+  const trainedConditions = new Set(training.map(row=>row.key));
+  const evidence = {count,train:training.length,conditions:trainedConditions.size};
+  if (trainedConditions.size<aimModelMinimum.conditions)
+    return unsupported('เงื่อนไขในชุดฝึกยังไม่หลากหลาย',evidence);
+  const inSupport = supportFor(training);
+  const holdout = matches.slice(split).filter(row=>{
+    if (trainedConditions.has(row.key)) { reject('เงื่อนไขทดสอบซ้ำกับชุดฝึก'); return false; }
+    if (!inSupport(row.features)) { reject('ช็อตทดสอบอยู่นอกขอบเขตชุดฝึก'); return false; }
+    return true;
+  });
+  evidence.validation=holdout.length;
+  if (holdout.length<aimModelMinimum.validation)
+    return unsupported('ช็อตทดสอบแยกชุดฝึกในขอบเขตยังไม่พอ',evidence);
+  const predict = fitRidge(training);
+  // Validate the exact adjustment rule used at inference, including the cap
+  // and bounds on Aim. Held-out observations never define coefficients or caps.
+  const apply = (original,features) => {
+    const correction = predict(features);
+    const aim = original+correction;
+    return aim>=0 && aim<90 ? aim : original;
+  };
+  const originalMae = mean(holdout.map(row=>Math.abs(row.residual)));
+  const adaptiveMae = mean(holdout.map(row=>Math.abs(row.original+row.residual-apply(row.original,row.features))));
+  Object.assign(evidence,{originalMae,adaptiveMae});
+  if (originalMae-adaptiveMae<.005 || adaptiveMae>originalMae*.90)
+    return unsupported('ผลทดสอบยังไม่ดีขึ้นพอ · ใช้ Aim เดิม',evidence);
+  const features = windFeatures(target,wind);
+  if (target.wind===0 || !inSupport(features))
+    return unsupported('เงื่อนไขปัจจุบันอยู่นอกขอบเขตที่ใช้ค่าชดเชย',evidence);
+  const aim = apply(baseline.aim,features);
+  return { ...evidence,excluded,correction:aim-baseline.aim,aim };
 }
 
 // User-reported case for review. The bearing and aim direction are unconfirmed.

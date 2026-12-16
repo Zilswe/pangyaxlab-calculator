@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PangyaXlab V4.17 · Smart Shot Learning</title>
+<title>PangyaXlab V4.18 · Smart Shot Learning</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../dashboard.css">
 <link rel="stylesheet" href="./prototype.css">
@@ -11,7 +11,7 @@
 </head>
 <body>
 <main>
-<h1>PangyaXlab V4.17 · คำนวณจากภาพ</h1>
+<h1>PangyaXlab V4.18 · คำนวณจากภาพ</h1>
 <small id="build-id">Build: local</small>
 <section aria-label="ภาพและข้อมูลช็อต">
 <label class="upload-label">เลือกภาพเกม <input id="photo" type="file" accept="image/*"></label>
@@ -76,16 +76,6 @@
 <p id="result-status" role="status">เลือกภาพเกมเพื่อเริ่ม</p>
 <label>ระบบเล็ง<select id="aim-engine"><option value="excel">Excel Engine (Original)</option><option value="c">C Engine (Experimental)</option></select></label>
 <output id="screenshot-result" aria-label="ผลคำนวณ" hidden></output>
-<div id="adaptive-wind-summary">
-<p id="adaptive-wind-label" class="hint" role="status">Adaptive Aim OFF · Original</p>
-<output id="one-shot-aim-values" aria-label="ผลชดเชย Aim" hidden></output>
-<label class="adaptive-wind-toggle">
-<input id="adaptive-wind-enabled" type="checkbox" role="switch" aria-label="Experimental Adaptive Aim" aria-describedby="adaptive-wind-toggle-hint">
-<span>Experimental Adaptive Aim</span><strong id="adaptive-wind-switch-state" aria-hidden="true">ON</strong>
-</label>
-<p id="adaptive-wind-toggle-hint" class="hint">ใช้ผลยิงลงที่บันทึกไว้กับไม้ ท่า Spin และสภาพใกล้เคียง</p>
-<button id="adaptive-wind-dismiss" type="button" hidden>ยกเลิกค่าชดเชยสำหรับเงื่อนไขนี้</button>
-</div>
 <div id="quick-shot" class="shot-buttons" role="group" aria-label="บันทึกผลยิงด่วน" hidden>
 <button type="button" data-outcome="holed">ลงหลุม</button>
 <button type="button" data-outcome="left">พลาดซ้าย</button>
@@ -107,8 +97,12 @@
 </div>
 <output id="c-result" aria-label="ผลทดลอง C Engine" hidden></output>
 <details id="adaptive-wind">
-<summary>Adaptive Wind Calibration · Experimental</summary>
-<p class="hint">ใช้ช็อตที่ใกล้ที่สุดจากระบบและสูตรอ้างอิงเดียวกัน · ไม้ ระยะไม้ ท่า Spin แรงลม VF/VB และทิศเล็งต้องตรง · มุมหน้าปัดต่างได้ ≤15° ระยะธง ≤12y และความสูง ≤2m ในทิศความสูงเดียวกัน</p>
+<summary>Automatic Aim Calibration · Experimental</summary>
+<label class="adaptive-wind-toggle">
+<input id="adaptive-wind-enabled" type="checkbox" role="switch" aria-label="Experimental Adaptive Aim">
+<span>เปิดใช้ Aim ที่ผ่านการทดสอบ</span><strong id="adaptive-wind-switch-state" aria-hidden="true">ON</strong>
+</label>
+<p class="hint">ใช้ผลยิงลงที่ยืนยันแล้ว ฝึกอย่างน้อย 10 ช็อตจาก 6 เงื่อนไข และทดสอบอย่างน้อย 4 ช็อตจากเงื่อนไขที่แยกจากชุดฝึก</p>
 <output id="adaptive-wind-status"></output>
 <ul id="adaptive-wind-exclusions" aria-label="เหตุผลที่ช็อตไม่เข้าเกณฑ์" hidden></ul>
 <output id="adaptive-wind-groups"></output>

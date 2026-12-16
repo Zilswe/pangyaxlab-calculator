@@ -89,28 +89,22 @@ const learning = initShotLearning(applyClubProfile, loadWorkbook, ()=>{
 });
 const adaptive = initAdaptiveCalibration(learning.shots,formatResult);
 const adaptiveWindToggle = byId('adaptive-wind-enabled');
-const oneShotPrefsKey = 'pangyaxlab.oneShotAim.v1';
-let oneShotPrefs = {enabled:true,dismissed:[]};
+const aimPrefsKey = 'pangyaxlab.oneShotAim.v1';
+let aimPrefs = {enabled:true,dismissed:[]};
 try {
-  const saved = JSON.parse(localStorage.getItem(oneShotPrefsKey));
-  if (typeof saved?.enabled==='boolean' && Array.isArray(saved.dismissed)) oneShotPrefs = saved;
+  const saved = JSON.parse(localStorage.getItem(aimPrefsKey));
+  if (typeof saved?.enabled==='boolean' && Array.isArray(saved.dismissed)) aimPrefs = saved;
 } catch {}
-let currentCorrection;
-adaptiveWindToggle.checked = oneShotPrefs.enabled;
-byId('adaptive-wind-switch-state').textContent = oneShotPrefs.enabled ? 'ON' : 'OFF';
-function saveOneShotPrefs(next) {
-  oneShotPrefs = next;
-  try { localStorage.setItem(oneShotPrefsKey,JSON.stringify(next)); } catch {}
+adaptiveWindToggle.checked = aimPrefs.enabled;
+byId('adaptive-wind-switch-state').textContent = aimPrefs.enabled ? 'ON' : 'OFF';
+function saveAimPrefs(next) {
+  aimPrefs = next;
+  try { localStorage.setItem(aimPrefsKey,JSON.stringify(next)); } catch {}
 }
-byId('adaptive-wind-dismiss').addEventListener('click',()=>{
-  if (!currentCorrection?.identities) return;
-  saveOneShotPrefs({...oneShotPrefs,dismissed:[...new Set([...oneShotPrefs.dismissed,...currentCorrection.identities])]});
-  void refresh(false);
-});
 // Keep the control mounted while inputs are invalidated or recalculated.
 adaptiveWindToggle.addEventListener('input', event => event.stopPropagation());
 adaptiveWindToggle.addEventListener('change', () => {
-  saveOneShotPrefs({...oneShotPrefs,enabled:adaptiveWindToggle.checked});
+  saveAimPrefs({...aimPrefs,enabled:adaptiveWindToggle.checked});
   byId('adaptive-wind-switch-state').textContent = adaptiveWindToggle.checked ? 'ON' : 'OFF';
   invalidate();
   clearTimeout(timer);
@@ -559,11 +553,6 @@ function invalidate() {
   output.textContent = '';
   excelDetails.hidden = true;
   excelDetails.textContent = '';
-  currentCorrection = null;
-  byId('one-shot-aim-values').hidden = true;
-  byId('adaptive-wind-dismiss').hidden = true;
-  byId('adaptive-wind-label').textContent = adaptiveWindToggle.checked
-    ? 'Adaptive Aim ON · Original · รอผลคำนวณ' : 'Adaptive Aim OFF · Original';
   byId('adaptive-wind-exclusions').hidden = true;
   byId('adaptive-wind-status').textContent = '';
   byId('adaptive-wind-groups').textContent = '';
@@ -827,7 +816,7 @@ function formatShotSummary(result, c, spin, adaptiveAim) {
   const excelLabel = c ? ' (Excel)' : '';
   return [
     `Caliper ${number(result.caliper,2,'y')}${excelLabel} · Power ${number(result.percent,2,'%')}${excelLabel}`,
-    `Aim ${number(aim,2,'°')} · ทิศเล็ง ${{left:'ซ้าย',right:'ขวา'}[side]??'—'} · Spin ${result.spin ?? spin ?? '—'}`,
+    `Final Aim ${number(aim,2,'°')} · ทิศเล็ง ${{left:'ซ้าย',right:'ขวา'}[side]??'—'} · Spin ${result.spin ?? spin ?? '—'}`,
   ].join('\n');
 }
 form.addEventListener('submit', event => {
@@ -853,7 +842,7 @@ async function refresh(explicit) {
   const baseline = c ?? (!result.error && result.aim ? {
     aim:result.aim.aimDegrees,side:result.aim.side,source:result.source,
   } : null);
-  const recommendation = recommendWindAim(shots,values,wind,baseline,spin,c ? 'c' : 'excel',new Set(oneShotPrefs.dismissed));
+  const recommendation = recommendWindAim(shots,values,wind,baseline,spin,c ? 'c' : 'excel',new Set(aimPrefs.dismissed));
   const adaptiveAim = adaptiveWindToggle.checked ? recommendation?.aim : undefined;
 
   const cEngine = c && !c.error ? {base:c.base,final:c.final,height:c.heightAdjustment,
@@ -891,24 +880,13 @@ async function refresh(explicit) {
   }
   const source = manual ? 'มุมกรอกเอง' : 'แกนมุมภาพยังไม่ยืนยัน';
   resultStatus.textContent = c
-    ? (c.error ?? (adaptiveAim!=null ? 'Adaptive Aim · Experimental'
-      : adaptiveWindToggle.checked && recommendation?.reason ? recommendation.reason : 'C Engine · Experimental'))
-    : adaptiveAim!=null ? 'Adaptive Aim · Experimental'
+    ? (c.error ?? 'C Engine · Experimental')
     : 'พร้อมคำนวณ · '+(result.level || (result.anchors ? 'Experimental' : 'Excel-verified'))+' · '+source;
 }
 
 function showAdaptiveWindEvidence(evidence,baseline,adaptiveAim) {
-  currentCorrection = evidence;
   const active = adaptiveAim==null ? 'Original' : 'Adaptive';
-  const status = adaptiveWindToggle.checked ? adaptiveAim==null ? 'ON' : 'Calibrated 1 Shot' : 'OFF';
-  byId('adaptive-wind-label').textContent =
-    `Adaptive Aim ${status} · ${active} · ${evidence.count} ช็อตตรงเงื่อนไข`;
-  const values = byId('one-shot-aim-values');
-  values.hidden = !Number.isFinite(baseline?.aim);
-  const correction = adaptiveAim==null ? 0 : evidence.correction;
-  values.textContent = values.hidden ? '' :
-    `Calculated Aim ${baseline.aim.toFixed(2)}° · Correction ${correction>0?'+':''}${correction.toFixed(2)}° · Final Aim ${(adaptiveAim ?? baseline.aim).toFixed(2)}°`;
-  byId('adaptive-wind-dismiss').hidden = evidence.aim==null;
+  const status = adaptiveWindToggle.checked ? 'ON' : 'OFF';
   const exclusions = byId('adaptive-wind-exclusions');
   exclusions.replaceChildren(...Object.entries(evidence?.excluded ?? {}).map(([reason,count])=>{
     const item = document.createElement('li');
@@ -921,9 +899,14 @@ function showAdaptiveWindEvidence(evidence,baseline,adaptiveAim) {
     `${group.label} · ${group.count} ช็อต · C ย้อนกลับเฉลี่ย ${group.meanC.toFixed(4)} · MAE C ${group.mae.toFixed(3)}°`+
     (group.excelMae==null ? '' : ` · Excel ${group.excelMae.toFixed(3)}° (${group.excelCount})`)).join('\n')
     : 'ยังไม่มีผลยิงลงที่ระบุมุมลมจริงสำหรับวิเคราะห์';
+  const angle = value=>Number.isFinite(value)?value.toFixed(3)+'°':'—';
   byId('adaptive-wind-status').textContent = [
-    `สถานะ ${status} · สูตรที่ใช้ ${active}`,
-    evidence.reason ?? 'ใช้ผลยิงจริงจากช็อตเดียวที่ใกล้เคียงที่สุด',
+    `Automatic Aim Calibration ${status} · สูตรที่ใช้ ${active}`,
+    `ช็อตตรงโปรไฟล์ ${evidence.count} · ฝึก ${evidence.train} · ทดสอบอิสระ ${evidence.validation}`,
+    evidence.reason ?? 'ผ่านเกณฑ์ MAE บนชุดทดสอบอิสระ',
+    `Original Aim ${angle(baseline?.aim)} · Correction ${angle(adaptiveAim==null ? 0 : evidence.correction)} · Final Aim ${angle(adaptiveAim ?? baseline?.aim)}`,
+    evidence.originalMae==null ? 'MAE ชุดทดสอบ —' :
+      `MAE ชุดทดสอบ Original ${angle(evidence.originalMae)} → Adaptive ${angle(evidence.adaptiveMae)}`,
   ].join('\n');
 }
 

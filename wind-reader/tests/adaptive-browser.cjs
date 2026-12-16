@@ -152,7 +152,7 @@ const assert=require('node:assert/strict');
     await page.locator('#adaptive-wind > summary').click();
     const adaptiveWind=page.locator('#adaptive-wind-enabled');
     assert.equal(await adaptiveWind.isChecked(),true);
-    await page.locator('#adaptive-wind-status').filter({hasText:/รอผลลงหลุมที่ยืนยันและตรงเงื่อนไข/}).waitFor();
+    await page.locator('#adaptive-wind-status').filter({hasText:/ช็อตยืนยันยังไม่พอสำหรับฝึกและทดสอบ/}).waitFor();
     assert.match(await baseline.innerText(),/Aim .*ขวา/);
     await engine.selectOption('excel');
     assert.ok(await cResult.isHidden());
