@@ -40,7 +40,7 @@ const { chromium, webkit, devices } = require('playwright');
     await page.locator('#photo').setInputFiles(fixture);
     await page.locator('#confirm-wind').getByText(/ยืนยัน 6m จากภาพ/).waitFor({ timeout: 120000 });
     assert.equal(await page.locator('#shot [name=wind]').inputValue(), '');
-    await page.locator('#advanced summary').click();
+    await page.locator('#advanced > summary').click();
     await page.locator('#ocr-file-id').getByText(/56e7df1977ede5d9e42b32c45153b87bfc948f5f572bf11696b55d173fd8ee43/).waitFor();
     await page.locator('#ocr-diagnostic-field').selectOption('wind');
     await page.locator('#ocr-attempts figcaption').getByText(/Raw: 6m.*66\/100/).waitFor();

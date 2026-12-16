@@ -20,7 +20,7 @@ small[data-state="failed"]{color:#ffc7ad}
 #calculate:disabled{opacity:.55}
 output:not([hidden]){display:block;margin-top:6px;padding:9px 12px;background:#13243a;border-radius:8px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
 #advanced{margin-top:10px}
-#advanced summary{cursor:pointer;padding:10px 0;color:#c8dcf4}
+#advanced > summary{cursor:pointer;padding:10px 0;color:#c8dcf4}
 #photo-preview img{max-width:min(100%,360px);height:auto;border-radius:8px}
 .form-grid > div{min-width:0}
 .recent-values{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}

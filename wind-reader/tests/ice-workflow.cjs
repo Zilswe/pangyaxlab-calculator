@@ -55,6 +55,8 @@ async function run() {
       await field(key).fill(value);
     assert.equal(await id('calculate').isDisabled(),true);
     assert.equal(await id('advanced').getAttribute('open'),null);
+    assert.ok(await id('compare-woods').isHidden());
+    await id('advanced').locator(':scope > summary').tap();
     async function compare(){
       await id('compare-woods').tap();
       await id('wood-results').locator('table').waitFor();

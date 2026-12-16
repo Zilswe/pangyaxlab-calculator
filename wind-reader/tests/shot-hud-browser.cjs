@@ -63,7 +63,7 @@ async function run() {
     const file = page.locator('#photo');
     const range = page.locator('#displayed-distance');
     const normal = page.locator('#shot [name=normal]');
-    await page.locator('#advanced summary').click();
+    await page.locator('#advanced > summary').click();
     const ocr = page.locator('#club-distance-status');
     const state = page.locator('#mode-status');
     async function confirmDistance() {
@@ -143,7 +143,7 @@ async function run() {
       }
       console.log('IMG_0678.PNG original: five values from OCR, Normal mode and wind compass located');
       await page.reload();
-      await page.locator('#advanced summary').click();
+      await page.locator('#advanced > summary').click();
     } else {
       console.log('MISSING_REAL_FIXTURE IMG_0678.PNG');
     }
@@ -164,7 +164,7 @@ async function run() {
       }
       console.log('IMG_0744.jpeg original: OCR detected 2m, 224.42y, −3.41m and 1W');
       await page.reload();
-      await page.locator('#advanced summary').click();
+      await page.locator('#advanced > summary').click();
     } else {
       console.log('MISSING_REAL_FIXTURE IMG_0744.jpeg');
     }

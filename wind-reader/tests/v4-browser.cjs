@@ -70,14 +70,15 @@ async function verify() {
       assert.equal(await page.locator(`#shot [name=${name}]`).inputValue(), value, name);
     }
     await button.click();
-    await output.getByText(/Power .*Caliper/s).waitFor();
+    await output.getByText(/Caliper .*Power/s).waitFor();
     const result = await output.innerText();
-    assert.match(result, /PB .*Spin \d+/);
-    assert.match(result, /Estimated Aim/);
+    assert.match(result, /Spin \d+/);
+    assert.doesNotMatch(result, /PB|Side Distance/);
+    assert.match(result, /Aim/);
     assert.match(await page.locator('#result-status').innerText(), /แกนมุมภาพยังไม่ยืนยัน/);
 
     assert.match(await page.locator('#normal-used').innerText(), /1W.*280y.*Excel-verified/);
-    await page.locator('#advanced summary').click();
+    await page.locator('#advanced > summary').click();
     await page.locator('#ocr-attempts figcaption').first().getByText(/X \d+, Y \d+.*px/).waitFor();
     await page.locator('#ocr-attempts img[alt="ภาพกรอบจากต้นฉบับ"]').first().waitFor();
     await page.locator('#ocr-diagnostic-verdict').getByText(/227\.73/).waitFor();

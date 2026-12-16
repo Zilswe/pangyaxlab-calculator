@@ -31,6 +31,7 @@ const resultStatus = byId('result-status');
 const handedness = byId('handedness');
 const calculate = byId('calculate');
 const output = byId('screenshot-result');
+const excelDetails = byId('excel-details');
 const negativeHeightToggle = byId('negative-height-enabled');
 const negativeHeightResult = byId('negative-height-result');
 let negativeHeightBaseline;
@@ -493,7 +494,6 @@ function showCEngine(values,wind,holdProfile) {
     c.base==null?'':`C Base ${c.base.toFixed(4)} · C Final ${c.final.toFixed(4)}`,
     c.base==null?'':`เทียบไม้ 274/280 ตามสัดส่วนระยะ · ${values.club!=='1W'?'ค่าประมาณข้ามชนิดไม้':'ค่าประมาณนอกคู่ระยะไม้ต้นฉบับ'}`,
     c.error ?? `ช่อง ${c.squares.toFixed(3)} · PB ${c.pb.toFixed(3)} · Side Distance ${c.lateral.toFixed(2)}y · Aim ${c.aim.toFixed(2)}° · ${directions[c.side]??'ทิศเล็งยังไม่ระบุ'}`,
-    'Excel Engine (Original) แสดงด้านล่าง',
   ].filter(Boolean).join('\n');
 }
 
@@ -522,6 +522,8 @@ function invalidate() {
     : 'หน้าปัด — · Excel —';
   output.hidden = true;
   output.textContent = '';
+  excelDetails.hidden = true;
+  excelDetails.textContent = '';
   negativeHeightBaseline = undefined;
   renderNegativeHeight();
   adaptive.update(null);
@@ -537,7 +539,7 @@ function invalidate() {
   ].filter(Boolean);
   calculate.disabled = Boolean(shot.error || !wind || holdProfile);
   resultStatus.textContent = values.mode==='power' && !values.shot ? 'Power Shot ยังไม่รองรับการเลือกท่าอัตโนมัติ · เลือก Tomahawk หรือ Spike' :
-    unsupported252 ? 'Unsupported · 3W 252y ไม่มีสูตรยืนยันสำหรับ Spin 0–11 · รองรับ 240y เท่านั้น เลือกเปรียบเทียบด้านล่าง' :
+    unsupported252 ? 'Unsupported · 3W 252y ไม่มีสูตรยืนยันสำหรับ Spin 0–11 · รองรับ 240y เท่านั้น · เปิดเทียบใน Advanced Settings' :
     holdProfile ? holdProfile :
     !calculate.disabled ? 'พร้อมคำนวณ' :
     isReading ? 'กำลังอ่านภาพ' :
@@ -775,6 +777,16 @@ function formatResult(result) {
     `ตารางอ้างอิง ${result.source}`,
   ].filter(Boolean).join('\n');
 }
+function formatShotSummary(result, c, spin) {
+  const number = (value, places, unit) => Number.isFinite(value) ? value.toFixed(places)+unit : '—';
+  const aim = c ? (c.error ? null : c.aim) : result.aim?.aimDegrees;
+  const side = c ? (c.error ? null : c.side) : result.aim?.side;
+  const excelLabel = c ? ' (Excel)' : '';
+  return [
+    `Caliper ${number(result.caliper,2,'y')}${excelLabel} · Power ${number(result.percent,2,'%')}${excelLabel}`,
+    `Aim ${number(aim,2,'°')} · ทิศเล็ง ${{left:'ซ้าย',right:'ขวา'}[side]??'—'} · Spin ${result.spin ?? spin ?? '—'}`,
+  ].join('\n');
+}
 form.addEventListener('submit', event => {
   event.preventDefault();
   clearTimeout(timer);
@@ -804,9 +816,15 @@ async function refresh(explicit) {
   showCandidates(candidates);
   negativeHeightBaseline = {result, elevation: shot.elevation};
   renderNegativeHeight();
+  excelDetails.textContent = ['Excel Engine (Original)',formatResult(result),
+    ...(c && !result.error ? [`ช่องเทียบจาก PB ${(result.pb*.22).toFixed(3)} · Side Distance เดิม ${result.aim?.lateralYards.toFixed(2)??'—'}y`] : []),
+  ].join('\n');
+  excelDetails.hidden = false;
+  const hasResult = !result.error || (c && !c.error);
+  output.textContent = hasResult ? formatShotSummary(result,c,c ? values.spin : null) : '';
+  output.hidden = !hasResult;
   if (result.error) {
-    output.hidden = true;
-    resultStatus.textContent = result.error;
+    resultStatus.textContent = hasResult ? 'C Engine · Experimental · Caliper และ Power จาก Excel ยังไม่พร้อม' : result.error;
     if (values.shot === 'toma') void showTomahawkAlternatives(values,wind,current);
     if (engineRangeWarning(result.error)) {
       const reach = byId('reach-warning');
@@ -815,13 +833,10 @@ async function refresh(explicit) {
     }
     return;
   }
-  output.textContent = byId('aim-engine').value==='c'
-    ? ['Excel Engine (Original)',formatResult(result),
-       `C Base / C Final — · ช่องเทียบจาก PB ${(result.pb*.22).toFixed(3)} · Side Distance เดิม ${result.aim?.lateralYards.toFixed(2)??'—'}y`].join('\n')
-    : formatResult(result);
-  output.hidden = false;
   const source = manual ? 'มุมกรอกเอง' : 'แกนมุมภาพยังไม่ยืนยัน';
-  resultStatus.textContent = 'พร้อมคำนวณ · '+(result.level || (result.anchors ? 'Experimental' : 'Excel-verified'))+' · '+source;
+  resultStatus.textContent = c
+    ? (c.error ?? 'C Engine · Experimental')
+    : 'พร้อมคำนวณ · '+(result.level || (result.anchors ? 'Experimental' : 'Excel-verified'))+' · '+source;
 }
 
 async function showTomahawkAlternatives(values,wind,current) {

@@ -20,7 +20,7 @@ async function run() {
       await field(name).fill(value);
       await field(name).blur();
     };
-    await page.locator('#advanced summary').click();
+    await page.locator('#advanced > summary').click();
     for (const [name, value] of Object.entries({ distance: '182', elevation: '2.2', wind: '4', manual: '10' })) {
       await enter(name, value);
     }

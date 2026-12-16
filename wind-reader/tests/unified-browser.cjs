@@ -16,7 +16,7 @@ const assert=require('node:assert/strict');
       };
       await f('club').selectOption('1W');
       await f('mode').selectOption('normal');
-      await page.locator('#advanced summary').first().click();
+      await page.locator('#advanced > summary').first().click();
       for(const [k,v] of Object.entries({normal:292,distance:281,elevation:-1.33,wind:4,manual:156.5}))await f(k).fill(String(v));
       await f('shot').selectOption('toma');
       assert.equal(await f('mode').inputValue(),'power');

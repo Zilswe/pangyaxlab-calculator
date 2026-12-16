@@ -74,11 +74,20 @@
 <p id="reach-warning" class="shot-warning" hidden></p>
 <button id="calculate" type="submit" disabled>คำนวณ</button>
 <p id="result-status" role="status">เลือกภาพเกมเพื่อเริ่ม</p>
-<div id="wood-comparison" hidden>
-<button type="button" id="compare-woods">Experimental · เทียบ 3W 246y / 262y</button>
-<div id="wood-results" aria-live="polite"></div>
-</div>
 <label>ระบบเล็ง<select id="aim-engine"><option value="excel">Excel Engine (Original)</option><option value="c">C Engine (Experimental)</option></select></label>
+<output id="screenshot-result" aria-label="ผลคำนวณ" hidden></output>
+<div id="quick-shot" class="shot-buttons" role="group" aria-label="บันทึกผลยิงด่วน" hidden>
+<button type="button" data-outcome="holed">ลงหลุม</button>
+<button type="button" data-outcome="left">พลาดซ้าย</button>
+<button type="button" data-outcome="right">พลาดขวา</button>
+<button type="button" data-outcome="short">ระยะสั้น</button>
+<button type="button" data-outcome="long">ระยะเกิน</button>
+<button type="button" data-outcome="unknown">ไม่แน่ใจ</button>
+</div>
+<button id="open-shot-record" type="button" hidden>บันทึกผลยิง</button>
+<button id="clear-history" type="button" hidden>ล้างประวัติค่ากรอก</button>
+<details id="advanced">
+<summary>Advanced Settings</summary>
 <div id="c-controls" hidden>
 <div class="form-grid">
 <label>เพิ่ม/ลด C จากความสูง (Manual)<input id="c-height" type="number" step="any" inputmode="decimal" placeholder="0"></label>
@@ -87,7 +96,11 @@
 <p class="hint">ตาราง Dunk 274/280 ไม่มีค่าปรับแยกตามความสูง ลม Spin หรือชนิดไม้ · เว้นว่างเพื่อใช้ C Base</p>
 </div>
 <output id="c-result" aria-label="ผลทดลอง C Engine" hidden></output>
-<output id="screenshot-result" aria-label="ผลคำนวณ" hidden></output>
+<output id="excel-details" aria-label="รายละเอียด Excel Engine" hidden></output>
+<div id="wood-comparison" hidden>
+<button type="button" id="compare-woods">Experimental · เทียบ 3W 246y / 262y</button>
+<div id="wood-results" aria-live="polite"></div>
+</div>
 <label><input id="negative-height-enabled" type="checkbox"> Negative Height Calibration · Experimental</label>
 <output id="negative-height-result" aria-live="polite" hidden></output>
 <details id="adaptive-calibration">
@@ -116,18 +129,7 @@
 <div id="comparison-grid"></div></details>
 <div id="adaptive-candidates" hidden></div>
 <div id="tomahawk-alternatives" hidden></div>
-<div id="quick-shot" class="shot-buttons" role="group" aria-label="บันทึกผลยิงด่วน" hidden>
-<button type="button" data-outcome="holed">ลงหลุม</button>
-<button type="button" data-outcome="left">พลาดซ้าย</button>
-<button type="button" data-outcome="right">พลาดขวา</button>
-<button type="button" data-outcome="short">ระยะสั้น</button>
-<button type="button" data-outcome="long">ระยะเกิน</button>
-<button type="button" data-outcome="unknown">ไม่แน่ใจ</button>
-</div>
-<button id="open-shot-record" type="button" hidden>บันทึกผลยิง</button>
-<button id="clear-history" type="button" hidden>ล้างประวัติค่ากรอก</button>
-<details id="advanced">
-<summary>Advanced · มุมลมและรายละเอียดการอ่านภาพ</summary>
+
 <p id="trace"></p><p><a href="../../manual-v1/v412-calibration.html#review" target="_blank" rel="noopener">เทียบผลยิง V4.12</a> ·
 <a href="../../manual-v1/shot-validation.html" target="_blank" rel="noopener">Shot Validation</a></p>
 <div class="form-grid">
