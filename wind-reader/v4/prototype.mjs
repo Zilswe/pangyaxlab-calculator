@@ -867,8 +867,8 @@ function showAdaptiveWindEvidence(evidence,c) {
     (group.excelMae==null ? '' : ` · Excel ${group.excelMae.toFixed(3)}° (${group.excelCount})`)).join('\n')
     : 'ยังไม่มีผลยิงลงที่ระบุมุมลมจริงสำหรับวิเคราะห์';
   byId('adaptive-wind-status').textContent = evidence ? [
-    `${evidence.count} วันเข้าเงื่อนไข · ${evidence.reason ?? (adaptiveWindToggle.checked?'ใช้งาน Adaptive Aim':'มีผลทดสอบพร้อมใช้')}`,
-    evidence.validation==null?'':`ฝึก ${evidence.train} วัน · ทดสอบ ${evidence.validation} วัน · MAE ${evidence.original.toFixed(3)}° → ${evidence.adaptive.toFixed(3)}°`,
+    `${evidence.count} ช็อตเข้าเงื่อนไข · ${evidence.reason ?? (adaptiveWindToggle.checked?'ใช้งาน Adaptive Aim':'มีผลทดสอบพร้อมใช้')}`,
+    evidence.validation==null?'':`ฝึก ${evidence.train} ช็อต · ทดสอบ ${evidence.validation} ช็อต · MAE ${evidence.original.toFixed(3)}° → ${evidence.adaptive.toFixed(3)}°`,
     evidence.aim==null?'':`C Aim ${c.aim.toFixed(2)}° → Adaptive ${evidence.aim.toFixed(2)}° · ΔC ${evidence.offset.toFixed(4)}`,
   ].filter(Boolean).join('\n') : 'เลือก C Engine เพื่อทดสอบ Adaptive Aim';
 }

@@ -69,7 +69,7 @@ export function recommendWindAim(shots, target, wind, baseline,spin) {
     return inactive('Calibration ยังไม่เพียงพอ · ต้องมีมุมลม ทิศเล็ง และ Spin');
   if (baseline.heightAdjustment!==0 || baseline.windAdjustment!==0)
     return inactive('ใช้ค่าปรับ Manual ของ C ตามที่กรอก');
-  const days = new Map(), ids = new Set();
+  const eligible = [], ids = new Set(), measurements = new Set();
   for (const row of shots) {
     if (ids.has(row.id) || row.training?.confirmed!==true ||
         !(row.recording?.success>0) || row.recording.failure!==0) continue;
@@ -82,33 +82,40 @@ export function recommendWindAim(shots, target, wind, baseline,spin) {
         historyWind.windSide!==wind.windSide || input.wind<6 || input.wind>9 ||
         Math.abs(input.wind-target.wind)>1 || degreesApart(historyWind.dial,wind.dial)>15 ||
         Math.abs(input.elevation-target.elevation)>2 || Math.abs(input.distance-target.distance)>12) continue;
-    const day = new Date(row.at).toISOString().slice(0,10);
-    const group = days.get(day) ?? [];
-    group.push(sample);
-    days.set(day,group);
+    const at = Date.parse(row.at);
+    if (!Number.isFinite(at)) continue;
+    // Each entry is one observation regardless of its success count. An
+    // imported copy with a different ID still shares its timestamp and shot
+    // measurements. Identical settings can be used again in a later shot.
+    const identity = JSON.stringify([at,input.club,input.normal,input.shot,input.mode,
+      input.distance,input.elevation,input.wind,historyWind.dial,actual.spin,actual.side,actual.aim]);
+    if (measurements.has(identity)) continue;
+    measurements.add(identity);
+    eligible.push({at,sample});
   }
-  const ordered = [...days].sort(([a],[b])=>a.localeCompare(b)).map(([,samples])=>samples);
-  const count = ordered.length;
+  eligible.sort((a,b)=>a.at-b.at);
+  const count = eligible.length;
   const insufficient = {count,reason:'Calibration ยังไม่เพียงพอ · ใช้ Aim เดิม'};
-  if (count<7) return insufficient;
-  const split = Math.max(4,Math.min(count-3,Math.floor(count*.7)));
-  const training = ordered.slice(0,split).map(samples=>median(samples.map(s=>s.c-s.baseline.base)));
+  const minimumTraining = 5, minimumValidation = 3;
+  if (count<minimumTraining+minimumValidation) return insufficient;
+  const split = Math.max(minimumTraining,Math.min(count-minimumValidation,Math.floor(count*.7)));
+  const training = eligible.slice(0,split).map(({sample:s})=>s.c-s.baseline.base);
   const center = median(training);
   const tolerance = Math.max(.02,3*1.4826*median(training.map(v=>Math.abs(v-center))));
   const kept = training.filter(v=>Math.abs(v-center)<=tolerance);
-  if (kept.length<4) return insufficient;
+  if (kept.length<minimumTraining) return insufficient;
   const offset = median(kept);
   if (baseline.base+offset<=0) return insufficient;
-  const validations = ordered.slice(split).map(samples=>({
-    original:median(samples.map(s=>Math.abs(s.actual.aim-s.baseline.aim))),
-    adaptive:median(samples.map(s=>Math.abs(s.actual.aim-adjustedAim(s.baseline,offset,s.input.distance)))),
-    allPositive:samples.every(s=>s.baseline.base+offset>0),
+  const validations = eligible.slice(split).map(({sample:s})=>({
+    original:Math.abs(s.actual.aim-s.baseline.aim),
+    adaptive:Math.abs(s.actual.aim-adjustedAim(s.baseline,offset,s.input.distance)),
+    positive:s.baseline.base+offset>0,
   }));
-  const mean = field => validations.reduce((sum,day)=>sum+day[field],0)/validations.length;
+  const mean = field => validations.reduce((sum,shot)=>sum+shot[field],0)/validations.length;
   const original = mean('original'), adaptive = mean('adaptive');
   const evidence = {count,train:kept.length,validation:validations.length,original,adaptive};
   if (original-adaptive<.005 || adaptive>original*.85 ||
-      !validations.every(v=>v.allPositive && v.adaptive<v.original))
+      !validations.every(v=>v.positive && v.adaptive<v.original))
     return {...evidence,reason:'Calibration ยังไม่ผ่านชุดทดสอบ · ใช้ Aim เดิม'};
   return {...evidence,offset,aim:adjustedAim(baseline,offset,target.distance)};
 }
