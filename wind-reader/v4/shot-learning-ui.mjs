@@ -154,12 +154,13 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
   function renderAim() {
     const aim = optionalNumber(form.elements.aim);
     const selected = selectedPrediction();
-    const prediction = selected?.aim;
+    const c = snapshot?.cEngine;
+    const prediction = c ? {aimDegrees:c.aim,side:c.side,lateralYards:c.lateral} : selected?.aim;
     const base = aim ?? prediction?.aimDegrees;
     byId('aim-minus').disabled = base == null || base === 0;
     byId('aim-plus').disabled = base == null || base === 180;
-    byId('confirm-calculated-shot').disabled = !selected;
-    byId('record-calculated').textContent = selected
+    byId('confirm-calculated-shot').disabled = !selected && !c;
+    byId('record-calculated').textContent = c ? 'C Engine · Experimental' : selected
       ? `คำนวณ · Caliper ${selected.caliper.toFixed(2)}y · Spin ${selected.spin ?? '—'} · ${selected.source}`
       : 'เลือกตารางอ้างอิงที่ใช้ยิง';
     const measured = optionalNumber(form.elements.lateral);
@@ -171,7 +172,7 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
 
   for (const [id, direction] of [['aim-minus', -1], ['aim-plus', 1]]) {
     byId(id).addEventListener('click', () => {
-      const next = aimStep(optionalNumber(form.elements.aim) ?? selectedPrediction()?.aim?.aimDegrees, direction);
+      const next = aimStep(optionalNumber(form.elements.aim) ?? snapshot?.cEngine?.aim ?? selectedPrediction()?.aim?.aimDegrees, direction);
       if (next === null) return;
       form.elements.aim.value = next;
       renderAim();
@@ -199,11 +200,12 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
   });
   byId('confirm-calculated-shot').addEventListener('click', () => {
     const prediction = selectedPrediction();
-    if (!prediction) return;
+    const c = snapshot?.cEngine;
+    if (!prediction && !c) return;
     const options = form.elements;
-    for (const field of ['caliper', 'spin']) options[field].value = prediction[field] ?? '';
-    options.aim.value = prediction.aim?.aimDegrees ?? '';
-    options.side.value = prediction.aim?.side ?? '';
+    for (const field of ['caliper', 'spin']) options[field].value = prediction?.[field] ?? '';
+    options.aim.value = c?.aim ?? prediction?.aim?.aimDegrees ?? '';
+    options.side.value = c?.side ?? prediction?.aim?.side ?? '';
     byId('record-status').textContent = 'กรอกค่าตามโปรแกรมแล้ว · ตรวจทิศและกดยืนยันบันทึก';
     renderAim();
   });
@@ -278,7 +280,7 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
     const { input, wind } = snapshot;
     const options = form.elements;
     const prediction = selectedPrediction();
-    if (!prediction) {
+    if (!prediction && !snapshot.cEngine) {
       byId('record-status').textContent = 'เลือกตารางอ้างอิงที่ใช้ยิงก่อนบันทึก';
       return;
     }
@@ -302,9 +304,9 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
       const replay = options.replay.files[0];
       const scale = options.gridScale.valueAsNumber;
       if (!Number.isFinite(scale) || scale<.01 || scale>999) throw Error('ตรวจหลาต่อช่องกรีน');
-      const row = { id, at: new Date().toISOString(), input, wind, predicted, actual,
+      const row = { id, cEngine:snapshot.cEngine, at: new Date().toISOString(), input, wind, predicted, actual,
         outcome: options.outcome.value, equipment: input.club==='6I' ? null : store.equipment(input.club, input.normal),
-        training: [input.powerBonus,input.card].every(n=>Number.isInteger(n) && n>=0 && n<=100) ? {context:calibrationContext(input,wind,prediction),confirmed:options.trainingConfirmed.checked,
+        training: [input.powerBonus,input.card].every(n=>Number.isInteger(n) && n>=0 && n<=100) ? {context:prediction && !snapshot.cEngine ? calibrationContext(input,wind,prediction) : null,confirmed:options.trainingConfirmed.checked,
           settings:{powerBonus:input.powerBonus,card:input.card},depth,side} : null,
         recording: { build: byId('build-id').title || null, inputSources: snapshot.inputSources,
           success: optionalNumber(options.success), failure: optionalNumber(options.failure) },
@@ -353,7 +355,7 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
       snapshot = value;
       form.hidden = true;
       form.reset();
-      quick.hidden = open.hidden = !value || (value.result.error && !value.candidates.length);
+      quick.hidden = open.hidden = !value || (value.result.error && !value.candidates.length && !value.cEngine);
       if (!value) return;
       optionsForCandidates(value.candidates);
     },

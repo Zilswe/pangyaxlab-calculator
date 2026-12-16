@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PangyaXlab V4.15 · Smart Shot Learning</title>
+<title>PangyaXlab V4.16 · Smart Shot Learning</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../dashboard.css">
 <link rel="stylesheet" href="./prototype.css">
@@ -11,7 +11,7 @@
 </head>
 <body>
 <main>
-<h1>PangyaXlab V4.15 · คำนวณจากภาพ</h1>
+<h1>PangyaXlab V4.16 · คำนวณจากภาพ</h1>
 <small id="build-id">Build: local</small>
 <section aria-label="ภาพและข้อมูลช็อต">
 <label class="upload-label">เลือกภาพเกม <input id="photo" type="file" accept="image/*"></label>
@@ -78,6 +78,15 @@
 <button type="button" id="compare-woods">Experimental · เทียบ 3W 246y / 262y</button>
 <div id="wood-results" aria-live="polite"></div>
 </div>
+<label>ระบบเล็ง<select id="aim-engine"><option value="excel">Excel Engine (Original)</option><option value="c">C Engine (Experimental)</option></select></label>
+<div id="c-controls" hidden>
+<div class="form-grid">
+<label>เพิ่ม/ลด C จากความสูง (Manual)<input id="c-height" type="number" step="any" inputmode="decimal" placeholder="0"></label>
+<label>เพิ่ม/ลด C จากลม (Manual)<input id="c-wind" type="number" step="any" inputmode="decimal" placeholder="0"></label>
+</div>
+<p class="hint">ตาราง Dunk 274/280 ไม่มีค่าปรับแยกตามความสูง ลม Spin หรือชนิดไม้ · เว้นว่างเพื่อใช้ C Base</p>
+</div>
+<output id="c-result" aria-label="ผลทดลอง C Engine" hidden></output>
 <output id="screenshot-result" aria-label="ผลคำนวณ" hidden></output>
 <label><input id="negative-height-enabled" type="checkbox"> Negative Height Calibration · Experimental</label>
 <output id="negative-height-result" aria-live="polite" hidden></output>

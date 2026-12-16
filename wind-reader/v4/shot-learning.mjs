@@ -72,6 +72,13 @@ export function validateShot(record) {
       throw Error('ข้อมูลช่องกรีนไม่ถูกต้อง');
     stored.landing = {scale,depthGrids,sideGrids,replay};
   }
+  if (record.cEngine != null) {
+    const {base,final,height,wind,squares,pb,lateral,aim,side,spin=null} = record.cEngine;
+    if (input.shot!=='dunk' || ![base,final,squares,pb,lateral].every(n=>between(n,0,1e6)) ||
+        ![height,wind].every(n=>between(n,-1e6,1e6)) || !between(aim,0,90) ||
+        !optional(side,v=>sides.includes(v)) || !optional(spin,v=>between(v,0,30))) throw Error('ข้อมูล C Engine ไม่ถูกต้อง');
+    stored.cEngine = {base,final,height,wind,squares,pb,lateral,aim,side,spin};
+  }
   if (stored.recording) stored.recording.eligibility = calibrationEligibility(stored);
   return stored;
 }

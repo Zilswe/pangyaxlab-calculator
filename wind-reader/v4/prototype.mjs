@@ -1,3 +1,4 @@
+import { calculateC } from './c-engine.mjs';
 import { negativeHeightCalibration } from './negative-height-calibration.mjs';
 import {initAdaptiveCalibration} from './adaptive-calibration-ui.mjs';
 import { renderComparison } from './wood-comparison.mjs';
@@ -462,12 +463,47 @@ function showShotDiagnostics(values) {
   reach.textContent = reach.hidden ? '' : 'ระยะหลุมเกินระยะ Normal ของไม้ โปรดตรวจช่วงสูตรและผลของลมกับความสูง';
 }
 
+function cEngineFor(values, wind) {
+  if (byId('aim-engine').value!=='c') return null;
+  const manualC = id => {
+    const field = byId(id);
+    return field.value==='' && !field.validity.badInput ? 0 : field.valueAsNumber;
+  };
+  return calculateC({...values,speed:values.wind,angle:wind?.angle,
+    heightAdjustment:manualC('c-height'),windAdjustment:manualC('c-wind')});
+}
+
+function showCEngine(values,wind,holdProfile) {
+  const active = byId('aim-engine').value==='c';
+  byId('c-controls').hidden = !active;
+  const output = byId('c-result');
+  output.hidden = !active;
+  if (!active) {
+    output.textContent = '';
+    return;
+  }
+  if (holdProfile) {
+    output.textContent = holdProfile;
+    return;
+  }
+  const c = cEngineFor(values,wind);
+  const directions = {left:'ซ้าย',right:'ขวา'};
+  output.textContent = [
+    'C Engine · Experimental · ใช้ระยะธงจริง',
+    c.base==null?'':`C Base ${c.base.toFixed(4)} · C Final ${c.final.toFixed(4)}`,
+    c.base==null?'':`เทียบไม้ 274/280 ตามสัดส่วนระยะ · ${values.club!=='1W'?'ค่าประมาณข้ามชนิดไม้':'ค่าประมาณนอกคู่ระยะไม้ต้นฉบับ'}`,
+    c.error ?? `ช่อง ${c.squares.toFixed(3)} · PB ${c.pb.toFixed(3)} · Side Distance ${c.lateral.toFixed(2)}y · Aim ${c.aim.toFixed(2)}° · ${directions[c.side]??'ทิศเล็งยังไม่ระบุ'}`,
+    'Excel Engine (Original) แสดงด้านล่าง',
+  ].filter(Boolean).join('\n');
+}
+
 function invalidate() {
   revision++;
   clearTimeout(timer);
   byId('comparison-grid').replaceChildren();
   byId('trace').textContent='';
   const { values, shot, wind, manual, holdProfile } = calculationInput();
+  showCEngine(values,wind,holdProfile);
   syncDial(wind,manual);
   const total=values.normal+values.card+values.powerBonus;
   byId('effective').textContent = values.club==='6I'?'Beam · 140–156y ทีละ 2y':Number.isFinite(total)?'Power Shot รวม '+total+'y':'ตรวจระยะและโบนัส';
@@ -756,8 +792,11 @@ async function refresh(explicit) {
   if(shot.error)return;
   byId('trace').textContent=result.source||result.error;
   adaptive.update({input:shot,wind,result});
-  if (!result.error || candidates.length)
-    learning.useShot({ input: shot, result, candidates, inputSources: {
+  const c = cEngineFor(values,wind);
+  const cEngine = c && !c.error ? {base:c.base,final:c.final,height:c.heightAdjustment,
+    wind:c.windAdjustment,squares:c.squares,pb:c.pb,lateral:c.lateral,aim:c.aim,side:c.side,spin:values.spin ?? result.spin ?? null} : null;
+  if (!result.error || candidates.length || cEngine)
+    learning.useShot({ input: shot, result, candidates, cEngine, inputSources: {
     ...Object.fromEntries(['club', 'distance', 'elevation', 'wind'].map(field => [field, autofilled.has(field) ? 'OCR' : 'Manual'])),
     normal: normalSource || 'Manual', mode: modeSource === 'image' ? 'OCR' : 'Manual', windAngle: manual ? 'Manual' : 'OCR',
   }, wind: { ...wind, source: manual ? 'manual' : 'image',
@@ -776,7 +815,10 @@ async function refresh(explicit) {
     }
     return;
   }
-  output.textContent = formatResult(result);
+  output.textContent = byId('aim-engine').value==='c'
+    ? ['Excel Engine (Original)',formatResult(result),
+       `C Base / C Final — · ช่องเทียบจาก PB ${(result.pb*.22).toFixed(3)} · Side Distance เดิม ${result.aim?.lateralYards.toFixed(2)??'—'}y`].join('\n')
+    : formatResult(result);
   output.hidden = false;
   const source = manual ? 'มุมกรอกเอง' : 'แกนมุมภาพยังไม่ยืนยัน';
   resultStatus.textContent = 'พร้อมคำนวณ · '+(result.level || (result.anchors ? 'Experimental' : 'Excel-verified'))+' · '+source;
