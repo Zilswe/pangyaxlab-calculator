@@ -201,3 +201,9 @@ Preview layout: publish the contents of wind-reader/ at the isolated preview roo
 and manual-v1/ at /manual-v1/ for optional tools. Exclude test and tools directories.
 Write the source commit to v4/build-info.json during staging. Browser profile and
 history storage is origin-specific. Export previous records before switching hosts.
+
+### V4.19 · คลังช็อตข้ามการ Deploy
+
+เปิด [Preview คงที่](https://pangyaxlab-wind-reader-dev.vercel.app/v4/) เพื่อใช้ IndexedDB เดิมข้าม build ฐานข้อมูลผูกกับ origin ของเบราว์เซอร์ แต่ละลิงก์ Vercel ที่มีชื่อโฮสต์ต่างกันจะได้คลังคนละชุด เก็บลิงก์เดิมไว้สำหรับส่งออก JSON แล้วนำเข้าในลิงก์คงที่ด้วยตนเอง การนำเข้าข้ามทั้งรหัสช็อตที่ซ้ำและรายการที่มี fingerprint เดียวกัน โดยเก็บรายการที่ปลายทางไว้
+
+ผู้ดูแล Preview ใช้ `bash wind-reader/v4/deploy-preview.sh` จาก development branch ที่กำหนด สคริปต์ deploy แบบ Preview แล้วอัปเดต alias เดิมโดยเฉพาะ หากไฟล์เชื่อม Vercel อยู่ภายนอก repository ให้ระบุ path ด้วย `VERCEL_PREVIEW_PROJECT_FILE`.
