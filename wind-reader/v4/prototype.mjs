@@ -90,6 +90,14 @@ const learning = initShotLearning(applyClubProfile, loadWorkbook, ()=>{
 const adaptive = initAdaptiveCalibration(learning.shots,formatResult);
 const adaptiveWindToggle = byId('adaptive-wind-enabled');
 adaptiveWindToggle.checked = false;
+// Keep the control mounted while inputs are invalidated or recalculated.
+adaptiveWindToggle.addEventListener('input', event => event.stopPropagation());
+adaptiveWindToggle.addEventListener('change', () => {
+  byId('adaptive-wind-switch-state').textContent = adaptiveWindToggle.checked ? 'ON' : 'OFF';
+  invalidate();
+  clearTimeout(timer);
+  if (!calculate.disabled) void refresh(false);
+});
 const fieldCase = blueLagoon16;
 byId('wind-field-case').textContent =
   `${fieldCase.course} · ${fieldCase.distance.toFixed(2)}y · ${fieldCase.elevation}m · ${fieldCase.speed}m · ${fieldCase.club} ${fieldCase.normal}y · Spin ${fieldCase.spin} · Caliper ${fieldCase.caliper.toFixed(2)}y · Excel ${fieldCase.excelAim.toFixed(2)}° / C ${fieldCase.cAim.toFixed(2)}° / ลงที่ ${fieldCase.actualAim.toFixed(2)}° · C Base ${fieldCase.base.toFixed(4)} · C ย้อนกลับที่รายงาน ≈ ${fieldCase.reportedC.toFixed(4)} · ยังไม่มีมุมลมจริงสำหรับตรวจซ้ำ`;
@@ -533,7 +541,11 @@ function invalidate() {
   output.textContent = '';
   excelDetails.hidden = true;
   excelDetails.textContent = '';
-  byId('adaptive-wind-summary').hidden = true;
+  byId('adaptive-wind-progress').value = 0;
+  byId('adaptive-wind-label').textContent = adaptiveWindToggle.checked
+    ? byId('aim-engine').value==='c' ? 'Adaptive Aim ON · Original · รอผลคำนวณ'
+      : 'Adaptive Aim ON · Original · เลือก C Engine เพื่อใช้งาน'
+    : 'Adaptive Aim OFF · Original';
   byId('adaptive-wind-exclusions').hidden = true;
   byId('adaptive-wind-status').textContent = '';
   byId('adaptive-wind-groups').textContent = '';
@@ -841,7 +853,7 @@ async function refresh(explicit) {
   const hasResult = !result.error || (c && !c.error);
   output.textContent = hasResult ? formatShotSummary(result,c,c ? values.spin : null,adaptiveAim) : '';
   output.hidden = !hasResult;
-  showAdaptiveWindEvidence(recommendation,c,adaptiveAim,hasResult);
+  showAdaptiveWindEvidence(recommendation,c,adaptiveAim);
   if (result.error) {
     resultStatus.textContent = hasResult
       ? [adaptiveAim==null?'C Engine · Experimental':'Adaptive Aim · Experimental',
@@ -863,18 +875,18 @@ async function refresh(explicit) {
     : 'พร้อมคำนวณ · '+(result.level || (result.anchors ? 'Experimental' : 'Excel-verified'))+' · '+source;
 }
 
-function showAdaptiveWindEvidence(evidence,c,adaptiveAim,hasResult) {
+function showAdaptiveWindEvidence(evidence,c,adaptiveAim) {
   const train = evidence?.train ?? 0;
   const validation = evidence?.validation ?? 0;
   const trainingMissing = Math.max(0,windAimMinimum.train-train);
   const testMissing = Math.max(0,windAimMinimum.validation-validation);
   const phase = {learning:'กำลังเรียนรู้',testing:'กำลังทดสอบ',passed:'ผ่านเกณฑ์',failed:'ไม่ผ่านเกณฑ์'};
-  const status = adaptiveWindToggle.checked ? phase[evidence?.phase] ?? 'OFF' : 'OFF';
+  const status = adaptiveWindToggle.checked ? phase[evidence?.phase] ?? 'ON' : 'OFF';
   const active = adaptiveAim==null ? 'Original' : 'Adaptive';
   const progress = byId('adaptive-wind-progress');
   progress.max = windAimMinimum.train+windAimMinimum.validation;
   progress.value = progress.max-trainingMissing-testMissing;
-  byId('adaptive-wind-summary').hidden = !hasResult;
+
   byId('adaptive-wind-label').textContent =
     `Adaptive Aim ${status} · ${active} · ฝึก ${train}/${windAimMinimum.train} · ทดสอบ ${validation}/${windAimMinimum.validation} · ขาด ${trainingMissing+testMissing} ช็อต`;
   const exclusions = byId('adaptive-wind-exclusions');

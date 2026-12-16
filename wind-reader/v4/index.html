@@ -76,9 +76,14 @@
 <p id="result-status" role="status">เลือกภาพเกมเพื่อเริ่ม</p>
 <label>ระบบเล็ง<select id="aim-engine"><option value="excel">Excel Engine (Original)</option><option value="c">C Engine (Experimental)</option></select></label>
 <output id="screenshot-result" aria-label="ผลคำนวณ" hidden></output>
-<div id="adaptive-wind-summary" hidden>
-<p id="adaptive-wind-label" class="hint" role="status"></p>
-<progress id="adaptive-wind-progress" aria-label="ความคืบหน้า Adaptive Aim" value="0"></progress>
+<div id="adaptive-wind-summary">
+<p id="adaptive-wind-label" class="hint" role="status">Adaptive Aim OFF · Original</p>
+<progress id="adaptive-wind-progress" aria-label="ความคืบหน้า Adaptive Aim" max="8" value="0"></progress>
+<label class="adaptive-wind-toggle">
+<input id="adaptive-wind-enabled" type="checkbox" role="switch" aria-label="Experimental Adaptive Aim" aria-describedby="adaptive-wind-toggle-hint">
+<span>Experimental Adaptive Aim</span><strong id="adaptive-wind-switch-state" aria-hidden="true">OFF</strong>
+</label>
+<p id="adaptive-wind-toggle-hint" class="hint">ใช้กับ C Engine เมื่อผ่านเกณฑ์สอบเทียบ</p>
 </div>
 <div id="quick-shot" class="shot-buttons" role="group" aria-label="บันทึกผลยิงด่วน" hidden>
 <button type="button" data-outcome="holed">ลงหลุม</button>
@@ -102,7 +107,6 @@
 <output id="c-result" aria-label="ผลทดลอง C Engine" hidden></output>
 <details id="adaptive-wind">
 <summary>Adaptive Wind Calibration · Experimental</summary>
-<label><input id="adaptive-wind-enabled" type="checkbox"> ใช้ Adaptive Aim ที่ผ่านการทดสอบกับ C Engine</label>
 <p class="hint">ลม 6–9m · ไม้ ระยะไม้ ท่าและ Spin เดียวกัน · ลม มุม ความสูง และระยะธงใกล้เคียง · ฝึกอย่างน้อย 5 ช็อตยืนยัน ทดสอบอีกอย่างน้อย 3 ช็อตที่แยกจากชุดฝึก</p>
 <output id="adaptive-wind-status"></output>
 <ul id="adaptive-wind-exclusions" aria-label="เหตุผลที่ช็อตไม่เข้าเกณฑ์" hidden></ul>
