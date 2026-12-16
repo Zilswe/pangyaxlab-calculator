@@ -1,4 +1,4 @@
-import {blueLagoon16, recommendWindAim, windAimMinimum, windDiagnostics} from './adaptive-wind.mjs';
+import {blueLagoon16, recommendWindAim, windDiagnostics} from './adaptive-wind.mjs';
 import { calculateC } from './c-engine.mjs';
 import { negativeHeightCalibration } from './negative-height-calibration.mjs';
 import {initAdaptiveCalibration} from './adaptive-calibration-ui.mjs';
@@ -89,10 +89,28 @@ const learning = initShotLearning(applyClubProfile, loadWorkbook, ()=>{
 });
 const adaptive = initAdaptiveCalibration(learning.shots,formatResult);
 const adaptiveWindToggle = byId('adaptive-wind-enabled');
-adaptiveWindToggle.checked = false;
+const oneShotPrefsKey = 'pangyaxlab.oneShotAim.v1';
+let oneShotPrefs = {enabled:true,dismissed:[]};
+try {
+  const saved = JSON.parse(localStorage.getItem(oneShotPrefsKey));
+  if (typeof saved?.enabled==='boolean' && Array.isArray(saved.dismissed)) oneShotPrefs = saved;
+} catch {}
+let currentCorrection;
+adaptiveWindToggle.checked = oneShotPrefs.enabled;
+byId('adaptive-wind-switch-state').textContent = oneShotPrefs.enabled ? 'ON' : 'OFF';
+function saveOneShotPrefs(next) {
+  oneShotPrefs = next;
+  try { localStorage.setItem(oneShotPrefsKey,JSON.stringify(next)); } catch {}
+}
+byId('adaptive-wind-dismiss').addEventListener('click',()=>{
+  if (!currentCorrection?.identities) return;
+  saveOneShotPrefs({...oneShotPrefs,dismissed:[...new Set([...oneShotPrefs.dismissed,...currentCorrection.identities])]});
+  void refresh(false);
+});
 // Keep the control mounted while inputs are invalidated or recalculated.
 adaptiveWindToggle.addEventListener('input', event => event.stopPropagation());
 adaptiveWindToggle.addEventListener('change', () => {
+  saveOneShotPrefs({...oneShotPrefs,enabled:adaptiveWindToggle.checked});
   byId('adaptive-wind-switch-state').textContent = adaptiveWindToggle.checked ? 'ON' : 'OFF';
   invalidate();
   clearTimeout(timer);
@@ -541,11 +559,11 @@ function invalidate() {
   output.textContent = '';
   excelDetails.hidden = true;
   excelDetails.textContent = '';
-  byId('adaptive-wind-progress').value = 0;
+  currentCorrection = null;
+  byId('one-shot-aim-values').hidden = true;
+  byId('adaptive-wind-dismiss').hidden = true;
   byId('adaptive-wind-label').textContent = adaptiveWindToggle.checked
-    ? byId('aim-engine').value==='c' ? 'Adaptive Aim ON · Original · รอผลคำนวณ'
-      : 'Adaptive Aim ON · Original · เลือก C Engine เพื่อใช้งาน'
-    : 'Adaptive Aim OFF · Original';
+    ? 'Adaptive Aim ON · Original · รอผลคำนวณ' : 'Adaptive Aim OFF · Original';
   byId('adaptive-wind-exclusions').hidden = true;
   byId('adaptive-wind-status').textContent = '';
   byId('adaptive-wind-groups').textContent = '';
@@ -804,7 +822,7 @@ function formatResult(result) {
 }
 function formatShotSummary(result, c, spin, adaptiveAim) {
   const number = (value, places, unit) => Number.isFinite(value) ? value.toFixed(places)+unit : '—';
-  const aim = c ? (c.error ? null : adaptiveAim ?? c.aim) : result.aim?.aimDegrees;
+  const aim = c ? (c.error ? null : adaptiveAim ?? c.aim) : adaptiveAim ?? result.aim?.aimDegrees;
   const side = c ? (c.error ? null : c.side) : result.aim?.side;
   const excelLabel = c ? ' (Excel)' : '';
   return [
@@ -832,13 +850,16 @@ async function refresh(explicit) {
   const c = cEngineFor(values,wind);
   const spin = result.spin ?? values.spin;
   const shots = learning.shots();
-  const recommendation = c && recommendWindAim(shots,values,wind,c,spin);
+  const baseline = c ?? (!result.error && result.aim ? {
+    aim:result.aim.aimDegrees,side:result.aim.side,source:result.source,
+  } : null);
+  const recommendation = recommendWindAim(shots,values,wind,baseline,spin,c ? 'c' : 'excel',new Set(oneShotPrefs.dismissed));
   const adaptiveAim = adaptiveWindToggle.checked ? recommendation?.aim : undefined;
 
   const cEngine = c && !c.error ? {base:c.base,final:c.final,height:c.heightAdjustment,
     wind:c.windAdjustment,squares:c.squares,pb:c.pb,lateral:c.lateral,aim:c.aim,side:c.side,spin:spin ?? null,adaptiveAim:adaptiveAim ?? null} : null;
   if (!result.error || candidates.length || cEngine)
-    learning.useShot({ input: shot, result, candidates, cEngine, inputSources: {
+    learning.useShot({ input: shot, result, candidates, cEngine, adaptiveAim, inputSources: {
     ...Object.fromEntries(['club', 'distance', 'elevation', 'wind'].map(field => [field, autofilled.has(field) ? 'OCR' : 'Manual'])),
     normal: normalSource || 'Manual', mode: modeSource === 'image' ? 'OCR' : 'Manual', windAngle: manual ? 'Manual' : 'OCR',
   }, wind: { ...wind, source: manual ? 'manual' : 'image',
@@ -853,7 +874,7 @@ async function refresh(explicit) {
   const hasResult = !result.error || (c && !c.error);
   output.textContent = hasResult ? formatShotSummary(result,c,c ? values.spin : null,adaptiveAim) : '';
   output.hidden = !hasResult;
-  showAdaptiveWindEvidence(recommendation,c,adaptiveAim);
+  showAdaptiveWindEvidence(recommendation,baseline,adaptiveAim);
   if (result.error) {
     resultStatus.textContent = hasResult
       ? [adaptiveAim==null?'C Engine · Experimental':'Adaptive Aim · Experimental',
@@ -872,23 +893,22 @@ async function refresh(explicit) {
   resultStatus.textContent = c
     ? (c.error ?? (adaptiveAim!=null ? 'Adaptive Aim · Experimental'
       : adaptiveWindToggle.checked && recommendation?.reason ? recommendation.reason : 'C Engine · Experimental'))
+    : adaptiveAim!=null ? 'Adaptive Aim · Experimental'
     : 'พร้อมคำนวณ · '+(result.level || (result.anchors ? 'Experimental' : 'Excel-verified'))+' · '+source;
 }
 
-function showAdaptiveWindEvidence(evidence,c,adaptiveAim) {
-  const train = evidence?.train ?? 0;
-  const validation = evidence?.validation ?? 0;
-  const trainingMissing = Math.max(0,windAimMinimum.train-train);
-  const testMissing = Math.max(0,windAimMinimum.validation-validation);
-  const phase = {learning:'กำลังเรียนรู้',testing:'กำลังทดสอบ',passed:'ผ่านเกณฑ์',failed:'ไม่ผ่านเกณฑ์'};
-  const status = adaptiveWindToggle.checked ? phase[evidence?.phase] ?? 'ON' : 'OFF';
+function showAdaptiveWindEvidence(evidence,baseline,adaptiveAim) {
+  currentCorrection = evidence;
   const active = adaptiveAim==null ? 'Original' : 'Adaptive';
-  const progress = byId('adaptive-wind-progress');
-  progress.max = windAimMinimum.train+windAimMinimum.validation;
-  progress.value = progress.max-trainingMissing-testMissing;
-
+  const status = adaptiveWindToggle.checked ? adaptiveAim==null ? 'ON' : 'Calibrated 1 Shot' : 'OFF';
   byId('adaptive-wind-label').textContent =
-    `Adaptive Aim ${status} · ${active} · ฝึก ${train}/${windAimMinimum.train} · ทดสอบ ${validation}/${windAimMinimum.validation} · ขาด ${trainingMissing+testMissing} ช็อต`;
+    `Adaptive Aim ${status} · ${active} · ${evidence.count} ช็อตตรงเงื่อนไข`;
+  const values = byId('one-shot-aim-values');
+  values.hidden = !Number.isFinite(baseline?.aim);
+  const correction = adaptiveAim==null ? 0 : evidence.correction;
+  values.textContent = values.hidden ? '' :
+    `Calculated Aim ${baseline.aim.toFixed(2)}° · Correction ${correction>0?'+':''}${correction.toFixed(2)}° · Final Aim ${(adaptiveAim ?? baseline.aim).toFixed(2)}°`;
+  byId('adaptive-wind-dismiss').hidden = evidence.aim==null;
   const exclusions = byId('adaptive-wind-exclusions');
   exclusions.replaceChildren(...Object.entries(evidence?.excluded ?? {}).map(([reason,count])=>{
     const item = document.createElement('li');
@@ -903,13 +923,8 @@ function showAdaptiveWindEvidence(evidence,c,adaptiveAim) {
     : 'ยังไม่มีผลยิงลงที่ระบุมุมลมจริงสำหรับวิเคราะห์';
   byId('adaptive-wind-status').textContent = [
     `สถานะ ${status} · สูตรที่ใช้ ${active}`,
-    `ยังขาดฝึก ${trainingMissing} ช็อต · ยังขาดทดสอบ ${testMissing} ช็อต`,
-    evidence?.reason ?? (c ? '' : 'เลือก C Engine เพื่อทดสอบ Adaptive Aim'),
-    c && !c.error ? `Aim เดิม ${c.aim.toFixed(2)}°` : '',
-    evidence?.aim==null ? '' :
-      `Aim หลัง Calibration ${evidence.aim.toFixed(2)}° · ΔAim ${(evidence.aim-c.aim).toFixed(3)}° · ΔC ${evidence.offset.toFixed(4)}`,
-    evidence?.original==null ? '' : `MAE ก่อน ${evidence.original.toFixed(3)}° → หลัง ${evidence.adaptive.toFixed(3)}°`,
-  ].filter(Boolean).join('\n');
+    evidence.reason ?? 'ใช้ผลยิงจริงจากช็อตเดียวที่ใกล้เคียงที่สุด',
+  ].join('\n');
 }
 
 async function showTomahawkAlternatives(values,wind,current) {

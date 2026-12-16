@@ -78,12 +78,13 @@
 <output id="screenshot-result" aria-label="ผลคำนวณ" hidden></output>
 <div id="adaptive-wind-summary">
 <p id="adaptive-wind-label" class="hint" role="status">Adaptive Aim OFF · Original</p>
-<progress id="adaptive-wind-progress" aria-label="ความคืบหน้า Adaptive Aim" max="8" value="0"></progress>
+<output id="one-shot-aim-values" aria-label="ผลชดเชย Aim" hidden></output>
 <label class="adaptive-wind-toggle">
 <input id="adaptive-wind-enabled" type="checkbox" role="switch" aria-label="Experimental Adaptive Aim" aria-describedby="adaptive-wind-toggle-hint">
-<span>Experimental Adaptive Aim</span><strong id="adaptive-wind-switch-state" aria-hidden="true">OFF</strong>
+<span>Experimental Adaptive Aim</span><strong id="adaptive-wind-switch-state" aria-hidden="true">ON</strong>
 </label>
-<p id="adaptive-wind-toggle-hint" class="hint">ใช้กับ C Engine เมื่อผ่านเกณฑ์สอบเทียบ</p>
+<p id="adaptive-wind-toggle-hint" class="hint">ใช้ผลยิงลงที่บันทึกไว้กับไม้ ท่า Spin และสภาพใกล้เคียง</p>
+<button id="adaptive-wind-dismiss" type="button" hidden>ยกเลิกค่าชดเชยสำหรับเงื่อนไขนี้</button>
 </div>
 <div id="quick-shot" class="shot-buttons" role="group" aria-label="บันทึกผลยิงด่วน" hidden>
 <button type="button" data-outcome="holed">ลงหลุม</button>
@@ -107,7 +108,7 @@
 <output id="c-result" aria-label="ผลทดลอง C Engine" hidden></output>
 <details id="adaptive-wind">
 <summary>Adaptive Wind Calibration · Experimental</summary>
-<p class="hint">ลม 6–9m · ไม้ ระยะไม้ ท่าและ Spin เดียวกัน · ลม มุม ความสูง และระยะธงใกล้เคียง · ฝึกอย่างน้อย 5 ช็อตยืนยัน ทดสอบอีกอย่างน้อย 3 ช็อตที่แยกจากชุดฝึก</p>
+<p class="hint">ใช้ช็อตที่ใกล้ที่สุดจากระบบและสูตรอ้างอิงเดียวกัน · ไม้ ระยะไม้ ท่า Spin แรงลม VF/VB และทิศเล็งต้องตรง · มุมหน้าปัดต่างได้ ≤15° ระยะธง ≤12y และความสูง ≤2m ในทิศความสูงเดียวกัน</p>
 <output id="adaptive-wind-status"></output>
 <ul id="adaptive-wind-exclusions" aria-label="เหตุผลที่ช็อตไม่เข้าเกณฑ์" hidden></ul>
 <output id="adaptive-wind-groups"></output>
@@ -199,7 +200,7 @@
 <div class="form-grid">
 <label>ไม้ที่ใช้จริง<select name="actualClub"><option value="">ไม่ทราบ</option><option>1W</option><option>2W</option><option>3W</option><option>6I</option></select></label>
 <label>Normal ที่ใช้จริง (y)<input name="actualNormal" type="number" min="1" max="999" step="1"></label>
-<label>มุมลมจริงจากหน้าปัด (°) <input name="actualWindDial" type="number" min="0" max="360" step="any" inputmode="decimal" placeholder="เว้นว่างหากไม่ทราบ"></label>
+<label>มุมลมจริงจากหน้าปัด (°) <input name="actualWindDial" type="number" min="0" max="360" step="any" inputmode="decimal" placeholder="ใช้มุมที่ยืนยันไว้ หรือเว้นหากไม่ทราบ"></label>
 <p id="observed-c" class="hint" aria-live="polite"></p>
 <label>Power จริง (%)<input name="power" type="number" min="0" max="100" step="any"></label>
 <label>ช่วงที่ยิงลง ต่ำสุด (°)<input name="aimMin" type="number" min="0" max="180" step="any" inputmode="decimal"></label>

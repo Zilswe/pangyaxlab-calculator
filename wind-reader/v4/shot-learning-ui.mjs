@@ -159,7 +159,8 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
     const selected = selectedPrediction();
     const c = snapshot?.cEngine;
     const prediction = c ? {aimDegrees:c.adaptiveAim ?? c.aim,side:c.side,lateralYards:c.adaptiveAim==null ? c.lateral : lateralFromAim(snapshot.input.distance,c.adaptiveAim)} : selected?.aim;
-    const base = aim ?? prediction?.aimDegrees;
+    const displayedAim = snapshot?.adaptiveAim ?? prediction?.aimDegrees;
+    const base = aim ?? displayedAim;
     byId('aim-minus').disabled = base == null || base === 0;
     byId('aim-plus').disabled = base == null || base === 180;
     byId('confirm-calculated-shot').disabled = !selected && !c;
@@ -175,7 +176,7 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
       : `C ย้อนกลับ ${inverse.toFixed(4)} · มุม ${measuredWind.angle}° ${measuredWind.windSide}`;
     const measured = optionalNumber(form.elements.lateral);
     const lateral = measured ?? lateralFromAim(snapshot?.input.distance, aim);
-    byId('aim-comparison').textContent = `Aim คำนวณ ${aimText(prediction?.aimDegrees, prediction?.side, prediction?.lateralYards)} · ` +
+    byId('aim-comparison').textContent = `Aim คำนวณ ${aimText(displayedAim, prediction?.side, snapshot?.adaptiveAim==null ? prediction?.lateralYards : lateralFromAim(snapshot.input.distance,displayedAim))} · ` +
       `Aim จริง ${aimText(aim, form.elements.side.value, lateral)}` +
       (lateral !== null && measured === null ? ' (ระยะข้างจากมุม)' : '');
   }
@@ -213,8 +214,9 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
     const c = snapshot?.cEngine;
     if (!prediction && !c) return;
     const options = form.elements;
-    for (const field of ['caliper', 'spin']) options[field].value = prediction?.[field] ?? '';
-    options.aim.value = c?.adaptiveAim ?? c?.aim ?? prediction?.aim?.aimDegrees ?? '';
+    options.caliper.value = prediction?.caliper ?? '';
+    fillSpinFromSnapshot();
+    options.aim.value = snapshot.adaptiveAim ?? c?.aim ?? prediction?.aim?.aimDegrees ?? '';
     options.side.value = c?.side ?? prediction?.aim?.side ?? '';
     byId('record-status').textContent = 'กรอกค่าตามโปรแกรมแล้ว · ตรวจทิศและกดยืนยันบันทึก';
     renderAim();
@@ -254,6 +256,14 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
   }
   form.elements.replay.addEventListener('change',showReplay);
   form.addEventListener('input',showLanding);
+  function fillSpinFromSnapshot() {
+    const spin = snapshot.input.spin ?? selectedPrediction()?.spin ?? snapshot.cEngine?.spin;
+    form.elements.spin.value = Number.isInteger(spin) && spin>=0 && spin<=30 ? spin : '';
+  }
+  form.elements.candidate.addEventListener('change',()=>{
+    if (snapshot && !form.elements.spin.value) fillSpinFromSnapshot();
+    renderAim();
+  });
   function openRecord(outcome = '') {
     if (!snapshot) return;
     const { input, wind } = snapshot;
@@ -269,6 +279,10 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
     byId('record-advanced').open = false;
     form.elements.actualClub.value = input.club;
     form.elements.actualNormal.value = input.normal;
+    const side = snapshot.cEngine?.side ?? selectedPrediction()?.aim?.side ?? input.aimSide;
+    form.elements.side.value = side==='left' || side==='right' ? side : '';
+    fillSpinFromSnapshot();
+    if (wind.source==='manual') form.elements.actualWindDial.value = wind.dial;
     form.elements.outcome.value = outcome;
     setOutcomeCounts(outcome);
     byId('shot-record-context').textContent =
@@ -299,7 +313,8 @@ export function initShotLearning(applyProfile, loadWorkbook, onHistoryChange) {
       lateral: prediction.aim?.lateralYards ?? null, anchorRange: prediction.range ?? null } : null;
     const actual = Object.fromEntries(['caliper', 'spin', 'aim', 'power', 'lateral'].map(field => [field, optionalNumber(options[field])]));
     actual.side = options.side.value || null;
-    actual.windDial = optionalNumber(options.actualWindDial);
+    actual.windDial = optionalNumber(options.actualWindDial) ??
+      (options.trainingConfirmed.checked ? wind.dial : null);
     actual.club = options.actualClub.value || null;
     actual.normal = optionalNumber(options.actualNormal);
     const min = optionalNumber(options.aimMin), max = optionalNumber(options.aimMax);

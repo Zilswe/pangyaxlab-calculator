@@ -75,7 +75,6 @@ output:not([hidden]){display:block;margin-top:6px;padding:9px 12px;background:#1
 .replay-evidence{display:block;max-width:100%;max-height:360px;object-fit:contain}
 .replay-evidence[hidden]{display:none}
 #adaptive-wind-summary{margin-block:6px 10px}
-#adaptive-wind-progress{display:block;width:100%;height:8px;accent-color:#b6e1ff}
 
 .adaptive-wind-toggle{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 .adaptive-wind-toggle input[type=checkbox]{width:22px;min-height:22px;margin:0;flex:none;accent-color:#b6e1ff}
