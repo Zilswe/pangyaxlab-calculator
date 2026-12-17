@@ -1,0 +1,1203 @@
+{
+  "fixture": "IMG_1058",
+  "expected": {
+    "distance": 225.48,
+    "elevation": -79.53,
+    "wind": 7,
+    "club": "1W",
+    "range": 320
+  },
+  "results": {
+    "distance": {
+      "value": 225.48,
+      "confidence": 94,
+      "reason": null,
+      "raw": "225.48"
+    },
+    "elevation": {
+      "value": null,
+      "confidence": 0,
+      "reason": "OCR_ELEVATION_UNCERTAIN",
+      "raw": "-79.53"
+    },
+    "club": {
+      "value": "1W",
+      "confidence": 73,
+      "reason": null,
+      "raw": "1W"
+    },
+    "wind": {
+      "value": null,
+      "confidence": 94,
+      "reason": "OCR_WIND_NO_CONSENSUS",
+      "raw": "7"
+    },
+    "range": {
+      "value": 320,
+      "confidence": 90,
+      "reason": null,
+      "raw": "320y"
+    }
+  },
+  "mode": {
+    "mode": null,
+    "reason": "Gauge and active-control evidence is incomplete or conflicts",
+    "evidence": {
+      "layout": "phone-landscape",
+      "red": 0.9754653130287648,
+      "blue": 0,
+      "frame": 0.5019035532994924,
+      "strip": [
+        0.020202020202020204,
+        0,
+        0.27787307032590053
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "field": "distance",
+      "layout": "phone-landscape",
+      "roi": [
+        0.455,
+        0.119,
+        0.543,
+        0.166
+      ],
+      "psm": "7",
+      "chars": "0123456789.yY",
+      "options": {},
+      "pixels": {
+        "x": 1272,
+        "y": 154,
+        "width": 246,
+        "height": 60
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": 225.48,
+        "reason": null,
+        "confidence": 94,
+        "raw": "225.48"
+      },
+      "stem": "1-distance"
+    },
+    {
+      "field": "distance",
+      "layout": "phone-landscape",
+      "roi": [
+        0.455,
+        0.119,
+        0.543,
+        0.166
+      ],
+      "psm": "7",
+      "chars": "0123456789.yY",
+      "options": {
+        "core": true,
+        "trim": true,
+        "smooth": false,
+        "scale": 5,
+        "threshold": 175
+      },
+      "pixels": {
+        "x": 1272,
+        "y": 154,
+        "width": 246,
+        "height": 60
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": 225.48,
+        "reason": null,
+        "confidence": 95,
+        "raw": "225.48"
+      },
+      "stem": "2-distance"
+    },
+    {
+      "field": "distance",
+      "layout": "phone-landscape",
+      "roi": [
+        0.455,
+        0.119,
+        0.543,
+        0.166
+      ],
+      "psm": "7",
+      "chars": "0123456789.yY",
+      "options": {
+        "trim": true,
+        "smooth": true,
+        "scale": 3,
+        "threshold": 180
+      },
+      "pixels": {
+        "x": 1272,
+        "y": 154,
+        "width": 246,
+        "height": 60
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": 225.48,
+        "reason": null,
+        "confidence": 96,
+        "raw": "225.48"
+      },
+      "stem": "3-distance"
+    },
+    {
+      "field": "elevation",
+      "layout": "phone-landscape",
+      "roi": [
+        0.508,
+        0.08,
+        0.575,
+        0.116
+      ],
+      "psm": "7",
+      "chars": "0123456789.-+mM",
+      "options": {},
+      "pixels": {
+        "x": 1420,
+        "y": 103,
+        "width": 188,
+        "height": 47
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 0,
+        "raw": "-79.53"
+      },
+      "stem": "4-elevation"
+    },
+    {
+      "field": "elevation",
+      "layout": "phone-landscape",
+      "roi": [
+        0.508,
+        0.08,
+        0.575,
+        0.116
+      ],
+      "psm": "7",
+      "chars": "0123456789.-+mM",
+      "options": {
+        "core": false,
+        "trim": true,
+        "smooth": false,
+        "scale": 5,
+        "threshold": 175
+      },
+      "pixels": {
+        "x": 1420,
+        "y": 103,
+        "width": 188,
+        "height": 47
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 0,
+        "raw": "-79.53"
+      },
+      "stem": "5-elevation"
+    },
+    {
+      "field": "elevation",
+      "layout": "phone-landscape",
+      "roi": [
+        0.508,
+        0.08,
+        0.575,
+        0.116
+      ],
+      "psm": "8",
+      "chars": "0123456789.-+mM",
+      "options": {
+        "trim": true,
+        "smooth": true,
+        "scale": 3,
+        "threshold": 180
+      },
+      "pixels": {
+        "x": 1420,
+        "y": 103,
+        "width": 188,
+        "height": 47
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 0,
+        "raw": "-79.53"
+      },
+      "stem": "6-elevation"
+    },
+    {
+      "field": "elevation",
+      "layout": "phone-landscape",
+      "roi": [
+        0.508,
+        0.08,
+        0.575,
+        0.116
+      ],
+      "psm": "7",
+      "chars": "0123456789.-+m",
+      "options": {
+        "scale": 1,
+        "trim": true,
+        "threshold": 175
+      },
+      "pixels": {
+        "x": 1420,
+        "y": 103,
+        "width": 188,
+        "height": 47
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 0,
+        "raw": "-79.53"
+      },
+      "stem": "7-elevation"
+    },
+    {
+      "field": "elevation",
+      "layout": "phone-landscape",
+      "roi": [
+        0.508,
+        0.08,
+        0.575,
+        0.116
+      ],
+      "psm": "7",
+      "chars": "0123456789.-+m",
+      "options": {
+        "scale": 1,
+        "trim": true,
+        "threshold": 210
+      },
+      "pixels": {
+        "x": 1420,
+        "y": 103,
+        "width": 188,
+        "height": 47
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 0,
+        "raw": "-79.53"
+      },
+      "stem": "8-elevation"
+    },
+    {
+      "field": "club",
+      "layout": "phone-landscape",
+      "roi": [
+        0.073,
+        0.749,
+        0.1,
+        0.797
+      ],
+      "psm": "7",
+      "chars": "123Ww",
+      "options": {},
+      "pixels": {
+        "x": 204,
+        "y": 966,
+        "width": 76,
+        "height": 62
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 0,
+        "raw": "W"
+      },
+      "stem": "9-club"
+    },
+    {
+      "field": "club",
+      "layout": "phone-landscape",
+      "roi": [
+        0.073,
+        0.749,
+        0.1,
+        0.797
+      ],
+      "psm": "8",
+      "chars": "123Ww",
+      "options": {
+        "threshold": 195,
+        "smooth": false
+      },
+      "pixels": {
+        "x": 204,
+        "y": 966,
+        "width": 76,
+        "height": 62
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 0,
+        "raw": "w"
+      },
+      "stem": "10-club"
+    },
+    {
+      "field": "club",
+      "layout": "phone-landscape",
+      "roi": [
+        0.073,
+        0.749,
+        0.1,
+        0.797
+      ],
+      "psm": "8",
+      "chars": "123Ww",
+      "options": {
+        "threshold": 215,
+        "smooth": true
+      },
+      "pixels": {
+        "x": 204,
+        "y": 966,
+        "width": 76,
+        "height": 62
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_INVALID_FORMAT",
+        "confidence": 71,
+        "raw": "Ww"
+      },
+      "stem": "11-club"
+    },
+    {
+      "field": "club",
+      "layout": "phone-landscape",
+      "roi": [
+        0.07493562231759655,
+        0.7453953488372093,
+        0.09530758226037196,
+        0.7786356589147286
+      ],
+      "psm": "8",
+      "chars": "123Ww",
+      "options": {
+        "threshold": 170,
+        "smooth": false
+      },
+      "pixels": {
+        "x": 210,
+        "y": 962,
+        "width": 56,
+        "height": 42
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 31,
+        "raw": "Ww"
+      },
+      "stem": "12-club"
+    },
+    {
+      "field": "club",
+      "layout": "phone-landscape",
+      "roi": [
+        0.07493562231759655,
+        0.7453953488372093,
+        0.09530758226037196,
+        0.7786356589147286
+      ],
+      "psm": "7",
+      "chars": "123Ww",
+      "options": {
+        "threshold": 200,
+        "smooth": true
+      },
+      "pixels": {
+        "x": 210,
+        "y": 962,
+        "width": 56,
+        "height": 42
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 35,
+        "raw": "1W"
+      },
+      "stem": "13-club"
+    },
+    {
+      "field": "club",
+      "layout": "phone-landscape",
+      "roi": [
+        0.07493562231759655,
+        0.7453953488372093,
+        0.09530758226037196,
+        0.7786356589147286
+      ],
+      "psm": "7",
+      "chars": "123Ww",
+      "options": {
+        "threshold": 190,
+        "smooth": true,
+        "scale": 5
+      },
+      "pixels": {
+        "x": 210,
+        "y": 962,
+        "width": 56,
+        "height": 42
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": "1W",
+        "reason": null,
+        "confidence": 73,
+        "raw": "1W"
+      },
+      "stem": "14-club"
+    },
+    {
+      "field": "wind",
+      "layout": "phone-landscape",
+      "roi": [
+        0.889,
+        0.854,
+        0.924,
+        0.895
+      ],
+      "psm": "7",
+      "chars": "0123456789mM",
+      "options": {},
+      "pixels": {
+        "x": 2486,
+        "y": 1102,
+        "width": 98,
+        "height": 53
+      },
+      "maskEmpty": false,
+      "pixelSha256": "55e83aedf931805aee43e4dbbec5a9782bf154436180e4ad2d12b22913368eeb",
+      "parsed": {
+        "value": null,
+        "reason": "OCR_EMPTY",
+        "confidence": 0,
+        "raw": ""
+      },
+      "stem": "15-wind"
+    },
+    {
+      "field": "wind",
+      "layout": "phone-landscape",
+      "roi": [
+        0.889,
+        0.854,
+        0.924,
+        0.895
+      ],
+      "psm": "7",
+      "chars": "0123456789mM",
+      "options": {
+        "rawColor": true,
+        "scale": 5,
+        "smooth": false
+      },
+      "pixels": {
+        "x": 2486,
+        "y": 1102,
+        "width": 98,
+        "height": 53
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_EMPTY",
+        "confidence": 0,
+        "raw": ""
+      },
+      "stem": "16-wind"
+    },
+    {
+      "field": "wind",
+      "layout": "phone-landscape",
+      "roi": [
+        0.889,
+        0.854,
+        0.924,
+        0.895
+      ],
+      "psm": "8",
+      "chars": "0123456789mM",
+      "options": {
+        "rawColor": true,
+        "scale": 4,
+        "smooth": true
+      },
+      "pixels": {
+        "x": 2486,
+        "y": 1102,
+        "width": 98,
+        "height": 53
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_EMPTY",
+        "confidence": 0,
+        "raw": ""
+      },
+      "stem": "17-wind"
+    },
+    {
+      "field": "wind",
+      "layout": "phone-landscape",
+      "roi": [
+        0.889,
+        0.854,
+        0.924,
+        0.895
+      ],
+      "psm": "7",
+      "chars": "0123456789mM",
+      "options": {
+        "cyan": true,
+        "threshold": 106,
+        "trim": true,
+        "smooth": false
+      },
+      "pixels": {
+        "x": 2486,
+        "y": 1102,
+        "width": 98,
+        "height": 53
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_EMPTY",
+        "confidence": 0,
+        "raw": ""
+      },
+      "stem": "18-wind"
+    },
+    {
+      "field": "wind",
+      "layout": "phone-landscape",
+      "roi": [
+        0.889,
+        0.854,
+        0.924,
+        0.895
+      ],
+      "psm": "7",
+      "chars": "0123456789mM",
+      "options": {
+        "cyan": true,
+        "threshold": 125,
+        "trim": true,
+        "scale": 5
+      },
+      "pixels": {
+        "x": 2486,
+        "y": 1102,
+        "width": 98,
+        "height": 53
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_EMPTY",
+        "confidence": 0,
+        "raw": ""
+      },
+      "stem": "19-wind"
+    },
+    {
+      "field": "wind",
+      "layout": "phone-landscape",
+      "roi": [
+        0.8755810597041738,
+        0.8146186025403703,
+        0.9343070174008294,
+        0.8935155898209681
+      ],
+      "psm": "7",
+      "chars": "0123456789mM",
+      "options": {
+        "cyan": true,
+        "threshold": 106,
+        "smooth": false
+      },
+      "pixels": {
+        "x": 2448,
+        "y": 1051,
+        "width": 164,
+        "height": 102
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 0,
+        "raw": "7"
+      },
+      "stem": "20-wind"
+    },
+    {
+      "field": "wind",
+      "layout": "phone-landscape",
+      "roi": [
+        0.8755810597041738,
+        0.8146186025403703,
+        0.9343070174008294,
+        0.8935155898209681
+      ],
+      "psm": "7",
+      "chars": "0123456789mM",
+      "options": {
+        "cyan": true,
+        "threshold": 125,
+        "scale": 3
+      },
+      "pixels": {
+        "x": 2448,
+        "y": 1051,
+        "width": 164,
+        "height": 102
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 6,
+        "raw": "7"
+      },
+      "stem": "21-wind"
+    },
+    {
+      "field": "wind",
+      "layout": "phone-landscape",
+      "roi": [
+        0.8755810597041738,
+        0.8146186025403703,
+        0.9343070174008294,
+        0.8935155898209681
+      ],
+      "psm": "7",
+      "chars": "0123456789mM",
+      "options": {
+        "threshold": 175
+      },
+      "pixels": {
+        "x": 2448,
+        "y": 1051,
+        "width": 164,
+        "height": 102
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_EMPTY",
+        "confidence": 0,
+        "raw": ""
+      },
+      "stem": "22-wind"
+    },
+    {
+      "field": "wind",
+      "layout": "phone-landscape",
+      "roi": [
+        0.8755810597041738,
+        0.8146186025403703,
+        0.9343070174008294,
+        0.8935155898209681
+      ],
+      "psm": "7",
+      "chars": "0123456789mM",
+      "options": {
+        "cyan": true,
+        "threshold": 112,
+        "trim": true,
+        "scale": 5
+      },
+      "pixels": {
+        "x": 2448,
+        "y": 1051,
+        "width": 164,
+        "height": 102
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 0,
+        "raw": "7"
+      },
+      "stem": "23-wind"
+    },
+    {
+      "field": "wind",
+      "layout": "phone-landscape",
+      "roi": [
+        0.8766685774392969,
+        0.821684004386394,
+        0.9212568045793504,
+        0.8829174870519326
+      ],
+      "psm": "7",
+      "chars": "0123456789mM",
+      "options": {
+        "cyan": true,
+        "threshold": 106,
+        "scale": 5
+      },
+      "pixels": {
+        "x": 2451,
+        "y": 1060,
+        "width": 125,
+        "height": 79
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 36,
+        "raw": "7m"
+      },
+      "stem": "24-wind"
+    },
+    {
+      "field": "wind",
+      "layout": "phone-landscape",
+      "roi": [
+        0.8755810597041738,
+        0.8393475090014532,
+        0.9343070174008294,
+        0.9465061036661457
+      ],
+      "psm": "7",
+      "chars": "0123456789mM",
+      "options": {
+        "cyan": true,
+        "threshold": 106,
+        "trim": true,
+        "scale": 4
+      },
+      "pixels": {
+        "x": 2448,
+        "y": 1083,
+        "width": 164,
+        "height": 138
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_EMPTY",
+        "confidence": 0,
+        "raw": ""
+      },
+      "stem": "25-wind"
+    },
+    {
+      "field": "wind",
+      "layout": "phone-landscape",
+      "roi": [
+        0.8755810597041738,
+        0.8393475090014532,
+        0.9343070174008294,
+        0.9465061036661457
+      ],
+      "psm": "7",
+      "chars": "0123456789mM",
+      "options": {
+        "cyan": true,
+        "threshold": 125,
+        "trim": true,
+        "scale": 5,
+        "smooth": false
+      },
+      "pixels": {
+        "x": 2448,
+        "y": 1083,
+        "width": 164,
+        "height": 138
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_EMPTY",
+        "confidence": 0,
+        "raw": ""
+      },
+      "stem": "26-wind"
+    },
+    {
+      "field": "wind",
+      "layout": "phone-landscape",
+      "roi": [
+        0.8766685774392969,
+        0.821684004386394,
+        0.9212568045793504,
+        0.8829174870519326
+      ],
+      "psm": "10",
+      "chars": "0123456789",
+      "options": {
+        "leadingDigit": true,
+        "cyan": true,
+        "cyanDelta": 60,
+        "threshold": 125,
+        "scale": 1,
+        "smooth": false,
+        "removeEdgeInk": true
+      },
+      "pixels": {
+        "x": 2451,
+        "y": 1060,
+        "width": 125,
+        "height": 79
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": 7,
+        "reason": null,
+        "confidence": 94,
+        "raw": "7"
+      },
+      "stem": "27-wind"
+    },
+    {
+      "field": "wind",
+      "layout": "phone-landscape",
+      "roi": [
+        0.88025,
+        0.8232499999999999,
+        0.92925,
+        0.895
+      ],
+      "psm": "8",
+      "chars": "0123456789mM",
+      "options": {
+        "cyan": true,
+        "cyanDelta": 85,
+        "threshold": 110,
+        "removeEdgeInk": true,
+        "smooth": true
+      },
+      "pixels": {
+        "x": 2461,
+        "y": 1062,
+        "width": 137,
+        "height": 93
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 0,
+        "raw": "7m"
+      },
+      "stem": "28-wind"
+    },
+    {
+      "field": "wind",
+      "layout": "phone-landscape",
+      "roi": [
+        0.88025,
+        0.8232499999999999,
+        0.92925,
+        0.895
+      ],
+      "psm": "8",
+      "chars": "0123456789mM",
+      "options": {
+        "cyan": true,
+        "cyanDelta": 85,
+        "threshold": 110,
+        "removeEdgeInk": true,
+        "smooth": false
+      },
+      "pixels": {
+        "x": 2461,
+        "y": 1062,
+        "width": 137,
+        "height": 93
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 0,
+        "raw": "7m"
+      },
+      "stem": "29-wind"
+    },
+    {
+      "field": "range",
+      "layout": "phone-landscape",
+      "roi": [
+        0.07,
+        0.674,
+        0.114,
+        0.712
+      ],
+      "psm": "7",
+      "chars": "0123456789yY",
+      "options": {},
+      "pixels": {
+        "x": 196,
+        "y": 869,
+        "width": 123,
+        "height": 49
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 0,
+        "raw": "320y"
+      },
+      "stem": "30-range"
+    },
+    {
+      "field": "range",
+      "layout": "phone-landscape",
+      "roi": [
+        0.07,
+        0.674,
+        0.114,
+        0.712
+      ],
+      "psm": "7",
+      "chars": "0123456789yY",
+      "options": {
+        "rawColor": true,
+        "scale": 5,
+        "smooth": false
+      },
+      "pixels": {
+        "x": 196,
+        "y": 869,
+        "width": 123,
+        "height": 49
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": 320,
+        "reason": null,
+        "confidence": 90,
+        "raw": "320y"
+      },
+      "stem": "31-range"
+    },
+    {
+      "field": "range",
+      "layout": "phone-landscape",
+      "roi": [
+        0.72,
+        0.856,
+        0.77,
+        0.903
+      ],
+      "psm": "7",
+      "chars": "0123456789yY",
+      "options": {
+        "threshold": 170,
+        "trim": true
+      },
+      "pixels": {
+        "x": 2013,
+        "y": 1104,
+        "width": 140,
+        "height": 61
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_EMPTY",
+        "confidence": 0,
+        "raw": ""
+      },
+      "stem": "32-range"
+    },
+    {
+      "field": "range",
+      "layout": "phone-landscape",
+      "roi": [
+        0.07,
+        0.674,
+        0.114,
+        0.712
+      ],
+      "psm": "8",
+      "chars": "0123456789yY",
+      "options": {
+        "threshold": 165,
+        "trim": true,
+        "smooth": false,
+        "scale": 5
+      },
+      "pixels": {
+        "x": 196,
+        "y": 869,
+        "width": 123,
+        "height": 49
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 0,
+        "raw": "320"
+      },
+      "stem": "33-range"
+    },
+    {
+      "field": "range",
+      "layout": "phone-landscape",
+      "roi": [
+        0.07,
+        0.674,
+        0.114,
+        0.712
+      ],
+      "psm": "7",
+      "chars": "0123456789yY",
+      "options": {
+        "threshold": 230,
+        "padding": 35,
+        "scale": 4,
+        "smooth": false
+      },
+      "pixels": {
+        "x": 196,
+        "y": 869,
+        "width": 123,
+        "height": 49
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": 320,
+        "reason": null,
+        "confidence": 91,
+        "raw": "320y"
+      },
+      "stem": "34-range"
+    },
+    {
+      "field": "range",
+      "layout": "phone-landscape",
+      "roi": [
+        0.724,
+        0.86352,
+        0.756,
+        0.89595
+      ],
+      "psm": "7",
+      "chars": "0123456789",
+      "options": {
+        "threshold": 225,
+        "padding": 35,
+        "scale": 4,
+        "smooth": false,
+        "removeEdgeInk": true
+      },
+      "pixels": {
+        "x": 2024,
+        "y": 1114,
+        "width": 90,
+        "height": 42
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_EMPTY",
+        "confidence": 0,
+        "raw": ""
+      },
+      "stem": "35-range"
+    },
+    {
+      "field": "range",
+      "layout": "phone-landscape",
+      "roi": [
+        0.07,
+        0.674,
+        0.114,
+        0.712
+      ],
+      "psm": "7",
+      "chars": "0123456789yY",
+      "options": {
+        "removeEdgeInk": true,
+        "threshold": 175
+      },
+      "pixels": {
+        "x": 196,
+        "y": 869,
+        "width": 123,
+        "height": 49
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": null,
+        "reason": "OCR_LOW_CONFIDENCE",
+        "confidence": 0,
+        "raw": "320y"
+      },
+      "stem": "36-range"
+    },
+    {
+      "field": "range",
+      "layout": "phone-landscape",
+      "roi": [
+        0.07,
+        0.674,
+        0.114,
+        0.712
+      ],
+      "psm": "7",
+      "chars": "0123456789yY",
+      "options": {
+        "removeEdgeInk": true,
+        "threshold": 205,
+        "smooth": false
+      },
+      "pixels": {
+        "x": 196,
+        "y": 869,
+        "width": 123,
+        "height": 49
+      },
+      "maskEmpty": false,
+      "parsed": {
+        "value": 320,
+        "reason": null,
+        "confidence": 90,
+        "raw": "320y"
+      },
+      "stem": "37-range"
+    }
+  ]
+}

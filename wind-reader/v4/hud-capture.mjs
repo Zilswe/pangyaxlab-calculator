@@ -1,7 +1,7 @@
 import { agreeOnClub, locateClubBadge } from './club-badge.mjs';
 import { loadScreenshot } from '../image-loader.mjs';
 import { locateScreenshot } from '../screenshot-analysis.mjs';
-import { corroborateRangeDigits, corroborateWindDigit, detectShotMode, resolveHudLayout, ocrFields, parseHudOcr, pixelBounds, resolveRangeEvidence, resolveWindLabels,
+import { corroborateRangeDigits, corroborateWindDigit, detectShotMode, resolveHudLayout, ocrFields, parseHudOcr, pinLabelRegions, pixelBounds, resolveRangeEvidence, resolveWindLabels,
   reviewCandidate, summarizeWindFailure, validateCriticalPasses } from './shot-hud.mjs';
 import { sha256 } from './ocr-fingerprint.mjs';
 
@@ -88,6 +88,40 @@ function leadingWindGlyph(canvas, pixels, pad) {
   return result;
 }
 
+function splitElevationLabel(canvas, pixels, pad, part, wind = false) {
+  const {data,width,height} = pixels;
+  const spans = [];
+  let start = null;
+  for (let x = pad; x <= width - pad; x++) {
+    let ink = false;
+    if (x < width - pad) for (let y = pad; y < height - pad && !ink; y++) {
+      ink = data[(y * width + x) * 4] === 0;
+    }
+    if (ink && start === null) start = x;
+    if (!ink && start !== null) {
+      spans.push([start,x]);
+      start = null;
+    }
+  }
+  if (wind ? spans.length !== 2 : spans.length < 5) return null;
+  const [left] = spans[0];
+  const [unitLeft,right] = spans.at(-1);
+  const previous = spans.at(-2)[1];
+  const lineWidth = right - left;
+  const unitWidth = (right - unitLeft) / lineWidth;
+  if (unitWidth < (wind ? .35 : .10) || unitWidth > (wind ? .8 : .32) || unitLeft - previous < lineWidth * .025) return null;
+  const x0 = part === 'unit' ? unitLeft : left;
+  const x1 = part === 'unit' ? right : previous;
+  const isolated = Object.assign(document.createElement('canvas'), {
+    width: x1 - x0 + 2 * pad, height,
+  });
+  const ctx = isolated.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0,0,isolated.width,height);
+  ctx.drawImage(canvas,x0,0,x1-x0,height,pad,0,x1-x0,height);
+  return isolated;
+}
+
 function textCrop(image, roi, ink, field, options = {}) {
   const { x, y, width, height } = pixelBounds(roi, image.naturalWidth, image.naturalHeight);
   if (x < 0 || y < 0 || x + width > image.naturalWidth || y + height > image.naturalHeight) {
@@ -143,6 +177,8 @@ function textCrop(image, roi, ink, field, options = {}) {
   if (!inkPixels) return null;
   ctx.putImageData(pixels, 0, 0);
   if (options.leadingDigit) return leadingWindGlyph(canvas, pixels, padding);
+  if (options.elevationPart) return splitElevationLabel(canvas, pixels, padding, options.elevationPart);
+  if (options.windPart) return splitElevationLabel(canvas, pixels, padding, options.windPart, true);
   if (!options.trim) return canvas;
 
   const widthGlyphs = right - left + 1, heightGlyphs = bottom - top + 1;
@@ -156,7 +192,7 @@ function textCrop(image, roi, ink, field, options = {}) {
   return cropped;
 }
 
-async function recognizeField(worker, image, layout, field, { whitelist, ink }, getCompass, onAttempt) {
+async function recognizeField(worker, image, layout, field, { whitelist, ink }, getCompass, onAttempt, pinRegions) {
   let windFingerprintRecorded = false;
   const run = async ({ roi = layout[field], psm = '7', chars = whitelist, ...options } = {}) => {
     const crop = textCrop(image, roi, ink, field, options);
@@ -248,12 +284,44 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     const third = await run({ trim: true, smooth: true, scale: 3, threshold: 180, psm: field === 'distance' ? '7' : '8' });
     const passes = [first, alternate, third];
     const result = validateCriticalPasses(field, passes);
-    if (field !== 'elevation' || result.reason !== 'OCR_ELEVATION_UNCERTAIN') return result;
-    // Enlarging the lowercase unit can split it into multiple characters.
-    for (const threshold of [175, 210]) {
-      passes.push(await run({ chars: '0123456789.-+m', scale: 1, trim: true, threshold }));
+    if (result.reason === 'OCR_CRITICAL_CONFLICT') return result;
+    if (field === 'elevation' && result.reason === 'OCR_ELEVATION_UNCERTAIN') {
+      // Enlarging the lowercase unit can split it into multiple characters.
+      for (const threshold of [175, 210]) {
+        passes.push(await run({ chars: '0123456789.-+m', scale: 1, trim: true, threshold }));
+      }
     }
-    return validateCriticalPasses(field, passes);
+    const verified = validateCriticalPasses(field, passes);
+    if (verified.reason === 'OCR_CRITICAL_CONFLICT' || !pinRegions ||
+        (verified.value !== null && (field === 'elevation' || /y$/i.test(verified.raw)))) return verified;
+
+    // The pin labels can move together. Use the detected red line to recover
+    // clipped signs or units, and retain credible disagreements across crops.
+    const roi = pinRegions[field];
+    passes.push(await run({ roi, trim: true, smooth: false, scale: 4 }),
+      await run({ roi, rawColor: true, padding: 25, smooth: true, scale: 3 }));
+    const shifted = validateCriticalPasses(field, passes);
+    if (field !== 'elevation' || shifted.reason !== 'OCR_ELEVATION_UNCERTAIN') return shifted;
+
+    // Segment a clearly separated unit. Keep the height only when independent
+    // number reads agree and the suffix itself is recognized as metres.
+    const unitOptions = { roi, elevationPart: 'unit', chars: 'mM', psm: '10' };
+    let unit = await run({ ...unitOptions, scale: 4 });
+    if (unit.confidence < 70 || !/^m$/i.test(unit.text.trim())) {
+      unit = await run({ ...unitOptions, scale: 2, smooth: true, threshold: 195 });
+    }
+    if (unit.confidence < 70 || !/^m$/i.test(unit.text.trim())) return shifted;
+    const digits = { roi, elevationPart: 'number', chars: '0123456789.-+', smooth: true };
+    const split = [];
+    for (const [scale, psm] of [[5, '8'], [3, '7'], [2, '7']]) {
+      const number = await run({ ...digits, scale, psm });
+      const text = number.text.trim();
+      if (number.confidence >= 70 && /^[+-]?\d{1,2}\.\d{2}$/.test(text)) {
+        split.push({ text: text + 'm', confidence: Math.min(number.confidence, unit.confidence) });
+      }
+    }
+    if (split.length < 2) return shifted;
+    return validateCriticalPasses(field, [...passes, ...split]);
   }
   const parsed = parseHudOcr(field, first.text, first.confidence);
   const result = field === 'wind' && parsed.value !== null && !/^\d\s*m$/i.test(parsed.raw)
@@ -400,6 +468,16 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     const agreement = corroborateWindDigit([...attempts, ...recropped], digit);
     if (agreement) return agreement;
   }
+  if (resolved.reason !== 'OCR_WIND_CONFLICT') {
+    // At smaller screenshot sizes a large enlargement thickens the cyan
+    // glyphs and can join the digit to the unit or fill narrow counters.
+    for (const smooth of [false, true]) {
+      recropped.push(await run({ roi, cyan: true, cyanDelta: 55,
+        threshold: 110, scale: 2, padding: 22, smooth, removeEdgeInk: true }));
+    }
+    resolved = resolveWindLabels(label, recropped);
+    if (resolved.value !== null) return resolved;
+  }
   if (layout.name === 'phone-landscape' && resolved.reason !== 'OCR_WIND_CONFLICT') {
     // Widen the nominal phone ROI upward and left for labels that straddle the rim.
     const [left,top,right,bottom] = layout.wind;
@@ -409,6 +487,26 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     }
     resolved = resolveWindLabels(label, [...attempts, ...recropped]);
     if (resolved.value !== null) return resolved;
+  }
+  if (resolved.reason !== 'OCR_WIND_CONFLICT') {
+    // The wide 'm' can defeat whole-word OCR even with a clean mask. Verify
+    // the two separated glyphs independently in the compass-localized ROI.
+    const clean = { roi, cyan: true, cyanDelta: 60, threshold: 125,
+      removeEdgeInk: true, smooth: false, psm: '10' };
+    const unit = await run({ ...clean, windPart: 'unit', chars: 'mM', psm: '8', scale: 2 });
+    if (unit.confidence >= 70 && /^m$/i.test(unit.text.trim())) {
+      const digits = [];
+      for (const scale of [1, 2, 3, 4]) {
+        const digit = await run({ ...clean, windPart: 'number', chars: '0123456789', scale });
+        if (digit.confidence >= 70 && /^\d$/.test(digit.text.trim())) {
+          digits.push({ text: digit.text.trim() + 'm', confidence: Math.min(unit.confidence, digit.confidence) });
+        }
+      }
+      if (digits.length >= 2) {
+        const checked = resolveWindLabels(label, [...attempts, ...recropped, ...digits]);
+        if (checked.value !== null) return { ...checked, evidence: 'compass-digit-and-unit' };
+      }
+    }
   }
   return { ...result, reason: resolved.reason ?? result.reason };
 }
@@ -452,6 +550,7 @@ export async function inspectShotHud(file, onMode, onField, stillCurrent = () =>
       return;
     }
     onMode(detectShotMode(pixels, layout));
+    const pinRegions = layout.distance[0] < .46 ? pinLabelRegions(pixels, layout) : null;
     const read = queue.then(async () => {
       if (!stillCurrent()) return;
       let worker;
@@ -469,7 +568,7 @@ export async function inspectShotHud(file, onMode, onField, stillCurrent = () =>
           const result = await recognizeField(worker, image, layout, field, { whitelist, ink }, getCompass, attempt => {
             attempts.push(attempt);
             if (stillCurrent()) onAttempt?.(attempt);
-          });
+          }, pinRegions);
           if (stillCurrent()) {
             const outcome = field === 'wind' ? summarizeWindFailure(result, attempts) :
               { ...result, candidate: reviewCandidate(field, result, attempts) };

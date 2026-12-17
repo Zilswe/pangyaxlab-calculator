@@ -80,6 +80,41 @@ export function resolveHudLayout(image, compass) {
   return null;
 }
 
+// Find the red distance line in the upper HUD, above the shot controls.
+export function pinLabelRegions(image, layout) {
+  const { data, width, height } = image;
+  const [, top, , bottom] = layout.distance;
+  const search = pixelBounds([.423, top - .008, .590, bottom], width, height);
+  let left = width, right = 0, first = height, last = 0;
+  for (let y = search.y; y < search.y + search.height; y++) {
+    let count = 0, rowLeft = width, rowRight = 0;
+    for (let x = search.x; x < search.x + search.width; x++) {
+      const i = (y * width + x) * 4;
+      const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+      if (r < 150 || r - g < 70 || r - b < 65) continue;
+      count++;
+      rowLeft = Math.min(rowLeft, x);
+      rowRight = Math.max(rowRight, x);
+    }
+    if (count < width * .012) continue;
+    left = Math.min(left, rowLeft);
+    right = Math.max(right, rowRight);
+    first = Math.min(first, y);
+    last = y;
+  }
+  const center = (left + right) / (2 * width);
+  const span = (right - left) / width;
+  if (center < .466 || center > .55 || span < .042 || span > .115 ||
+      (last - first) / height < .013 || last >= search.y + search.height - 1) return null;
+
+  return {
+    distance: [left / width - .009, Math.min(top, (first - 2) / height),
+      right / width + .017, Math.min(bottom, (last + 5) / height)],
+    elevation: [center + .007, layout.elevation[1] - .004,
+      center + .096, layout.elevation[3] + .004],
+  };
+}
+
 export function detectShotMode(image, layout = hudLayout(image.width, image.height)) {
   if (!layout) return { mode: null, reason: 'Unsupported HUD layout' };
   const [left, top, right, bottom] = layout.gauge;

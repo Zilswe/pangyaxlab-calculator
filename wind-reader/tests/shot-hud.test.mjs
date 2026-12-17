@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { corroborateRangeDigits, corroborateWindDigit, detectShotMode, parseClubDistance, parseHudOcr, resolveClubRange, resolveHudLayout, resolveWindLabels,
+import { corroborateRangeDigits, corroborateWindDigit, detectShotMode, parseClubDistance, parseHudOcr, pinLabelRegions, resolveClubRange, resolveHudLayout, resolveWindLabels,
   resolveRangeEvidence, reviewCandidate, summarizeWindFailure, validateCriticalPasses } from '../v4/shot-hud.mjs';
 import { sharedShot } from '../v4/integration.mjs';
 
@@ -38,6 +38,24 @@ test('Power Shot requires the red gauge and active multicolor strip', () => {
     assert.equal(detectShotMode(frame(sample)).mode, null, JSON.stringify(sample));
   }
   assert.equal(detectShotMode(frame({ width: 600, height: 1000 })).mode, null);
+});
+
+test('pin label crops follow a shifted red text line and reject large control graphics', () => {
+  const image = frame({width:1280,height:590});
+  const layout = resolveHudLayout(image);
+  const fill = (left, top, right, bottom) => {
+    for (let y = top; y < bottom; y++) for (let x = left; x < right; x++) {
+      image.data.set([226,28,35,255],(y * image.width + x) * 4);
+    }
+  };
+  fill(545,98,694,140);
+  assert.equal(pinLabelRegions(image,layout),null);
+  for (let column = 0; column < 6; column++) fill(613+column*14,77,620+column*14,94);
+  const pin = pinLabelRegions(image,layout);
+  assert.ok(pin.distance[2] > layout.distance[2]);
+  assert.ok(pin.distance[3] <= layout.distance[3]);
+  assert.ok(pin.elevation[0] > layout.elevation[0]);
+  assert.ok(pin.elevation[2] > layout.elevation[2]);
 });
 
 test('club range OCR is independent of mode and refuses ambiguous text', () => {
@@ -91,6 +109,15 @@ test('two high scores cannot override an 8 versus 3 conflict in the hole distanc
     { value: null, raw: '281.83y', confidence: 92, reason: 'OCR_CRITICAL_CONFLICT' });
   assert.equal(validateCriticalPasses('distance', [second, { text: '', confidence: 0 }]).value, null);
   assert.equal(validateCriticalPasses('distance', [second, { text: '281.83', confidence: 83 }]).value, 281.83);
+});
+
+test('signed high-drop elevation is valid OCR but a sign conflict is withheld', () => {
+  const read = text => ({text,confidence:87});
+  const accepted = validateCriticalPasses('elevation',[read('−79.53 m'), read('-79.53')]);
+  assert.equal(accepted.value,-79.53);
+  assert.equal(validateCriticalPasses('elevation',[read('-79.53m'),read('79.53m')]).reason,'OCR_CRITICAL_CONFLICT');
+  assert.equal(parseHudOcr('wind','7m',87).value,7);
+  assert.equal(parseHudOcr('wind','17m',87).reason,'OCR_INVALID_FORMAT');
 });
 
 test('elevation with missing evidence is withheld and near-zero heights remain valid', () => {

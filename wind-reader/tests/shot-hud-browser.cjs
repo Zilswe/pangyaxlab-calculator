@@ -289,11 +289,18 @@ async function run() {
       await shiftedPhoneHud(club, wind, lowerRim);
       for (const [field, expected] of Object.entries({ club, wind })) {
         const detail = page.locator('#ocr-' + field);
-        await detail.filter({ hasText: /Detected|Failed/ }).waitFor({ timeout: 60_000 });
+        await page.locator(`#ocr-${field}:is([data-state=detected],[data-state=pending],[data-state=failed])`)
+          .waitFor({ timeout: 60_000 });
         const value = await page.locator(`#shot [name=${field}]`).inputValue();
         if (['2W', '7'].includes(expected) && !value) {
           assert.equal(await detail.getAttribute('data-source'), 'none');
-          assert.match(await detail.textContent(), /OCR Failed/);
+          const state = await detail.getAttribute('data-state');
+          assert.ok(state === 'failed' || state === 'pending');
+          if (state === 'pending') {
+            const unit = field === 'wind' ? 'm' : '';
+            assert.match(await page.locator('#confirm-' + field).textContent(),new RegExp(expected + unit));
+          }
+          console.log('Shifted phone', field, expected, await detail.textContent());
           continue;
         }
         assert.equal(await detail.getAttribute('data-source'), 'ocr', field + ' expected ' + expected + ': ' + await detail.textContent());
