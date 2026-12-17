@@ -1,0 +1,272 @@
+[
+  {
+    "model": "6i-tail",
+    "input": {
+      "distance": 130,
+      "height": -2,
+      "wind": 3,
+      "angle": 45,
+      "clubDistance": 158,
+      "spin": 6
+    },
+    "expected": {
+      "pbScreen": 8.09519358893697,
+      "percent": 108.980941020367,
+      "caliper": "#REF!",
+      "spin": 6
+    }
+  },
+  {
+    "model": "6i-head",
+    "input": {
+      "distance": 130,
+      "height": -2,
+      "wind": 3,
+      "angle": 45,
+      "clubDistance": 158,
+      "spin": 6
+    },
+    "expected": {
+      "pbScreen": 8.09519358893697,
+      "percent": 114.13787077556,
+      "caliper": "#REF!",
+      "spin": 6
+    }
+  },
+  {
+    "model": "6i-tail",
+    "input": {
+      "distance": 142,
+      "height": -7,
+      "wind": 6,
+      "angle": 65,
+      "clubDistance": 158,
+      "spin": 6
+    },
+    "expected": {
+      "pbScreen": 23.4239580255048,
+      "percent": 114.264398548474,
+      "caliper": "#REF!",
+      "spin": 6
+    }
+  },
+  {
+    "model": "6i-head",
+    "input": {
+      "distance": 142,
+      "height": -7,
+      "wind": 6,
+      "angle": 65,
+      "clubDistance": 158,
+      "spin": 6
+    },
+    "expected": {
+      "pbScreen": 23.4239580255048,
+      "percent": 120.997721741831,
+      "caliper": "#REF!",
+      "spin": 6
+    }
+  },
+  {
+    "model": "double-toma-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.09915913478651,
+      "aimScreen": 0.172625165386104,
+      "percent": 68.0278832104607,
+      "caliper": 223.222222222222,
+      "spin": 6.73841194976914,
+      "hwi": 2.11682564488334
+    }
+  },
+  {
+    "model": "double-toma-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.09895568714967,
+      "aimScreen": 0.172608434790803,
+      "percent": 68.1093106250711,
+      "caliper": 224.133333333333,
+      "spin": 4.88230223130836
+    }
+  },
+  {
+    "model": "double-toma-tail",
+    "input": {
+      "distance": 235,
+      "height": -12,
+      "wind": 7,
+      "angle": 54
+    },
+    "expected": {
+      "pbScreen": 14.244466348653,
+      "aimScreen": 1.12743435780828,
+      "percent": 65.9744946175794,
+      "caliper": 216.844444444444,
+      "spin": 5.7988600449225,
+      "hwi": 2.43469385938954
+    }
+  },
+  {
+    "model": "double-toma-head",
+    "input": {
+      "distance": 235,
+      "height": -12,
+      "wind": 7,
+      "angle": 54
+    },
+    "expected": {
+      "pbScreen": 14.1748341172045,
+      "aimScreen": 1.12192304076598,
+      "percent": 67.6984679908036,
+      "caliper": 222.311111111111,
+      "spin": 6.30270385734002
+    }
+  },
+  {
+    "model": "6i-tail",
+    "input": {
+      "distance": 110,
+      "height": -2,
+      "wind": 3,
+      "angle": 45,
+      "clubDistance": 158,
+      "spin": 6
+    },
+    "expected": {
+      "pbScreen": 6.8686491057647,
+      "percent": 89.3415654787718,
+      "caliper": "#REF!",
+      "spin": 6
+    }
+  },
+  {
+    "model": "6i-head",
+    "input": {
+      "distance": 110,
+      "height": -2,
+      "wind": 3,
+      "angle": 45,
+      "clubDistance": 158,
+      "spin": 6
+    },
+    "expected": {
+      "pbScreen": 6.8686491057647,
+      "percent": 93.7051214254739,
+      "caliper": "#REF!",
+      "spin": 6
+    }
+  },
+  {
+    "model": "6i-tail",
+    "input": {
+      "distance": 118,
+      "height": -2,
+      "wind": 3,
+      "angle": 45,
+      "clubDistance": 158,
+      "spin": 6
+    },
+    "expected": {
+      "pbScreen": 7.35926689903361,
+      "percent": 97.1973156954097,
+      "caliper": "#REF!",
+      "spin": 6
+    }
+  },
+  {
+    "model": "6i-head",
+    "input": {
+      "distance": 118,
+      "height": -2,
+      "wind": 3,
+      "angle": 45,
+      "clubDistance": 158,
+      "spin": 6
+    },
+    "expected": {
+      "pbScreen": 7.35926689903361,
+      "percent": 101.878221165508,
+      "caliper": "#REF!",
+      "spin": 6
+    }
+  },
+  {
+    "model": "6i-tail",
+    "input": {
+      "distance": 75,
+      "height": -2,
+      "wind": 3,
+      "angle": 45,
+      "clubDistance": 158,
+      "spin": 6
+    },
+    "expected": {
+      "pbScreen": 4.72219626021323,
+      "percent": 54.9726582809807,
+      "caliper": 86.8999999999998,
+      "spin": 6
+    }
+  },
+  {
+    "model": "6i-head",
+    "input": {
+      "distance": 75,
+      "height": -2,
+      "wind": 3,
+      "angle": 45,
+      "clubDistance": 158,
+      "spin": 6
+    },
+    "expected": {
+      "pbScreen": 4.72219626021323,
+      "percent": 57.9478100628231,
+      "caliper": 91.7277777777775,
+      "spin": 6
+    }
+  },
+  {
+    "model": "6i-tail",
+    "input": {
+      "distance": 80,
+      "height": -2,
+      "wind": 3,
+      "angle": 45,
+      "clubDistance": 160,
+      "spin": 6
+    },
+    "expected": {
+      "pbScreen": 5.0288323810063,
+      "percent": 59.8825021663795,
+      "caliper": 95.9999999999997,
+      "spin": 6
+    }
+  },
+  {
+    "model": "6i-head",
+    "input": {
+      "distance": 80,
+      "height": -2,
+      "wind": 3,
+      "angle": 45,
+      "clubDistance": 160,
+      "spin": 6
+    },
+    "expected": {
+      "pbScreen": 5.0288323810063,
+      "percent": 63.0559974003447,
+      "caliper": 100.888888888889,
+      "spin": 6
+    }
+  }
+]

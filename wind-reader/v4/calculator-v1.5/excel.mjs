@@ -37,7 +37,7 @@ const functions = {
   VLOOKUP: (value, rows, column) => lookup(value, rows, column),
 };
 
-export function excel(cells, inputs) {
+export function excel(cells, inputs, extraFunctions = {}) {
   const cache = new Map(Object.entries(inputs));
   function read(cell) {
     if (cache.has(cell)) return cache.get(cell);
@@ -56,6 +56,7 @@ export function excel(cells, inputs) {
       case 'binary': return binary[first](evaluate(second), evaluate(third));
       case 'call':
         if (first === 'IF') return evaluate(second[0]) ? evaluate(second[1]) : second[2] ? evaluate(second[2]) : false;
+        if (Object.hasOwn(extraFunctions, first)) return extraFunctions[first](...second.map(evaluate));
         if (!Object.hasOwn(functions, first)) throw new Error('Unsupported function ' + first);
         return functions[first](...second.map(evaluate));
       default: throw new Error('Unsupported expression');

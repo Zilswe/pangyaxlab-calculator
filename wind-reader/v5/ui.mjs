@@ -4,13 +4,26 @@ import {createSmartHistory} from './smart-history.mjs';
 import {createInputHistory} from '../v4/input-history.mjs';
 const $=id=>document.getElementById(id),history=createInputHistory(()=>localStorage);
 const smart=createSmartHistory(localStorage);
-const models=await (await fetch('./models.json')).json();
+const models = (await Promise.all(
+  ['./models.json', './extra-models.json'].map(async path => {
+    const response = await fetch(path);
+    if (!response.ok) throw Error('โหลดชุดสูตรไม่สำเร็จ');
+    return response.json();
+  })
+)).flat();
 for(const m of models){const option=document.createElement('option');option.value=m.id;option.textContent=`${m.label} · ${m.side}${m.status==='Unsupported'?' · Unsupported':''}`;$('model').append(option);}
 for(const [field,id]of [['distance','recentDistance'],['elevation','recentHeight']])for(const value of history.recent(field)){$(id).append(Object.assign(document.createElement('option'),{value}));}
 const keys=['distance','height','wind','angle','slope','lie','screenMultiplier'];
 function render(){
  const input=Object.fromEntries(keys.map(k=>[k,$(k).value.trim()===''?NaN:Number($(k).value)]));
- const r=calculateModel(models.find(m=>m.id===$('model').value),input);
+ const model = models.find(m => m.id === $('model').value);
+ const iron = model.id.startsWith('6i-');
+ $('ironDistance').hidden = !iron;
+ if (iron) {
+   input.clubDistance = Number($('clubDistance').value);
+   input.spin = 6;
+ }
+ const r = calculateModel(model, input);
  $('result').textContent=r.status==='Unsupported'?`Unsupported: ${r.reason}`:`Caliper ${r.caliper.toFixed(2)}y · Power ${r.percent.toFixed(2)}% · Spin ${r.spin.toFixed(3)} (ยังไม่ปัดเพื่อยิง)`;
  $('technical').textContent=JSON.stringify(r,null,2);
 }
