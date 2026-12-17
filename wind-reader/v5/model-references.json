@@ -1,0 +1,1946 @@
+[
+  {
+    "model": "1-5-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.80425647647591,
+      "aimScreen": 0.230609118677389,
+      "percent": 81.6805647402101,
+      "caliper": 262.222222222222,
+      "spin": 9.09618658028924,
+      "hwi": 130.392531779632
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-5-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.81048993634097,
+      "aimScreen": 0.231121729666381,
+      "percent": 81.7854537422556,
+      "caliper": 262.222222222222,
+      "spin": 9.85292946907518,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-9-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.14734203468475,
+      "aimScreen": 0.176587504841879,
+      "percent": 65.441849053365,
+      "caliper": 221.577777777778,
+      "spin": 5.8005789336443,
+      "hwi": 97.0178690045598
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-9-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.14610997132998,
+      "aimScreen": "#VALUE!",
+      "percent": 65.522492442435,
+      "caliper": 221.577777777778,
+      "spin": 6.65123723241715,
+      "hwi": null
+    },
+    "compilerStatus": "Unsupported"
+  },
+  {
+    "model": "1-13-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 6.5837388404459,
+      "aimScreen": 0.541416316351109,
+      "percent": 50.142935353821,
+      "caliper": 169.938888888889,
+      "spin": 6.65087744275103,
+      "hwi": 305.01844346353
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-13-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 6.5631857675565,
+      "aimScreen": 0.539726126432713,
+      "percent": 50.404924347496,
+      "caliper": 170.877777777778,
+      "spin": 6.60999846327216,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-17-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 3.45713495338376,
+      "aimScreen": 0.284298833375798,
+      "percent": 85.1351519694905,
+      "caliper": 255.833333333333,
+      "spin": 10.044897511807,
+      "hwi": 160.850993368794
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-17-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 3.46759600737626,
+      "aimScreen": 0.285159102207084,
+      "percent": 85.2776916582782,
+      "caliper": 255.833333333333,
+      "spin": 10.9994232954801,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-21-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 4.2537154160714,
+      "aimScreen": 0.34980593659443,
+      "percent": 89.664537659929,
+      "caliper": 251.222222222222,
+      "spin": 10.6353646403848,
+      "hwi": 197.835285775426
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-21-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 4.27016572153843,
+      "aimScreen": 0.351158733843022,
+      "percent": 89.8541892090254,
+      "caliper": 252,
+      "spin": 10.0783015751675,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-5-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.9171211699555,
+      "aimScreen": 0.239890590508322,
+      "percent": 79.0103890264744,
+      "caliper": 253.333333333333,
+      "spin": 28.904437685094,
+      "hwi": 135.497843345944
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-5-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.92312156959142,
+      "aimScreen": 0.240384035699003,
+      "percent": 79.1119321472237,
+      "caliper": 253.333333333333,
+      "spin": 29.6162913853034,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-9-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.17055433857845,
+      "aimScreen": 0.178496377653016,
+      "percent": 63.4481222397358,
+      "caliper": 221.366666666667,
+      "spin": 5.19000805289735,
+      "hwi": 97.2799924012641
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-9-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.16840272675342,
+      "aimScreen": 0.17831943902031,
+      "percent": 63.5285440573862,
+      "caliper": 221.366666666667,
+      "spin": 6.0830925996537,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-13-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 6.67516811170655,
+      "aimScreen": 0.548935037924404,
+      "percent": 50.0947331905156,
+      "caliper": 174.966666666667,
+      "spin": 6.52764002027145,
+      "hwi": 311.233567057423
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-13-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 6.65280068774621,
+      "aimScreen": 0.547095644142185,
+      "percent": 50.3614286700508,
+      "caliper": 175.933333333333,
+      "spin": 6.49904133701337,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-17-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 3.56890438298104,
+      "aimScreen": 0.293490235756686,
+      "percent": 82.2434540405644,
+      "caliper": 247.5,
+      "spin": 28.3459758918382,
+      "hwi": 166.024471329624
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-17-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 3.57933771937009,
+      "aimScreen": 0.294348225220107,
+      "percent": 82.3817752488574,
+      "caliper": 247.5,
+      "spin": 29.2377717076444,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-21-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 4.36793668840178,
+      "aimScreen": 0.359198967213163,
+      "percent": 86.5714927832825,
+      "caliper": 242.666666666667,
+      "spin": 29.4275163372292,
+      "hwi": 203.306228032862
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-21-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 4.38526564611712,
+      "aimScreen": 0.360624020770088,
+      "percent": 86.7564902368997,
+      "caliper": 243.444444444444,
+      "spin": 28.8694302539491,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-5-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.70362650586593,
+      "aimScreen": 0.222333774025583,
+      "percent": 75.5495309240259,
+      "caliper": 255.377777777778,
+      "spin": 29.9538772667456,
+      "hwi": 125.360997437745
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-5-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.70735013964563,
+      "aimScreen": 0.222639988493274,
+      "percent": 75.6433682337161,
+      "caliper": 256.316666666667,
+      "spin": 28.5456853960024,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-9-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.50842001692142,
+      "aimScreen": 0.206280892717032,
+      "percent": 63.3800208127646,
+      "caliper": 215.005555555556,
+      "spin": 27.3513072100492,
+      "hwi": 113.812575797117
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-9-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.50469729039863,
+      "aimScreen": 0.205974752857965,
+      "percent": 63.4668929169865,
+      "caliper": 215.005555555556,
+      "spin": 28.3470111307541,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-13-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 7.6358838567408,
+      "aimScreen": 0.627939869729326,
+      "percent": 43.9340156736123,
+      "caliper": 149.283333333333,
+      "spin": 29.5080690393199,
+      "hwi": 361.392921523314
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-13-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 7.60546722442259,
+      "aimScreen": 0.625438546176763,
+      "percent": 44.1165752434465,
+      "caliper": 149.283333333333,
+      "spin": 29.8940837448273,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-17-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.47045271254077,
+      "aimScreen": 0.203158636719685,
+      "percent": 67.0422246759362,
+      "caliper": 213.766666666667,
+      "spin": 5.29066913941531,
+      "hwi": 112.541291608661
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-17-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.47043153060161,
+      "aimScreen": 0.203156894814705,
+      "percent": 67.1473576893599,
+      "caliper": 213.766666666667,
+      "spin": 6.28905555089354,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-21-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.87471385276938,
+      "aimScreen": 0.236403208336328,
+      "percent": 69.8658833463915,
+      "caliper": 208.6,
+      "spin": 5.83590447340109,
+      "hwi": 132.164234385712
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-21-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.87663816458785,
+      "aimScreen": 0.23656145486486,
+      "percent": 70.0009024981595,
+      "caliper": 209.427777777778,
+      "spin": 4.59679901222215,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-5-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.62832698599669,
+      "aimScreen": 0.216141488812178,
+      "percent": 73.8855459045116,
+      "caliper": 257.133333333333,
+      "spin": 29.973046951716,
+      "hwi": 121.688953587316
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-5-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.63073836315577,
+      "aimScreen": 0.216339789347853,
+      "percent": 73.9765166114889,
+      "caliper": 258.1,
+      "spin": 28.4669017141739,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-9-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.53350174338106,
+      "aimScreen": 0.208343498217737,
+      "percent": 61.5261611265368,
+      "caliper": 214.6,
+      "spin": 28.2476171658181,
+      "hwi": 114.271010379247
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-9-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 2.52879464935577,
+      "aimScreen": 0.207956408515419,
+      "percent": 61.614499455989,
+      "caliper": 214.6,
+      "spin": 29.3493713883865,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-13-tail",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 7.59604664110707,
+      "aimScreen": 0.624663840855034,
+      "percent": 43.9009080592782,
+      "caliper": 153.7,
+      "spin": 29.4366924667007,
+      "hwi": 354.584168128268
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-13-head",
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "expected": {
+      "pbScreen": 7.56700455563193,
+      "aimScreen": 0.622275553695083,
+      "percent": 44.0831584785785,
+      "caliper": 153.7,
+      "spin": 29.8229942882961,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-5-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 6.69453269659638,
+      "aimScreen": 0.629516219194604,
+      "percent": 73.7782255083443,
+      "caliper": 236.444444444444,
+      "spin": 10.0614922726581,
+      "hwi": 95.297615424511
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-5-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 6.57459318262463,
+      "aimScreen": 0.618237781581487,
+      "percent": 72.9250462646444,
+      "caliper": 233.777777777778,
+      "spin": 9.89318420052525,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-9-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 6.91487328148092,
+      "aimScreen": 0.650235809077579,
+      "percent": 57.5197025689142,
+      "caliper": 195.288888888889,
+      "spin": 2.89114851008346,
+      "hwi": 94.3366429278611
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-9-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 7.06789215056104,
+      "aimScreen": "#VALUE!",
+      "percent": 56.7330986369874,
+      "caliper": 192.472222222222,
+      "spin": 3.63513384458152,
+      "hwi": null
+    },
+    "compilerStatus": "Unsupported"
+  },
+  {
+    "model": "1-13-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 20.6923099099425,
+      "aimScreen": 1.94578849507043,
+      "percent": 41.9107106921438,
+      "caliper": 141.772222222222,
+      "spin": 6.89525079900127,
+      "hwi": 305.457414853002
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-13-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 21.4847912453123,
+      "aimScreen": 2.02030898464514,
+      "percent": 40.5020509862775,
+      "caliper": 137.077777777778,
+      "spin": 6.83385895432844,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-17-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 8.28889712382704,
+      "aimScreen": 0.779441286669277,
+      "percent": 76.6047105829196,
+      "caliper": 230,
+      "spin": 10.5043264101179,
+      "hwi": 117.845240351847
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-17-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 8.11722224667377,
+      "aimScreen": 0.763297946350516,
+      "percent": 75.4655495712922,
+      "caliper": 226.666666666667,
+      "spin": 10.2799159237889,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-21-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 10.1424359332823,
+      "aimScreen": 0.953737656011382,
+      "percent": 80.560059520807,
+      "caliper": 226.333333333333,
+      "spin": 8.90904612019294,
+      "hwi": 144.173332456094
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-21-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 9.89680402727594,
+      "aimScreen": 0.930639812473875,
+      "percent": 79.0783079683865,
+      "caliper": 221.666666666667,
+      "spin": 10.3311387828011,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-5-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 7.44898215399743,
+      "aimScreen": 0.700460404774278,
+      "percent": 71.9569664943285,
+      "caliper": 231.111111111111,
+      "spin": 27.5240935909257,
+      "hwi": 106.199233446056
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-5-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 7.42169169504727,
+      "aimScreen": 0.697894163437206,
+      "percent": 71.1350036679448,
+      "caliper": 228.444444444444,
+      "spin": 27.6302263076613,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-9-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 7.26657256644602,
+      "aimScreen": 0.683307632638503,
+      "percent": 55.4996098162718,
+      "caliper": 193.333333333333,
+      "spin": 6.0339435878518,
+      "hwi": 98.335552584949
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-9-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 7.45870758133778,
+      "aimScreen": 0.701374929286566,
+      "percent": 54.6921792827426,
+      "caliper": 190.433333333333,
+      "spin": 6.48122636869841,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-13-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 20.9297563731469,
+      "aimScreen": 1.96811662558409,
+      "percent": 41.9113409873432,
+      "caliper": 145.966666666667,
+      "spin": 6.89813508732834,
+      "hwi": 312.41080179429
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-13-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 21.7644211510745,
+      "aimScreen": 2.04660380894836,
+      "percent": 40.4432861215328,
+      "caliper": 141.133333333333,
+      "spin": 6.65452804347702,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-17-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 8.84467261203549,
+      "aimScreen": 0.831703289099394,
+      "percent": 74.3730817382514,
+      "caliper": 223.333333333333,
+      "spin": 29.4109850892626,
+      "hwi": 125.655979636365
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-17-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 8.75500483101776,
+      "aimScreen": 0.823271435070426,
+      "percent": 73.2829699140606,
+      "caliper": 220,
+      "spin": 29.5843094174832,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-21-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 10.5510782783082,
+      "aimScreen": 0.992164084815636,
+      "percent": 78.0248368012362,
+      "caliper": 218.555555555556,
+      "spin": 29.7716977313915,
+      "hwi": 149.900270344717
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-21-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 10.348575766895,
+      "aimScreen": 0.973121887079108,
+      "percent": 76.5861400044867,
+      "caliper": 214.666666666667,
+      "spin": 29.4015245713406,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-5-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 7.32590722311522,
+      "aimScreen": 0.688887130181715,
+      "percent": 68.5819336036788,
+      "caliper": 231.905555555556,
+      "spin": 29.6891547966272,
+      "hwi": 104.791407881826
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-5-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 7.35943455039828,
+      "aimScreen": 0.692039851554135,
+      "percent": 67.7738039463568,
+      "caliper": 229.088888888889,
+      "spin": 29.9576644290442,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-9-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 8.59714365530007,
+      "aimScreen": 0.808427057576245,
+      "percent": 56.3657005741885,
+      "caliper": 190.594444444444,
+      "spin": 29.5037138436547,
+      "hwi": 121.219193561295
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-9-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 8.90859275471673,
+      "aimScreen": 0.837713979968307,
+      "percent": 55.4275513255245,
+      "caliper": 187.777777777778,
+      "spin": 27.2603991217617,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-13-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 23.8562601194098,
+      "aimScreen": 2.24330858554612,
+      "percent": 38.3739936035809,
+      "caliper": 130.505555555556,
+      "spin": 29.4198502125501,
+      "hwi": 365.498161247728
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-13-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 24.9701677068555,
+      "aimScreen": 2.34805419285901,
+      "percent": 37.9118408767326,
+      "caliper": 128.627777777778,
+      "spin": 29.6483767004766,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-17-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 7.57047759154224,
+      "aimScreen": 0.711885152693052,
+      "percent": 58.1590623100902,
+      "caliper": 185.5,
+      "spin": 4.65098344891522,
+      "hwi": 103.656568458072
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-17-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 7.71398996067021,
+      "aimScreen": 0.725380249082234,
+      "percent": 57.1724363985214,
+      "caliper": 181.966666666667,
+      "spin": 6.32893190327228,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-21-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 8.40203357929621,
+      "aimScreen": 0.790080002906519,
+      "percent": 60.1238549696172,
+      "caliper": 179.627777777778,
+      "spin": 5.1795703611345,
+      "hwi": 116.484524465812
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-21-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 8.52595835001623,
+      "aimScreen": 0.801733191659767,
+      "percent": 58.9085222472252,
+      "caliper": 176.316666666667,
+      "spin": 3.94695180087337,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-5-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 7.35131052129203,
+      "aimScreen": 0.691275913528978,
+      "percent": 66.9103170396245,
+      "caliper": 232.966666666667,
+      "spin": 29.6014185189042,
+      "hwi": 105.124478878097
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-5-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 7.41795459263086,
+      "aimScreen": 0.697542747335359,
+      "percent": 66.1020714034363,
+      "caliper": 230.066666666667,
+      "spin": 29.8944232621051,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-9-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 8.94932302936473,
+      "aimScreen": 0.841544026017109,
+      "percent": 54.5066160198583,
+      "caliper": 190.433333333333,
+      "spin": 24.4623882067558,
+      "hwi": 125.609977567291
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-9-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 9.3121421079867,
+      "aimScreen": 0.875661492459821,
+      "percent": 53.5258480368111,
+      "caliper": 186.566666666667,
+      "spin": 27.8101102816378,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-13-tail",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 23.8437032557,
+      "aimScreen": 2.24212780867553,
+      "percent": 38.3454507591382,
+      "caliper": 134.366666666667,
+      "spin": 29.3476509212546,
+      "hwi": 358.803548600015
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-13-head",
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "expected": {
+      "pbScreen": 24.9330278299417,
+      "aimScreen": 2.34456176762849,
+      "percent": 37.8861405900793,
+      "caliper": 132.433333333333,
+      "spin": 29.5839887441489,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-5-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 19.1347173295466,
+      "aimScreen": 1.57843596917495,
+      "percent": 59.0404146095995,
+      "caliper": 189.333333333333,
+      "spin": 10.185298671633,
+      "hwi": 175.983340755672
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-5-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 19.6677340267216,
+      "aimScreen": 1.62240488245974,
+      "percent": 63.9310654884803,
+      "caliper": 205.333333333333,
+      "spin": 9.29438367386048,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-9-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 21.4180478297493,
+      "aimScreen": 1.76678946972386,
+      "percent": 38.1990762730461,
+      "caliper": 129.566666666667,
+      "spin": 5.57250733806411,
+      "hwi": 168.942860068388
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-9-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 19.6498172077831,
+      "aimScreen": "#VALUE!",
+      "percent": 42.9955565879284,
+      "caliper": 145.527777777778,
+      "spin": 6.36205897977882,
+      "hwi": null
+    },
+    "compilerStatus": "Unsupported"
+  },
+  {
+    "model": "1-13-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 42.5270399460716,
+      "aimScreen": 3.50808472146945,
+      "percent": 40.466204542608,
+      "caliper": 137.077777777778,
+      "spin": 6.7676262295622,
+      "hwi": 342.196215293949
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-13-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 39.5241147885219,
+      "aimScreen": 3.26037136360878,
+      "percent": 40.644972978685,
+      "caliper": 138.016666666667,
+      "spin": 6.51013419583363,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-17-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 22.4837622471366,
+      "aimScreen": 1.8547009836648,
+      "percent": 64.5230831378575,
+      "caliper": 194.166666666667,
+      "spin": 9.7062338793127,
+      "hwi": 208.32974932587
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-17-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 23.4083982385807,
+      "aimScreen": 1.93097484139436,
+      "percent": 70.4171904493537,
+      "caliper": 211.666666666667,
+      "spin": 10.1010700523191,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-21-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 25.7845709929256,
+      "aimScreen": 2.12698696322697,
+      "percent": 70.4959857846258,
+      "caliper": 197.555555555556,
+      "spin": 10.6055983274676,
+      "hwi": 240.245455991702
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "1-21-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 27.3330369671337,
+      "aimScreen": 2.25472098451608,
+      "percent": 77.5323045900987,
+      "caliper": 217.777777777778,
+      "spin": 9.37476232875445,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-5-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 18.356684660331,
+      "aimScreen": 1.51425552014439,
+      "percent": 57.6083845877882,
+      "caliper": 184.888888888889,
+      "spin": 28.8056688962622,
+      "hwi": 167.448804950016
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-5-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 19.4681190461126,
+      "aimScreen": 1.60593850566655,
+      "percent": 62.5461992083111,
+      "caliper": 200.888888888889,
+      "spin": 28.3672219143511,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-9-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 25.1000551345858,
+      "aimScreen": 2.07052078012815,
+      "percent": 35.3217273596795,
+      "caliper": 123.733333333333,
+      "spin": 4.38138504350441,
+      "hwi": 195.21087222764
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-9-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 22.5414231635485,
+      "aimScreen": 1.85945747224588,
+      "percent": 40.1440691017133,
+      "caliper": 140.166666666667,
+      "spin": 5.50261198122898,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-13-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 57.2051318586019,
+      "aimScreen": 4.71889060036365,
+      "percent": 41.7964001742621,
+      "caliper": 145.966666666667,
+      "spin": 6.61629545357036,
+      "hwi": 633.077623684583
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-13-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 49.5972853642004,
+      "aimScreen": 4.0913141199846,
+      "percent": 42.5668427446776,
+      "caliper": 148.866666666667,
+      "spin": 6.45329372692286,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-17-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 26.728773842011,
+      "aimScreen": 2.20487490447669,
+      "percent": 62.3921385941029,
+      "caliper": 187.5,
+      "spin": 29.3010760820036,
+      "hwi": 235.289735872195
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-17-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 26.1397318561102,
+      "aimScreen": 2.15628442666156,
+      "percent": 68.1343421868633,
+      "caliper": 205,
+      "spin": 28.710570564321,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-21-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 26.6507954040066,
+      "aimScreen": 2.19844240959075,
+      "percent": 67.7266726293961,
+      "caliper": 189.777777777778,
+      "spin": 29.6912257545513,
+      "hwi": 248.207582110529
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "9-21-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 28.5352132987623,
+      "aimScreen": 2.35388933544872,
+      "percent": 74.6743369820521,
+      "caliper": 209.222222222222,
+      "spin": 29.7106802471007,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-5-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 29.7129413650553,
+      "aimScreen": 2.45104093218923,
+      "percent": 53.459875786091,
+      "caliper": 181.205555555556,
+      "spin": 28.8345967122863,
+      "hwi": 243.212976042162
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-5-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 26.3018090732503,
+      "aimScreen": 2.16965428757519,
+      "percent": 58.320101424943,
+      "caliper": 197.166666666667,
+      "spin": 29.8980363249206,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-9-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 24.8036116199137,
+      "aimScreen": 2.04606695108389,
+      "percent": 36.3951595783317,
+      "caliper": 123.933333333333,
+      "spin": 26.8537892043413,
+      "hwi": 188.401853943186
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-9-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 22.1581739537441,
+      "aimScreen": 1.82784298181497,
+      "percent": 41.996875952909,
+      "caliper": 142.711111111111,
+      "spin": 27.3886985064645,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-13-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 54.8813818580692,
+      "aimScreen": 4.52720286748309,
+      "percent": 42.3648565098833,
+      "caliper": 143.65,
+      "spin": 29.7132035113911,
+      "hwi": 546.590661815324
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-13-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 48.8674980148305,
+      "aimScreen": 4.03111346051023,
+      "percent": 41.6022611593967,
+      "caliper": 140.833333333333,
+      "spin": 29.8633210277745,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-17-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 29.1027520781746,
+      "aimScreen": 2.40070599899791,
+      "percent": 81.7885519059138,
+      "caliper": 260.583333333333,
+      "spin": 5.50919812935702,
+      "hwi": 189.187155785071
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-17-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 30.2012318147528,
+      "aimScreen": 2.49132034661346,
+      "percent": 22.2661696366772,
+      "caliper": 71.55,
+      "spin": 4.76387794861493,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-21-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 24.0430458715997,
+      "aimScreen": 1.98332736035016,
+      "percent": 46.5015997179414,
+      "caliper": 139.066666666667,
+      "spin": 5.55818508309227,
+      "hwi": 205.512552645374
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "17-21-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 22.7733692970222,
+      "aimScreen": 1.87859086803536,
+      "percent": 52.6959891544587,
+      "caliper": 157.277777777778,
+      "spin": 6.28559861289362,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-5-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 30.3948402211763,
+      "aimScreen": 2.50729123697835,
+      "percent": 80.0259458501575,
+      "caliper": 279.366666666667,
+      "spin": 27.9549445347062,
+      "hwi": 311.72190988742
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-5-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 29.1131641284975,
+      "aimScreen": 2.40156489617728,
+      "percent": 81.1307071657487,
+      "caliper": 283.233333333333,
+      "spin": 27.9033796511178,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-9-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 48.2275657811386,
+      "aimScreen": 3.97832501121687,
+      "percent": 34.0163265570197,
+      "caliper": 118.9,
+      "spin": 28.1020410164157,
+      "hwi": 349.237151374307
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-9-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 38.4809382140261,
+      "aimScreen": 3.17431901180098,
+      "percent": 39.7107322093859,
+      "caliper": 138.233333333333,
+      "spin": 29.8549450766308,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-13-tail",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 55.4408607827715,
+      "aimScreen": 4.57335466808387,
+      "percent": 38.570898283253,
+      "caliper": 134.366666666667,
+      "spin": 29.9144516093617,
+      "hwi": 546.155059257599
+    },
+    "compilerStatus": "compiled"
+  },
+  {
+    "model": "25-13-head",
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "expected": {
+      "pbScreen": 49.1150221469342,
+      "aimScreen": 4.05153189610155,
+      "percent": 39.7325349252064,
+      "caliper": 139.2,
+      "spin": 29.4309973230118,
+      "hwi": null
+    },
+    "compilerStatus": "compiled"
+  }
+]
