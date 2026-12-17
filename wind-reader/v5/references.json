@@ -1,0 +1,209 @@
+[
+  {
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "model": "1w-toma-s7",
+    "sheet": "1w toma s7",
+    "roots": [
+      "B22",
+      "B23",
+      "B24",
+      "B25"
+    ],
+    "expected": {
+      "sourceC": 96.6303915608135,
+      "percent": 65.441849053365,
+      "caliper": 221.577777777778,
+      "spin": 5.8005789336443
+    },
+    "reference": "LibreOffice recalculated workbook copy"
+  },
+  {
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "model": "2w-toma-s7",
+    "sheet": "2w toma s7",
+    "roots": [
+      "B22",
+      "B23",
+      "B24",
+      "B25"
+    ],
+    "expected": {
+      "sourceC": 111.170372064334,
+      "percent": 67.0422246759362,
+      "caliper": 213.766666666667,
+      "spin": 5.29066913941531
+    },
+    "reference": "LibreOffice recalculated workbook copy"
+  },
+  {
+    "input": {
+      "distance": 226.18,
+      "height": -2.5,
+      "wind": 1,
+      "angle": 75.8
+    },
+    "model": "3w-toma-s7",
+    "sheet": "3w toma s7",
+    "roots": [
+      "B22",
+      "B23",
+      "B24",
+      "B25"
+    ],
+    "expected": {
+      "sourceC": 129.362123374622,
+      "percent": 69.8658833463915,
+      "caliper": 208.6,
+      "spin": 5.83590447340109
+    },
+    "reference": "LibreOffice recalculated workbook copy"
+  },
+  {
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "model": "1w-toma-s7",
+    "sheet": "1w toma s7",
+    "roots": [
+      "B27",
+      "B28",
+      "B29",
+      "B30"
+    ],
+    "expected": {
+      "sourceC": 318.055146775247,
+      "percent": 56.7330986369874,
+      "caliper": 192.472222222222,
+      "spin": 3.63513384458152
+    },
+    "reference": "LibreOffice recalculated workbook copy"
+  },
+  {
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "model": "2w-toma-s7",
+    "sheet": "2w toma s7",
+    "roots": [
+      "B27",
+      "B28",
+      "B29",
+      "B30"
+    ],
+    "expected": {
+      "sourceC": 347.129548230159,
+      "percent": 57.1724363985214,
+      "caliper": 181.966666666667,
+      "spin": 6.32893190327228
+    },
+    "reference": "LibreOffice recalculated workbook copy"
+  },
+  {
+    "input": {
+      "distance": 197.8,
+      "height": -1.33,
+      "wind": 4,
+      "angle": 128.6
+    },
+    "model": "3w-toma-s7",
+    "sheet": "3w toma s7",
+    "roots": [
+      "B27",
+      "B28",
+      "B29",
+      "B30"
+    ],
+    "expected": {
+      "sourceC": 383.668125750731,
+      "percent": 58.9085222472252,
+      "caliper": 176.316666666667,
+      "spin": 3.94695180087337
+    },
+    "reference": "LibreOffice recalculated workbook copy"
+  },
+  {
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "model": "1w-toma-s7",
+    "sheet": "1w toma s7",
+    "roots": [
+      "B22",
+      "B23",
+      "B24",
+      "B25"
+    ],
+    "expected": {
+      "sourceC": 963.812152338719,
+      "percent": 38.1990762730461,
+      "caliper": 129.566666666667,
+      "spin": 5.57250733806411
+    },
+    "reference": "LibreOffice recalculated workbook copy"
+  },
+  {
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "model": "2w-toma-s7",
+    "sheet": "2w toma s7",
+    "roots": [
+      "B22",
+      "B23",
+      "B24",
+      "B25"
+    ],
+    "expected": {
+      "sourceC": 1309.62384351786,
+      "percent": 81.7885519059138,
+      "caliper": 260.583333333333,
+      "spin": 5.50919812935702
+    },
+    "reference": "LibreOffice recalculated workbook copy"
+  },
+  {
+    "input": {
+      "distance": 225.48,
+      "height": -79.53,
+      "wind": 7,
+      "angle": 45
+    },
+    "model": "3w-toma-s7",
+    "sheet": "3w toma s7",
+    "roots": [
+      "B22",
+      "B23",
+      "B24",
+      "B25"
+    ],
+    "expected": {
+      "sourceC": 1081.93706422199,
+      "percent": 46.5015997179414,
+      "caliper": 139.066666666667,
+      "spin": 5.55818508309227
+    },
+    "reference": "LibreOffice recalculated workbook copy"
+  }
+]
