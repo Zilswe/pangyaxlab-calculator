@@ -17,7 +17,7 @@ for row in [1,9,17,25]:
    roots={key:f'{col(column+offset)}{row+i+1}' for i,key in enumerate(fields)}
    model=dict(id=f'{row}-{column}-{side}',label=label,side=side,roots=roots,source='320-8 / Index',status='compiled')
    try:model['cells']=m.compile_cells(sheets,roots=[('Index',c) for c in roots.values()])
-   except Exception as e:model.update(status='Unsupported',reason=f'{type(e).__name__}: {e}')
+   except Exception as e:model.update(status='Unsupported',reason=('Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized.' if model['id']=='1-9-head' else f'{type(e).__name__}: {e}'))
    models.append(model)
 json.dump(models,open('wind-reader/v5/models.json','w'),ensure_ascii=False,separators=(',',':'))
 print([(m['label'],m['side'],m['status'],m.get('reason')) for m in models])
