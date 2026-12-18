@@ -1,0 +1,9 @@
+// V4.12 comparison fixtures. Observations and model predictions are separate.
+export const cases={
+"285a":{dial:114,club:285,distance:224.42,height:-3.41,wind:7,angle:"114° / 66° VB",status:"ยืนยันลง 3/3",actual:{aim:1.92},pred:{aim:1.96,power:90.78,caliper:258.86},notes:"ผลยิงจริงยืนยันมุมเล็ง 1.92°; Power และ Caliper ที่ใช้จริงยังไม่ยืนยัน"},
+"285b":{dial:40.7,club:285,distance:227.73,height:-3.65,wind:6,angle:"40.7° VF",status:"ยืนยันลง 2/2 ที่ Aim 1.17° และ 1.18°",actual:{aim:1.17},pred:{aim:1.17,power:89.77,caliper:255.69},notes:"ค่าคาดการณ์ไม่ใช่ค่าที่อ่านจากเกจจริง"},
+"291a":{dial:209,club:291,distance:239.41,height:-7.55,wind:4,angle:"209° / 29° VB",status:"ยืนยันลง 30/30 · Spin 10",actual:{side:"right",aim:0.55,spin:10,caliper:271.40,power:93.2646},pred:{aim:0.60,power:93.69,caliper:272.64},notes:"เล็งขวา · ผู้เล่นรายงานว่าพลาดที่ 0.60° · อ้างอิงชุด My_ChoppeR 302/+8; ไม่ใช่สูตรที่ยืนยันสำหรับ 291y"},
+"291b":{dial:159.1,club:291,distance:230.83,height:-3.10,wind:1,angle:"159.1° / 20.9° VB",status:"ยืนยันลง 50/50 · Spin จริงไม่ยืนยัน",actual:{side:"left",aim:0.10,caliper:263.60,power:90.66},pred:{aim:0.11,power:90.66,caliper:263.63},notes:"เล็งซ้าย · 90.66% ตามรายงานล่าสุด · อย่าอนุมาน Spin 11 จากหน้าจอโปรแกรมว่าเป็นค่าที่ใช้จริง"},
+"292a":{dial:null,club:292,distance:227.73,height:-3.65,wind:1,angle:"ยังไม่มีมุมลม",gauge:260.5,status:"ผู้ใช้ยืนยันลงด้วย Spin 10",actual:{spin:10,aim:0.23,side:"right"},pred:{},notes:"เล็งขวาประมาณ 0.23° · เกจประมาณ 260.5y ยังไม่ยืนยันว่าเป็น Caliper"},
+"292b":{dial:235.7,club:292,distance:224.42,height:-3.41,wind:2,angle:"55.7° VB · ใช้ 235.7° จากร่างเดิมเพื่อคำนวณเท่านั้น อีกด้าน 124.3° ให้ค่าเดียวกัน",status:"ยังไม่ยืนยันผลยิง",actual:{},pred:{},notes:"Excel ทดลองแสดง Power 95.92282321%, Caliper 280.6y, Aim 1.9456°, Spin 10; ค่านี้เป็นผลทดลองที่ยังไม่ผ่านการสอบเทียบ ไม่ใช้เป็น prediction"}
+};

@@ -1,0 +1,355 @@
+import {createRealAnalyzer} from '../real-regression.mjs';
+import {initWindCrop} from '../v4/manual-wind-crop.mjs';
+import {screenshotWind} from '../v4/integration.mjs';
+import {candidates, excelWind, selectShot} from './shot-selection.mjs';
+import {clubs, fields as profileFields, loadClubSet, saveClubSet, withRelatedWoods, evaluateClubShot, recommendClubs} from './club-engine.mjs';
+import {inspectShotHud} from '../v4/hud-capture.mjs';
+import {createSmartHistory} from './smart-history.mjs';
+import {createInputHistory} from '../v4/input-history.mjs';
+const $=id=>document.getElementById(id),history=createInputHistory(()=>localStorage);
+const smart=createSmartHistory(localStorage);
+void fetch(new URL('./build-info.json', import.meta.url), {cache:'no-store'})
+  .then(response => response.ok ? response.json() : null)
+  .then(build => {
+    $('build-id').textContent = /^[a-f0-9]{40}$/.test(build?.commit ?? '')
+      ? 'Build · ' + build.commit.slice(0,12) : 'Build · ไม่พบรหัส';
+    if (/^[a-f0-9]{40}$/.test(build?.commit ?? '')) $('build-id').title = build.commit;
+  })
+  .catch(() => { $('build-id').textContent = 'Build · ไม่พบรหัส'; });
+const models = (await Promise.all(
+  ['./models.json', './extra-models.json'].map(async path => {
+    const response = await fetch(path);
+    if (!response.ok) throw Error('โหลดชุดสูตรไม่สำเร็จ');
+    return response.json();
+  })
+)).flat();
+for(const [field,id]of [['distance','recentDistance'],['elevation','recentHeight']])for(const value of history.recent(field)){$(id).append(Object.assign(document.createElement('option'),{value}));}
+$('inputs').addEventListener('submit', event => event.preventDefault());
+const keys = ['distance','height','wind','angle','slope','lie','clubDistance'];
+const number = id => $(id).value === '' ? NaN : Number($(id).value);
+const option = value => Object.assign(document.createElement('option'), {value});
+const selected = () => ({club:$('club').value, shot:$('shot').value, ps:number('ps'),
+  spin:$('spin').value === '' ? null : number('spin'), distance:number('clubDistance')});
+
+function refreshWindHistory() {
+  const wind = $('wind');
+  const value = wind.value;
+  wind.querySelector('optgroup[data-history]')?.remove();
+  const entries = smart.suggest('wind', '', $('historyOrder').value)
+    .filter(row => Number.isInteger(row.value) && row.value >= 0 && row.value <= 9);
+  if (!entries.length) return;
+  const group = document.createElement('optgroup');
+  group.dataset.history = '';
+  group.label = $('historyOrder').value === 'frequent' ? 'แรงลมที่ใช้บ่อย' : 'แรงลมล่าสุด';
+  for (const row of entries) group.append(Object.assign(option(row.value), {textContent:row.value + 'm'}));
+  wind.prepend(group);
+  wind.value = value;
+}
+$('historyOrder').addEventListener('change', refreshWindHistory);
+$('wind').addEventListener('focus', refreshWindHistory);
+
+function render() {
+  const customLie = $('lie').value === 'custom';
+  const customResolution = $('resolution').value === 'custom';
+  $('customLie').hidden = !customLie;
+  $('customResolution').hidden = !customResolution;
+
+  const choice = selected();
+  $('clubDistances').replaceChildren(...[...new Set(candidates(choice).map(p => p.distance))].map(option));
+  const matchedProfiles = choice.club && Number.isFinite(choice.distance) && Number.isFinite(choice.ps)
+    ? candidates({...choice,spin:null}).filter(profile => profile.distance === choice.distance)
+    : [];
+  const direction = number('angle');
+  const groups = [...new Set(matchedProfiles.filter(profile => !Number.isFinite(direction) ||
+    selectShot(models,{...choice,spin:profile.spin},direction).model?.status === 'compiled')
+    .map(profile => profile.spin))];
+  $('profile-choices').textContent = groups.length
+    ? `สูตรตรงระยะ ${choice.distance}y · Spin Group ${groups.join(' / ')} · เลือกกลุ่มใน Advanced`
+    : '';
+  $('dial-face').toggleAttribute('data-empty', !Number.isFinite(direction));
+  if (Number.isFinite(direction)) $('dial-face').style.setProperty('--bearing', direction + 'deg');
+  const ps = number('ps');
+  const input = {distance:number('distance'), height:number('height'), wind:number('wind'),
+    slope:number('slope'), lie:number(customLie ? 'lieValue' : 'lie'),
+    screenMultiplier:number(customResolution ? 'screenMultiplier' : 'resolution')};
+
+  $('metrics').hidden = $('metrics-note').hidden = true;
+  $('technical').textContent = '';
+  if (!choice.club || ![choice.distance,direction,ps,...Object.values(input)].every(Number.isFinite)) {
+    $('result').textContent = 'กรอกข้อมูลให้ครบ';
+    return;
+  }
+
+  if (direction < 0 || direction > 360) {
+    $('result').textContent = 'Unsupported · มุมหน้าปัดต้องอยู่ระหว่าง 0° ถึง 360°';
+    return;
+  }
+  $('wind-slider').value = (direction + 360) % 360;
+  const wind = excelWind(direction);
+  if ($('actualSpin').value !== '') input.spin = number('actualSpin');
+  const result = evaluateClubShot(models,choice,direction,input,$('allow-estimates').checked);
+  const longitudinal = wind.crosswind ? 'ลมขวาง' : wind.side === 'head' ? 'ลมต้าน' : 'ลมส่ง';
+  const lateral = {left:'พัดไปซ้าย',right:'พัดไปขวา'}[wind.lateral];
+  const side = input.wind === 0 ? 'ลมสงบ' : [longitudinal,lateral].filter(Boolean).join(' · ');
+  $('technical').textContent = JSON.stringify({...result,excelAngle:wind.angle,windSide:side},null,2);
+  if (result.status === 'Unsupported') {
+    $('result').textContent = 'Unsupported · ' + result.reason;
+    return;
+  }
+  $('result').textContent = result.status === 'Estimated'
+    ? (result.method === 'extrapolation' ? 'ประมาณนอกช่วง · ความไม่แน่นอนสูง · ' : 'ประมาณ · ') + side
+    : result.method === 'workbook-parameter' ? 'สูตรต้นทางตามระยะ · ' + side : side;
+  $('metrics-note').textContent = 'Aim และ PB ตามสเกล Excel · HWI ' +
+    (Number.isFinite(result.hwi) ? result.hwi.toFixed(3) + (result.hwiUnits ? ' (สัมประสิทธิ์ต้นทาง)' : ' (Excel)') : '—');
+  $('power').textContent = result.percent.toFixed(2) + '%';
+  $('caliper').textContent = result.caliper.toFixed(2) + 'y';
+  $('aim').textContent = result.aimScreen?.toFixed(3) ?? '—';
+  $('spinOutput').textContent = result.spin.toFixed(3);
+  $('pb').textContent = result.pbScreen?.toFixed(3) ?? '—';
+  $('metrics').hidden = $('metrics-note').hidden = false;
+}
+
+let clubSet = loadClubSet(localStorage);
+for (const club of clubs) {
+  $('profile-club').append(Object.assign(option(club),{textContent:club}));
+  if (![...$('club').options].some(item=>item.value===club)) {
+    $('club').append(Object.assign(option(club),{textContent:club}));
+  }
+}
+function showClubProfile() {
+  const club = $('profile-club').value;
+  const resolved = $('related-woods').checked ? withRelatedWoods(clubSet) : clubSet;
+  const row = resolved[club] ?? {};
+  for (const field of profileFields) $('profile-'+field).value = row[field] ?? '';
+  $('profile-message').textContent = row.inferred ? row.relation+' · แก้แล้วกดบันทึกได้' : '';
+}
+$('profile-club').addEventListener('change',showClubProfile);
+$('related-woods').addEventListener('change',showClubProfile);
+$('allow-estimates').addEventListener('change',render);
+$('save-profile').onclick = () => {
+  try {
+    const values = Object.fromEntries(profileFields.map(field=>[field,$('profile-'+field).value]));
+    clubSet = saveClubSet(localStorage,{...clubSet,[$('profile-club').value]:values});
+    $('profile-message').textContent = 'บันทึกแล้ว';
+  } catch (error) {
+    $('profile-message').textContent = error.message;
+  }
+};
+$('recommend-clubs').onclick = () => {
+  const box = $('club-results');
+  box.replaceChildren();
+  const read = (id,custom) => number($(id).value === 'custom' ? custom : id);
+  const direction = number('angle');
+  const input = {distance:number('distance'),height:number('height'),wind:number('wind'),
+    slope:number('slope'),lie:read('lie','lieValue'),screenMultiplier:read('resolution','screenMultiplier')};
+  if (![direction,...Object.values(input)].every(Number.isFinite)) {
+    box.textContent = 'กรอกข้อมูลช็อตให้ครบก่อนเปรียบเทียบ';
+    return;
+  }
+  const set = $('related-woods').checked ? withRelatedWoods(clubSet) : clubSet;
+  const options = recommendClubs(models,set,direction,input,$('allow-estimates').checked);
+  if (!options.length) {
+    box.textContent = 'ไม่พบสูตรที่รองรับชุดไม้ ระยะ และ Spin ที่บันทึกไว้สำหรับช็อตนี้';
+    return;
+  }
+  const shotLabel = value => [...$('shot').options].find(option=>option.value===value)?.textContent ?? value;
+  const value = (number,digits) => Number.isFinite(number) ? number.toFixed(digits) : '—';
+  for (const {choice,result,relation} of options) {
+    const card = document.createElement('article');
+    const label = `${choice.club} · ${shotLabel(choice.shot)} · ${choice.distance}y · PS ${choice.ps} · s${choice.spin}`;
+    const title = Object.assign(document.createElement('strong'),{textContent:label});
+    const status = result.status === 'Estimated'
+      ? result.method === 'extrapolation' ? 'ประมาณนอกช่วง' : 'ประมาณ'
+      : 'สูตรตรงระยะ';
+    const summary = Object.assign(document.createElement('p'),{textContent:
+      `${status} · Caliper ${value(result.caliper,2)}y · Power ${value(result.percent,2)}% · Spin ${value(result.spin,3)} · Aim Excel ${value(result.aimScreen,3)} · PB Excel ${value(result.pbScreen,3)}${relation ? ' · '+relation : ''}`});
+    const use = Object.assign(document.createElement('button'),{type:'button',textContent:'ใช้ตัวเลือกนี้'});
+    use.onclick = () => {
+      for (const [id,v] of Object.entries({club:choice.club,shot:choice.shot,ps:choice.ps,spin:choice.spin,clubDistance:choice.distance,actualSpin:''})) {
+        $(id).value = v;
+        manual.add(id);
+      }
+      render();
+    };
+    card.append(title,summary,use);
+    box.append(card);
+  }
+};
+showClubProfile();
+
+for (const id of ['resolution','screenMultiplier']) $(id).addEventListener('input', render);
+for (const id of ['club','shot','ps','spin']) {
+  $(id).addEventListener('change', () => {
+    if (id === 'club') {
+      if ($('club').value === '6I') $('shot').value = 'iron';
+      else if ($('shot').value === 'iron') $('shot').value = 'dunk';
+    }
+    const available = candidates(selected());
+    const profile = available.find(item => item.distance === number('clubDistance')) ?? available[0];
+    if (profile && !photoSelected && !manual.has('clubDistance')) $('clubDistance').value = profile.distance;
+    render();
+  });
+}
+for(const [id,field,list]of [['distance','distance','recentDistance'],['height','height','recentHeight']]){$(id).addEventListener('input',()=>{$(list).replaceChildren();for(const row of smart.suggest(field,$(id).value,$('historyOrder').value))$(list).append(Object.assign(document.createElement('option'),{value:row.value}));});}
+const manual=new Set();
+$('inputs').addEventListener('input',e=>{manual.add(e.target.id);render();});
+$('inputs').addEventListener('change',e=>{if(keys.includes(e.target.id))smart.record(e.target.id==='clubDistance'?'normal':e.target.id,e.target.value);if($('distance').value&&$('height').value)smart.pair($('distance').value,$('height').value);if(e.target.id==='distance')history.record('distance',e.target.value);if(e.target.id==='height')history.record('elevation',e.target.value);render();});
+const dropdowns = [...document.querySelectorAll('[data-history-field]')];
+function closeDropdowns() {
+  for (const button of dropdowns) {
+    button.setAttribute('aria-expanded','false');
+    $(button.dataset.historyField+'Menu').hidden = true;
+  }
+}
+for (const button of dropdowns) button.addEventListener('click', () => {
+  const field = button.dataset.historyField;
+  const menu = $(field+'Menu');
+  const opening = menu.hidden;
+  closeDropdowns();
+  if (!opening) return;
+  const key = field === 'clubDistance' ? 'normal' : field;
+  const suggestions = field === 'clubDistance' ? candidates(selected()).map(p => p.distance) : [];
+  const legacyKey = field === 'height' ? 'elevation' : field === 'clubDistance' ? 'normal:'+$('club').value : field;
+  const values = [...new Set([
+    ...suggestions,
+    ...smart.suggest(key,'',$('historyOrder').value).map(entry => entry.value),
+    ...history.recent(legacyKey).map(Number),
+  ])].slice(0,20);
+  menu.replaceChildren();
+  if (!values.length) menu.append(Object.assign(document.createElement('span'),{textContent:'ยังไม่มีประวัติ'}));
+  for (const value of values) {
+    const entry = Object.assign(document.createElement('button'),{type:'button',textContent:String(value)});
+    entry.onclick = () => {
+      $(field).value = value;
+      $(field).dispatchEvent(new Event('input',{bubbles:true}));
+      $(field).dispatchEvent(new Event('change',{bubbles:true}));
+      closeDropdowns();
+      button.focus();
+    };
+    menu.append(entry);
+  }
+  menu.hidden = false;
+  button.setAttribute('aria-expanded','true');
+});
+document.addEventListener('click',event => {
+  if (!event.target.closest('.history-field')) closeDropdowns();
+});
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeDropdowns(); });
+
+let generation = 0;
+let photoSelected = false;
+let imageReading = null;
+let cropSelected = false;
+
+function chooseAngle(angle) {
+  $('angle').value = (Math.round(((angle % 360) + 360) % 360 * 10) % 3600) / 10;
+  manual.add('angle');
+  $('angle-status').textContent = 'มุมที่เลือกเอง ' + $('angle').value + '°';
+  render();
+}
+
+$('wind-slider').addEventListener('input', event => chooseAngle(Number(event.target.value)));
+$('angle-minus').onclick = () => chooseAngle((number('angle') || 0) - 1);
+$('angle-plus').onclick = () => chooseAngle((number('angle') || 0) + 1);
+
+function showAngle(reading, apply = true) {
+  imageReading = reading;
+  const axis = $('image-axis').value;
+  const angle = screenshotWind(reading, axis);
+  const image = reading?.originalCrop ?? reading?.crop;
+  $('dial-original').hidden = !image;
+  if (image) $('dial-original').src = image;
+  else $('dial-original').removeAttribute('src');
+
+  const panel = $('angle-review');
+  panel.replaceChildren();
+  for (const bearing of reading?.review ?? []) {
+    const choice = axis === 'mirrored' ? (360 - bearing) % 360 : bearing;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'เลือก ' + choice.toFixed(1) + '°';
+    button.onclick = () => chooseAngle(Number(choice.toFixed(1)));
+    panel.append(button);
+  }
+  panel.hidden = !panel.childElementCount;
+  if (apply) $('angle').value = angle?.dial ?? '';
+  $('angle-status').textContent = angle
+    ? 'มุมจากภาพ ' + angle.dial + '° · แกนยังไม่ยืนยัน' + (apply ? '' : ' · คงมุมที่กรอกเอง')
+    : 'อ่านมุมไม่ได้ [' + (reading?.reason ?? reading?.status ?? 'IMAGE_DECODE') + '] · เลือกกรอบหรือกรอกมุมเอง';
+  $('wind-tools').open = true;
+  render();
+}
+
+$('image-axis').addEventListener('change', () => {
+  if (imageReading) showAngle(imageReading, !manual.has('angle'));
+});
+const showWindCrop = initWindCrop($, reading => {
+  cropSelected = true;
+  manual.delete('angle');
+  showAngle(reading);
+});
+
+function applyOcrField(field, value) {
+  const id = {distance:'distance',elevation:'height',wind:'wind',club:'club',range:'clubDistance'}[field];
+  if (!id || value == null || manual.has(id)) return;
+  if (field === 'club') {
+    if (!['1W','2W','3W','6I'].includes(value)) return;
+    if (!manual.has('shot')) {
+      if (value === '6I') $('shot').value = 'iron';
+      else if ($('shot').value === 'iron') $('shot').value = 'dunk';
+    }
+  }
+  $(id).value = value;
+}
+
+$('photo').addEventListener('change', async () => {
+  const file = $('photo').files[0];
+  if (!file) return;
+  $('photo').value = '';
+  const token = ++generation;
+  photoSelected = true;
+  imageReading = null;
+  cropSelected = false;
+  manual.clear();
+  for (const k of ['distance','height','wind','angle','clubDistance','ps','club']) $(k).value = '';
+  $('dial-original').hidden = true;
+  $('dial-original').removeAttribute('src');
+  $('angle-review').replaceChildren();
+  $('angle-review').hidden = true;
+  $('angle-status').textContent = 'กำลังอ่านหน้าปัดลม';
+  $('ocr').textContent = 'กำลังอ่านภาพ';
+  render();
+
+  void showWindCrop(file);
+  const status = [];
+  const current = () => token === generation;
+  const ocr = inspectShotHud(file, detection => {
+    if (!current() || manual.has('ps')) return;
+    // An active Power Shot HUD alone does not tell us whether 1 PS or 2 PS was used.
+    $('ps').value = detection.mode === 'normal' ? '0' : '';
+    render();
+  }, (field,result) => {
+    if (!current()) return;
+    applyOcrField(field,result.value);
+    status.push(field + ': ' + (result.value ?? result.reason) + ' (' + (result.confidence ?? 0) + '/100)');
+    $('ocr').textContent = status.join(' · ');
+    render();
+  },current).catch(() => { if (current()) $('ocr').textContent = 'อ่านตัวเลขจากภาพไม่ได้'; });
+
+  const wind = createRealAnalyzer({adaptive:true,gameHud:true})(file)
+    .catch(() => ({status:'Failed',reason:'IMAGE_DECODE'}));
+  const reading = await wind;
+  if (current() && !cropSelected) showAngle(reading,!manual.has('angle'));
+  await ocr;
+});
+
+refreshWindHistory();
+render();
+
+$('distance').addEventListener('change',()=>{
+ $('paired').replaceChildren();for(const p of smart.pairs($('distance').value)){const button=document.createElement('button');button.type='button';button.textContent=`ใช้ความสูงคู่เดิม ${p.height}m`;button.onclick=()=>{$('height').value=p.height;manual.add('height');render();};$('paired').append(button);}
+});
+$('exportHistory').onclick=()=>{const a=document.createElement('a'),url=URL.createObjectURL(new Blob([smart.export()],{type:'application/json'}));a.href=url;a.download='pangyaxlab-v5-input-history.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('importHistory').onchange=async()=>{const file=$('importHistory').files[0];if(!file)return;try{smart.merge(await file.text());$('historyStatus').textContent='Merge สำเร็จ';}catch(e){$('historyStatus').textContent=e.message;}};
+
+$('inputs').dataset.v5Ready = 'true';

@@ -1,0 +1,78 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PangyaXlab V5 Experimental</title>
+<style>
+:root{color-scheme:dark;background:#101b29;color:#edf4ff}*{box-sizing:border-box}[hidden]{display:none!important}
+body{font:16px/1.2 system-ui;margin:auto;max-width:640px;padding:8px 12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+h1{font-size:1.2rem;margin:0}a{color:#9cd6ff}form,dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px}
+label,dt,summary{font-size:.85rem}label{min-width:0;display:block}
+input,select,button{width:100%;min-height:44px;font:inherit;font-size:16px;border:1px solid #4c6380;border-radius:6px;padding:4px 7px}
+input,select{display:block;margin-top:2px;background:#172739}
+.photo{display:flex;align-items:center;gap:8px}.photo input{flex:1;width:0;min-width:0}
+p,dl{margin:6px 0}p:empty{display:none}#ocr{font-size:.8rem;overflow-wrap:anywhere}
+dl div{background:#203148;border-radius:6px;padding:5px 9px}dd{margin:0;font-size:1.25rem;font-weight:650}
+details{margin:8px 0}output{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+#wind-tools img,#manual-crop img{display:block;max-width:100%;height:auto}
+#dial-original,#crop-result{max-height:150px}
+#crop-stage{position:relative;width:fit-content;max-width:100%}
+#crop-guide{position:absolute;border:2px solid #ffca52;pointer-events:none}
+#wind-nudge{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#build-id{font-size:.72rem;color:#b9cbe0}
+.dial-comparison{display:flex;align-items:center;gap:10px;margin:5px 0}
+#dial-face{width:84px;height:84px;flex:0 0 auto;border:1px solid #647e9c;border-radius:50%;position:relative;background:#172739}
+#dial-face::before{content:'0°';position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:.65rem}
+#dial-face span{position:absolute;left:calc(50% - 5px);top:15px;width:10px;height:27px;background:#82c9ff;clip-path:polygon(50% 0,100% 40%,70% 40%,70% 100%,30% 100%,30% 40%,0 40%);transform-origin:50% 100%;transform:rotate(var(--bearing,0deg))}
+#dial-face[data-empty] span{visibility:hidden}
+#metrics div:last-child:nth-child(odd){grid-column:1/-1}
+.metric-note{font-size:.76rem;color:#b9cbe0}
+.advanced-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px}
+form input,form select,.advanced-grid input,.advanced-grid select,.history-arrow{height:42px;min-height:42px}
+.history-field{min-width:0;position:relative}.history-control{display:flex;gap:3px}
+.history-control input{flex:1;min-width:0}.history-arrow{width:42px;flex:0 0 42px;margin-top:2px}
+.history-menu{position:absolute;inset-inline:0;top:100%;z-index:2;background:#203148;max-height:210px;overflow:auto;border:1px solid #4c6380;border-radius:6px}
+.history-menu button{display:block;text-align:left;background:#203148;border:0;border-bottom:1px solid #4c6380;border-radius:0}
+.history-menu span{display:block;padding:8px;font-size:.85rem}
+#caliper,#aim{font-size:1.4rem}
+.profile-check{display:flex;align-items:center;gap:8px;margin:7px 0}
+.profile-check input{width:20px;height:20px;min-height:20px;margin:0}
+#club-results article{margin:8px 0;padding:7px;background:#172739;border-radius:6px;overflow-wrap:anywhere}
+</style>
+<header><div><h1>PangyaXlab V5</h1><small id="build-id">Build · รอตรวจสอบ</small></div><a href="../v4/">V4 / คลังช็อต</a></header>
+<label class="photo">นำเข้าภาพ <input id="photo" type="file" accept="image/*"></label>
+<form id="inputs" novalidate><label>หัวไม้<select id="club"><option value="">เลือกหัวไม้</option><option selected>1W</option><option>2W</option><option>3W</option><option>6I</option></select></label><label>ท่าตี<select id="shot"><option value="dunk">Dunk</option><option value="tomahawk">Tomahawk</option><option value="spike">Spike</option><option value="double-tomahawk">Double Tomahawk</option><option value="double-spike">Double Spike</option><option value="iron">6I · สูตรต้นฉบับ</option><option value="backspin">Backspin</option><option value="normal">Normal Shot</option><option value="cobra">Cobra</option></select></label><label>Power Shot<select id="ps"><option value="">เลือก Power Shot</option><option selected value="0">Normal</option><option value="1">1 PS</option><option value="2">2 PS</option></select></label><div class="history-field"><label for="clubDistance">ระยะไม้รวม PS (y)</label><div class="history-control"><input id="clubDistance" type="number" step="any" inputmode="decimal" list="clubDistances" value="320"><button class="history-arrow" type="button" data-history-field="clubDistance" aria-label="เลือกระยะไม้รวม PSจากประวัติ" aria-expanded="false" aria-controls="clubDistanceMenu">▾</button></div><div id="clubDistanceMenu" class="history-menu" hidden></div><datalist id="clubDistances"></datalist></div><div class="history-field"><label for="distance">ระยะหลุม (y)</label><div class="history-control"><input id="distance" type="number" step="any" inputmode="decimal" list="recentDistance"><button class="history-arrow" type="button" data-history-field="distance" aria-label="เลือกระยะหลุมจากประวัติ" aria-expanded="false" aria-controls="distanceMenu">▾</button></div><div id="distanceMenu" class="history-menu" hidden></div></div><div class="history-field"><label for="height">ความสูง (m)</label><div class="history-control"><input id="height" type="number" step="any" inputmode="decimal" list="recentHeight"><button class="history-arrow" type="button" data-history-field="height" aria-label="เลือกความสูงจากประวัติ" aria-expanded="false" aria-controls="heightMenu">▾</button></div><div id="heightMenu" class="history-menu" hidden></div></div><label>แรงลม (m)<select id="wind"><option value="">เลือกแรงลม</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label><label>มุมหน้าปัด (°)<input id="angle" type="number" step="any" inputmode="decimal"></label><label>สภาพพื้น (%)<select id="lie"><option>100</option><option>98</option><option>95</option><option>90</option><option>85</option><option>80</option><option>75</option><option>70</option><option value="custom">กำหนดเอง</option></select></label><label>Slope<input id="slope" type="number" step="any" value="0" inputmode="decimal"></label><label id="customLie" hidden>Lie (%)<input id="lieValue" type="number" step="any" inputmode="decimal"></label><label>Spin ที่ใช้ยิง<select id="actualSpin"><option value="">Auto · ใช้ผลจากสูตร</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option></select></label></form>
+<p id="paired"></p><p id="profile-choices" class="metric-note"></p><p id="result" role="status">กรอกข้อมูลให้ครบ</p><dl id="metrics" hidden aria-label="ผลคำนวณ"><div><dt>Caliper</dt><dd id="caliper"></dd></div><div><dt>Aim · Excel</dt><dd id="aim"></dd></div><div><dt>Spin · Excel</dt><dd id="spinOutput"></dd></div><div><dt>PB · Excel</dt><dd id="pb"></dd></div><div><dt>Power</dt><dd id="power"></dd></div></dl><p id="metrics-note" class="metric-note" hidden>Aim และ PB แสดงตามสเกล Excel · หน่วยในเกมยังไม่ยืนยัน</p><details id="wind-tools"><summary>หน้าปัดลมและปรับมุม</summary>
+<p id="angle-status" role="status"></p>
+<div class="dial-comparison"><div id="dial-face" data-empty aria-hidden="true"><span></span></div><img id="dial-original" alt="หน้าปัดลมจากภาพเกม" hidden></div>
+<label>แกนภาพ<select id="image-axis"><option value="aligned">Aligned · แกนยังไม่ยืนยัน</option><option value="mirrored">Mirrored · แกนยังไม่ยืนยัน</option></select></label>
+<input id="wind-slider" type="range" min="0" max="359.9" step="0.1" value="0" aria-label="ปรับองศาลม">
+<div id="wind-nudge"><button type="button" id="angle-minus">−1°</button><button type="button" id="angle-plus">+1°</button></div>
+<div id="angle-review" hidden></div>
+<details id="manual-crop" hidden>
+<summary>เลือกวงลมจากภาพเอง</summary>
+<p>แตะตรงกลางหน้าปัดลม แล้วปรับกรอบให้ครอบทั้งวง</p>
+<div id="crop-stage">
+<img id="crop-source" alt="ภาพเกมเต็มสำหรับเลือกหน้าปัดลม" hidden>
+<div id="crop-guide" aria-hidden="true" hidden></div>
+</div>
+<label>ขนาดกรอบ<input id="crop-radius" type="range" min="1.5" max="18" step="0.1" value="4.5" disabled></label>
+<button id="read-crop" type="button" disabled>อ่านลูกศรจากกรอบ</button>
+<p id="crop-status" role="status"></p>
+<img id="crop-result" alt="ภาพครอปพร้อมตำแหน่งหัวและท้ายลูกศรเมื่ออ่านได้" hidden>
+</details>
+</details><details><summary>Input History</summary><label>เรียงประวัติ<select id="historyOrder"><option value="recent">ล่าสุด</option><option value="frequent">ใช้บ่อย</option></select></label><button id="exportHistory" type="button">Export Input History JSON</button><label>Merge Input History JSON<input id="importHistory" type="file" accept="application/json"></label><p id="historyStatus"></p></details><datalist id="recentDistance"></datalist><datalist id="recentHeight"></datalist><details id="advanced"><summary>Advanced Settings</summary><div class="advanced-grid"><label>Spin Group<select id="spin"><option value="">Auto</option><option>6</option><option>7</option><option>11</option><option>30</option></select></label><label>ความละเอียดหน้าจอ<select id="resolution"><option value="1">1280 × 960</option><option value="1.25">800 × 600</option><option value="1.6">1024 × 768</option><option value="1.5">1280 × 720</option><option value="1.6">1280 × 768</option><option value="1.6666666666666667">1280 × 800</option><option value="1.6">1366 × 768</option><option value="1.875">1400 × 900</option><option value="1.0325">1440 × 990</option><option value="1.0925">1400 × 1050</option><option value="1.875">1440 × 900</option><option value="1.0925">1440 × 1050</option><option value="1.875">1600 × 900</option><option value="1.0925">1680 × 1050</option><option value="1.125">1920 × 1080</option><option value="custom">กำหนดเอง</option></select></label><label id="customResolution" hidden>ตัวคูณหน้าจอ<input id="screenMultiplier" type="number" step="any" value="1" inputmode="decimal"></label></div><details id="club-set">
+<summary>ชุดไม้และเปรียบเทียบช็อต</summary>
+<div class="advanced-grid">
+<label>ไม้ในชุด<select id="profile-club"></select></label>
+<label>ระยะพื้นฐาน (y)<input id="profile-base" type="number" min="1" step="any" inputmode="decimal"></label>
+<label>โบนัส Card (y)<input id="profile-card" type="number" min="0" step="any" inputmode="decimal"></label>
+<label>โบนัส 1 PS (y)<input id="profile-ps1" type="number" min="0" step="any" inputmode="decimal"></label>
+<label>โบนัส 2 PS รวม (y)<input id="profile-ps2" type="number" min="0" step="any" inputmode="decimal"></label>
+<label>Spin สูงสุด<input id="profile-maxSpin" type="number" min="0" max="30" step="1" inputmode="numeric"></label>
+</div>
+<p id="profile-message" role="status"></p>
+<button id="save-profile" type="button">บันทึกไม้ในชุด</button>
+<label class="profile-check"><input id="related-woods" type="checkbox" checked> เติม 2W / 3W จากความสัมพันธ์ที่พบ หากยังไม่มีระยะ</label>
+<label class="profile-check"><input id="allow-estimates" type="checkbox" checked> ใช้ผลประมาณเมื่อไม่มีสูตรตรงระยะ</label>
+<button id="recommend-clubs" type="button">เปรียบเทียบไม้จากสภาพช็อตปัจจุบัน</button>
+<div id="club-results" aria-live="polite"></div>
+</details>
+<p id="ocr" role="status"></p><output id="technical"></output></details><script type="module" src="./ui.mjs"></script></html>

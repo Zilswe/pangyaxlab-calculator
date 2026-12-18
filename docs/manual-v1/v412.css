@@ -1,0 +1,24 @@
+.v412 { max-width: 880px; overflow-wrap:anywhere }
+.v412 header {display:flex; flex-direction:column; margin:12px 0}
+.v412 header span {color:#bbec98; font:bold .75rem system-ui; letter-spacing:.16em}
+.v412 h1 {margin:.3rem 0}
+.v412 h1 small {font-size:1rem; color:#acd4c0}
+.v412 nav {margin-bottom:14px}
+.v412 button[aria-pressed=false], #sign {background:#1c3027;color:#dcf6e7}
+.v412 input,.v412 select {font-size: max(16px,1.1rem); font-variant-numeric:tabular-nums}
+.v412 .pair {display:flex;align-items:end;gap:4px}
+.pair input {min-width:0}
+#sign {min-width:44px}
+#rose {align-self:center; width:100%; max-width:225px}
+#flow {display:block; margin:.5rem 0; color:#b9efa1}
+.v412 .card {margin-bottom:12px;padding:12px}
+.v412 .metric {padding:9px}
+.v412 .metric b {font-size:clamp(1.12rem,5.3vw,1.6rem)}
+.v412 .metric small {display:block}
+.v412 summary {min-height:44px}
+.v412 details p {margin:.3rem 0}
+.v412 .tag {margin:0 0 8px}
+.v412 [hidden] {display:none}
+@media(min-width:700px){
+ #live:not([hidden]) {display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+}

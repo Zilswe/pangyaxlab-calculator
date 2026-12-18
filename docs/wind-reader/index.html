@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PangyaXlab Wind Reader V3.3</title>
+<style>
+body{background:#101827;color:#f3f6ff;font:16px system-ui;margin:0;padding:16px}
+main{max-width:760px;margin:auto}h1{font-size:1.5rem}h2{font-size:1.1rem}
+section{background:#202d44;padding:18px;border-radius:14px;margin:14px 0}
+p,small{color:#b9c7d9;overflow-wrap:anywhere}label{display:block;margin:14px 0}
+input{font:inherit;max-width:100%}input[type=range]{width:100%;min-height:32px;margin:0}
+canvas{max-width:100%;height:auto;border-radius:10px;background:#0b1422;vertical-align:middle}
+#preview{cursor:crosshair}#angle{display:block;font-size:2rem;font-weight:800;overflow-wrap:anywhere}
+#crop{width:250px;aspect-ratio:1}.legend{margin-bottom:12px}
+summary,button{cursor:pointer}button{min-height:44px;font:inherit;padding:6px 12px}
+.sample{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;margin-top:12px}
+.sample img{width:76px;height:76px;border-radius:8px}.sample p{margin:0}
+#photo-controls{margin-top:14px}#confidence{font-weight:700}
+</style>
+<script type="module" src="./reader.mjs"></script>
+</head>
+<body>
+<main>
+<h1>PangyaXlab — Wind Reader V3.3</h1>
+<p>อ่านลูกศรลมจาก Screenshot ภาพจะถูกประมวลผลในเบราว์เซอร์</p>
+<section>
+<label>เลือกภาพ Screenshot <input id="file" type="file" accept="image/*"></label>
+<p id="status" role="status" data-state="idle">ยังไม่ได้เลือกภาพ</p>
+<details id="photo-controls" hidden>
+<summary>ปรับครอปเอง</summary>
+<p>แตะกลางวงลมในภาพย่อ หรือปรับตำแหน่งด้วยแถบเลื่อน</p>
+<canvas id="preview" width="1" height="1" aria-label="ภาพย่อสำหรับเลือกตำแหน่งวงลม"></canvas>
+<label>ตำแหน่งวงลมแนวนอน <input id="cx" type="range" min="0" max="100" step=".1" value="95.6"></label>
+<label>ตำแหน่งวงลมแนวตั้ง <input id="cy" type="range" min="0" max="100" step=".1" value="88.0"></label>
+<label>รัศมีวงลม (% ของความกว้างภาพ) <input id="radius" type="range" min="0.5" max="30" step=".1" value="3.9"></label>
+<button type="button" id="manual-read">อ่านจากกรอบนี้</button>
+<button type="button" id="retry-auto">ค้นหาวงลมใหม่</button>
+</details>
+</section>
+<section>
+<h2>ทิศลูกศรในภาพ</h2>
+<output id="angle" aria-live="polite">รอภาพ</output>
+<p id="quality">—</p><p>คะแนนคุณภาพการตรวจจับ <output id="confidence">—</output> <small>จากขอบวงและรูปทรง</small></p>
+<p><small>Excel Wind Angle / VF / VB ยังไม่พร้อมใช้ เพราะยังไม่ยืนยันการเทียบมุมภาพกับทิศในเกม</small></p>
+<p>0° ขึ้น · 90° ขวา · 180° ลง · 270° ซ้าย</p>
+<p id="legend" class="legend" hidden>จุดส้ม = ท้าย · จุดเหลือง = หัว · เส้นเหลือง = แกน</p>
+<canvas id="crop" width="250" height="250" aria-label="ภาพครอปวงลมและตำแหน่งหัวท้ายลูกศร" hidden></canvas>
+<p><small id="debug"></small></p>
+<p><small>ผลเป็นองศาบนภาพ ควรตรวจภาพครอปก่อนใช้ และยังไม่ผ่านการเทียบกับมุมลมในเกม</small></p>
+</section>
+<section aria-labelledby="calibrate-title">
+<h2 id="calibrate-title">ตัวอย่างสอบเทียบ</h2>
+<p>บันทึกภาพครอปในเครื่องนี้ พร้อมมุมบนภาพที่ตรวจยืนยันได้</p>
+<label>มุมอ้างอิงบนภาพ (°) <input id="reference" type="number" inputmode="decimal" min="0" max="360" step="any" placeholder="เว้นว่างได้"></label>
+<p id="calibration-status" role="status">Unverified · ยังไม่มีผลอ่านภาพ</p>
+<button type="button" id="save-sample" disabled>บันทึกตัวอย่าง</button>
+<p id="save-status" role="status"></p>
+<div id="calibration-history"></div>
+</section>
+<p><a href="./dashboard.html" style="color:#a9d4ff">Test Dashboard</a></p>
+</main>
+</body>
+</html>

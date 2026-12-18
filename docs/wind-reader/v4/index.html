@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PangyaXlab V4.19 · Smart Shot Learning</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../dashboard.css">
+<link rel="stylesheet" href="./prototype.css">
+<script type="module" src="./prototype.mjs"></script>
+</head>
+<body>
+<main>
+<h1>PangyaXlab V4.19 · คำนวณจากภาพ</h1>
+<small id="build-id">Build: local</small>
+<section aria-label="ภาพและข้อมูลช็อต">
+<label class="upload-label">เลือกภาพเกม <input id="photo" type="file" accept="image/*"></label>
+<p id="selected-photo"></p>
+<div class="wind-info">
+<p id="photo-status" role="status">ยังไม่ได้เลือกภาพ</p>
+<p id="converted">หน้าปัด — · Excel —</p>
+<p id="axis-status">TO + Aligned · แกนยังไม่ยืนยัน</p>
+</div>
+<p id="retained-inputs" class="hint" hidden></p>
+<details id="manual-crop" hidden>
+<summary>เลือกวงลมจากภาพเอง</summary>
+<p>แตะตรงกลางหน้าปัดลม แล้วปรับกรอบให้ครอบทั้งวง</p>
+<div id="crop-stage">
+<img id="crop-source" alt="ภาพเกมเต็มสำหรับเลือกหน้าปัดลม" hidden>
+<div id="crop-guide" aria-hidden="true" hidden></div>
+</div>
+<label>ขนาดกรอบ<input id="crop-radius" type="range" min="1.5" max="18" step="0.1" value="4.5" disabled></label>
+<button id="read-crop" type="button" disabled>อ่านลูกศรจากกรอบ</button>
+<p id="crop-status" role="status"></p>
+<img id="crop-result" alt="ภาพครอปพร้อมตำแหน่งหัวและท้ายลูกศรเมื่ออ่านได้" hidden>
+</details>
+<form id="shot">
+<details id="special-venue">
+<summary>สนามและหลุมสำหรับค้นคลังช็อต</summary>
+<div class="form-grid">
+<label>สนาม <input name="course" type="text" list="special-course-options" maxlength="120"></label>
+<datalist id="special-course-options"></datalist>
+<label>หลุม <input name="hole" type="text" inputmode="numeric" maxlength="120"></label>
+</div>
+<p class="hint">ระบุสนามและหลุมจากภาพเพื่อใช้ผลจากคลัง สูตรเดิมใช้ได้โดยไม่ต้องกรอกสองช่องนี้</p>
+</details>
+<div class="form-grid">
+<div><label>ระยะหลุม (y)<input name="distance" type="number" inputmode="decimal" min="0" step="any"><small id="ocr-distance"></small></label><button id="confirm-distance" type="button" hidden></button><div class="recent-values" id="recent-distance" aria-label="ค่าล่าสุด"></div></div>
+<div><label>ความสูง (m)<input name="elevation" type="number" step="any"><small id="ocr-elevation"></small></label><div class="recent-values" id="recent-elevation" aria-label="ค่าล่าสุด"></div></div>
+<div><label>ลม (0–9)<input name="wind" type="number" inputmode="decimal" min="0" max="9" step="any"><small id="ocr-wind"></small></label><div class="wind-quick" id="wind-quick" aria-label="ตั้งความเร็วลม"></div><div class="recent-values" id="recent-wind" aria-label="ค่าล่าสุด"></div></div>
+<div><label>ระยะไม้ Normal (y)<input name="normal" type="number" inputmode="numeric" min="1" step="1"><small id="normal-status"></small></label><div class="recent-values" id="recent-normal" aria-label="ค่าล่าสุด"></div></div>
+<div><label>ไม้<select name="club"><option value="">เลือกไม้</option><option>1W</option><option>2W</option><option>3W</option><option>6I</option></select><small id="ocr-club"></small></label><div class="recent-values" id="recent-club" aria-label="ค่าล่าสุด"></div></div>
+<label>โหมดเกจ<select name="mode"><option value="">เลือกโหมด</option><option value="normal">Normal</option><option value="power">Power Shot</option></select></label>
+</div>
+<div class="form-grid"><label id="shot-choice">ท่าที่ใช้คำนวณ<select name="shot"><option value="">เลือกช็อต</option><option value="dunk">Dunk</option><option value="toma">Tomahawk</option><option value="dunkPower">Dunk 1PS · Sp30</option><option value="beam">Beam 6I</option><option value="cobra" disabled>Cobra · ยังไม่รองรับ</option><option value="spike">Spike</option></select></label>
+<label>Spin / ชุดสปิน<input name="spinChoice" type="number" inputmode="numeric" placeholder="Auto" min="0" max="30" step="1"></label>
+<label>โบนัส Power (y)<input name="boost" value="10" type="number" min="0" max="100" inputmode="numeric"></label>
+<label>โบนัสการ์ด (y)<input name="cardYards" value="8" type="number" min="0" max="100" inputmode="numeric"></label>
+<label id="manual-aim-choice">ทิศเล็งที่เลือก<select name="aimSide"><option value="">ยังไม่ระบุ</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
+<p class="hint" id="effective"></p></div>
+<p class="hint">พื้น 100% · ความเอียง 0 · เว้น Spin เพื่อใช้ Auto หรือกรอกชุดสปินที่มีตาราง เช่น 7, 11, 20, 30</p>
+<label id="manual-fallback" hidden>มุมหน้าปัดกรอกเอง (0–360°)<input name="fallbackAngle" type="number" inputmode="decimal" min="0" max="360" step="any"></label>
+<details id="manual-wind-dial">
+<summary>หน้าปัดลมแบบกรอกเอง</summary>
+<div id="angle-review" hidden></div>
+<div class="dial-comparison">
+<div id="dial-face" aria-hidden="true"><span></span></div>
+<img id="dial-original" alt="ภาพครอปวงลมต้นฉบับ" hidden>
+</div>
+<label>มุม TO บนหน้าปัด<input id="dial-slider" type="range" min="0" max="359.9" step="0.1" value="0"></label>
+<button id="dial-minus" type="button" aria-label="ลดมุมลม 1 องศา">−1°</button>
+<button id="dial-plus" type="button" aria-label="เพิ่มมุมลม 1 องศา">+1°</button>
+<button id="apply-dial" type="button">ใช้มุมหน้าปัด</button>
+<p id="dial-reading"></p>
+</details>
+<p id="normal-used" class="hint"></p>
+<p id="normal-mismatch" class="shot-warning" hidden></p>
+<div id="upgrade-offer" class="shot-warning" hidden>
+<p id="upgrade-caption"></p>
+<button id="apply-upgrade" type="button">ยืนยันโปรไฟล์ใหม่</button>
+<button id="use-observed-normal" type="button">ใช้ระยะจากภาพเฉพาะช็อตนี้</button>
+</div>
+<p id="reach-warning" class="shot-warning" hidden></p>
+<button id="calculate" type="submit" disabled>คำนวณ</button>
+<p id="result-status" role="status">เลือกภาพเกมเพื่อเริ่ม</p>
+<label>ระบบเล็ง<select id="aim-engine"><option value="excel">Excel Engine (Original)</option><option value="c">C Engine (Experimental)</option></select></label>
+<p id="special-result-source" class="hint" role="status" hidden></p>
+<div id="special-lookup-gaps" hidden></div>
+<output id="screenshot-result" aria-label="ผลคำนวณ" hidden></output>
+<div id="quick-shot" class="shot-buttons" role="group" aria-label="บันทึกผลยิงด่วน" hidden>
+<button type="button" data-outcome="holed">ลงหลุม</button>
+<button type="button" data-outcome="left">พลาดซ้าย</button>
+<button type="button" data-outcome="right">พลาดขวา</button>
+<button type="button" data-outcome="short">ระยะสั้น</button>
+<button type="button" data-outcome="long">ระยะเกิน</button>
+<button type="button" data-outcome="unknown">ไม่แน่ใจ</button>
+</div>
+<button id="open-shot-record" type="button" hidden>บันทึกผลยิง</button>
+<button id="clear-history" type="button" hidden>ล้างประวัติค่ากรอก</button>
+<details id="advanced">
+<summary>Advanced Settings</summary>
+<div id="c-controls" hidden>
+<div class="form-grid">
+<label>เพิ่ม/ลด C จากความสูง (Manual)<input id="c-height" type="number" step="any" inputmode="decimal" placeholder="0"></label>
+<label>เพิ่ม/ลด C จากลม (Manual)<input id="c-wind" type="number" step="any" inputmode="decimal" placeholder="0"></label>
+</div>
+<p class="hint">ตาราง Dunk 274/280 ไม่มีค่าปรับแยกตามความสูง ลม Spin หรือชนิดไม้ · เว้นว่างเพื่อใช้ C Base</p>
+</div>
+<output id="c-result" aria-label="ผลทดลอง C Engine" hidden></output>
+<details id="adaptive-wind">
+<summary>Automatic Aim Calibration · Experimental</summary>
+<label class="adaptive-wind-toggle">
+<input id="adaptive-wind-enabled" type="checkbox" role="switch" aria-label="Experimental Adaptive Aim">
+<span>เปิดใช้ค่าชดเชยที่ผ่านการทดสอบ (ไม่จำเป็นสำหรับการคำนวณ)</span><strong id="adaptive-wind-switch-state" aria-hidden="true">OFF</strong>
+</label>
+<p class="hint">ใช้ผลยิงลงที่ยืนยันแล้ว ฝึกอย่างน้อย 10 ช็อตจาก 6 เงื่อนไข และทดสอบอย่างน้อย 4 ช็อตจากเงื่อนไขที่แยกจากชุดฝึก</p>
+<p class="hint">Shot History เก็บแยกตามโดเมน Preview เปิดหน้าเดิมเพื่อส่งออก JSON แล้วนำเข้าที่หน้านี้</p>
+<button type="button" id="wind-history-import">นำเข้า Shot History JSON</button>
+<p id="wind-history-import-status" role="status"></p>
+<p id="wind-history-count" role="status"></p>
+<details><summary>ตรวจประวัติทีละช็อต</summary>
+<ul id="wind-history-rows"></ul>
+</details>
+<details><summary>รายการที่คัดออกสำหรับช็อตปัจจุบัน</summary>
+<ul id="wind-current-rejects"></ul>
+</details>
+<output id="adaptive-wind-status"></output>
+<ul id="adaptive-wind-exclusions" aria-label="เหตุผลที่ช็อตไม่เข้าเกณฑ์" hidden></ul>
+<output id="adaptive-wind-groups"></output>
+<p id="wind-field-case" class="hint"></p>
+</details>
+<output id="excel-details" aria-label="รายละเอียด Excel Engine" hidden></output>
+<div id="wood-comparison" hidden>
+<button type="button" id="compare-woods">Experimental · เทียบ 3W 246y / 262y</button>
+<div id="wood-results" aria-live="polite"></div>
+</div>
+<label><input id="negative-height-enabled" type="checkbox"> Negative Height Calibration · Experimental</label>
+<output id="negative-height-result" aria-live="polite" hidden></output>
+<details id="adaptive-calibration">
+<summary>Adaptive Calibration</summary>
+<label><input id="adaptive-enabled" type="checkbox"> ใช้ค่าชดเชยที่อนุมัติแล้ว</label>
+<p class="hint">ต้องมีอย่างน้อย 4 วันสำหรับฝึกและ 3 วันสำหรับทดสอบต่อเงื่อนไข ผลทดสอบต้องดีขึ้นทุกวันและ MAE ลดอย่างน้อย 15% ค่า Spin ใช้วิเคราะห์เท่านั้น</p>
+<p id="adaptive-status" aria-live="polite"></p>
+<output id="adaptive-metrics" style="white-space: pre-line"></output>
+<output id="adaptive-result" style="white-space: pre-line" hidden></output>
+<div class="shot-buttons"><button id="adaptive-approve" type="button" disabled>อนุมัติผลชุดนี้</button>
+<button id="adaptive-rollback" type="button" disabled>ย้อนการอนุมัติล่าสุด</button>
+<button id="adaptive-reset" type="button">รีเซ็ตค่าชดเชย</button></div>
+<details><summary>ดูผลตามลมและสภาพหลุม</summary>
+<p class="hint">ระยะพลาดจากประวัติเป็นข้อมูลสังเกต ค่าชดเชยใช้เฉพาะผลที่ผ่านการทดสอบ</p>
+<output id="adaptive-cohorts"></output>
+</details>
+<details><summary>ประวัติการอนุมัติ และไฟล์ข้อมูล</summary>
+<output id="adaptive-log" style="white-space: pre-line"></output>
+<p class="hint">ไฟล์ JSON มีผลยิงและข้อมูลสำหรับทดสอบ การอนุมัติจัดเก็บในเครื่องนี้</p>
+<button id="adaptive-export" type="button">ส่งออก JSON</button>
+<button id="adaptive-import" type="button">นำเข้า JSON</button>
+</details>
+</details>
+<details id="compare-all"><summary>เทียบไม้และช็อต · เงื่อนไขหลุมเดียวกัน</summary>
+<p class="hint">เปรียบเทียบสูตรที่ระยะ Normal ของแต่ละไม้ ใช้ Auto Spin และโบนัสบนหน้าจอ · Δ เทียบผลหลัก ไม่ทำนายจุดตก</p>
+<div id="comparison-grid"></div></details>
+<div id="adaptive-candidates" hidden></div>
+<div id="tomahawk-alternatives" hidden></div>
+
+<p id="trace"></p><p><a href="../../manual-v1/v412-calibration.html#review" target="_blank" rel="noopener">เทียบผลยิง V4.12</a> ·
+<a href="../../manual-v1/shot-validation.html" target="_blank" rel="noopener">Shot Validation</a></p>
+<div class="form-grid">
+<label>แกนภาพเทียบหน้าปัด<select id="handedness"><option value="aligned" selected>Aligned · ด้านขวาตรงกัน</option><option value="mirrored">Mirrored · สะท้อนซ้าย–ขวา</option></select></label>
+<label>แทนมุมภาพด้วยมุมหน้าปัด<input name="manual" type="number" inputmode="decimal" min="0" max="360" step="any"></label>
+</div>
+<label>ระยะไม้บนจอ (y)<input id="displayed-distance" type="number" min="1" inputmode="numeric"></label>
+<p id="club-distance-status">ระยะไม้บนจอ (OCR) —</p>
+<button type="button" id="use-displayed-distance" disabled>ใช้ระยะบนจอเป็นระยะ Normal</button>
+<button type="button" id="reset-photo-values" disabled>คืนค่าที่อ่านจากภาพนี้</button>
+<p id="mode-status">โหมดจากภาพ —</p>
+<p id="raw">มุมบนภาพ — · Detection Quality Score —</p>
+<section id="ocr-diagnostics" hidden aria-label="รายละเอียด OCR">
+<p id="ocr-image-size"></p>
+<p id="ocr-file-id"></p>
+<label>ดูภาพครอปและคะแนน OCR <select id="ocr-diagnostic-field">
+<option value="distance">ระยะหลุม</option><option value="elevation">ความสูง</option><option value="wind">ความเร็วลม</option>
+<option value="club">ไม้</option><option value="range">ระยะไม้บนจอ</option>
+</select></label>
+<p id="ocr-diagnostic-verdict"></p>
+<p id="ocr-effective-value"></p>
+<div id="ocr-attempts"></div>
+</section>
+<section id="candidate-details" hidden aria-label="คะแนนและเหตุผลของวงที่พบ"><p>คะแนนและเหตุผลของวงที่พบ</p><ul id="candidate-list"></ul></section>
+<div id="photo-preview" class="previews"></div>
+</details>
+</form>
+</section>
+<details id="special-library">
+<summary>บันทึกช็อตสนามพิเศษ · Special Shot Library</summary>
+<p id="special-count"></p>
+<p class="hint">ใช้ <a href="https://pangyaxlab-wind-reader-dev.vercel.app/v4/">ลิงก์ Preview คงที่</a> สำหรับคลังช็อตข้ามการ Deploy · ถ้าเคยใช้ลิงก์อีกโดเมน กดส่งออก JSON จากลิงก์เดิม แล้วนำเข้าที่ลิงก์คงที่</p>
+<div class="shot-buttons">
+<button id="special-new" type="button">เพิ่มช็อต</button>
+<button id="special-use-inputs" type="button">เพิ่มจากข้อมูลหน้าจอ</button>
+<button id="special-export" type="button">ส่งออก JSON</button>
+</div>
+<label>นำเข้า JSON<input id="special-import" type="file" accept=".json,application/json"></label>
+<p id="special-status" role="status"></p>
+<details><summary>เงื่อนไขการจับคู่จากภาพ</summary>
+<p class="hint">ใช้ช็อตลงหลุมที่มี Caliper, Power, Aim และ Spin ครบ เมื่อท่า ไม้ ระยะไม้ โหมด และโบนัสตรงกัน การประมาณต้องมีอย่างน้อย 3 เงื่อนไขที่ใกล้กัน โดยระยะต่างไม่เกิน 2y ความสูงไม่เกิน 1m ลมไม่เกิน 1m และมุมไม่เกิน 8°</p>
+<p class="hint">หากภาพอ่านบางช่องไม่ได้ ให้ยืนยันหรือกรอกเฉพาะช่องนั้น เลือกท่าตีเมื่อภาพแสดงเพียงโหมด Power Shot</p></details>
+<form id="special-editor" hidden>
+<p id="special-editor-missing" class="hint" role="status" hidden></p>
+<div class="form-grid" id="special-fields"></div>
+<label>รูปเกม <input id="special-image" type="file" accept="image/*"></label>
+<div class="shot-buttons">
+<button id="special-use-image" type="button">แนบภาพเกมที่เปิดอยู่</button>
+<button id="special-remove-image" type="button" hidden>เอารูปออก</button>
+</div>
+<img id="special-thumb" alt="ภาพเกมของช็อต" hidden>
+<div class="shot-buttons">
+<button id="special-save" type="submit">บันทึกช็อต</button>
+<button id="special-cancel" type="button">ยกเลิก</button>
+<button id="special-delete" type="button" hidden>ลบช็อต</button>
+</div>
+</form>
+<label>ค้นหาช็อต<input id="special-search" type="search" placeholder="สนาม หลุม ไม้ หรือหมายเหตุ"></label>
+<div id="special-list"></div>
+<div class="shot-buttons">
+<button id="special-previous" type="button" disabled>ก่อนหน้า</button>
+<span id="special-page"></span>
+<button id="special-next" type="button" disabled>ถัดไป</button>
+</div>
+</details>
+<form id="shot-record" hidden>
+<h2>ผลยิงจริง</h2>
+<p id="shot-record-context"></p>
+<p id="record-calculated"></p>
+<p id="aim-comparison"></p>
+<div class="form-grid">
+<label>ผลยิง<select name="outcome" required><option value="">เลือกผล</option><option value="holed">ลงหลุม</option><option value="missed">ไม่ลงหลุม</option><option value="left">พลาดซ้าย</option><option value="right">พลาดขวา</option><option value="short">สั้น</option><option value="long">ยาว</option><option value="unknown">ไม่ทราบสาเหตุ</option></select></label>
+<label id="record-candidate" hidden>กรณีที่ใช้เทียบ<select name="candidate"></select></label>
+<div><label>Caliper จริง (y)<input name="caliper" type="number" min=".01" max="999" step="any" inputmode="decimal"></label><div class="shot-buttons"><button type="button" data-step-field="caliper" data-step="-0.1" aria-label="ลด Caliper 0.1 หลา">−0.1y</button><button type="button" data-step-field="caliper" data-step="0.1" aria-label="เพิ่ม Caliper 0.1 หลา">+0.1y</button></div></div>
+<div><label>Spin จริง<input name="spin" type="number" min="0" max="30" step="1" inputmode="numeric"></label><div class="shot-buttons"><button type="button" data-step-field="spin" data-step="-1" aria-label="ลด Spin">−1</button><button type="button" data-step-field="spin" data-step="1" aria-label="เพิ่ม Spin">+1</button></div></div>
+<div><label>Actual Successful Aim (°) เมื่อยิงลง<input name="aim" type="number" min="0" max="180" step="any" inputmode="decimal"></label>
+<div class="shot-buttons"><button id="aim-minus" type="button" aria-label="ลดมุมเล็งจริง 0.01 องศา">−0.01°</button>
+<button id="aim-plus" type="button" aria-label="เพิ่มมุมเล็งจริง 0.01 องศา">+0.01°</button></div></div>
+<label>ทิศเล็งจริง<select name="side"><option value="">ไม่ทราบ</option><option value="left">LEFT · ซ้าย</option><option value="right">RIGHT · ขวา</option></select></label>
+<div><label>ยิงลง (ครั้ง)<input name="success" type="number" min="0" max="99999" step="1" inputmode="numeric"></label><div class="shot-buttons"><button type="button" data-step-field="success" data-step="-1" aria-label="ลดจำนวนยิงลง">−1</button><button type="button" data-step-field="success" data-step="1" aria-label="เพิ่มจำนวนยิงลง">+1</button></div></div>
+<div><label>ยิงไม่ลง (ครั้ง)<input name="failure" type="number" min="0" max="99999" step="1" inputmode="numeric"></label><div class="shot-buttons"><button type="button" data-step-field="failure" data-step="-1" aria-label="ลดจำนวนยิงไม่ลง">−1</button><button type="button" data-step-field="failure" data-step="1" aria-label="เพิ่มจำนวนยิงไม่ลง">+1</button></div></div>
+</div>
+<button id="confirm-calculated-shot" type="button">ยืนยันว่าใช้ค่าตามโปรแกรม</button>
+<p class="hint">เว้นค่าจริงที่ไม่ทราบ เมื่อพร้อมให้ยืนยันบันทึกผลยิง</p>
+<details id="record-advanced">
+<summary>รายละเอียดเพิ่มเติม</summary>
+<div class="form-grid">
+<label>ไม้ที่ใช้จริง<select name="actualClub"><option value="">ไม่ทราบ</option><option>1W</option><option>2W</option><option>3W</option><option>6I</option></select></label>
+<label>Normal ที่ใช้จริง (y)<input name="actualNormal" type="number" min="1" max="999" step="1"></label>
+<label>มุมลมจริงจากหน้าปัด (°) <input name="actualWindDial" type="number" min="0" max="360" step="any" inputmode="decimal" placeholder="ใช้มุมที่ยืนยันไว้ หรือเว้นหากไม่ทราบ"></label>
+<p id="observed-c" class="hint" aria-live="polite"></p>
+<label>Power จริง (%)<input name="power" type="number" min="0" max="100" step="any"></label>
+<label>ช่วงที่ยิงลง ต่ำสุด (°)<input name="aimMin" type="number" min="0" max="180" step="any" inputmode="decimal"></label>
+<label>ช่วงที่ยิงลง สูงสุด (°)<input name="aimMax" type="number" min="0" max="180" step="any" inputmode="decimal"></label>
+<label>ทิศของช่วงที่ยิงลง<select name="rangeSide"><option value="">ไม่ทราบ</option><option value="left">ซ้าย</option><option value="right">ขวา</option></select></label>
+<label>ระยะข้างจริง (y)<input name="lateral" type="number" min="0" max="999" step="any"></label>
+</div>
+</details>
+<details id="landing-evidence">
+<summary>จุดตกและภาพรีเพลย์</summary>
+<p class="hint">กรอกช่องกรีนเมื่อเห็นจุดตกและหลุมชัดเจน ช่องว่างหมายถึงไม่ทราบ</p>
+<div class="form-grid">
+<label>สั้น − / ยาว + (ช่อง)<input name="depthGrids" type="number" step="any" inputmode="decimal"></label>
+<label>ซ้าย − / ขวา + (ช่อง)<input name="sideGrids" type="number" step="any" inputmode="decimal"></label>
+<label>หลาต่อช่อง<input name="gridScale" type="number" min="0.01" max="999" step="any" value="1.5" inputmode="decimal"></label>
+</div>
+<p id="landing-yards" aria-live="polite"></p>
+<label>แนบภาพรีเพลย์<input name="replay" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"></label>
+<img id="record-replay-preview" class="replay-evidence" alt="ภาพรีเพลย์สำหรับนับช่องกรีน" hidden>
+<details><summary>กรอกระยะเป็นหลา</summary>
+<div class="form-grid">
+<label>จุดตก สั้น − / ยาว + (y)<input name="missDepth" type="number" min="-999" max="999" step="any" inputmode="decimal"></label>
+<label>จุดตก ซ้าย − / ขวา + (y)<input name="missSide" type="number" min="-999" max="999" step="any" inputmode="decimal"></label>
+</div>
+</details></details>
+<label><input name="trainingConfirmed" type="checkbox"> ยืนยันค่าไม้ โบนัส สภาพหลุม มุมลม พื้น 100% และความลาด 0 ตรงกับช็อตจริง</label>
+<button type="submit">ยืนยันบันทึกผลยิง</button>
+</form>
+<p id="record-status" role="status"></p>
+<details id="shot-learning">
+<summary>โปรไฟล์ไม้และประวัติผลยิง</summary>
+<form id="club-upgrade">
+<div class="form-grid">
+<label>ไม้<select name="club"><option>1W</option><option>2W</option><option>3W</option></select></label>
+<label>Normal ปัจจุบัน (y)<input name="normal" type="number" min="1" max="999" step="1" required></label>
+<label>Power Shot bonus (y)<input name="powerBonus" type="number" min="0" max="100" step="1"></label>
+<label>โบนัสการ์ด (y)<input name="cardBonus" type="number" min="0" max="100" step="1"></label>
+<label>Spin สูงสุด<input name="maxSpin" type="number" min="0" max="30" step="1"></label>
+</div>
+<p id="profile-summary"></p>
+<label>โปรไฟล์ที่บันทึก<select id="saved-club-range"></select></label>
+<button id="activate-club-range" type="button">ใช้โปรไฟล์ที่เลือก</button>
+<button id="confirm-291" type="button" hidden>ยืนยันอัปเกรด 1W จาก 289y เป็น 291y</button>
+<button type="submit">บันทึกและใช้โปรไฟล์</button>
+</form>
+<p id="calibration-proposal"></p>
+<button id="save-calibration" type="button">บันทึกข้อเสนอเป็นเวอร์ชัน</button>
+<button id="rollback-calibration" type="button">ย้อนเวอร์ชันสอบเทียบ</button>
+<p id="calibration-version"></p>
+<button id="export-json" type="button">ส่งออก JSON</button>
+<button id="export-csv" type="button">ส่งออก CSV</button>
+<label>นำเข้าประวัติ JSON หรือ CSV <input id="import-shots" type="file" accept=".json,.csv"></label>
+<ul id="shot-import-rejected" aria-label="รายการในไฟล์ที่นำเข้าไม่ได้"></ul>
+<p id="learning-status" role="status"></p>
+<details id="shot-history">
+<summary>สรุปประวัติยิง</summary>
+<div class="form-grid" id="shot-filters">
+<label>ไม้<select name="club"><option value="">ทั้งหมด</option><option>1W</option><option>2W</option><option>3W</option></select></label>
+<label>Normal (y)<input name="normal" type="number" min="1" max="999" step="1" inputmode="numeric"></label>
+<label>Spin จริง<input name="spin" type="number" min="0" max="30" step="1" inputmode="numeric"></label>
+<label>ความเร็วลม<input name="wind" type="number" min="0" max="9" step="any" inputmode="decimal"></label>
+<label>VF / VB<select name="side"><option value="">ทั้งหมด</option><option>VF</option><option>VB</option></select></label>
+</div>
+<p id="shot-history-summary" role="status"></p>
+<p id="shot-history-errors"></p>
+<p class="hint">อัตราลงคิดจากจำนวนลงและไม่ลงที่ทราบ รายการไม่ทราบผลที่เว้นจำนวนถูกนับครั้งเดียว ค่าคลาดเคลื่อนให้น้ำหนักเท่ากันต่อเงื่อนไข</p>
+<ul id="shot-history-results"></ul>
+</details>
+<ul id="recent-shots"></ul>
+<details id="field-validation">
+<summary>ผลทดสอบภาคสนาม #006</summary>
+<p id="sample-006-aggregate"></p>
+<p id="sample-006-reference"></p>
+</details>
+<details id="field-validation-007">
+<summary>ผลทดสอบภาคสนาม #007</summary>
+<p id="sample-007-aggregate"></p>
+<p id="sample-007-actual"></p>
+<h3>เทียบผล V4.8 ตามโปรไฟล์และ Spin</h3>
+<ul id="sample-007-predictions"></ul>
+<p id="sample-007-proposal" role="status"></p>
+</details>
+<details id="field-validation-008">
+<summary>ผลทดสอบภาคสนาม #008</summary>
+<p id="sample-008-aggregate"></p>
+<p id="sample-008-conditions"></p>
+<p id="sample-008-prediction"></p>
+<ul id="sample-008-errors" aria-label="ผลจริง เทียบค่าคำนวณ และส่วนต่าง"></ul>
+<p id="sample-008-observation"></p>
+</details>
+<details id="field-validation-009">
+<summary>ผลทดสอบภาคสนาม #009</summary>
+<p id="sample-009-aggregate"></p>
+<p id="sample-009-conditions"></p>
+<p id="sample-009-prediction"></p>
+<ul id="sample-009-errors" aria-label="ผลจริง เทียบค่าคำนวณ และส่วนต่าง"></ul>
+<p id="sample-009-observation"></p>
+<h3>เทียบสองเงื่อนไขสำหรับไม้ 291y</h3>
+<ul id="sample-009-comparison"></ul>
+<p>นับเป็น 2 เงื่อนไขสำหรับ Adaptive Calibration ผล 30/30 และ 50/50 คือผลยิงซ้ำภายในแต่ละเงื่อนไข ชุดข้อมูลนี้ยังไม่กำหนดค่าชดเชยอัตโนมัติ</p>
+</details>
+<details id="wind-pair">
+<summary>เทียบมุมลูกศรลมก่อนและหลังเปลี่ยนการเล็งหรือกล้อง</summary>
+<p>ใช้ช็อตเดิม เปลี่ยนเฉพาะมุมเล็งหรือเฉพาะกล้องครั้งละอย่าง</p>
+<label>ภาพก่อน <input id="wind-before" type="file" accept="image/*"></label>
+<label>ภาพหลัง <input id="wind-after" type="file" accept="image/*"></label>
+<p id="wind-pair-result" role="status"></p>
+</details>
+</details>
+</main>
+</body>
+</html>

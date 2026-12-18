@@ -1,0 +1,148 @@
+import {ONE_WOOD_TARGET, parametricShot, WOOD_OFFSETS} from './parametric-engine.mjs';
+import { calculateModel } from './model-engine.mjs';
+import { candidates, excelWind, profiles, selectShot } from './shot-selection.mjs';
+
+export const clubs = ['1W','2W','3W',...Array.from({length:9},(_,i)=>`${i+1}I`),'PW','SW'];
+export {ONE_WOOD_TARGET};
+export const fields = ['base','card','ps1','ps2','maxSpin'];
+const storageKey = 'pangyaxlab.v5.clubSet.v1';
+const interpolatedFields = ['caliper','percent','pbScreen','aimScreen'];
+
+// Interpolation is enabled only for independently held-out profiles from the
+// same workbook and formula family. Other clubs still use their exact sheets.
+function familyFor(profile) {
+  return profile.id.startsWith('legacy-dunk-') ? '280.xls' : null;
+}
+
+export function interpolateRange(lower, upper, at) {
+  if (lower.distance >= at || upper.distance <= at) return null;
+  const a = lower.result;
+  const b = upper.result;
+  if (a.status === 'Unsupported' || b.status === 'Unsupported' ||
+      !Number.isInteger(a.spin) || a.spin !== b.spin ||
+      !interpolatedFields.every(k=>Number.isFinite(a[k])&&Number.isFinite(b[k]))) return null;
+
+  const t = (at-lower.distance)/(upper.distance-lower.distance);
+  const result = Object.fromEntries(interpolatedFields.map(k=>[k,a[k]+(b[k]-a[k])*t]));
+  return {...result,spin:a.spin,status:'Estimated',anchors:[lower.distance,upper.distance],
+    source:'280.xls · interpolation',warning:'Interpolated between exact workbook outputs; Aim/PB remain in Excel units.'};
+}
+
+function evaluate(models, profile, wind, input) {
+  const model = models.find(row=>row.id===profile.id+'-'+wind.side);
+  if (!model) return {status:'Unsupported',reason:'ไม่มีสูตรสำหรับฝั่งลมที่เลือก'};
+  let source = model;
+  if (profile.omitBrokenAim) {
+    const {aimScreen:_,...roots} = model.roots;
+    source = {...model,roots};
+  }
+  return calculateModel(source,{
+    ...input,angle:wind.angle,
+    ...(model.rangeInput || profile.club==='6I' ? {clubDistance:profile.sourceDistance ?? profile.distance} : {}),
+    ...(profile.club==='6I' && input.spin===undefined ? {spin:6} : {}),
+  });
+}
+
+export function evaluateClubShot(models, choice, direction, input, allowEstimate = false) {
+  if (!Number.isFinite(direction) || direction<0 || direction>360) {
+    return {status:'Unsupported',reason:'มุมหน้าปัดต้องอยู่ระหว่าง 0° ถึง 360°'};
+  }
+  const exact = selectShot(models,choice,direction);
+  if (exact.model) return evaluate(models,exact.profile,exact.wind,input);
+  const wind = excelWind(direction);
+  if (choice.club==='6I' && choice.shot==='iron' && choice.ps===0 &&
+      (choice.spin===null||choice.spin===6) && Number.isInteger(choice.distance) &&
+      choice.distance>=140 && choice.distance<=156) {
+    const result = evaluate(models,{...choice,id:'6i'},wind,input);
+    return result.status==='Unsupported' ? result : {...result,method:'workbook-parameter'};
+  }
+  if (!allowEstimate) return {status:'Unsupported',reason:exact.reason};
+  const groups = new Map();
+  for (const profile of candidates(choice)) {
+    const family = familyFor(profile);
+    // The s11 tailwind holdout missed native Spin (estimated 11, source 10).
+    if (!family || choice.distance < ONE_WOOD_TARGET[0] || choice.distance > ONE_WOOD_TARGET[1] ||
+      (wind.side === 'tail' && profile.spin === 11)) continue;
+    const key = family+':'+profile.spin;
+    if (!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(profile);
+  }
+  for (const group of groups.values()) {
+    const ordered=group.sort((a,b)=>a.distance-b.distance);
+    const lower=ordered.findLast(row=>row.distance<choice.distance);
+    const upper=ordered.find(row=>row.distance>choice.distance);
+    if (!lower || !upper) continue;
+    const estimated=interpolateRange(
+      {...lower,result:evaluate(models,lower,wind,input)},
+      {...upper,result:evaluate(models,upper,wind,input)},choice.distance);
+    if (estimated) return estimated;
+  }
+  const dynamic = parametricShot(choice,input,profile=>evaluate(models,profile,wind,input));
+  if (dynamic) return dynamic;
+  return {status:'Unsupported',reason:exact.reason+' · ไม่มีช่วงประมาณที่ผ่านเงื่อนไขสำหรับช็อตนี้'};
+}
+
+export function saveClubSet(storage, set) {
+  const clean = {};
+  for (const club of clubs) {
+    const row = set[club];
+    if (!row) continue;
+    const values = Object.fromEntries(fields.filter(k=>row[k]!==''&&row[k]!=null).map(k=>[k,Number(row[k])]));
+    if (!Object.keys(values).length) continue;
+    for (const [key,value] of Object.entries(values)) {
+      if (!Number.isFinite(value)||value<0||(key==='base'&&value===0)||
+          (key==='maxSpin'&&(!Number.isInteger(value)||value>30))) throw Error('ค่าชุดไม้ไม่ถูกต้อง: '+club+' '+key);
+    }
+    clean[club]=values;
+  }
+  storage.setItem(storageKey,JSON.stringify(clean));
+  return clean;
+}
+
+export function loadClubSet(storage) {
+  try { return JSON.parse(storage.getItem(storageKey)) ?? {}; } catch { return {}; }
+}
+
+export function effectiveDistance(row, ps) {
+  const bonus = ps === 0 ? 0 : ps === 1 ? row.ps1 : ps === 2 ? row.ps2 : undefined;
+  return Number.isFinite(row.base) && Number.isFinite(bonus)
+    ? Math.round((row.base+(row.card??0)+bonus)*1000)/1000 : null;
+}
+
+export function withRelatedWoods(set) {
+  const rows = {...set};
+  const normal = effectiveDistance(rows['1W']??{},0);
+  // The common 20y intervals are observed in new300 and 320-8 only.
+  if (normal===null || normal<ONE_WOOD_TARGET[0] || normal>ONE_WOOD_TARGET[1]) return rows;
+  for (const [club,offset] of Object.entries(WOOD_OFFSETS).slice(1)) {
+    const existing=rows[club]??{};
+    if (!Number.isFinite(existing.base)) {
+      rows[club]={...existing,base:Math.round((normal-offset-(existing.card??0))*1000)/1000,
+        inferred:true,relation:normal===300||normal===320?'Workbook relationship':normal<300||normal>320
+          ?'Extrapolated relationship':'Estimated relationship'};
+    }
+  }
+  return rows;
+}
+
+export function recommendClubs(models, set, direction, input, allowEstimate = false) {
+  const options=[];
+  const unique=new Map(profiles.map(p=>[JSON.stringify([p.club,p.shot,p.ps,p.spin]),p]));
+  for (const profile of unique.values()) {
+    const row=set[profile.club];
+    if (!row) continue;
+    const distance=effectiveDistance(row,profile.ps);
+    if (!Number.isFinite(distance)) continue;
+    const choice={...profile,distance};
+    // A user-forced spin for the current shot has no bearing on other clubs.
+    const {spin:_,...conditions}=input;
+    const result=evaluateClubShot(models,choice,direction,conditions,allowEstimate);
+    if (result.status==='Unsupported' || result.percent<=0 ||
+        (row.maxSpin!==undefined&&Math.abs(result.spin)>row.maxSpin)) continue;
+    options.push({choice,result,inferred:row.inferred,relation:row.relation});
+  }
+  // Compare exact outputs first, then available power margin. This is not
+  // a claim that lower required power yields better on-course accuracy.
+  return options.sort((a,b)=>Number(a.result.status==='Estimated')-Number(b.result.status==='Estimated') ||
+    a.result.percent-b.result.percent);
+}
