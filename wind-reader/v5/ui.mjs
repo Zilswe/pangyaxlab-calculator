@@ -1,3 +1,6 @@
+import {createRealAnalyzer} from '../real-regression.mjs';
+import {initWindCrop} from '../v4/manual-wind-crop.mjs';
+import {screenshotWind} from '../v4/integration.mjs';
 import {candidates, selectShot} from './shot-selection.mjs';
 import {calculateModel} from './model-engine.mjs';
 import {inspectShotHud} from '../v4/hud-capture.mjs';
@@ -29,17 +32,23 @@ function render() {
   const choice = selected();
   $('clubDistances').replaceChildren(...[...new Set(candidates(choice).map(p => p.distance))].map(option));
   const direction = number('angle');
+  const ps = number('ps');
   const input = {distance:number('distance'), height:number('height'), wind:number('wind'),
     slope:number('slope'), lie:number(customLie ? 'lieValue' : 'lie'),
     screenMultiplier:number(customResolution ? 'screenMultiplier' : 'resolution')};
 
   $('metrics').hidden = true;
   $('technical').textContent = '';
-  if (![choice.distance,direction,...Object.values(input)].every(Number.isFinite)) {
+  if (!choice.club || ![choice.distance,direction,ps,...Object.values(input)].every(Number.isFinite)) {
     $('result').textContent = 'กรอกข้อมูลให้ครบ';
     return;
   }
 
+  if (direction < 0 || direction > 360) {
+    $('result').textContent = 'Unsupported · มุมหน้าปัดต้องอยู่ระหว่าง 0° ถึง 360°';
+    return;
+  }
+  $('wind-slider').value = (direction + 360) % 360;
   const selectedShot = selectShot(models, choice, direction);
   if (!selectedShot.model) {
     $('result').textContent = 'Unsupported · ' + selectedShot.reason;
@@ -48,8 +57,11 @@ function render() {
   const {model,wind,profile} = selectedShot;
   input.angle = wind.angle;
   if (profile.club === '6I') Object.assign(input, {clubDistance:profile.distance,spin:6});
+  if ($('actualSpin').value !== '') input.spin = number('actualSpin');
   const result = calculateModel(model,input);
-  const side = wind.crosswind ? 'ลมขวาง' : wind.side === 'head' ? 'ลมต้าน' : 'ลมส่ง';
+  const longitudinal = wind.crosswind ? 'ลมขวาง' : wind.side === 'head' ? 'ลมต้าน' : 'ลมส่ง';
+  const lateral = {left:'พัดไปซ้าย',right:'พัดไปขวา'}[wind.lateral];
+  const side = input.wind === 0 ? 'ลมสงบ' : [longitudinal,lateral].filter(Boolean).join(' · ');
   $('technical').textContent = JSON.stringify({...result,excelAngle:wind.angle,windSide:side},null,2);
   if (result.status === 'Unsupported') {
     $('result').textContent = 'Unsupported · ' + result.reason;
@@ -70,7 +82,7 @@ for (const id of ['club','shot','ps','spin']) {
       else if ($('shot').value === 'iron') $('shot').value = 'dunk';
     }
     const profile = candidates(selected())[0];
-    if (profile && !manual.has('clubDistance')) $('clubDistance').value = profile.distance;
+    if (profile && !photoSelected && !manual.has('clubDistance')) $('clubDistance').value = profile.distance;
     render();
   });
 }
@@ -78,18 +90,113 @@ for(const [id,field,list]of [['distance','distance','recentDistance'],['height',
 const manual=new Set();
 $('inputs').addEventListener('input',e=>{manual.add(e.target.id);render();});
 $('inputs').addEventListener('change',e=>{if(keys.includes(e.target.id))smart.record(e.target.id==='clubDistance'?'normal':e.target.id,e.target.value);if($('distance').value&&$('height').value)smart.pair($('distance').value,$('height').value);if(e.target.id==='distance')history.record('distance',e.target.value);if(e.target.id==='height')history.record('elevation',e.target.value);render();});
-let generation=0;
-$('photo').addEventListener('change',async()=>{
- const token=++generation,file=$('photo').files[0];if(!file)return;
- manual.clear();for(const k of ['distance','height','wind','angle'])$(k).value='';render();
- const status=[];$('ocr').textContent='กำลังอ่านภาพ';
- await inspectShotHud(file,()=>{},(field,r)=>{
- if(token!==generation)return;
- const id={distance:'distance',elevation:'height',wind:'wind'}[field];
- if(id&&r.value!==null&&!manual.has(id))$(id).value=r.value;
- status.push(`${field}: ${r.value??r.reason} (${r.confidence??0}/100)`);$('ocr').textContent=status.join(' · ');render();
- },()=>token===generation);
+let generation = 0;
+let photoSelected = false;
+let imageReading = null;
+let cropSelected = false;
+
+function chooseAngle(angle) {
+  $('angle').value = (Math.round(((angle % 360) + 360) % 360 * 10) % 3600) / 10;
+  manual.add('angle');
+  $('angle-status').textContent = 'มุมที่เลือกเอง ' + $('angle').value + '°';
+  render();
+}
+
+$('wind-slider').addEventListener('input', event => chooseAngle(Number(event.target.value)));
+$('angle-minus').onclick = () => chooseAngle((number('angle') || 0) - 1);
+$('angle-plus').onclick = () => chooseAngle((number('angle') || 0) + 1);
+
+function showAngle(reading, apply = true) {
+  imageReading = reading;
+  const axis = $('image-axis').value;
+  const angle = screenshotWind(reading, axis);
+  const image = reading?.originalCrop ?? reading?.crop;
+  $('dial-original').hidden = !image;
+  if (image) $('dial-original').src = image;
+  else $('dial-original').removeAttribute('src');
+
+  const panel = $('angle-review');
+  panel.replaceChildren();
+  for (const bearing of reading?.review ?? []) {
+    const choice = axis === 'mirrored' ? (360 - bearing) % 360 : bearing;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'เลือก ' + choice.toFixed(1) + '°';
+    button.onclick = () => chooseAngle(Number(choice.toFixed(1)));
+    panel.append(button);
+  }
+  panel.hidden = !panel.childElementCount;
+  if (apply) $('angle').value = angle?.dial ?? '';
+  $('angle-status').textContent = angle
+    ? 'มุมจากภาพ ' + angle.dial + '° · แกนยังไม่ยืนยัน' + (apply ? '' : ' · คงมุมที่กรอกเอง')
+    : 'อ่านมุมไม่ได้ [' + (reading?.reason ?? reading?.status ?? 'IMAGE_DECODE') + '] · เลือกกรอบหรือกรอกมุมเอง';
+  if (!angle) $('wind-tools').open = true;
+  render();
+}
+
+$('image-axis').addEventListener('change', () => {
+  if (imageReading) showAngle(imageReading, !manual.has('angle'));
 });
+const showWindCrop = initWindCrop($, reading => {
+  cropSelected = true;
+  manual.delete('angle');
+  showAngle(reading);
+});
+
+function applyOcrField(field, value) {
+  const id = {distance:'distance',elevation:'height',wind:'wind',club:'club',range:'clubDistance'}[field];
+  if (!id || value == null || manual.has(id)) return;
+  if (field === 'club') {
+    if (!['1W','2W','3W','6I'].includes(value)) return;
+    if (!manual.has('shot')) {
+      if (value === '6I') $('shot').value = 'iron';
+      else if ($('shot').value === 'iron') $('shot').value = 'dunk';
+    }
+  }
+  $(id).value = value;
+}
+
+$('photo').addEventListener('change', async () => {
+  const file = $('photo').files[0];
+  if (!file) return;
+  $('photo').value = '';
+  const token = ++generation;
+  photoSelected = true;
+  imageReading = null;
+  cropSelected = false;
+  manual.clear();
+  for (const k of ['distance','height','wind','angle','clubDistance','ps','club']) $(k).value = '';
+  $('dial-original').hidden = true;
+  $('dial-original').removeAttribute('src');
+  $('angle-review').replaceChildren();
+  $('angle-review').hidden = true;
+  $('angle-status').textContent = 'กำลังอ่านหน้าปัดลม';
+  $('ocr').textContent = 'กำลังอ่านภาพ';
+  render();
+
+  void showWindCrop(file);
+  const status = [];
+  const current = () => token === generation;
+  const ocr = inspectShotHud(file, detection => {
+    if (!current() || manual.has('ps')) return;
+    // An active Power Shot HUD alone does not tell us whether 1 PS or 2 PS was used.
+    $('ps').value = detection.mode === 'normal' ? '0' : '';
+    render();
+  }, (field,result) => {
+    if (!current()) return;
+    applyOcrField(field,result.value);
+    status.push(field + ': ' + (result.value ?? result.reason) + ' (' + (result.confidence ?? 0) + '/100)');
+    $('ocr').textContent = status.join(' · ');
+    render();
+  },current).catch(() => { if (current()) $('ocr').textContent = 'อ่านตัวเลขจากภาพไม่ได้'; });
+
+  const wind = createRealAnalyzer({adaptive:true,gameHud:true})(file)
+    .catch(() => ({status:'Failed',reason:'IMAGE_DECODE'}));
+  const reading = await wind;
+  if (current() && !cropSelected) showAngle(reading,!manual.has('angle'));
+  await ocr;
+});
+
 render();
 
 $('distance').addEventListener('change',()=>{

@@ -19,7 +19,8 @@ export function excelWind(direction) {
   const bearing = ((direction % 360) + 360) % 360;
   const half = bearing % 180;
   return {side: bearing > 90 && bearing < 270 ? 'head' : 'tail',
-    angle: Math.min(half, 180 - half), crosswind: half === 90};
+    angle: Math.min(half, 180 - half), crosswind: half === 90,
+    lateral: half === 0 ? null : bearing < 180 ? 'right' : 'left'};
 }
 
 export function candidates({club,shot,ps,spin}) {
