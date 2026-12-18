@@ -1,0 +1,38 @@
+// Source profiles use the effective distance in each Caliper formula.
+export const profiles = [
+  ['1W','dunk',0,11,320,'1-5'], ['1W','dunk',0,30,320,'9-5'],
+  ['1W','dunk',1,30,338,'17-5'], ['1W','dunk',2,30,348,'25-5'],
+  ['2W','dunk',0,11,300,'1-17'], ['2W','dunk',0,30,300,'9-17'],
+  ['3W','dunk',0,11,280,'1-21'], ['3W','dunk',0,30,280,'9-21'],
+  ['1W','tomahawk',1,7,338,'1-9'], ['1W','tomahawk',1,30,338,'17-9'],
+  ['1W','tomahawk',2,7,348,'9-9'], ['1W','tomahawk',2,30,348,'25-9'],
+  ['2W','tomahawk',1,7,318,'17-17'], ['3W','tomahawk',1,7,298,'17-21'],
+  ['1W','spike',1,7,338,'1-13'], ['1W','spike',1,30,338,'17-13'],
+  ['1W','spike',2,7,348,'9-13'], ['1W','spike',2,30,348,'25-13'],
+  ['1W','double-tomahawk',1,7,328,'double-toma'],
+  ['6I','iron',0,6,158,'6i'], ['6I','iron',0,6,160,'6i'],
+].map(([club,shot,ps,spin,distance,id]) => ({club,shot,ps,spin,distance,id}));
+
+// Index tail/head columns both take the acute angle. The head branch
+// reverses the longitudinal cosine term itself.
+export function excelWind(direction) {
+  const bearing = ((direction % 360) + 360) % 360;
+  const half = bearing % 180;
+  return {side: bearing > 90 && bearing < 270 ? 'head' : 'tail',
+    angle: Math.min(half, 180 - half), crosswind: half === 90};
+}
+
+export function candidates({club,shot,ps,spin}) {
+  return profiles.filter(p => p.club === club && p.shot === shot && p.ps === ps &&
+    (spin === null || p.spin === spin));
+}
+
+export function selectShot(models, choice, direction) {
+  const list = candidates(choice);
+  if (!list.length) return {reason:'ไม่มีสูตรสำหรับไม้ ท่าตี Power Shot และกลุ่ม Spin ที่เลือก'};
+  const profile = list.find(p => p.distance === choice.distance);
+  if (!profile) return {reason:'ระยะไม้ที่สูตรรองรับ: ' + [...new Set(list.map(p => p.distance))].join(' / ') + 'y'};
+  const wind = excelWind(direction);
+  const model = models.find(m => m.id === profile.id + '-' + wind.side);
+  return model ? {model,profile,wind} : {reason:'ไม่มีสูตรสำหรับฝั่งลมที่เลือก'};
+}
