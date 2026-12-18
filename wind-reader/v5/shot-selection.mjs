@@ -19,11 +19,24 @@ export const profiles = [
   ['2W','tomahawk',1,7,298,'toma298-s7'], ['3W','tomahawk',1,7,278,'toma278-s7'],
   ['1W','spike',1,7,318,'spike318-s7'], ['1W','spike',1,30,318,'spike318-s30'],
   ['1W','spike',2,7,328,'spike328-s7'], ['1W','spike',2,30,328,'spike328-s30'],
+  // R266/R276/R280/R286 E/F/G/I/L columns distinguish the source
+  // selector (Normal 1W) from each effective Caliper range.
+  ...[266,276,280,286].flatMap(sourceDistance => {
+    const card = sourceDistance === 266 ? 0 : 6;
+    const psRange = sourceDistance + card + 10;
+    return [
+      ['1W','tomahawk',1,7,psRange,'legacy-toma-1w',sourceDistance],
+      ['2W','tomahawk',1,7,psRange-20,'legacy-toma-2w',sourceDistance],
+      ['3W','tomahawk',1,7,psRange-40,'legacy-toma-3w',sourceDistance],
+      ['1W','double-tomahawk',2,7,psRange+10,'legacy-double-toma',sourceDistance],
+      ['1W','spike',1,7,psRange,'legacy-spike',sourceDistance],
+    ];
+  }),
   ...[266,276,280,286].flatMap(distance => [
     ['1W','dunk',0,11,distance,'legacy-dunk-s11'],
     ['1W','dunk',0,30,distance,'legacy-dunk-s30'],
   ]),
-].map(([club,shot,ps,spin,distance,id]) => ({club,shot,ps,spin,distance,id}));
+].map(([club,shot,ps,spin,distance,id,sourceDistance]) => ({club,shot,ps,spin,distance,id,sourceDistance}));
 
 // Index tail/head columns both take the acute angle. The head branch
 // reverses the longitudinal cosine term itself.

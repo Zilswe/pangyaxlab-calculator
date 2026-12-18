@@ -1,0 +1,872 @@
+[
+  {
+    "case": "case-0",
+    "model": "legacy-toma-1w-tail",
+    "side": "tail",
+    "choice": {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 296
+    },
+    "input": {
+      "distance": 258,
+      "height": -2.5,
+      "wind": 4,
+      "angle": 51.4,
+      "slope": 0.2,
+      "lie": 98.0,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": 3.1642674570309,
+      "pbScreen": 10.4179744698599,
+      "percent": 86.4297789497627,
+      "caliper": 256.533333333335,
+      "spin": 7,
+      "aimScreen": 0.751063275734084
+    }
+  },
+  {
+    "case": "case-0",
+    "model": "legacy-toma-1w-head",
+    "side": "head",
+    "choice": {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 296
+    },
+    "input": {
+      "distance": 258,
+      "height": -2.5,
+      "wind": 4,
+      "angle": 51.4,
+      "slope": 0.2,
+      "lie": 98.0,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": null,
+      "pbScreen": 10.685920501868,
+      "percent": 87.6406611251259,
+      "caliper": 259.822222222223,
+      "spin": 7,
+      "aimScreen": 0.770380315250945
+    }
+  },
+  {
+    "case": "case-0",
+    "model": "legacy-toma-2w-tail",
+    "side": "tail",
+    "choice": {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 276
+    },
+    "input": {
+      "distance": 258,
+      "height": -2.5,
+      "wind": 4,
+      "angle": 51.4,
+      "slope": 0.2,
+      "lie": 98.0,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": 3.99316402230554,
+      "pbScreen": 13.0409385618233,
+      "percent": 90.3778171586746,
+      "caliper": 249.933333333334,
+      "spin": 7,
+      "aimScreen": 0.940160687015165
+    }
+  },
+  {
+    "case": "case-0",
+    "model": "legacy-toma-2w-head",
+    "side": "head",
+    "choice": {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 276
+    },
+    "input": {
+      "distance": 258,
+      "height": -2.5,
+      "wind": 4,
+      "angle": 51.4,
+      "slope": 0.2,
+      "lie": 98.0,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": null,
+      "pbScreen": 13.4638048904356,
+      "percent": 92.0295764631385,
+      "caliper": 254.533333333334,
+      "spin": 7,
+      "aimScreen": 0.970646399077915
+    }
+  },
+  {
+    "case": "case-0",
+    "model": "legacy-toma-3w-tail",
+    "side": "tail",
+    "choice": {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 256
+    },
+    "input": {
+      "distance": 258,
+      "height": -2.5,
+      "wind": 4,
+      "angle": 51.4,
+      "slope": 0.2,
+      "lie": 98.0,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": 4.97039682539683,
+      "pbScreen": 16.0931335650739,
+      "percent": 95.5312553257265,
+      "caliper": 244.622222222222,
+      "spin": 7,
+      "aimScreen": 1.16020265236579
+    }
+  },
+  {
+    "case": "case-0",
+    "model": "legacy-toma-3w-head",
+    "side": "head",
+    "choice": {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 256
+    },
+    "input": {
+      "distance": 258,
+      "height": -2.5,
+      "wind": 4,
+      "angle": 51.4,
+      "slope": 0.2,
+      "lie": 98.0,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": null,
+      "pbScreen": 16.7430392507797,
+      "percent": 97.718708744363,
+      "caliper": 250.311111111111,
+      "spin": 7,
+      "aimScreen": 1.20705631807946
+    }
+  },
+  {
+    "case": "case-0",
+    "model": "legacy-double-toma-tail",
+    "side": "tail",
+    "choice": {
+      "club": "1W",
+      "shot": "double-tomahawk",
+      "ps": 2,
+      "spin": 7,
+      "distance": 306
+    },
+    "input": {
+      "distance": 258,
+      "height": -2.5,
+      "wind": 4,
+      "angle": 51.4,
+      "slope": 0.2,
+      "lie": 98.0,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": 2.91112606046842,
+      "pbScreen": 9.58453651227108,
+      "percent": 84.1297789497627,
+      "caliper": 257.549999999999,
+      "spin": 7,
+      "aimScreen": 0.690978213675357
+    }
+  },
+  {
+    "case": "case-0",
+    "model": "legacy-double-toma-head",
+    "side": "head",
+    "choice": {
+      "club": "1W",
+      "shot": "double-tomahawk",
+      "ps": 2,
+      "spin": 7,
+      "distance": 306
+    },
+    "input": {
+      "distance": 258,
+      "height": -2.5,
+      "wind": 4,
+      "angle": 51.4,
+      "slope": 0.2,
+      "lie": 98.0,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": null,
+      "pbScreen": 9.83104686171851,
+      "percent": 85.3406611251259,
+      "caliper": 261.799999999999,
+      "spin": 7,
+      "aimScreen": 0.70874989003087
+    }
+  },
+  {
+    "case": "case-0",
+    "model": "legacy-spike-tail",
+    "side": "tail",
+    "choice": {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "spin": 7,
+      "distance": 296
+    },
+    "input": {
+      "distance": 258,
+      "height": -2.5,
+      "wind": 4,
+      "angle": 51.4,
+      "slope": 0.2,
+      "lie": 98.0,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": 5.8594267240398,
+      "pbScreen": 19.2961854553247,
+      "percent": 79.3442529545225,
+      "caliper": "#VALUE!",
+      "spin": 7,
+      "aimScreen": 1.39112034677922
+    }
+  },
+  {
+    "case": "case-0",
+    "model": "legacy-spike-head",
+    "side": "head",
+    "choice": {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "spin": 7,
+      "distance": 296
+    },
+    "input": {
+      "distance": 258,
+      "height": -2.5,
+      "wind": 4,
+      "angle": 51.4,
+      "slope": 0.2,
+      "lie": 98.0,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": null,
+      "pbScreen": 19.3157803243977,
+      "percent": 81.9341447192303,
+      "caliper": 242.555555555557,
+      "spin": 7,
+      "aimScreen": 1.392533000131
+    }
+  },
+  {
+    "case": "case-1",
+    "model": "legacy-toma-1w-tail",
+    "side": "tail",
+    "choice": {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 296
+    },
+    "input": {
+      "distance": 236,
+      "height": -7,
+      "wind": 2,
+      "angle": 75.8,
+      "slope": -0.15,
+      "lie": 100,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": 2.46319512009414,
+      "pbScreen": 4.66364957316759,
+      "percent": 77.484975201405,
+      "caliper": "#VALUE!",
+      "spin": 7,
+      "aimScreen": 0.367558822292022
+    }
+  },
+  {
+    "case": "case-1",
+    "model": "legacy-toma-1w-head",
+    "side": "head",
+    "choice": {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 296
+    },
+    "input": {
+      "distance": 236,
+      "height": -7,
+      "wind": 2,
+      "angle": 75.8,
+      "slope": -0.15,
+      "lie": 100,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": null,
+      "pbScreen": 4.6842904677035,
+      "percent": 77.6936251985712,
+      "caliper": "#VALUE!",
+      "spin": 7,
+      "aimScreen": 0.369185604657988
+    }
+  },
+  {
+    "case": "case-1",
+    "model": "legacy-toma-2w-tail",
+    "side": "tail",
+    "choice": {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 276
+    },
+    "input": {
+      "distance": 236,
+      "height": -7,
+      "wind": 2,
+      "angle": 75.8,
+      "slope": -0.15,
+      "lie": 100,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": 3.09492091170422,
+      "pbScreen": 5.83711666493154,
+      "percent": 81.0622520209174,
+      "caliper": 223.866666666667,
+      "spin": 7,
+      "aimScreen": 0.460043940541214
+    }
+  },
+  {
+    "case": "case-1",
+    "model": "legacy-toma-2w-head",
+    "side": "head",
+    "choice": {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 276
+    },
+    "input": {
+      "distance": 236,
+      "height": -7,
+      "wind": 2,
+      "angle": 75.8,
+      "slope": -0.15,
+      "lie": 100,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": null,
+      "pbScreen": 5.86882620601476,
+      "percent": 81.3428957827088,
+      "caliper": 224.633333333333,
+      "spin": 7,
+      "aimScreen": 0.462543082338451
+    }
+  },
+  {
+    "case": "case-1",
+    "model": "legacy-toma-3w-tail",
+    "side": "tail",
+    "choice": {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 256
+    },
+    "input": {
+      "distance": 236,
+      "height": -7,
+      "wind": 2,
+      "angle": 75.8,
+      "slope": -0.15,
+      "lie": 100,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": 3.84410755709538,
+      "pbScreen": 7.22204906290737,
+      "percent": 85.9776636522708,
+      "caliper": 220.444444444445,
+      "spin": 7,
+      "aimScreen": 0.56919539224609
+    }
+  },
+  {
+    "case": "case-1",
+    "model": "legacy-toma-3w-head",
+    "side": "head",
+    "choice": {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 256
+    },
+    "input": {
+      "distance": 236,
+      "height": -7,
+      "wind": 2,
+      "angle": 75.8,
+      "slope": -0.15,
+      "lie": 100,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": null,
+      "pbScreen": 7.26981871447712,
+      "percent": 86.3467036372748,
+      "caliper": 221.155555555556,
+      "spin": 7,
+      "aimScreen": 0.572960288513875
+    }
+  },
+  {
+    "case": "case-1",
+    "model": "legacy-double-toma-tail",
+    "side": "tail",
+    "choice": {
+      "club": "1W",
+      "shot": "double-tomahawk",
+      "ps": 2,
+      "spin": 7,
+      "distance": 306
+    },
+    "input": {
+      "distance": 236,
+      "height": -7,
+      "wind": 2,
+      "angle": 75.8,
+      "slope": -0.15,
+      "lie": 100,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": 2.2661395104866,
+      "pbScreen": 4.29055760731418,
+      "percent": 75.184975201405,
+      "caliper": "#VALUE!",
+      "spin": 7,
+      "aimScreen": 0.33815411650866
+    }
+  },
+  {
+    "case": "case-1",
+    "model": "legacy-double-toma-head",
+    "side": "head",
+    "choice": {
+      "club": "1W",
+      "shot": "double-tomahawk",
+      "ps": 2,
+      "spin": 7,
+      "distance": 306
+    },
+    "input": {
+      "distance": 236,
+      "height": -7,
+      "wind": 2,
+      "angle": 75.8,
+      "slope": -0.15,
+      "lie": 100,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": null,
+      "pbScreen": 4.30954723028722,
+      "percent": 75.3936251985712,
+      "caliper": "#VALUE!",
+      "spin": 7,
+      "aimScreen": 0.339650756285349
+    }
+  },
+  {
+    "case": "case-1",
+    "model": "legacy-spike-tail",
+    "side": "tail",
+    "choice": {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "spin": 7,
+      "distance": 296
+    },
+    "input": {
+      "distance": 236,
+      "height": -7,
+      "wind": 2,
+      "angle": 75.8,
+      "slope": -0.15,
+      "lie": 100,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": 5.54053533076824,
+      "pbScreen": 10.788087540116,
+      "percent": 69.0640569474365,
+      "caliper": "#VALUE!",
+      "spin": 7,
+      "aimScreen": 0.850247577314225
+    }
+  },
+  {
+    "case": "case-1",
+    "model": "legacy-spike-head",
+    "side": "head",
+    "choice": {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "spin": 7,
+      "distance": 296
+    },
+    "input": {
+      "distance": 236,
+      "height": -7,
+      "wind": 2,
+      "angle": 75.8,
+      "slope": -0.15,
+      "lie": 100,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "hwi": null,
+      "pbScreen": 10.7855072255243,
+      "percent": 69.5452352681499,
+      "caliper": "#VALUE!",
+      "spin": 7,
+      "aimScreen": 0.850044213537082
+    }
+  },
+  {
+    "case": "case-2",
+    "model": "legacy-toma-1w-tail",
+    "side": "tail",
+    "choice": {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 292
+    },
+    "input": {
+      "distance": 241,
+      "height": 0,
+      "wind": 6,
+      "angle": 33,
+      "slope": 0,
+      "lie": 85.0,
+      "screenMultiplier": 1.5
+    },
+    "expected": {
+      "hwi": 4.57091645609244,
+      "pbScreen": 14.6131260756141,
+      "percent": 86.0314068441865,
+      "caliper": 251.444444444444,
+      "spin": 7,
+      "aimScreen": 1.12781802907229
+    }
+  },
+  {
+    "case": "case-2",
+    "model": "legacy-toma-1w-head",
+    "side": "head",
+    "choice": {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 292
+    },
+    "input": {
+      "distance": 241,
+      "height": 0,
+      "wind": 6,
+      "angle": 33,
+      "slope": 0,
+      "lie": 85.0,
+      "screenMultiplier": 1.5
+    },
+    "expected": {
+      "hwi": null,
+      "pbScreen": 15.3445237839759,
+      "percent": 88.2922233114838,
+      "caliper": 257.933333333333,
+      "spin": 7,
+      "aimScreen": 1.18426615096246
+    }
+  },
+  {
+    "case": "case-2",
+    "model": "legacy-toma-2w-tail",
+    "side": "tail",
+    "choice": {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 272
+    },
+    "input": {
+      "distance": 241,
+      "height": 0,
+      "wind": 6,
+      "angle": 33,
+      "slope": 0,
+      "lie": 85.0,
+      "screenMultiplier": 1.5
+    },
+    "expected": {
+      "hwi": 5.7470414068139,
+      "pbScreen": 18.2683970147698,
+      "percent": 89.671903158827,
+      "caliper": 244.044444444445,
+      "spin": 7,
+      "aimScreen": 1.40992607665858
+    }
+  },
+  {
+    "case": "case-2",
+    "model": "legacy-toma-2w-head",
+    "side": "head",
+    "choice": {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 272
+    },
+    "input": {
+      "distance": 241,
+      "height": 0,
+      "wind": 6,
+      "angle": 33,
+      "slope": 0,
+      "lie": 85.0,
+      "screenMultiplier": 1.5
+    },
+    "expected": {
+      "hwi": null,
+      "pbScreen": 19.4291587411091,
+      "percent": 92.7797308864177,
+      "caliper": 253.111111111112,
+      "spin": 7,
+      "aimScreen": 1.49951183645075
+    }
+  },
+  {
+    "case": "case-2",
+    "model": "legacy-toma-3w-tail",
+    "side": "tail",
+    "choice": {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 252
+    },
+    "input": {
+      "distance": 241,
+      "height": 0,
+      "wind": 6,
+      "angle": 33,
+      "slope": 0,
+      "lie": 85.0,
+      "screenMultiplier": 1.5
+    },
+    "expected": {
+      "hwi": 7.19919673969968,
+      "pbScreen": 22.7223779245762,
+      "percent": 94.5172437895877,
+      "caliper": 238.7,
+      "spin": 7,
+      "aimScreen": 1.75367730040298
+    }
+  },
+  {
+    "case": "case-2",
+    "model": "legacy-toma-3w-head",
+    "side": "head",
+    "choice": {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "spin": 7,
+      "distance": 252
+    },
+    "input": {
+      "distance": 241,
+      "height": 0,
+      "wind": 6,
+      "angle": 33,
+      "slope": 0,
+      "lie": 85.0,
+      "screenMultiplier": 1.5
+    },
+    "expected": {
+      "hwi": null,
+      "pbScreen": 24.5528148992631,
+      "percent": 98.6874482318431,
+      "caliper": 249.2,
+      "spin": 7,
+      "aimScreen": 1.89494753994313
+    }
+  },
+  {
+    "case": "case-2",
+    "model": "legacy-double-toma-tail",
+    "side": "tail",
+    "choice": {
+      "club": "1W",
+      "shot": "double-tomahawk",
+      "ps": 2,
+      "spin": 7,
+      "distance": 302
+    },
+    "input": {
+      "distance": 241,
+      "height": 0,
+      "wind": 6,
+      "angle": 33,
+      "slope": 0,
+      "lie": 85.0,
+      "screenMultiplier": 1.5
+    },
+    "expected": {
+      "hwi": 4.20524313960505,
+      "pbScreen": 13.444075989565,
+      "percent": 83.7314068441865,
+      "caliper": 253.344444444444,
+      "spin": 7,
+      "aimScreen": 1.03759258674651
+    }
+  },
+  {
+    "case": "case-2",
+    "model": "legacy-double-toma-head",
+    "side": "head",
+    "choice": {
+      "club": "1W",
+      "shot": "double-tomahawk",
+      "ps": 2,
+      "spin": 7,
+      "distance": 302
+    },
+    "input": {
+      "distance": 241,
+      "height": 0,
+      "wind": 6,
+      "angle": 33,
+      "slope": 0,
+      "lie": 85.0,
+      "screenMultiplier": 1.5
+    },
+    "expected": {
+      "hwi": null,
+      "pbScreen": 14.1169618812579,
+      "percent": 85.9922233114838,
+      "caliper": 260.055555555555,
+      "spin": 7,
+      "aimScreen": 1.08952485888546
+    }
+  },
+  {
+    "case": "case-2",
+    "model": "legacy-spike-tail",
+    "side": "tail",
+    "choice": {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "spin": 7,
+      "distance": 292
+    },
+    "input": {
+      "distance": 241,
+      "height": 0,
+      "wind": 6,
+      "angle": 33,
+      "slope": 0,
+      "lie": 85.0,
+      "screenMultiplier": 1.5
+    },
+    "expected": {
+      "hwi": 8.4146779591558,
+      "pbScreen": 27.497772501821,
+      "percent": 73.9208737125992,
+      "caliper": "#VALUE!",
+      "spin": 7,
+      "aimScreen": 2.12223472420693
+    }
+  },
+  {
+    "case": "case-2",
+    "model": "legacy-spike-head",
+    "side": "head",
+    "choice": {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "spin": 7,
+      "distance": 292
+    },
+    "input": {
+      "distance": 241,
+      "height": 0,
+      "wind": 6,
+      "angle": 33,
+      "slope": 0,
+      "lie": 85.0,
+      "screenMultiplier": 1.5
+    },
+    "expected": {
+      "hwi": null,
+      "pbScreen": 27.497772501821,
+      "percent": 78.9716882708719,
+      "caliper": "#VALUE!",
+      "spin": 7,
+      "aimScreen": 2.12223472420693
+    }
+  }
+]

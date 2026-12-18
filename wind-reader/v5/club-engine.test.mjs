@@ -24,7 +24,9 @@ test('club settings retain independent values and only infer observed wood relat
   assert.equal(derived['PW'].base,92);
   assert.equal(saved['3W'],undefined);
   assert.equal(data.get('pangyaxlab.v5.smartInputHistory.v1'),'untouched');
-  assert.equal(withRelatedWoods({'1W':{base:358}})['2W'],undefined);
+  assert.equal(withRelatedWoods({'1W':{base:358}})['2W'].base,338);
+  assert.equal(withRelatedWoods({'1W':{base:270}})['3W'].relation,'Extrapolated relationship');
+  assert.equal(withRelatedWoods({'1W':{base:359}})['2W'],undefined);
   assert.throws(()=>saveClubSet(storage,{'SW':{base:0}}));
 });
 
@@ -38,7 +40,7 @@ test('exact results take precedence and estimate gates respect distance, shot an
   assert.deepEqual(estimate.anchors,[280,286]);
   assert.equal(estimate.spin,10);
   assert.equal(evaluateClubShot(models,{...choice,distance:282},99.1,conditions,false).status,'Unsupported');
-  for (const [club,distance,shot] of [['2W',301,'dunk'],['3W',281,'dunk'],['6I',159,'iron'],['PW',90,'normal'],['SW',70,'backspin']]) {
+  for (const [club,distance,shot] of [['2W',339,'dunk'],['3W',319,'dunk'],['6I',159,'iron'],['PW',90,'normal'],['SW',70,'backspin']]) {
     assert.equal(evaluateClubShot(models,{...choice,club,distance,shot,spin:null},80.9,conditions,true).status,'Unsupported');
   }
   assert.equal(evaluateClubShot(models,{...choice,spin:30,distance:290},80.9,conditions,true).method,'extrapolation');
@@ -71,7 +73,7 @@ test('leave-one-range-out reports interior holdouts and club-specific data gaps'
     }
   }
   const gaps=clubs.filter(club=>club!=='1W').map(club=>{
-    const available=profiles.filter(p=>p.club===club);
+    const available=profiles.filter(p=>p.club===club && p.shot==='dunk');
     const groups=Map.groupBy(available,p=>[p.shot,p.ps,p.spin].join(':'));
     const maxAnchors=Math.max(0,...[...groups.values()].map(p=>new Set(p.map(row=>row.distance)).size));
     assert.ok(maxAnchors<3);
@@ -82,4 +84,24 @@ test('leave-one-range-out reports interior holdouts and club-specific data gaps'
   assert.ok(compatible.every(row=>row.errors.caliper<0.12));
   assert.equal(results.filter(row=>row.status==='spin mismatch').length,1);
   console.log(JSON.stringify({holdouts:results,dataGaps:gaps}));
+});
+
+test('profile Card and total PS feed the same dynamic shot as direct effective range',()=>{
+  const set={'2W':{base:302,card:6,ps1:12,ps2:22,maxSpin:11}};
+  const input={distance:226.18,height:-2.5,wind:4,lie:98,slope:0.25,screenMultiplier:1.5};
+  const directions=[75.8,104.2,255.8,284.2];
+  const outputs=[];
+  for(const direction of directions) {
+    const range=effectiveDistance(set['2W'],1);
+    assert.equal(range,320);
+    const expected=evaluateClubShot(models,{club:'2W',shot:'tomahawk',ps:1,spin:7,distance:range},
+      direction,input,true);
+    const option=recommendClubs(models,set,direction,input,true)
+      .find(row=>row.choice.shot==='tomahawk' && row.choice.ps===1);
+    assert.equal(expected.method,'extrapolation');
+    assert.deepEqual(option.result,expected);
+    outputs.push(expected);
+  }
+  assert.notEqual(outputs[0].percent,outputs[1].percent);
+  assert.ok(Math.abs(outputs[0].percent-outputs[3].percent)<1e-10); // paired lateral bearings, same longitudinal model
 });

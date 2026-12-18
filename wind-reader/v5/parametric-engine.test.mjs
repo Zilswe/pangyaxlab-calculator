@@ -86,7 +86,63 @@ test('paired wood and shot profiles use independent source branches and guard un
   const scaled=get({screenMultiplier:1.5});
   assert.ok(Math.abs(scaled.pbScreen-original.pbScreen*1.5)<1e-9);
   assert.equal(scaled.caliper,original.caliper);
-  assert.equal(evaluateClubShot(models,{...base,distance:281},80.9,input,true).status,'Unsupported');
+  assert.equal(evaluateClubShot(models,{...base,distance:319},80.9,input,true).status,'Unsupported');
   assert.equal(evaluateClubShot(models,{...normal,shot:'double-spike',ps:2,distance:348},80.9,input,true).status,'Unsupported');
 });
 test.after(()=>console.log(JSON.stringify({parametricReferenceFields:fields,maxError})));
+
+test('280 workbook keeps native Spin 7 with its Caliper and Aim, including source errors',()=>{
+  const rows=read('wood-shot-references.json');
+  assert.equal(rows.length,30);
+  let usable=0, rejected=0;
+  for(const row of rows) {
+    const bearing=row.side==='tail'?row.input.angle:180-row.input.angle;
+    const result=evaluateClubShot(models,row.choice,bearing,{...row.input,spin:7},true);
+    if(Object.values(row.expected).some(value=>typeof value==='string'&&value.startsWith('#'))) {
+      assert.equal(result.status,'Unsupported',row.model);
+      rejected++;
+    } else {
+      assert.equal(result.model,row.model,JSON.stringify(result));
+      equalFields(result,row.expected);
+      assert.equal(evaluateClubShot(models,row.choice,bearing,{...row.input,spin:8},true).status,'Unsupported');
+      usable++;
+    }
+  }
+  assert.ok(usable>0 && rejected>0);
+  console.log(JSON.stringify({woodSourceCases:usable,sourceErrorCases:rejected}));
+});
+
+test('2W and 3W use their own anchors at both extrapolation boundaries',()=>{
+  for(const [club,edge,low,flag,ps,spin] of [
+    ['2W',250,280,197.8,0,11], ['2W',250,280,210,0,30],
+    ['3W',230,260,197.8,0,11], ['3W',230,260,197.8,0,30],
+    ['2W',268,298,226.18,1,7], ['3W',248,278,226.18,1,7],
+  ]) {
+    const choice={club,shot:ps?'tomahawk':'dunk',ps,spin};
+    for(const side of [80.9,99.1]) {
+      for(const distance of [edge,edge+88]) {
+        const estimate=evaluateClubShot(models,{...choice,distance},side,{...input,height:-2.5,distance:flag},true);
+        assert.equal(estimate.method,'extrapolation',JSON.stringify(estimate));
+        assert.deepEqual(estimate.anchors,[low,low+20]);
+        assert.ok(estimate.percent>0 && estimate.percent<=100 && estimate.caliper<=distance);
+      }
+      for(const distance of [edge-1,edge+89]) {
+        assert.equal(evaluateClubShot(models,{...choice,distance},side,{...input,distance:flag},true).status,'Unsupported');
+      }
+    }
+  }
+});
+
+test('2PS Tomahawk uses valid power/Spin/PB despite the retained broken source Aim',()=>{
+  const broken=read('engine-references.json')[0].expected['toma328-s30-tail'];
+  assert.equal(broken.aimScreen,'#VALUE!');
+  const choice={...normal,shot:'tomahawk',ps:2,spin:30,distance:328};
+  assert.equal(evaluateClubShot(models,choice,80.9,input,false).status,'Unsupported');
+  const estimate=evaluateClubShot(models,choice,80.9,input,true);
+  assert.equal(estimate.status,'Estimated');
+  assert.match(estimate.sourceIssue,/#VALUE!/);
+  equalFields(estimate,Object.fromEntries(['percent','caliper','spin','pbScreen'].map(key=>[key,broken[key]])));
+  assert.ok(Math.abs(estimate.aimScreen-estimate.pbScreen/(input.distance/186)*.1)<1e-9);
+  const mapped=evaluateClubShot(models,{...choice,distance:348},80.9,input,true);
+  assert.equal(mapped.model,'25-9-tail');
+});

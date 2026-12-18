@@ -1,9 +1,9 @@
-import {parametricShot} from './parametric-engine.mjs';
+import {ONE_WOOD_TARGET, parametricShot, WOOD_OFFSETS} from './parametric-engine.mjs';
 import { calculateModel } from './model-engine.mjs';
 import { candidates, excelWind, profiles, selectShot } from './shot-selection.mjs';
 
 export const clubs = ['1W','2W','3W',...Array.from({length:9},(_,i)=>`${i+1}I`),'PW','SW'];
-export const ONE_WOOD_TARGET = [270,358];
+export {ONE_WOOD_TARGET};
 export const fields = ['base','card','ps1','ps2','maxSpin'];
 const storageKey = 'pangyaxlab.v5.clubSet.v1';
 const interpolatedFields = ['caliper','percent','pbScreen','aimScreen'];
@@ -31,9 +31,14 @@ export function interpolateRange(lower, upper, at) {
 function evaluate(models, profile, wind, input) {
   const model = models.find(row=>row.id===profile.id+'-'+wind.side);
   if (!model) return {status:'Unsupported',reason:'ไม่มีสูตรสำหรับฝั่งลมที่เลือก'};
-  return calculateModel(model,{
+  let source = model;
+  if (profile.omitBrokenAim) {
+    const {aimScreen:_,...roots} = model.roots;
+    source = {...model,roots};
+  }
+  return calculateModel(source,{
     ...input,angle:wind.angle,
-    ...(model.rangeInput || profile.club==='6I' ? {clubDistance:profile.distance} : {}),
+    ...(model.rangeInput || profile.club==='6I' ? {clubDistance:profile.sourceDistance ?? profile.distance} : {}),
     ...(profile.club==='6I' && input.spin===undefined ? {spin:6} : {}),
   });
 }
@@ -108,12 +113,13 @@ export function withRelatedWoods(set) {
   const rows = {...set};
   const normal = effectiveDistance(rows['1W']??{},0);
   // The common 20y intervals are observed in new300 and 320-8 only.
-  if (normal===null || normal<300 || normal>320) return rows;
-  for (const [club,offset] of [['2W',20],['3W',40]]) {
+  if (normal===null || normal<ONE_WOOD_TARGET[0] || normal>ONE_WOOD_TARGET[1]) return rows;
+  for (const [club,offset] of Object.entries(WOOD_OFFSETS).slice(1)) {
     const existing=rows[club]??{};
     if (!Number.isFinite(existing.base)) {
       rows[club]={...existing,base:Math.round((normal-offset-(existing.card??0))*1000)/1000,
-        inferred:true,relation:normal===300||normal===320?'Workbook relationship':'Estimated relationship'};
+        inferred:true,relation:normal===300||normal===320?'Workbook relationship':normal<300||normal>320
+          ?'Extrapolated relationship':'Estimated relationship'};
     }
   }
   return rows;

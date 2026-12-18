@@ -53,11 +53,19 @@ for source, workbook_path, sheet, configurations in [
           for side, column in zip(('tail', 'head'), columns)),
     ]),
     (2, sys.argv[3], 'Home', [
-        (f'legacy-dunk-s{group}-{side}', f'280 workbook Dunk s{group}', side,
+        (f'{name}-{side}', label, side,
          dict(zip(['hwi','pbScreen','percent','caliper','spin','aimScreen'],
                   [f'{column}{row + offset}' for offset in range(6)])))
-        for group, row in [(11, 2), (30, 10)]
-        for side, column in [('tail','H'), ('head','I')]
+        for name, label, row, columns in [
+            ('legacy-dunk-s11', '280 workbook Dunk s11', 2, ('H', 'I')),
+            ('legacy-dunk-s30', '280 workbook Dunk s30', 10, ('H', 'I')),
+            ('legacy-toma-1w', '280 workbook 1W Tomahawk s7', 18, ('H', 'I')),
+            ('legacy-toma-2w', '280 workbook 2W Tomahawk s7', 18, ('J', 'K')),
+            ('legacy-toma-3w', '280 workbook 3W Tomahawk s7', 18, ('L', 'M')),
+            ('legacy-double-toma', '280 workbook 1W Double Tomahawk s7', 18, ('N', 'O')),
+            ('legacy-spike', '280 workbook 1W Spike s7', 26, ('H', 'I')),
+        ]
+        for side, column in zip(('tail', 'head'), columns)
     ]),
 ]:
     workbook = openpyxl.load_workbook(workbook_path)

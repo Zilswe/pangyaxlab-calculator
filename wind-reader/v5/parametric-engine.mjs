@@ -11,6 +11,7 @@ const pairs = [
   ['3W','dunk',0,30,260,'dunk260-s30','9-21'],
   ['1W','tomahawk',1,7,318,'toma318-s7','1-9','scaled'],
   ['1W','tomahawk',1,30,318,'toma318-s30','17-9','scaled'],
+  ['1W','tomahawk',2,30,328,'toma328-s30','25-9','scaled'],
   ['2W','tomahawk',1,7,298,'toma298-s7','17-17','scaled'],
   ['3W','tomahawk',1,7,278,'toma278-s7','17-21','scaled'],
   ['1W','spike',1,7,318,'spike318-s7','1-13'],
@@ -20,15 +21,19 @@ const pairs = [
 ].map(([club,shot,ps,spin,range,lowId,highId,hwiKind]) =>
   ({club,shot,ps,spin,range,lowId,highId,hwiKind}));
 
+export const ONE_WOOD_TARGET = [270,358];
+export const WOOD_OFFSETS = {'1W':0,'2W':20,'3W':40};
+
 const steps = 360;
 function tickPhase(percent) {
   const phase = (-steps*percent/100) % 1;
   return (phase+1)%1;
 }
 
-function inspectAnchor(result, range, group) {
+function inspectAnchor(result, range, group, omitBrokenAim = false) {
   if (!result || result.status==='Unsupported' ||
-      !['percent','caliper','spin','pbScreen','aimScreen'].every(key=>Number.isFinite(result[key])) ||
+      !['percent','caliper','spin','pbScreen'].every(key=>Number.isFinite(result[key])) ||
+      (!omitBrokenAim && !Number.isFinite(result.aimScreen)) ||
       result.percent<=0 || result.percent>100 || result.spin<0 || result.spin>30) return null;
   const index = steps-Math.trunc((1-result.percent/100)*steps);
   // The source can export a different branch or a different table. Only
@@ -41,12 +46,10 @@ function inspectAnchor(result, range, group) {
 }
 
 function domainAllows(pair, at) {
-  if (pair.club==='1W') {
-    const normal=at-[0,18,28][pair.ps];
-    return Number.isInteger(normal)&&normal>=270&&normal<=358;
-  }
-  // Non-1W estimates are limited to independently observed bracket ranges.
-  return at>=pair.range && at<=pair.range+20;
+  // The paired workbook rows have the same 20y separation in effective
+  // Normal and PS range for these specific groups.
+  const equivalent = at + WOOD_OFFSETS[pair.club] - [0,18,28][pair.ps];
+  return Number.isInteger(equivalent) && equivalent>=ONE_WOOD_TARGET[0] && equivalent<=ONE_WOOD_TARGET[1];
 }
 
 export function parametricShot(choice, input, evaluate) {
@@ -57,7 +60,12 @@ export function parametricShot(choice, input, evaluate) {
     if(pair.club!==choice.club||pair.shot!==choice.shot||pair.ps!==choice.ps||
       (choice.spin!==null&&choice.spin!==pair.spin)||!domainAllows(pair,choice.distance)) continue;
     const low=pair.range, high=low+20, at=choice.distance;
-    const a=inspectAnchor(evaluate({...pair,id:pair.lowId,distance:low}),low,pair.spin);
+    // Home!AA19/AB19 divide by the text heading Z19. Keep that error
+    // in the exact evaluator. The estimate uses the independently valid
+    // Power/Caliper/Spin/PB roots and the Aim dependency of adjacent groups.
+    const sourceIssue = pair.lowId === 'toma328-s30'
+      ? 'new300 Home!AA19/AB19: #VALUE!; estimated Aim derived from PB' : null;
+    const a=inspectAnchor(evaluate({...pair,id:pair.lowId,distance:low,omitBrokenAim:!!sourceIssue}),low,pair.spin,!!sourceIssue);
     const b=inspectAnchor(evaluate({...pair,id:pair.highId,distance:high}),high,pair.spin);
     if(!a||!b)continue;
 
@@ -82,6 +90,7 @@ export function parametricShot(choice, input, evaluate) {
       status:'Estimated',method:extrapolated?'extrapolation':'interpolation',
       caliper,percent,spin,pbScreen,aimScreen,hwi,
       ...(hwi===null?{}:{hwiUnits:'raw workbook coefficient'}),
+      ...(sourceIssue?{sourceIssue}:{}),
       spinGroup:pair.spin,anchors:[low,high],source:'new300 / 320-8 · parametric',
       warning:extrapolated?'Outside workbook anchors; higher uncertainty.':'Between workbook anchors; estimated.',
     };
