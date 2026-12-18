@@ -8,6 +8,14 @@ import {createSmartHistory} from './smart-history.mjs';
 import {createInputHistory} from '../v4/input-history.mjs';
 const $=id=>document.getElementById(id),history=createInputHistory(()=>localStorage);
 const smart=createSmartHistory(localStorage);
+void fetch(new URL('./build-info.json', import.meta.url), {cache:'no-store'})
+  .then(response => response.ok ? response.json() : null)
+  .then(build => {
+    $('build-id').textContent = /^[a-f0-9]{40}$/.test(build?.commit ?? '')
+      ? 'Build · ' + build.commit.slice(0,12) : 'Build · ไม่พบรหัส';
+    if (/^[a-f0-9]{40}$/.test(build?.commit ?? '')) $('build-id').title = build.commit;
+  })
+  .catch(() => { $('build-id').textContent = 'Build · ไม่พบรหัส'; });
 const models = (await Promise.all(
   ['./models.json', './extra-models.json'].map(async path => {
     const response = await fetch(path);
@@ -23,6 +31,23 @@ const option = value => Object.assign(document.createElement('option'), {value})
 const selected = () => ({club:$('club').value, shot:$('shot').value, ps:number('ps'),
   spin:$('spin').value === '' ? null : number('spin'), distance:number('clubDistance')});
 
+function refreshWindHistory() {
+  const wind = $('wind');
+  const value = wind.value;
+  wind.querySelector('optgroup[data-history]')?.remove();
+  const entries = smart.suggest('wind', '', $('historyOrder').value)
+    .filter(row => Number.isInteger(row.value) && row.value >= 0 && row.value <= 9);
+  if (!entries.length) return;
+  const group = document.createElement('optgroup');
+  group.dataset.history = '';
+  group.label = $('historyOrder').value === 'frequent' ? 'แรงลมที่ใช้บ่อย' : 'แรงลมล่าสุด';
+  for (const row of entries) group.append(Object.assign(option(row.value), {textContent:row.value + 'm'}));
+  wind.prepend(group);
+  wind.value = value;
+}
+$('historyOrder').addEventListener('change', refreshWindHistory);
+$('wind').addEventListener('focus', refreshWindHistory);
+
 function render() {
   const customLie = $('lie').value === 'custom';
   const customResolution = $('resolution').value === 'custom';
@@ -32,12 +57,14 @@ function render() {
   const choice = selected();
   $('clubDistances').replaceChildren(...[...new Set(candidates(choice).map(p => p.distance))].map(option));
   const direction = number('angle');
+  $('dial-face').toggleAttribute('data-empty', !Number.isFinite(direction));
+  if (Number.isFinite(direction)) $('dial-face').style.setProperty('--bearing', direction + 'deg');
   const ps = number('ps');
   const input = {distance:number('distance'), height:number('height'), wind:number('wind'),
     slope:number('slope'), lie:number(customLie ? 'lieValue' : 'lie'),
     screenMultiplier:number(customResolution ? 'screenMultiplier' : 'resolution')};
 
-  $('metrics').hidden = true;
+  $('metrics').hidden = $('metrics-note').hidden = true;
   $('technical').textContent = '';
   if (!choice.club || ![choice.distance,direction,ps,...Object.values(input)].every(Number.isFinite)) {
     $('result').textContent = 'กรอกข้อมูลให้ครบ';
@@ -67,12 +94,13 @@ function render() {
     $('result').textContent = 'Unsupported · ' + result.reason;
     return;
   }
-  $('result').textContent = side + ' · Power ' + result.percent.toFixed(2) + '%';
+  $('result').textContent = side;
+  $('power').textContent = result.percent.toFixed(2) + '%';
   $('caliper').textContent = result.caliper.toFixed(2) + 'y';
   $('aim').textContent = result.aimScreen?.toFixed(3) ?? '—';
   $('spinOutput').textContent = result.spin.toFixed(3);
   $('pb').textContent = result.pbScreen?.toFixed(3) ?? '—';
-  $('metrics').hidden = false;
+  $('metrics').hidden = $('metrics-note').hidden = false;
 }
 
 for (const id of ['club','shot','ps','spin']) {
@@ -197,6 +225,7 @@ $('photo').addEventListener('change', async () => {
   await ocr;
 });
 
+refreshWindHistory();
 render();
 
 $('distance').addEventListener('change',()=>{
@@ -204,3 +233,5 @@ $('distance').addEventListener('change',()=>{
 });
 $('exportHistory').onclick=()=>{const a=document.createElement('a'),url=URL.createObjectURL(new Blob([smart.export()],{type:'application/json'}));a.href=url;a.download='pangyaxlab-v5-input-history.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('importHistory').onchange=async()=>{const file=$('importHistory').files[0];if(!file)return;try{smart.merge(await file.text());$('historyStatus').textContent='Merge สำเร็จ';}catch(e){$('historyStatus').textContent=e.message;}};
+
+$('inputs').dataset.v5Ready = 'true';
