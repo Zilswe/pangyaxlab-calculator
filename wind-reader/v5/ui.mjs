@@ -1,8 +1,8 @@
 import {createRealAnalyzer} from '../real-regression.mjs';
 import {initWindCrop} from '../v4/manual-wind-crop.mjs';
 import {screenshotWind} from '../v4/integration.mjs';
-import {candidates, selectShot} from './shot-selection.mjs';
-import {calculateModel} from './model-engine.mjs';
+import {candidates, excelWind, selectShot} from './shot-selection.mjs';
+import {clubs, fields as profileFields, loadClubSet, saveClubSet, withRelatedWoods, evaluateClubShot, recommendClubs} from './club-engine.mjs';
 import {inspectShotHud} from '../v4/hud-capture.mjs';
 import {createSmartHistory} from './smart-history.mjs';
 import {createInputHistory} from '../v4/input-history.mjs';
@@ -85,17 +85,9 @@ function render() {
     return;
   }
   $('wind-slider').value = (direction + 360) % 360;
-  const selectedShot = selectShot(models, choice, direction);
-  if (!selectedShot.model) {
-    $('result').textContent = 'Unsupported · ' + selectedShot.reason;
-    return;
-  }
-  const {model,wind,profile} = selectedShot;
-  input.angle = wind.angle;
-  if (model.rangeInput || profile.club === '6I') input.clubDistance = profile.distance;
-  if (profile.club === '6I') input.spin = 6;
+  const wind = excelWind(direction);
   if ($('actualSpin').value !== '') input.spin = number('actualSpin');
-  const result = calculateModel(model,input);
+  const result = evaluateClubShot(models,choice,direction,input,$('allow-estimates').checked);
   const longitudinal = wind.crosswind ? 'ลมขวาง' : wind.side === 'head' ? 'ลมต้าน' : 'ลมส่ง';
   const lateral = {left:'พัดไปซ้าย',right:'พัดไปขวา'}[wind.lateral];
   const side = input.wind === 0 ? 'ลมสงบ' : [longitudinal,lateral].filter(Boolean).join(' · ');
@@ -104,7 +96,7 @@ function render() {
     $('result').textContent = 'Unsupported · ' + result.reason;
     return;
   }
-  $('result').textContent = side;
+  $('result').textContent = result.status === 'Estimated' ? 'ประมาณ · ' + side : side;
   $('power').textContent = result.percent.toFixed(2) + '%';
   $('caliper').textContent = result.caliper.toFixed(2) + 'y';
   $('aim').textContent = result.aimScreen?.toFixed(3) ?? '—';
@@ -112,6 +104,72 @@ function render() {
   $('pb').textContent = result.pbScreen?.toFixed(3) ?? '—';
   $('metrics').hidden = $('metrics-note').hidden = false;
 }
+
+let clubSet = loadClubSet(localStorage);
+for (const club of clubs) {
+  $('profile-club').append(Object.assign(option(club),{textContent:club}));
+  if (![...$('club').options].some(item=>item.value===club)) {
+    $('club').append(Object.assign(option(club),{textContent:club}));
+  }
+}
+function showClubProfile() {
+  const club = $('profile-club').value;
+  const resolved = $('related-woods').checked ? withRelatedWoods(clubSet) : clubSet;
+  const row = resolved[club] ?? {};
+  for (const field of profileFields) $('profile-'+field).value = row[field] ?? '';
+  $('profile-message').textContent = row.inferred ? row.relation+' · แก้แล้วกดบันทึกได้' : '';
+}
+$('profile-club').addEventListener('change',showClubProfile);
+$('related-woods').addEventListener('change',showClubProfile);
+$('allow-estimates').addEventListener('change',render);
+$('save-profile').onclick = () => {
+  try {
+    const values = Object.fromEntries(profileFields.map(field=>[field,$('profile-'+field).value]));
+    clubSet = saveClubSet(localStorage,{...clubSet,[$('profile-club').value]:values});
+    $('profile-message').textContent = 'บันทึกแล้ว';
+  } catch (error) {
+    $('profile-message').textContent = error.message;
+  }
+};
+$('recommend-clubs').onclick = () => {
+  const box = $('club-results');
+  box.replaceChildren();
+  const read = (id,custom) => number($(id).value === 'custom' ? custom : id);
+  const direction = number('angle');
+  const input = {distance:number('distance'),height:number('height'),wind:number('wind'),
+    slope:number('slope'),lie:read('lie','lieValue'),screenMultiplier:read('resolution','screenMultiplier')};
+  if (![direction,...Object.values(input)].every(Number.isFinite)) {
+    box.textContent = 'กรอกข้อมูลช็อตให้ครบก่อนเปรียบเทียบ';
+    return;
+  }
+  const set = $('related-woods').checked ? withRelatedWoods(clubSet) : clubSet;
+  const options = recommendClubs(models,set,direction,input,$('allow-estimates').checked);
+  if (!options.length) {
+    box.textContent = 'ไม่พบสูตรที่รองรับชุดไม้ ระยะ และ Spin ที่บันทึกไว้สำหรับช็อตนี้';
+    return;
+  }
+  const shotLabel = value => [...$('shot').options].find(option=>option.value===value)?.textContent ?? value;
+  const value = (number,digits) => Number.isFinite(number) ? number.toFixed(digits) : '—';
+  for (const {choice,result,relation} of options) {
+    const card = document.createElement('article');
+    const label = `${choice.club} · ${shotLabel(choice.shot)} · ${choice.distance}y · PS ${choice.ps} · s${choice.spin}`;
+    const title = Object.assign(document.createElement('strong'),{textContent:label});
+    const status = result.status === 'Estimated' ? 'ประมาณ' : 'สูตรตรงระยะ';
+    const summary = Object.assign(document.createElement('p'),{textContent:
+      `${status} · Caliper ${value(result.caliper,2)}y · Power ${value(result.percent,2)}% · Spin ${value(result.spin,3)} · Aim Excel ${value(result.aimScreen,3)} · PB Excel ${value(result.pbScreen,3)}${relation ? ' · '+relation : ''}`});
+    const use = Object.assign(document.createElement('button'),{type:'button',textContent:'ใช้ตัวเลือกนี้'});
+    use.onclick = () => {
+      for (const [id,v] of Object.entries({club:choice.club,shot:choice.shot,ps:choice.ps,spin:choice.spin,clubDistance:choice.distance,actualSpin:''})) {
+        $(id).value = v;
+        manual.add(id);
+      }
+      render();
+    };
+    card.append(title,summary,use);
+    box.append(card);
+  }
+};
+showClubProfile();
 
 for (const id of ['resolution','screenMultiplier']) $(id).addEventListener('input', render);
 for (const id of ['club','shot','ps','spin']) {
