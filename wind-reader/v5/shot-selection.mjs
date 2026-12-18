@@ -12,6 +12,17 @@ export const profiles = [
   ['1W','spike',2,7,348,'9-13'], ['1W','spike',2,30,348,'25-13'],
   ['1W','double-tomahawk',1,7,328,'double-toma'],
   ['6I','iron',0,6,158,'6i'], ['6I','iron',0,6,160,'6i'],
+  ['2W','dunk',0,11,280,'dunk280-s11'], ['2W','dunk',0,30,280,'dunk280-s30'],
+  ['3W','dunk',0,11,260,'dunk260-s11'], ['3W','dunk',0,30,260,'dunk260-s30'],
+  ['1W','dunk',1,30,318,'dunk318-s30'], ['1W','dunk',2,30,328,'dunk328-s30'],
+  ['1W','tomahawk',1,7,318,'toma318-s7'], ['1W','tomahawk',1,30,318,'toma318-s30'],
+  ['2W','tomahawk',1,7,298,'toma298-s7'], ['3W','tomahawk',1,7,278,'toma278-s7'],
+  ['1W','spike',1,7,318,'spike318-s7'], ['1W','spike',1,30,318,'spike318-s30'],
+  ['1W','spike',2,7,328,'spike328-s7'], ['1W','spike',2,30,328,'spike328-s30'],
+  ...[266,276,280,286].flatMap(distance => [
+    ['1W','dunk',0,11,distance,'legacy-dunk-s11'],
+    ['1W','dunk',0,30,distance,'legacy-dunk-s30'],
+  ]),
 ].map(([club,shot,ps,spin,distance,id]) => ({club,shot,ps,spin,distance,id}));
 
 // Index tail/head columns both take the acute angle. The head branch

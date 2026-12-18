@@ -1,22 +1,33 @@
 # V5 workbook coverage
 
-Distances below are the effective Caliper scales from the source, including PS where shown. Spin denotes the workbook formula group, not a requested integer spin. Enabled entries still depend on the workbook returning a valid result for the input.
+Distance is the effective Caliper scale, including PS where shown. The spin column
+is the source formula group except 6I. Enabled profiles still require the source
+workbook to return valid outputs for the chosen inputs.
 
-| Workbook | Club | Shot | PS | Distance (y) | Spin group | V5 |
+| Workbook | Club | Shot | PS | Distance (y) | Spin group | Status |
 |---|---|---|---|---|---|---|
-| new300 | 1W | Dunk | Normal | 300 | 11, 30 | Enabled, Home G2:H7 and G10:H15 |
-| new300 | 2W / 3W | Dunk | Normal | 280 / 260 | 11, 30 | Source sheets found, not linked |
-| new300 | 1W | Dunk | 1 / 2 | 318 / 328 | 30 | Source sheets found, not linked |
-| new300 | 1W | Tomahawk | 1 / 2 | 318 / 328 | 7, 30 for 1 PS; 30 for 2 PS | Not linked |
-| new300 | 2W / 3W | Tomahawk | 1 | 298 / 278 | 7 | Not linked |
-| new300 | 1W | Double Tomahawk | 1 | 328 | 7 | Enabled, Home S18:T23 |
-| new300 | 1W | Spike | 1, 2 | Not validated for V5 | 7, 30 | Not linked |
+| new300 | 1W / 2W / 3W | Dunk | Normal | 300 / 280 / 260 | 11, 30 | Enabled |
+| new300 | 1W | Dunk | 1 / 2 | 318 / 328 | 30 | Enabled |
+| new300 | 1W | Tomahawk | 1 | 318 | 7, 30 | Enabled |
+| new300 | 2W / 3W | Tomahawk | 1 | 298 / 278 | 7 | Enabled |
+| new300 | 1W | Tomahawk | 2 | 328 | 30 | Unsupported: Home AA19 and AB19 divide by text Z19, source #VALUE! |
+| new300 | 1W | Double Tomahawk | 1 | 328 | 7 | Enabled |
+| new300 | 1W | Spike | 1 / 2 | 318 / 328 | 7, 30 | Enabled in valid source power bands |
 | 320-8 | 1W / 2W / 3W | Dunk | Normal | 320 / 300 / 280 | 11, 30 | Enabled |
 | 320-8 | 1W | Dunk | 1 / 2 | 338 / 348 | 30 | Enabled |
 | 320-8 | 1W | Tomahawk / Spike | 1 / 2 | 338 / 348 | 7, 30 | Enabled except Tomahawk 1 PS s7 headwind, Index K3 source #VALUE! |
 | 320-8 | 2W / 3W | Tomahawk | 1 | 318 / 298 | 7 | Enabled |
 | 320-8 | 6I | Source iron shot | Normal | 158, 160 | Fixed 6 | Enabled within reachable source Caliper bounds |
-| 280 | 1W | Dunk | Normal | 266, 276, 280, 286 | Home DUNK / DUNK30 | Home selects sheets by A20; not linked |
+| 280 | 1W | Dunk | Normal | 266 / 276 / 280 / 286 | 11, 30 | Enabled using exact Home A20 selector and original integer-spin solver |
 | 280 | 1W / 6I | Tomahawk, Spike / source iron shot | Source dependent | Separate Home outputs | Source dependent | Identified; mapping, range and parity not verified |
+| All | — | Double Spike | — | — | — | No independently verified source mapping |
 
-For 300y the compiler uses the existing Formula Map plus workbook constants. The source formulas for `1w s11!B24/B29` and `1w s30!B24/B29` use 300/360. This code does not scale or reuse the 320y outputs. North-aligned dial 80.9° selects the tail column (acute source angle 80.9°). With screen multiplier 1, slope 0 and lie 100%, Auto picks s11 and returns 257.50y, 85.73%, Spin 10.311, source Aim 1.039 and source PB 12.537. Reference results come from LibreOffice recalculation of the converted `new300.xls` copy, Home inputs B1:B6 and B25. No image matching the reported iPhone case was supplied for OCR rerun.
+For 1W Dunk 300y, the compiler uses the original new300 Home outputs and the
+nested 300/360 Caliper formulas. Auto selects s11 at 80.9° tailwind. With screen
+multiplier 1, slope 0 and lie 100%, the reported 224.42y / −3.41m / wind 4 gives
+257.50y, 85.73%, Spin 10.311, source Aim 1.039 and source PB 12.537.
+
+Distances are exact profile matches. Selecting 302/282/262 does not select
+nearby tables. PS is matched to the workbook ranges, and arbitrary Card/PS
+bonuses are not inferred. See ENGINE-UNITS.md for the source scale and Spin
+limitations.

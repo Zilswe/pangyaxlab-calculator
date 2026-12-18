@@ -11,6 +11,24 @@ spec = importlib.util.spec_from_file_location('extract', 'manual-v1/tools/extrac
 compiler = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(compiler)
 inventory = json.load(gzip.open('wind-reader/v5/workbook-source-map.json.gz', 'rt'))
+fields = ['pbScreen', 'aimScreen', 'percent', 'caliper', 'spin', 'hwi']
+home_profiles = [
+    ('dunk280-s11', '2W Dunk 280y s11', 2, ('K','L')),
+    ('dunk260-s11', '3W Dunk 260y s11', 2, ('O','P')),
+    ('dunk318-s30', '1W Dunk 318y s30', 10, ('K','L')),
+    ('dunk328-s30', '1W Dunk 328y s30', 10, ('O','P')),
+    ('dunk280-s30', '2W Dunk 280y s30', 10, ('S','T')),
+    ('dunk260-s30', '3W Dunk 260y s30', 10, ('W','X')),
+    ('toma318-s7', '1W Tomahawk 318y s7', 18, ('G','H')),
+    ('toma298-s7', '2W Tomahawk 298y s7', 18, ('K','L')),
+    ('toma278-s7', '3W Tomahawk 278y s7', 18, ('O','P')),
+    ('toma318-s30', '1W Tomahawk 318y s30', 18, ('W','X')),
+    ('toma328-s30', '1W Tomahawk 328y s30', 18, ('AA','AB')),
+    ('spike318-s7', '1W Spike 318y s7', 27, ('G','H')),
+    ('spike328-s7', '1W Spike 328y s7', 27, ('K','L')),
+    ('spike318-s30', '1W Spike 318y s30', 27, ('O','P')),
+    ('spike328-s30', '1W Spike 328y s30', 27, ('S','T')),
+]
 models = []
 for source, workbook_path, sheet, configurations in [
     (0, sys.argv[1], 'Index', [
@@ -29,6 +47,17 @@ for source, workbook_path, sheet, configurations in [
                     [f'{column}{row + offset}' for offset in range(6)])))
           for group, row in [(11, 2), (30, 10)]
           for side, column in [('tail', 'G'), ('head', 'H')]),
+        *((f'{name}-{side}', label, side, dict(zip(
+            fields, [f'{column}{row + offset}' for offset in range(6)])))
+          for name, label, row, columns in home_profiles
+          for side, column in zip(('tail', 'head'), columns)),
+    ]),
+    (2, sys.argv[3], 'Home', [
+        (f'legacy-dunk-s{group}-{side}', f'280 workbook Dunk s{group}', side,
+         dict(zip(['hwi','pbScreen','percent','caliper','spin','aimScreen'],
+                  [f'{column}{row + offset}' for offset in range(6)])))
+        for group, row in [(11, 2), (30, 10)]
+        for side, column in [('tail','H'), ('head','I')]
     ]),
 ]:
     workbook = openpyxl.load_workbook(workbook_path)
@@ -39,6 +68,8 @@ for source, workbook_path, sheet, configurations in [
     for name, label, side, roots in configurations:
         model = dict(id=name, label=label, side=side, sheet=sheet, roots=roots,
                      source=f"{inventory[source]['source']} / {sheet}", status='compiled')
+        if source == 2:
+            model.update(rangeInput='A20', screenInput='B23', clubDistances=[266,276,280,286])
         try:
             model['cells'] = compiler.compile_cells(sheets, roots=[(sheet, cell) for cell in roots.values()])
         except (AssertionError, KeyError, ValueError) as error:

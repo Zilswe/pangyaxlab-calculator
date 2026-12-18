@@ -23,33 +23,57 @@ const sourceFunctions = {
     return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
   },
 };
+// new300 Home!D13 = SUM(B11:B19) / (61.55 / 2) * COS(RADIANS(D11)).
+export function slopeFromNew300Pixels(pixels, direction) {
+  if (!Array.isArray(pixels) || pixels.length !== 9 || !pixels.every(Number.isFinite) ||
+      !Number.isFinite(direction)) throw new TypeError('Slope.PX needs nine finite values and an angle');
+  return pixels.reduce((sum, value) => sum + value, 0) / (61.55 / 2) *
+    Math.cos(direction * Math.PI / 180);
+}
+
 // Source Index outputs retain their screen-dependent units; no legacy corrections.
 export function calculateModel(model,input){
  if(model.status!=='compiled')return {status:'Unsupported',reason:model.reason};
- const {distance,height,wind,angle,slope=0,lie=100,screenMultiplier=1}=input;
+ const {distance,height,wind,angle,lie=100,screenMultiplier=1}=input;
+ let slope = input.slope ?? 0;
+ if (input.slopePixels !== undefined) {
+   if (model.sheet !== 'Home' || model.rangeInput || input.slope !== undefined) {
+     return { status: 'Unsupported', reason: 'Slope.PX is supported only for new300 without a manual slope' };
+   }
+   try {
+     slope = slopeFromNew300Pixels(input.slopePixels.values, input.slopePixels.direction);
+   } catch (error) {
+     return { status: 'Unsupported', reason: error.message };
+   }
+ }
  if(![distance,height,wind,angle,slope,lie,screenMultiplier].every(Number.isFinite)||distance<=0||wind<0||wind>9||height<=-80||height>0||lie<75||lie>100||screenMultiplier<=0)return {status:'Unsupported',reason:'Input outside currently tested domain'};
  try{
  const sheet = model.sheet ?? 'Index';
  const iron = model.id?.startsWith('6i-');
- if (input.spin !== undefined && !(iron && input.spin === 6)) return {status:'Unsupported',reason:'No source model for requested Spin'};
+ const fixedRanges = model.clubDistances ?? (iron ? [158,160] : []);
+ if (input.spin !== undefined && !model.rangeInput && !(iron && input.spin === 6)) return {status:'Unsupported',reason:'No source model for requested Spin'};
  if (input.cardBonus !== undefined || input.powerShotBonus !== undefined ||
-     (input.clubDistance !== undefined && !(iron && [158,160].includes(input.clubDistance)))) {
+     (input.clubDistance !== undefined && !fixedRanges.includes(input.clubDistance))) {
    return {status:'Unsupported',reason:'No source model for requested club distance or bonus'};
  }
  const entries = { B1: distance, B2: height, B3: wind, B4: angle, B5: slope, B6: lie / 100 };
- if (sheet === 'Home') entries.B25 = screenMultiplier;
+ if (sheet === 'Home') entries[model.screenInput ?? 'B25'] = screenMultiplier;
  else if (!iron) Object.assign(entries, { B7: 45, B9: screenMultiplier });
+ if (model.rangeInput && input.clubDistance !== undefined) entries[model.rangeInput] = input.clubDistance;
  if (iron && input.clubDistance !== undefined) entries.B11 = input.clubDistance;
  if (iron && screenMultiplier !== 1) {
    return { status: 'Unsupported', reason: '6I source has a fixed PB scale' };
  }
- const read = excel(model.cells, Object.fromEntries(Object.entries(entries).map(([cell,value]) => [sheet+'!'+cell,value])), iron ? sourceFunctions : undefined);
+ const read = excel(model.cells, Object.fromEntries(Object.entries(entries).map(([cell,value]) => [sheet+'!'+cell,value])), iron ? sourceFunctions : model.rangeInput ? { PI: () => Math.PI } : undefined);
  const output = Object.fromEntries(Object.entries(model.roots).map(([name,cell]) => {
    const ref = sheet + '!' + cell;
    const expression = model.cells[ref];
    return [name, expression?.[0] === 'value' && expression[1] == null ? null : read(ref)];
  }));
  if(Object.entries(output).some(([k,v])=>k!=='hwi'&&(typeof v!=='number'||!Number.isFinite(v))))return {status:'Unsupported',reason:'Source returned blank, FALSE or nonnumeric output'};
+ if (model.rangeInput && input.spin !== undefined && input.spin !== output.spin) {
+   return { status: 'Unsupported', reason: 'Workbook solves its own Spin; no formula for the requested override' };
+ }
  if(output.percent<0||output.percent>100)return {status:'Unsupported',reason:'Source power outside reachable range'};
  return {status:'Unverified',...output,source:model.source,model:model.id,warning:'Excel screen units; application Aim/PB conversion and integer-spin adjustment not validated'};
  }catch(e){return {status:'Unsupported',reason:e.message};}

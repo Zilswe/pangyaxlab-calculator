@@ -92,7 +92,8 @@ function render() {
   }
   const {model,wind,profile} = selectedShot;
   input.angle = wind.angle;
-  if (profile.club === '6I') Object.assign(input, {clubDistance:profile.distance,spin:6});
+  if (model.rangeInput || profile.club === '6I') input.clubDistance = profile.distance;
+  if (profile.club === '6I') input.spin = 6;
   if ($('actualSpin').value !== '') input.spin = number('actualSpin');
   const result = calculateModel(model,input);
   const longitudinal = wind.crosswind ? 'ลมขวาง' : wind.side === 'head' ? 'ลมต้าน' : 'ลมส่ง';
