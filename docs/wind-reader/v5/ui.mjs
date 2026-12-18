@@ -45,10 +45,11 @@ function refreshWindHistory() {
   wind.prepend(group);
   wind.value = value;
 }
-$('historyOrder').addEventListener('change', refreshWindHistory);
+$('historyOrder').addEventListener('change', () => { refreshWindHistory(); saveDraft(); });
 $('wind').addEventListener('focus', refreshWindHistory);
 
 function render() {
+  saveDraft();
   const customLie = $('lie').value === 'custom';
   const customResolution = $('resolution').value === 'custom';
   $('customLie').hidden = !customLie;
@@ -124,7 +125,7 @@ function showClubProfile() {
   $('profile-message').textContent = row.inferred ? row.relation+' · แก้แล้วกดบันทึกได้' : '';
 }
 $('profile-club').addEventListener('change',showClubProfile);
-$('related-woods').addEventListener('change',showClubProfile);
+$('related-woods').addEventListener('change',()=>{ showClubProfile(); saveDraft(); });
 $('allow-estimates').addEventListener('change',render);
 $('save-profile').onclick = () => {
   try {
@@ -192,6 +193,53 @@ for (const id of ['club','shot','ps','spin']) {
 }
 for(const [id,field,list]of [['distance','distance','recentDistance'],['height','height','recentHeight']]){$(id).addEventListener('input',()=>{$(list).replaceChildren();for(const row of smart.suggest(field,$(id).value,$('historyOrder').value))$(list).append(Object.assign(document.createElement('option'),{value:row.value}));});}
 const manual=new Set();
+
+// V5.1: Last form state is independent of the existing history and profiles.
+// Only allowlisted scalar controls are persisted; images and results are not stored.
+const draftKey = 'pangyaxlab.v5.lastInput.v1';
+const draftFields = ['club','shot','ps','clubDistance','distance','height','wind','angle',
+  'lie','lieValue','slope','actualSpin','spin','resolution','screenMultiplier','image-axis','historyOrder'];
+const draftChecks = ['allow-estimates','related-woods'];
+function saveDraft() {
+  try {
+    const values = Object.fromEntries(draftFields.map(id => [id,$(id).value]));
+    const checks = Object.fromEntries(draftChecks.map(id => [id,$(id).checked]));
+    const state = {version:1,values,checks,manual:[...manual].filter(id=>draftFields.includes(id))};
+    const encoded = JSON.stringify(state);
+    if (localStorage.getItem(draftKey) !== encoded) localStorage.setItem(draftKey,encoded);
+    const status = $('draft-status');
+    if (status?.dataset.error) {
+      delete status.dataset.error;
+      status.textContent = '';
+    }
+  } catch {
+    const status = $('draft-status');
+    if (status) {
+      status.dataset.error = 'true';
+      status.textContent = 'ไม่สามารถบันทึกค่าล่าสุดในเบราว์เซอร์นี้ได้';
+    }
+  }
+}
+function restoreDraft() {
+  try {
+    const state = JSON.parse(localStorage.getItem(draftKey));
+    if (state?.version !== 1 || !state.values || typeof state.values !== 'object') return;
+    for (const id of draftFields) {
+      const field = $(id), value = state.values[id];
+      if (typeof value !== 'string') continue;
+      if (field.tagName === 'SELECT' && ![...field.options].some(option=>option.value===value)) continue;
+      field.value = value;
+    }
+    for (const id of draftChecks) if (typeof state.checks?.[id] === 'boolean') $(id).checked = state.checks[id];
+    if (Array.isArray(state.manual)) for (const id of state.manual) if (draftFields.includes(id)) manual.add(id);
+    if ($('angle').value !== '') $('angle-status').textContent = 'มุมล่าสุด ' + $('angle').value + '° · แกนยังไม่ยืนยัน';
+    const status = $('draft-status');
+    if (status) status.textContent = 'คืนค่าล่าสุดแล้ว · ไม่รวมภาพต้นฉบับ';
+  } catch {
+    // An invalid or blocked draft must not prevent calculator initialization.
+  }
+}
+
 $('inputs').addEventListener('input',e=>{manual.add(e.target.id);render();});
 $('inputs').addEventListener('change',e=>{if(keys.includes(e.target.id))smart.record(e.target.id==='clubDistance'?'normal':e.target.id,e.target.value);if($('distance').value&&$('height').value)smart.pair($('distance').value,$('height').value);if(e.target.id==='distance')history.record('distance',e.target.value);if(e.target.id==='height')history.record('elevation',e.target.value);render();});
 const dropdowns = [...document.querySelectorAll('[data-history-field]')];
@@ -282,6 +330,7 @@ function showAngle(reading, apply = true) {
 
 $('image-axis').addEventListener('change', () => {
   if (imageReading) showAngle(imageReading, !manual.has('angle'));
+  else saveDraft();
 });
 const showWindCrop = initWindCrop($, reading => {
   cropSelected = true;
@@ -343,6 +392,8 @@ $('photo').addEventListener('change', async () => {
   await ocr;
 });
 
+restoreDraft();
+showClubProfile();
 refreshWindHistory();
 render();
 
