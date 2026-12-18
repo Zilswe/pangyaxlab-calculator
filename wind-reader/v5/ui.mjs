@@ -56,7 +56,16 @@ function render() {
 
   const choice = selected();
   $('clubDistances').replaceChildren(...[...new Set(candidates(choice).map(p => p.distance))].map(option));
+  const matchedProfiles = choice.club && Number.isFinite(choice.distance) && Number.isFinite(choice.ps)
+    ? candidates({...choice,spin:null}).filter(profile => profile.distance === choice.distance)
+    : [];
   const direction = number('angle');
+  const groups = [...new Set(matchedProfiles.filter(profile => !Number.isFinite(direction) ||
+    selectShot(models,{...choice,spin:profile.spin},direction).model?.status === 'compiled')
+    .map(profile => profile.spin))];
+  $('profile-choices').textContent = groups.length
+    ? `สูตรตรงระยะ ${choice.distance}y · Spin Group ${groups.join(' / ')} · เลือกกลุ่มใน Advanced`
+    : '';
   $('dial-face').toggleAttribute('data-empty', !Number.isFinite(direction));
   if (Number.isFinite(direction)) $('dial-face').style.setProperty('--bearing', direction + 'deg');
   const ps = number('ps');
@@ -103,13 +112,15 @@ function render() {
   $('metrics').hidden = $('metrics-note').hidden = false;
 }
 
+for (const id of ['resolution','screenMultiplier']) $(id).addEventListener('input', render);
 for (const id of ['club','shot','ps','spin']) {
   $(id).addEventListener('change', () => {
     if (id === 'club') {
       if ($('club').value === '6I') $('shot').value = 'iron';
       else if ($('shot').value === 'iron') $('shot').value = 'dunk';
     }
-    const profile = candidates(selected())[0];
+    const available = candidates(selected());
+    const profile = available.find(item => item.distance === number('clubDistance')) ?? available[0];
     if (profile && !photoSelected && !manual.has('clubDistance')) $('clubDistance').value = profile.distance;
     render();
   });
@@ -118,6 +129,48 @@ for(const [id,field,list]of [['distance','distance','recentDistance'],['height',
 const manual=new Set();
 $('inputs').addEventListener('input',e=>{manual.add(e.target.id);render();});
 $('inputs').addEventListener('change',e=>{if(keys.includes(e.target.id))smart.record(e.target.id==='clubDistance'?'normal':e.target.id,e.target.value);if($('distance').value&&$('height').value)smart.pair($('distance').value,$('height').value);if(e.target.id==='distance')history.record('distance',e.target.value);if(e.target.id==='height')history.record('elevation',e.target.value);render();});
+const dropdowns = [...document.querySelectorAll('[data-history-field]')];
+function closeDropdowns() {
+  for (const button of dropdowns) {
+    button.setAttribute('aria-expanded','false');
+    $(button.dataset.historyField+'Menu').hidden = true;
+  }
+}
+for (const button of dropdowns) button.addEventListener('click', () => {
+  const field = button.dataset.historyField;
+  const menu = $(field+'Menu');
+  const opening = menu.hidden;
+  closeDropdowns();
+  if (!opening) return;
+  const key = field === 'clubDistance' ? 'normal' : field;
+  const suggestions = field === 'clubDistance' ? candidates(selected()).map(p => p.distance) : [];
+  const legacyKey = field === 'height' ? 'elevation' : field === 'clubDistance' ? 'normal:'+$('club').value : field;
+  const values = [...new Set([
+    ...suggestions,
+    ...smart.suggest(key,'',$('historyOrder').value).map(entry => entry.value),
+    ...history.recent(legacyKey).map(Number),
+  ])].slice(0,20);
+  menu.replaceChildren();
+  if (!values.length) menu.append(Object.assign(document.createElement('span'),{textContent:'ยังไม่มีประวัติ'}));
+  for (const value of values) {
+    const entry = Object.assign(document.createElement('button'),{type:'button',textContent:String(value)});
+    entry.onclick = () => {
+      $(field).value = value;
+      $(field).dispatchEvent(new Event('input',{bubbles:true}));
+      $(field).dispatchEvent(new Event('change',{bubbles:true}));
+      closeDropdowns();
+      button.focus();
+    };
+    menu.append(entry);
+  }
+  menu.hidden = false;
+  button.setAttribute('aria-expanded','true');
+});
+document.addEventListener('click',event => {
+  if (!event.target.closest('.history-field')) closeDropdowns();
+});
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeDropdowns(); });
+
 let generation = 0;
 let photoSelected = false;
 let imageReading = null;
@@ -158,7 +211,7 @@ function showAngle(reading, apply = true) {
   $('angle-status').textContent = angle
     ? 'มุมจากภาพ ' + angle.dial + '° · แกนยังไม่ยืนยัน' + (apply ? '' : ' · คงมุมที่กรอกเอง')
     : 'อ่านมุมไม่ได้ [' + (reading?.reason ?? reading?.status ?? 'IMAGE_DECODE') + '] · เลือกกรอบหรือกรอกมุมเอง';
-  if (!angle) $('wind-tools').open = true;
+  $('wind-tools').open = true;
   render();
 }
 

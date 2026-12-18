@@ -1,6 +1,7 @@
 // Source profiles use the effective distance in each Caliper formula.
 export const profiles = [
   ['1W','dunk',0,11,320,'1-5'], ['1W','dunk',0,30,320,'9-5'],
+  ['1W','dunk',0,11,300,'dunk300-s11'], ['1W','dunk',0,30,300,'dunk300-s30'],
   ['1W','dunk',1,30,338,'17-5'], ['1W','dunk',2,30,348,'25-5'],
   ['2W','dunk',0,11,300,'1-17'], ['2W','dunk',0,30,300,'9-17'],
   ['3W','dunk',0,11,280,'1-21'], ['3W','dunk',0,30,280,'9-21'],

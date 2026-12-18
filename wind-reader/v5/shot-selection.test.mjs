@@ -13,10 +13,10 @@ test('the full dial preserves lateral direction before folding the workbook angl
 });
 
 test('an OCR range can select only a profile at that distance', () => {
-  const models = [{id:'1-5-head'}, {id:'1-17-head'}];
+  const models = [{id:'1-5-head'}, {id:'1-17-head'}, {id:'dunk300-s11-head'}];
   const choice = {club:'2W', shot:'dunk', ps:0, spin:11, distance:300};
   assert.equal(selectShot(models, choice, 225).model.id, '1-17-head');
-  assert.match(selectShot(models, {...choice, club:'1W'}, 225).reason, /320y/);
+  assert.equal(selectShot(models, {...choice, club:'1W'}, 225).model.id, 'dunk300-s11-head');
   for (const [club, distance] of [['1W',302],['2W',282],['3W',262]]) {
     assert.equal(selectShot(models, {...choice,club,distance}, 225).model, undefined);
   }

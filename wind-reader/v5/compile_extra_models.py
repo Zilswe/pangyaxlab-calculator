@@ -1,4 +1,4 @@
-"""Compile mapped roots for 6I and Double Tomahawk from the existing map."""
+"""Compile mapped roots for 6I, Double Tomahawk and 300y Dunk from the existing map."""
 import gzip
 import importlib.util
 import json
@@ -24,6 +24,11 @@ for source, workbook_path, sheet, configurations in [
         ('double-toma-head', '1W Double Tomahawk s7', 'head', dict(zip(
             ['pbScreen', 'aimScreen', 'percent', 'caliper', 'spin'],
             ['T18', 'T19', 'T20', 'T21', 'T22']))),
+        *((f'dunk300-s{group}-{side}', f'1W Dunk 300y s{group}', side,
+           dict(zip(['pbScreen', 'aimScreen', 'percent', 'caliper', 'spin', 'hwi'],
+                    [f'{column}{row + offset}' for offset in range(6)])))
+          for group, row in [(11, 2), (30, 10)]
+          for side, column in [('tail', 'G'), ('head', 'H')]),
     ]),
 ]:
     workbook = openpyxl.load_workbook(workbook_path)

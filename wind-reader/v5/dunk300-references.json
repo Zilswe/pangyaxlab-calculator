@@ -1,0 +1,82 @@
+[
+  {
+    "model": "dunk300-s11-tail",
+    "input": {
+      "distance": 224.42,
+      "height": -3.41,
+      "wind": 4,
+      "angle": 80.9,
+      "slope": 0,
+      "lie": 100,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "pbScreen": 12.5365547168383,
+      "aimScreen": 1.03903358761783,
+      "percent": 85.7293455700902,
+      "caliper": 257.5,
+      "spin": 10.3112659224102,
+      "hwi": 3.18801409489961
+    }
+  },
+  {
+    "model": "dunk300-s11-head",
+    "input": {
+      "distance": 224.42,
+      "height": -3.41,
+      "wind": 4,
+      "angle": 80.9,
+      "slope": 0,
+      "lie": 100,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "pbScreen": 12.6266739650365,
+      "aimScreen": 1.04650269917868,
+      "percent": 86.0357475720062,
+      "caliper": 258.333333333333,
+      "spin": 10.5008505234602,
+      "hwi": null
+    }
+  },
+  {
+    "model": "dunk300-s30-tail",
+    "input": {
+      "distance": 224.42,
+      "height": -3.41,
+      "wind": 4,
+      "angle": 80.9,
+      "slope": 0,
+      "lie": 100,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "pbScreen": 12.940168163925,
+      "aimScreen": 1.07248519672491,
+      "percent": 82.8409419155307,
+      "caliper": 249.166666666667,
+      "spin": 28.6075527974888,
+      "hwi": 148.067199617072
+    }
+  },
+  {
+    "model": "dunk300-s30-head",
+    "input": {
+      "distance": 224.42,
+      "height": -3.41,
+      "wind": 4,
+      "angle": 80.9,
+      "slope": 0,
+      "lie": 100,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "pbScreen": 13.0313857453533,
+      "aimScreen": 1.08004533848842,
+      "percent": 83.1378398524933,
+      "caliper": 250,
+      "spin": 28.7316074110045,
+      "hwi": null
+    }
+  }
+]
