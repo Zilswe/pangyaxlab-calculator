@@ -32,16 +32,16 @@ test('exact results take precedence and estimate gates respect distance, shot an
   const exact=evaluateClubShot(models,choice,80.9,conditions,true);
   assert.equal(exact.caliper,257.5);
   assert.equal(exact.model,'dunk300-s11-tail');
-  assert.equal(evaluateClubShot(models,{...choice,distance:282},80.9,conditions,true).status,'Unsupported');
+  assert.equal(evaluateClubShot(models,{...choice,distance:282},80.9,conditions,true).method,'extrapolation');
   const estimate=evaluateClubShot(models,{...choice,distance:282},99.1,conditions,true);
   assert.equal(estimate.status,'Estimated');
   assert.deepEqual(estimate.anchors,[280,286]);
   assert.equal(estimate.spin,10);
   assert.equal(evaluateClubShot(models,{...choice,distance:282},99.1,conditions,false).status,'Unsupported');
-  for (const [club,distance,shot] of [['2W',290,'dunk'],['3W',270,'dunk'],['6I',159,'iron'],['PW',90,'normal'],['SW',70,'backspin']]) {
+  for (const [club,distance,shot] of [['2W',301,'dunk'],['3W',281,'dunk'],['6I',159,'iron'],['PW',90,'normal'],['SW',70,'backspin']]) {
     assert.equal(evaluateClubShot(models,{...choice,club,distance,shot,spin:null},80.9,conditions,true).status,'Unsupported');
   }
-  assert.equal(evaluateClubShot(models,{...choice,spin:30,distance:290},80.9,conditions,true).status,'Unsupported');
+  assert.equal(evaluateClubShot(models,{...choice,spin:30,distance:290},80.9,conditions,true).method,'extrapolation');
   assert.equal(evaluateClubShot(models,{...choice,shot:'cobra'},80.9,conditions,true).status,'Unsupported');
 });
 

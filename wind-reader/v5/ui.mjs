@@ -96,7 +96,11 @@ function render() {
     $('result').textContent = 'Unsupported · ' + result.reason;
     return;
   }
-  $('result').textContent = result.status === 'Estimated' ? 'ประมาณ · ' + side : side;
+  $('result').textContent = result.status === 'Estimated'
+    ? (result.method === 'extrapolation' ? 'ประมาณนอกช่วง · ความไม่แน่นอนสูง · ' : 'ประมาณ · ') + side
+    : result.method === 'workbook-parameter' ? 'สูตรต้นทางตามระยะ · ' + side : side;
+  $('metrics-note').textContent = 'Aim และ PB ตามสเกล Excel · HWI ' +
+    (Number.isFinite(result.hwi) ? result.hwi.toFixed(3) + (result.hwiUnits ? ' (สัมประสิทธิ์ต้นทาง)' : ' (Excel)') : '—');
   $('power').textContent = result.percent.toFixed(2) + '%';
   $('caliper').textContent = result.caliper.toFixed(2) + 'y';
   $('aim').textContent = result.aimScreen?.toFixed(3) ?? '—';
@@ -154,7 +158,9 @@ $('recommend-clubs').onclick = () => {
     const card = document.createElement('article');
     const label = `${choice.club} · ${shotLabel(choice.shot)} · ${choice.distance}y · PS ${choice.ps} · s${choice.spin}`;
     const title = Object.assign(document.createElement('strong'),{textContent:label});
-    const status = result.status === 'Estimated' ? 'ประมาณ' : 'สูตรตรงระยะ';
+    const status = result.status === 'Estimated'
+      ? result.method === 'extrapolation' ? 'ประมาณนอกช่วง' : 'ประมาณ'
+      : 'สูตรตรงระยะ';
     const summary = Object.assign(document.createElement('p'),{textContent:
       `${status} · Caliper ${value(result.caliper,2)}y · Power ${value(result.percent,2)}% · Spin ${value(result.spin,3)} · Aim Excel ${value(result.aimScreen,3)} · PB Excel ${value(result.pbScreen,3)}${relation ? ' · '+relation : ''}`});
     const use = Object.assign(document.createElement('button'),{type:'button',textContent:'ใช้ตัวเลือกนี้'});

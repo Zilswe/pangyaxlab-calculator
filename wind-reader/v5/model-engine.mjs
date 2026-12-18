@@ -46,14 +46,17 @@ export function calculateModel(model,input){
      return { status: 'Unsupported', reason: error.message };
    }
  }
- if(![distance,height,wind,angle,slope,lie,screenMultiplier].every(Number.isFinite)||distance<=0||wind<0||wind>9||height<=-80||height>0||lie<75||lie>100||screenMultiplier<=0)return {status:'Unsupported',reason:'Input outside currently tested domain'};
+ const positiveHeightLimit = /^dunk300-s11-(?:tail|head)$/.test(model.id) ? 20
+   : /^1-5-(?:tail|head)$/.test(model.id) ? 3 : 0;
+ if(![distance,height,wind,angle,slope,lie,screenMultiplier].every(Number.isFinite)||distance<=0||wind<0||wind>9||height<=-80||height>positiveHeightLimit||lie<75||lie>100||screenMultiplier<=0)return {status:'Unsupported',reason:'Input outside currently tested domain'};
  try{
  const sheet = model.sheet ?? 'Index';
  const iron = model.id?.startsWith('6i-');
  const fixedRanges = model.clubDistances ?? (iron ? [158,160] : []);
+ const nativeIronRange = iron && Number.isInteger(input.clubDistance) && input.clubDistance>=140 && input.clubDistance<=156;
  if (input.spin !== undefined && !model.rangeInput && !(iron && input.spin === 6)) return {status:'Unsupported',reason:'No source model for requested Spin'};
  if (input.cardBonus !== undefined || input.powerShotBonus !== undefined ||
-     (input.clubDistance !== undefined && !fixedRanges.includes(input.clubDistance))) {
+     (input.clubDistance !== undefined && !fixedRanges.includes(input.clubDistance) && !nativeIronRange)) {
    return {status:'Unsupported',reason:'No source model for requested club distance or bonus'};
  }
  const entries = { B1: distance, B2: height, B3: wind, B4: angle, B5: slope, B6: lie / 100 };

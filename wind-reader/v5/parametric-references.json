@@ -1,0 +1,287 @@
+{
+  "source": [
+    {
+      "model": "1-5-tail",
+      "club": 320,
+      "input": {
+        "distance": 224.42,
+        "height": -3.41,
+        "wind": 4,
+        "angle": 80.9,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 11.2514446546758,
+        "aimScreen": 0.932523262529944,
+        "percent": 80.7505797455945,
+        "caliper": 258.666666666667,
+        "spin": 10.3955274250858,
+        "hwi": 128.567720882789
+      }
+    },
+    {
+      "model": "1-5-head",
+      "club": 320,
+      "input": {
+        "distance": 224.42,
+        "height": -3.41,
+        "wind": 4,
+        "angle": 80.9,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 11.3128304788234,
+        "aimScreen": 0.937610938891882,
+        "percent": 81.0214963780477,
+        "caliper": 259.555555555556,
+        "spin": 10.3454102725307,
+        "hwi": null
+      }
+    },
+    {
+      "model": "1-5-tail",
+      "club": 320,
+      "input": {
+        "distance": 224.42,
+        "height": 3,
+        "wind": 4,
+        "angle": 80.9,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 10.827167698012,
+        "aimScreen": 0.897359055267013,
+        "percent": 83.0768737468845,
+        "caliper": 266.666666666667,
+        "spin": 9.12669407069832,
+        "hwi": 123.759232988614
+      }
+    },
+    {
+      "model": "1-5-head",
+      "club": 320,
+      "input": {
+        "distance": 224.42,
+        "height": 3,
+        "wind": 4,
+        "angle": 80.9,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 10.8937718409759,
+        "aimScreen": 0.902879227529415,
+        "percent": 83.3149389761629,
+        "caliper": 266.666666666667,
+        "spin": 10.8656386418217,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk300-s11-tail",
+      "club": 300,
+      "input": {
+        "distance": 224.42,
+        "height": 3,
+        "wind": 4,
+        "angle": 80.9,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 12.2729911155269,
+        "aimScreen": 1.01718935366189,
+        "percent": 87.8647069256785,
+        "caliper": 264.166666666667,
+        "spin": 9.73596708922025,
+        "hwi": 3.1190168025419
+      }
+    },
+    {
+      "model": "dunk300-s11-head",
+      "club": 300,
+      "input": {
+        "distance": 224.42,
+        "height": 3,
+        "wind": 4,
+        "angle": 80.9,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 12.3636669330492,
+        "aimScreen": 1.02470459386292,
+        "percent": 88.1362297132813,
+        "caliper": 265,
+        "spin": 9.69453889849713,
+        "hwi": null
+      }
+    },
+    {
+      "model": "6i-tail",
+      "club": 150,
+      "input": {
+        "distance": 75,
+        "height": -2,
+        "wind": 4,
+        "angle": 80.9,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 9.16303593774757,
+        "percent": 61.7966969285011,
+        "caliper": 92.4999999999998,
+        "spin": 6
+      }
+    },
+    {
+      "model": "6i-head",
+      "club": 150,
+      "input": {
+        "distance": 75,
+        "height": -2,
+        "wind": 4,
+        "angle": 80.9,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 9.16303593774757,
+        "percent": 62.6365162656224,
+        "caliper": 93.7499999999997,
+        "spin": 6
+      }
+    },
+    {
+      "model": "1-5-tail",
+      "club": 320,
+      "input": {
+        "distance": 224.42,
+        "height": 20,
+        "wind": 4,
+        "angle": 80.9,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": "#DIV/0!",
+        "aimScreen": "#DIV/0!",
+        "percent": "#DIV/0!",
+        "caliper": "#DIV/0!",
+        "spin": "#DIV/0!",
+        "hwi": "#DIV/0!"
+      }
+    },
+    {
+      "model": "1-5-head",
+      "club": 320,
+      "input": {
+        "distance": 224.42,
+        "height": 20,
+        "wind": 4,
+        "angle": 80.9,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": "#DIV/0!",
+        "aimScreen": "#DIV/0!",
+        "percent": "#DIV/0!",
+        "caliper": "#DIV/0!",
+        "spin": "#DIV/0!",
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk300-s11-tail",
+      "club": 300,
+      "input": {
+        "distance": 224.42,
+        "height": 20,
+        "wind": 4,
+        "angle": 80.9,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 11.6501117138234,
+        "aimScreen": 0.965564913452971,
+        "percent": 93.8491901103134,
+        "caliper": 281.666666666667,
+        "spin": 10.7370661624899,
+        "hwi": 2.97391506252089
+      }
+    },
+    {
+      "model": "dunk300-s11-head",
+      "club": 300,
+      "input": {
+        "distance": 224.42,
+        "height": 20,
+        "wind": 4,
+        "angle": 80.9,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 11.733545400066,
+        "aimScreen": 0.972479923541693,
+        "percent": 94.0203036233792,
+        "caliper": 282.5,
+        "spin": 10.0306050205522,
+        "hwi": null
+      }
+    }
+  ],
+  "fit": [
+    {
+      "club": 291,
+      "expected": {
+        "percent": 87.9697901911133,
+        "caliper": 256.241666666667,
+        "spin": 10.458249963587,
+        "pbScreen": 13.1148542448114,
+        "aimScreen": 1.08696323390737,
+        "hwi": 150.162445294945
+      }
+    },
+    {
+      "club": 310,
+      "expected": {
+        "percent": 83.2399626578423,
+        "caliper": 258.333333333333,
+        "spin": 10.3497801460288,
+        "pbScreen": 11.893999685757,
+        "aimScreen": 0.985778425073884,
+        "hwi": 136.014177576636
+      }
+    },
+    {
+      "club": 358,
+      "expected": {
+        "percent": 71.2909246790526,
+        "caliper": 255.572222222222,
+        "spin": 10.1576163146296,
+        "pbScreen": 8.80973553656705,
+        "aimScreen": 0.730153644862967,
+        "hwi": 100.271185446171
+      }
+    }
+  ]
+}

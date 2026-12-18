@@ -1,0 +1,90 @@
+// These pairs share the 360-step Caliper and fractional-Spin dependency.
+// Each row was mapped to its own club, shot, and PS worksheets.
+const pairs = [
+  ['1W','dunk',0,11,300,'dunk300-s11','1-5','scaled'],
+  ['1W','dunk',0,30,300,'dunk300-s30','9-5'],
+  ['1W','dunk',1,30,318,'dunk318-s30','17-5','scaled'],
+  ['1W','dunk',2,30,328,'dunk328-s30','25-5','scaled'],
+  ['2W','dunk',0,11,280,'dunk280-s11','1-17','scaled'],
+  ['2W','dunk',0,30,280,'dunk280-s30','9-17','scaled'],
+  ['3W','dunk',0,11,260,'dunk260-s11','1-21','scaled'],
+  ['3W','dunk',0,30,260,'dunk260-s30','9-21'],
+  ['1W','tomahawk',1,7,318,'toma318-s7','1-9','scaled'],
+  ['1W','tomahawk',1,30,318,'toma318-s30','17-9','scaled'],
+  ['2W','tomahawk',1,7,298,'toma298-s7','17-17','scaled'],
+  ['3W','tomahawk',1,7,278,'toma278-s7','17-21','scaled'],
+  ['1W','spike',1,7,318,'spike318-s7','1-13'],
+  ['1W','spike',2,7,328,'spike328-s7','9-13'],
+  ['1W','spike',1,30,318,'spike318-s30','17-13'],
+  ['1W','spike',2,30,328,'spike328-s30','25-13'],
+].map(([club,shot,ps,spin,range,lowId,highId,hwiKind]) =>
+  ({club,shot,ps,spin,range,lowId,highId,hwiKind}));
+
+const steps = 360;
+function tickPhase(percent) {
+  const phase = (-steps*percent/100) % 1;
+  return (phase+1)%1;
+}
+
+function inspectAnchor(result, range, group) {
+  if (!result || result.status==='Unsupported' ||
+      !['percent','caliper','spin','pbScreen','aimScreen'].every(key=>Number.isFinite(result[key])) ||
+      result.percent<=0 || result.percent>100 || result.spin<0 || result.spin>30) return null;
+  const index = steps-Math.trunc((1-result.percent/100)*steps);
+  // The source can export a different branch or a different table. Only
+  // use anchors whose actual outputs agree with this group's dependency.
+  if (Math.abs(result.caliper-index*range/steps)>1e-7) return null;
+  const phase=tickPhase(result.percent);
+  if (phase<1e-9) return null;
+  const spinGain=(group-result.spin)/phase;
+  return Number.isFinite(spinGain) ? {result,spinGain} : null;
+}
+
+function domainAllows(pair, at) {
+  if (pair.club==='1W') {
+    const normal=at-[0,18,28][pair.ps];
+    return Number.isInteger(normal)&&normal>=270&&normal<=358;
+  }
+  // Non-1W estimates are limited to independently observed bracket ranges.
+  return at>=pair.range && at<=pair.range+20;
+}
+
+export function parametricShot(choice, input, evaluate) {
+  if (input.spin !== undefined) return null; // No forward imposed-Spin model.
+  const screen = input.screenMultiplier ?? 1;
+  if (!Number.isFinite(input.distance)||input.distance<=0||!Number.isFinite(screen)||screen<=0) return null;
+  for(const pair of pairs) {
+    if(pair.club!==choice.club||pair.shot!==choice.shot||pair.ps!==choice.ps||
+      (choice.spin!==null&&choice.spin!==pair.spin)||!domainAllows(pair,choice.distance)) continue;
+    const low=pair.range, high=low+20, at=choice.distance;
+    const a=inspectAnchor(evaluate({...pair,id:pair.lowId,distance:low}),low,pair.spin);
+    const b=inspectAnchor(evaluate({...pair,id:pair.highId,distance:high}),high,pair.spin);
+    if(!a||!b)continue;
+
+    // Fit the condition-specific continuous power solution and local
+    // fractional-spin gain, before the original game-step quantization.
+    const t=(at-low)/(high-low);
+    const fit=(x,y)=>x+(y-x)*t;
+    const percent=fit(a.result.percent,b.result.percent);
+    const spin=pair.spin-tickPhase(percent)*fit(a.spinGain,b.spinGain);
+    const pbScreen=screen*fit(a.result.pbScreen/screen,b.result.pbScreen/screen);
+    const aimScreen=pbScreen/(input.distance/186)*0.1;
+    if(percent<=0||percent>100||spin<0||spin>30||
+        ![percent,spin,pbScreen,aimScreen].every(Number.isFinite)) continue;
+    const caliper=(steps-Math.trunc((1-percent/100)*steps))*at/steps;
+    const extrapolated=t<0||t>1;
+    // new300 displays raw HWI × screen / 45; 320-8 displays raw HWI / screen.
+    // Only do this where the paired source cells have the corresponding raw
+    // coefficient, and neither wind branch leaves HWI blank.
+    const hwi = pair.hwiKind==='scaled' && Number.isFinite(a.result.hwi) && Number.isFinite(b.result.hwi)
+      ? fit(a.result.hwi*45/screen,b.result.hwi*screen) : null;
+    return {
+      status:'Estimated',method:extrapolated?'extrapolation':'interpolation',
+      caliper,percent,spin,pbScreen,aimScreen,hwi,
+      ...(hwi===null?{}:{hwiUnits:'raw workbook coefficient'}),
+      spinGroup:pair.spin,anchors:[low,high],source:'new300 / 320-8 · parametric',
+      warning:extrapolated?'Outside workbook anchors; higher uncertainty.':'Between workbook anchors; estimated.',
+    };
+  }
+  return null;
+}

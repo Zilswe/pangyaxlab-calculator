@@ -34,46 +34,49 @@ limitations.
 
 ## Universal profiles and dynamic range
 
-Club profiles are kept in the new local key pangyaxlab.v5.clubSet.v1. Each
-club can store its own base, Card, total 1 PS/2 PS bonuses and maximum Spin.
-A missing PS bonus makes that PS option ineligible for the recommendation
-engine. The comparison uses the current flag, elevation, dial angle, wind,
-lie, slope and screen settings. It shows valid results only, ranks exact
-results above estimates, and then sorts by available power margin. The user
-chooses which result to use.
+Per-club settings preserve base range, Card, total PS bonuses and maximum Spin
+under the existing V5 club-set key. The Comparison view uses the current lie,
+slope, wind, movement direction and screen settings. Exact workbook profiles
+take priority. A workbook error at an exact range is surfaced rather than
+masked by a fitted result.
 
-| Club and shot group | Exact | Estimated | Limit |
-|---|---|---|---|
-| 1W Dunk Normal | Workbook profiles above | 280.xls only, between validated anchors, inside 270–286y | s11 head, s30 both sides only; adjacent anchors must produce the same integer Spin |
-| 1W other supported shots or PS | Workbook profiles above | None | Fewer than three compatible same-family anchors or missing source outputs |
-| 2W / 3W | Dunk and Tomahawk profiles above | None | At most two compatible ranges per shot, PS and group |
-| 6I | 158y and 160y, fixed Spin 6 | None | Two effective ranges only and source table errors for some flags |
-| 1I–5I, 7I–9I, PW, SW | None | None | No independently mapped formula; editable club profiles only |
-| Backspin, Normal Shot, Cobra, Double Spike | None | None | No independently verified mapping in the three workbooks |
+| Club | Dynamic coverage in addition to exact profiles |
+|---|---|
+| 1W | Dunk Normal, Dunk group 30 in supported PS modes, 1PS Tomahawk s7/s30 and Spike s7/s30 with 1/2 PS where both worksheets return valid results. Range target 270–358y effective Normal, plus the matched PS scale in the registry. |
+| 2W / 3W | Dunk Normal s11/s30 and 1PS Tomahawk s7 between their separately verified source anchors. Thus 282y and 262y can be estimated for Normal Dunk when both endpoints are reachable. |
+| 6I | Direct source parameter Home equivalent Index B11 for integer ranges 140–156y, using the original 6I table and fixed Spin 6. The previously checked 158/160 profiles remain available. Some flag distances still return source errors. |
+| Double Tomahawk | Exact 328y from new300. A single source profile cannot establish a range response. |
+| Other irons, PW, SW | Editable club profiles only, no verified Excel formula roots. |
+| Backspin, Normal Shot, Cobra, Double Spike | No verified mapping across the three supplied workbooks. |
 
-The available 1W range target is 270–358y, with existing exact results (such
-as 266y) retained. The estimation engine never extrapolates to 358y. It only
-interpolates directly between exact output values for the same club, shot,
-PS, spin group, wind branch and workbook family. Different integer results
-are a discontinuity; those neighbors are rejected. Aim/PB are in workbook
-units. No fitted universal coefficients are applied.
+For two-anchor groups, the calculation fits continuous power and the local
+fractional Spin response separately. Each anchor must pass the 360-step
+Caliper check. Target Caliper is derived from the fitted power and target
+range with the original quantizer. Fractional Spin recomputes MOD at the
+new power; it is not a blend of displayed Spin. Source PB is fitted before
+screen scale, and Aim is recomputed as PB / (flag / 186) × 0.1. Raw HWI is
+reported only when both corresponding source outputs are numerically
+available with known scaling. Those coefficients are not game PB or Aim.
 
-## Range holdout
+Inside the matched anchors, results are estimates. For 1W only, the same
+two-point model extrapolates within the target domain and explicitly labels
+those results higher uncertainty. The reference test sweeps all 89 integer
+ranges in both wind branches for the reported 224.42y condition. This does
+not guarantee a valid result for every condition: source power, Spin
+bounds, inconsistent Caliper branches, unreachable anchors and source
+formula errors still restrict output. Group 7 Tomahawk Index K3 remains
+an error, as does the new300 2PS Tomahawk Aim reference to text Z19.
 
-Leave-one-range-out uses the independently recalculated 280 reference rows
-for 266, 276, 280 and 286 under the same shot inputs. Of 16 checks across
-groups and wind sides, 8 endpoints lacked a bracket, 3 interior checks had
-different adjacent Spin values, 1 interior check predicted the wrong Spin
-and 4 were comparable. The maximum Caliper error in comparable checks was
-0.112y, maximum power difference 0.050 percentage points, maximum Aim
-difference 0.00183 Excel units and maximum PB difference 0.02195 Excel
-units. s11 tail predicted Spin 11 vs. source 10 at 276y, so that entire
-branch stays exact-only. These are limited holdouts at one shot condition,
-not field accuracy. 2W, 3W, 6I and every other listed club are explicitly
-reported as having too few compatible ranges to estimate.
+The earlier same-workbook 280 interpolation remains the first estimate
+when it can match integer Spin at adjacent ranges. Recalculated holdouts
+had four comparable results with maximum Caliper error 0.112y. s11 tail
+predicted Spin 11 vs. source 10 at 276y, so that **legacy interpolation**
+branch stays disabled. The separate two-workbook fit is identified by
+source and method. Independent workbook tests check anchor values and
+re-evaluate the fit arithmetic at 291, 310 and 358y. The arithmetic check
+does not turn those lengths into independently observed club formulas.
 
-Only new300 and 320-8 both show 2W/3W Normal effective distances at offsets
-of −20/−40 from 1W. The optional fill uses that relationship only between
-the two documented 1W configurations (300–320y), labels interior values
-estimated, and respects individually entered club profiles. No iron,
-wedge or PS bonus is inferred.
+Uphill 1W Dunk s11 is checked through +20m on new300 and +3m on 320-8.
+The 320-8 source returns DIV/0 at +20m under the reference conditions,
+so the paired model stops at +3m. Forced integer Spin remains restricted to the source
+6I/280 behavior. An intentional Spin override is not inferred.

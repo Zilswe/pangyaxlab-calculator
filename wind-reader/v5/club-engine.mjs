@@ -1,3 +1,4 @@
+import {parametricShot} from './parametric-engine.mjs';
 import { calculateModel } from './model-engine.mjs';
 import { candidates, excelWind, profiles, selectShot } from './shot-selection.mjs';
 
@@ -43,13 +44,20 @@ export function evaluateClubShot(models, choice, direction, input, allowEstimate
   }
   const exact = selectShot(models,choice,direction);
   if (exact.model) return evaluate(models,exact.profile,exact.wind,input);
-  if (!allowEstimate || (choice.club === '1W' && (choice.distance < ONE_WOOD_TARGET[0] || choice.distance > ONE_WOOD_TARGET[1]))) return {status:'Unsupported',reason:exact.reason};
   const wind = excelWind(direction);
+  if (choice.club==='6I' && choice.shot==='iron' && choice.ps===0 &&
+      (choice.spin===null||choice.spin===6) && Number.isInteger(choice.distance) &&
+      choice.distance>=140 && choice.distance<=156) {
+    const result = evaluate(models,{...choice,id:'6i'},wind,input);
+    return result.status==='Unsupported' ? result : {...result,method:'workbook-parameter'};
+  }
+  if (!allowEstimate) return {status:'Unsupported',reason:exact.reason};
   const groups = new Map();
   for (const profile of candidates(choice)) {
     const family = familyFor(profile);
     // The s11 tailwind holdout missed native Spin (estimated 11, source 10).
-    if (!family || (wind.side === 'tail' && profile.spin === 11)) continue;
+    if (!family || choice.distance < ONE_WOOD_TARGET[0] || choice.distance > ONE_WOOD_TARGET[1] ||
+      (wind.side === 'tail' && profile.spin === 11)) continue;
     const key = family+':'+profile.spin;
     if (!groups.has(key)) groups.set(key,[]);
     groups.get(key).push(profile);
@@ -64,6 +72,8 @@ export function evaluateClubShot(models, choice, direction, input, allowEstimate
       {...upper,result:evaluate(models,upper,wind,input)},choice.distance);
     if (estimated) return estimated;
   }
+  const dynamic = parametricShot(choice,input,profile=>evaluate(models,profile,wind,input));
+  if (dynamic) return dynamic;
   return {status:'Unsupported',reason:exact.reason+' · ไม่มีช่วงประมาณที่ผ่านเงื่อนไขสำหรับช็อตนี้'};
 }
 
