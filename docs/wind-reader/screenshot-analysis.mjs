@@ -1,5 +1,6 @@
 import { locateWindHud, arrowConfidence } from './hud-locator.mjs';
 import { cropBounds, detectWindArrow } from './vision.mjs';
+import { angularError } from './calibration.mjs';
 
 export function context(canvas, options) {
   const ctx = canvas.getContext('2d', options);
@@ -50,7 +51,7 @@ function verifyPixels(pixels) {
   if (!pixels.data.some((value, index) => index % 4 === 3 && value > 0)) throw new Error('CANVAS_EMPTY');
 }
 
-export function readCrop(image, bounds, crop, candidate, { adaptive = false } = {}) {
+export function readCrop(image, bounds, crop, candidate, { adaptive = false, relativeInk = false } = {}) {
   const ctx = context(crop, { willReadFrequently: true });
   let pixels;
   try {
@@ -61,11 +62,27 @@ export function readCrop(image, bounds, crop, candidate, { adaptive = false } = 
     throw new Error('CANVAS_DRAW');
   }
   verifyPixels(pixels);
-  const arrow = detectWindArrow(pixels, { coarseDegrees: candidate?.arrow.degrees, adaptive, reviewAxis: adaptive });
+  const arrow = detectWindArrow(pixels, { coarseDegrees: candidate?.arrow.degrees, adaptive, relativeInk, reviewAxis: adaptive });
   // Preserve the shape score for debugging even when an independent geometry check withholds the angle.
   const shape = Number.isFinite(arrow.degrees) ? arrowConfidence({ ...arrow, reason: null }) : 0;
   const score = candidate ? (shape + candidate.score) / 2 : shape;
   return { ctx, arrow, score, reason: arrow.reason ?? (score < 0.55 ? 'ARROW_QUALITY' : null) };
+}
+
+// A confidently located ring can outlive a failed arrow check in the
+// downsampled locator. Require a directed, supported arrow in both native
+// recrops before promoting it. A changed crop must keep the same bearing.
+export function recoverRingArrow(image, bounds, crop, verifyCrop, initial) {
+  const inset = Math.round(bounds.size * .03);
+  if (!inset) return null;
+  const tighter = { x: bounds.x + inset, y: bounds.y + inset, size: bounds.size - 2 * inset };
+  for (const relativeInk of [false, true]) {
+    const reading = relativeInk ? readCrop(image, bounds, crop, null, { adaptive:true, relativeInk }) : initial;
+    if (reading.reason) continue;
+    const check = readCrop(image, tighter, verifyCrop, null, { adaptive:true, relativeInk });
+    if (!check.reason && angularError(reading.arrow.degrees, check.arrow.degrees) <= 8) return reading;
+  }
+  return null;
 }
 
 // A full-resolution recrop may retain an axis lost in the 680px locator pass.

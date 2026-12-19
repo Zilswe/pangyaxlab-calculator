@@ -6,6 +6,7 @@ import {clubs, fields as profileFields, loadClubSet, saveClubSet, withRelatedWoo
 import {inspectShotHud} from '../v4/hud-capture.mjs';
 import {createSmartHistory} from './smart-history.mjs';
 import {createInputHistory} from '../v4/input-history.mjs';
+const readWind = createRealAnalyzer({adaptive:true,gameHud:true,recoverRingArrow:true});
 const $=id=>document.getElementById(id),history=createInputHistory(()=>localStorage);
 const smart=createSmartHistory(localStorage);
 void fetch(new URL('./build-info.json', import.meta.url), {cache:'no-store'})
@@ -323,7 +324,8 @@ function showAngle(reading, apply = true) {
   if (apply) $('angle').value = angle?.dial ?? '';
   $('angle-status').textContent = angle
     ? 'มุมจากภาพ ' + angle.dial + '° · แกนยังไม่ยืนยัน' + (apply ? '' : ' · คงมุมที่กรอกเอง')
-    : 'อ่านมุมไม่ได้ [' + (reading?.reason ?? reading?.status ?? 'IMAGE_DECODE') + '] · เลือกกรอบหรือกรอกมุมเอง';
+    : 'อ่านมุมไม่ได้ [' + [reading?.reason ?? reading?.status ?? 'IMAGE_DECODE', reading?.reviewReason]
+      .filter(Boolean).join(' / ') + '] · เลือกกรอบหรือกรอกมุมเอง';
   $('wind-tools').open = true;
   render();
 }
@@ -366,6 +368,8 @@ $('photo').addEventListener('change', async () => {
   $('angle-review').replaceChildren();
   $('angle-review').hidden = true;
   $('angle-status').textContent = 'กำลังอ่านหน้าปัดลม';
+  $('wind-slider').value = '0';
+  closeDropdowns();
   $('ocr').textContent = 'กำลังอ่านภาพ';
   render();
 
@@ -385,7 +389,7 @@ $('photo').addEventListener('change', async () => {
     render();
   },current).catch(() => { if (current()) $('ocr').textContent = 'อ่านตัวเลขจากภาพไม่ได้'; });
 
-  const wind = createRealAnalyzer({adaptive:true,gameHud:true})(file)
+  const wind = readWind(file)
     .catch(() => ({status:'Failed',reason:'IMAGE_DECODE'}));
   const reading = await wind;
   if (current() && !cropSelected) showAngle(reading,!manual.has('angle'));

@@ -1,6 +1,6 @@
 import { angularError, parseReference } from './calibration.mjs';
 import { loadScreenshot } from './image-loader.mjs';
-import { context, locateScreenshot, outline, readCrop, reviewBearings } from './screenshot-analysis.mjs';
+import { context, locateScreenshot, outline, readCrop, recoverRingArrow, reviewBearings } from './screenshot-analysis.mjs';
 
 export const realBaselines = [
   { id: 'Real-01', angle: 108.7, score: 82, wind: 7 },
@@ -13,6 +13,8 @@ export const baselineDimensions = { width: 2796, height: 1290 };
 export function createRealAnalyzer(options) {
   const frame = document.createElement('canvas');
   const crop = Object.assign(document.createElement('canvas'), { width: 250, height: 250 });
+  const verifyCrop = options?.recoverRingArrow
+    ? Object.assign(document.createElement('canvas'), { width: 192, height: 192 }) : null;
   const thumbnail = document.createElement('canvas');
   return async file => {
     try {
@@ -32,8 +34,28 @@ export function createRealAnalyzer(options) {
           result.location = hud.selected ? 'Located' : (hud.ranked.length || hud.ringOnly) ? 'Unconfirmed candidate' : 'Not located';
           result.bounds = hud.bounds ?? null;
           result.reason = hud.reason ?? null;
-          if (hud.selected) {
-            const reading = readCrop(image, hud.bounds, crop, hud.selected, options);
+          const ringOnly = options?.gameHud && hud.reason === 'HUD_ARROW' && hud.ringOnly;
+          let reading;
+          if (hud.selected || ringOnly) {
+            reading = readCrop(image, hud.bounds, crop, hud.selected, options);
+            if (ringOnly) {
+              result.review = reviewBearings(reading.arrow);
+              result.reviewReason = reading.reason ?? 'REVIEW_ONLY';
+              const recovered = verifyCrop && recoverRingArrow(image, hud.bounds, crop, verifyCrop, reading);
+              if (recovered) {
+                reading = recovered;
+                result.location = 'Located';
+                result.arrowSource = 'native-ring-recrop';
+                delete result.review;
+                delete result.reviewReason;
+              } else {
+                reading = null;
+                context(crop).drawImage(image, hud.bounds.x, hud.bounds.y, hud.bounds.size, hud.bounds.size,
+                  0, 0, crop.width, crop.height);
+              }
+            }
+          }
+          if (reading) {
             result.score = Math.round(reading.score * 100);
             result.reason = reading.reason;
             if (options?.gameHud && reading.reason) result.review = reviewBearings(reading.arrow);
@@ -50,16 +72,11 @@ export function createRealAnalyzer(options) {
               if (options?.adaptive) result.originalCrop = crop.toDataURL('image/jpeg', .86);
               outline(reading.ctx, reading.arrow);
             }
-            result.crop = crop.toDataURL('image/jpeg', .86);
-          } else if (hud.bounds) {
+          } else if (hud.bounds && !ringOnly) {
             const { x, y, size } = hud.bounds;
-            if (options?.gameHud && hud.reason === 'HUD_ARROW' && hud.ringOnly) {
-              const retry = readCrop(image, hud.bounds, crop, null, options);
-              result.review = reviewBearings(retry.arrow);
-              result.reviewReason = retry.reason ?? 'REVIEW_ONLY';
-            } else context(crop).drawImage(image, x, y, size, size, 0, 0, crop.width, crop.height);
-            result.crop = crop.toDataURL('image/jpeg', .86);
+            context(crop).drawImage(image, x, y, size, size, 0, 0, crop.width, crop.height);
           }
+          if (hud.bounds) result.crop = crop.toDataURL('image/jpeg', .86);
           if (result.bounds) {
             const { x, y, size } = result.bounds;
             painter.strokeStyle = '#ffeb42';
