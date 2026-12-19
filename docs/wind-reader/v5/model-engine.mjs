@@ -32,6 +32,22 @@ export function slopeFromNew300Pixels(pixels, direction) {
     Math.cos(direction * Math.PI / 180);
 }
 
+// new300 E34/E36 and 320-8 E30/E32 (G columns for headwind)
+// route directly to B23/B25 or B28/B30 in the top power band.
+function topDunkSpinEquation(model, read, output) {
+ const match = /^(?:dunk300-s11|1-5)-(tail|head)$/.exec(model.id);
+ if (!match || output.percent <= 80) return null;
+ const head = match[1] === 'head';
+ const sheet = '1w s11!';
+ const powerCell = sheet+(head?'B28':'B23');
+ const spinCell = sheet+(head?'B30':'B25');
+ const power = read(powerCell), spin = read(spinCell);
+ if (power !== output.percent || spin !== output.spin) return null;
+ const flag = read(sheet+'B12');
+ const gain = (flag-read(sheet+'B19'))/(flag-read(sheet+'B20'));
+ return Number.isFinite(gain) ? {power, gain, group:11, powerFloor:80, powerCell, spinCell} : null;
+}
+
 // Source Index outputs retain their screen-dependent units; no legacy corrections.
 export function calculateModel(model,input){
  if(model.status!=='compiled')return {status:'Unsupported',reason:model.reason};
@@ -82,6 +98,7 @@ export function calculateModel(model,input){
  }
  if(output.percent<0||output.percent>100)return {status:'Unsupported',reason:'Source power outside reachable range'};
  return {status:'Unverified',...output,source:model.source,model:model.id,
+   spinEquation:topDunkSpinEquation(model,read,output),
    hwiCoefficient:workbookHwi(model,output.hwi,screenMultiplier),
    sourceScale:output.aimScreen===undefined ? null : sourceScreenToBase({...output,screenMultiplier}),
    playableSpin:Number.isInteger(output.spin)&&output.spin>=0&&output.spin<=30 ? output.spin : null,

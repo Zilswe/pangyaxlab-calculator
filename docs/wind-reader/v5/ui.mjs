@@ -89,6 +89,7 @@ function render() {
   $('wind-slider').value = (direction + 360) % 360;
   const wind = excelWind(direction);
   if ($('actualSpin').value !== '') input.spin = number('actualSpin');
+  input.maxSpin = clubSet[choice.club]?.maxSpin ?? 30;
   const result = evaluateClubShot(models,choice,direction,input,$('allow-estimates').checked);
   const longitudinal = wind.crosswind ? 'ลมขวาง' : wind.side === 'head' ? 'ลมต้าน' : 'ลมส่ง';
   const lateral = {left:'พัดไปซ้าย',right:'พัดไปขวา'}[wind.lateral];
@@ -107,7 +108,7 @@ function render() {
   const playable = result.playableSpin;
   $('spin-label').textContent = playable == null ? 'Spin · Excel' : 'Spin ที่ใช้ยิง';
   $('metrics-note').textContent = 'Aim และ PB ตามสเกล Excel · HWI เป็นสัมประสิทธิ์ของสูตร' +
-    (playable == null ? ' · ยังไม่มี Spin จำนวนเต็มที่ยืนยันได้' : '') +
+    (playable == null ? ' · Spin จำนวนเต็ม: Unsupported · แสดงผลอ้างอิง Excel' : '') +
     (result.spinGroup == null ? '' : ' · Spin Group ' + result.spinGroup);
   $('power').textContent = result.percent.toFixed(2) + '%';
   $('caliper').textContent = result.caliper.toFixed(2) + 'y';
@@ -139,6 +140,7 @@ $('save-profile').onclick = () => {
     const values = Object.fromEntries(profileFields.map(field=>[field,$('profile-'+field).value]));
     clubSet = saveClubSet(localStorage,{...clubSet,[$('profile-club').value]:values});
     $('profile-message').textContent = 'บันทึกแล้ว';
+    render();
   } catch (error) {
     $('profile-message').textContent = error.message;
   }

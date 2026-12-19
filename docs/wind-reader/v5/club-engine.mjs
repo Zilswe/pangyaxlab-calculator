@@ -1,4 +1,5 @@
 import {ONE_WOOD_TARGET, parametricShot, WOOD_OFFSETS} from './parametric-engine.mjs';
+import { solveWorkbookSpin } from './inverse-spin.mjs';
 import { calculateModel } from './model-engine.mjs';
 import { candidates, excelWind, profiles, selectShot } from './shot-selection.mjs';
 
@@ -48,25 +49,31 @@ export function evaluateClubShot(models, choice, direction, input, allowEstimate
   if (!Number.isFinite(direction) || direction<0 || direction>360) {
     return {status:'Unsupported',reason:'มุมหน้าปัดต้องอยู่ระหว่าง 0° ถึง 360°'};
   }
+  const {spin:requested,maxSpin=30,...conditions} = input;
+  if (requested !== undefined && (!Number.isInteger(requested) || requested<0 || requested>30)) {
+    return {status:'Unsupported',reason:'Spin ที่ใช้ยิงต้องเป็นจำนวนเต็ม 0–30'};
+  }
+  if (requested !== undefined && requested > maxSpin) {
+    return {status:'Unsupported',reason:'Spin ที่เลือกเกินค่า Spin สูงสุดของชุดไม้'};
+  }
   const exact = selectShot(models,choice,direction);
   if (exact.model) {
-    const primary = evaluate(models,exact.profile,exact.wind,input);
-    if (primary.status !== 'Unsupported' || input.spin === undefined || choice.spin !== null) return primary;
-    // With Auto group selection, another exact worksheet may solve the
-    // requested integer natively. Return all outputs from that worksheet.
+    const primary = evaluate(models,exact.profile,exact.wind,conditions);
+    if (primary.status === 'Unsupported' && choice.spin !== null) return primary;
+    const options = [primary];
     for (const profile of candidates(choice)) {
       if (profile === exact.profile || profile.distance !== choice.distance) continue;
-      const alternative = evaluate(models,profile,exact.wind,input);
-      if (alternative.status !== 'Unsupported') return {...alternative,spinGroup:profile.spin};
+      options.push(evaluate(models,profile,exact.wind,conditions));
     }
-    return primary;
+    return solveWorkbookSpin(primary,options,requested,maxSpin);
   }
   const wind = excelWind(direction);
   if (choice.club==='6I' && choice.shot==='iron' && choice.ps===0 &&
       (choice.spin===null||choice.spin===6) && Number.isInteger(choice.distance) &&
       choice.distance>=140 && choice.distance<=156) {
-    const result = evaluate(models,{...choice,id:'6i'},wind,input);
-    return result.status==='Unsupported' ? result : {...result,method:'workbook-parameter'};
+    const result = evaluate(models,{...choice,id:'6i'},wind,conditions);
+    return result.status==='Unsupported' ? result
+      : solveWorkbookSpin({...result,method:'workbook-parameter'},[{...result,method:'workbook-parameter'}],requested,maxSpin);
   }
   if (!allowEstimate) return {status:'Unsupported',reason:exact.reason};
   const groups = new Map();
@@ -87,7 +94,8 @@ export function evaluateClubShot(models, choice, direction, input, allowEstimate
     const estimated=interpolateRange(
       {...lower,result:evaluate(models,lower,wind,input)},
       {...upper,result:evaluate(models,upper,wind,input)},choice.distance);
-    if (estimated) return {...estimated,spinGroup:lower.spin};
+    if (estimated) return {...estimated,spinGroup:lower.spin,
+      playableSpin:estimated.playableSpin<=maxSpin ? estimated.playableSpin : null};
   }
   const dynamic = parametricShot(choice,input,profile=>evaluate(models,profile,wind,input));
   if (dynamic) return dynamic;
