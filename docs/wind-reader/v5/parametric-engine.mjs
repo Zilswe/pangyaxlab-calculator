@@ -2,13 +2,13 @@
 // Each row was mapped to its own club, shot, and PS worksheets.
 const pairs = [
   ['1W','dunk',0,11,300,'dunk300-s11','1-5','scaled'],
-  ['1W','dunk',0,30,300,'dunk300-s30','9-5'],
+  ['1W','dunk',0,30,300,'dunk300-s30','9-5','scaled'],
   ['1W','dunk',1,30,318,'dunk318-s30','17-5','scaled'],
   ['1W','dunk',2,30,328,'dunk328-s30','25-5','scaled'],
   ['2W','dunk',0,11,280,'dunk280-s11','1-17','scaled'],
   ['2W','dunk',0,30,280,'dunk280-s30','9-17','scaled'],
   ['3W','dunk',0,11,260,'dunk260-s11','1-21','scaled'],
-  ['3W','dunk',0,30,260,'dunk260-s30','9-21'],
+  ['3W','dunk',0,30,260,'dunk260-s30','9-21','scaled'],
   ['1W','tomahawk',1,7,318,'toma318-s7','1-9','scaled'],
   ['1W','tomahawk',1,30,318,'toma318-s30','17-9','scaled'],
   ['1W','tomahawk',2,30,328,'toma328-s30','25-9','scaled'],
@@ -81,15 +81,13 @@ export function parametricShot(choice, input, evaluate) {
         ![percent,spin,pbScreen,aimScreen].every(Number.isFinite)) continue;
     const caliper=(steps-Math.trunc((1-percent/100)*steps))*at/steps;
     const extrapolated=t<0||t>1;
-    // new300 displays raw HWI × screen / 45; 320-8 displays raw HWI / screen.
-    // Only do this where the paired source cells have the corresponding raw
-    // coefficient, and neither wind branch leaves HWI blank.
-    const hwi = pair.hwiKind==='scaled' && Number.isFinite(a.result.hwi) && Number.isFinite(b.result.hwi)
-      ? fit(a.result.hwi*45/screen,b.result.hwi*screen) : null;
+    const aHwi = a.result.hwiCoefficient, bHwi = b.result.hwiCoefficient;
+    const hwi = pair.hwiKind==='scaled' && aHwi?.basis==='new300/320-8' && bHwi?.basis===aHwi.basis
+      ? fit(aHwi.value,bHwi.value) : null;
     return {
       status:'Estimated',method:extrapolated?'extrapolation':'interpolation',
-      caliper,percent,spin,pbScreen,aimScreen,hwi,
-      ...(hwi===null?{}:{hwiUnits:'raw workbook coefficient'}),
+      caliper,percent,spin,playableSpin:null,pbScreen,aimScreen,hwi,
+      hwiCoefficient:hwi===null?null:{value:hwi,basis:aHwi.basis},
       ...(sourceIssue?{sourceIssue}:{}),
       spinGroup:pair.spin,anchors:[low,high],source:'new300 / 320-8 · parametric',
       warning:extrapolated?'Outside workbook anchors; higher uncertainty.':'Between workbook anchors; estimated.',

@@ -8,3 +8,17 @@ export function sourceScreenToBase({pbScreen,aimScreen,screenMultiplier}){
  if(![pbScreen,aimScreen,screenMultiplier].every(Number.isFinite)||screenMultiplier<=0)throw Error('Invalid source scale');
  return {sourcePb:pbScreen/screenMultiplier,sourceAngle:aimScreen/screenMultiplier,status:'Source units only; equivalence to application PB/Aim remains unverified'};
 }
+
+// Recover the source coefficient before the workbook's display wrapper.
+// Keep 280 and Spike families separate. The source equations use different
+// terms, and the coefficient is not an in-game HWI or lateral distance.
+export function workbookHwi(model, hwi, screen) {
+ if (!Number.isFinite(hwi) || !model.source) return null;
+ if (model.source.startsWith('3-280.')) return { value:hwi/screen, basis:'280' };
+ const spike = /spike/i.test(model.label);
+ if (model.source.startsWith('320-8')) return { value:hwi*screen, basis:spike?'320-8 Spike':'new300/320-8' };
+ if (!model.source.startsWith('2-new300.')) return null;
+ if (spike) return { value:hwi*45, basis:'new300 Spike' };
+ const raw = ['dunk300-s30-tail','dunk260-s30-tail'].includes(model.id);
+ return { value:raw?hwi:hwi*45/screen, basis:'new300/320-8' };
+}

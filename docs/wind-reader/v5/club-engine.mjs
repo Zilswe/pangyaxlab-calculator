@@ -24,7 +24,7 @@ export function interpolateRange(lower, upper, at) {
 
   const t = (at-lower.distance)/(upper.distance-lower.distance);
   const result = Object.fromEntries(interpolatedFields.map(k=>[k,a[k]+(b[k]-a[k])*t]));
-  return {...result,spin:a.spin,status:'Estimated',anchors:[lower.distance,upper.distance],
+  return {...result,spin:a.spin,playableSpin:a.playableSpin===a.spin&&b.playableSpin===b.spin?a.spin:null,status:'Estimated',anchors:[lower.distance,upper.distance],
     source:'280.xls · interpolation',warning:'Interpolated between exact workbook outputs; Aim/PB remain in Excel units.'};
 }
 
@@ -36,11 +36,12 @@ function evaluate(models, profile, wind, input) {
     const {aimScreen:_,...roots} = model.roots;
     source = {...model,roots};
   }
-  return calculateModel(source,{
+  const result = calculateModel(source,{
     ...input,angle:wind.angle,
     ...(model.rangeInput || profile.club==='6I' ? {clubDistance:profile.sourceDistance ?? profile.distance} : {}),
     ...(profile.club==='6I' && input.spin===undefined ? {spin:6} : {}),
   });
+  return result.status==='Unsupported' ? result : {...result,spinGroup:profile.spin ?? 6};
 }
 
 export function evaluateClubShot(models, choice, direction, input, allowEstimate = false) {
@@ -48,7 +49,18 @@ export function evaluateClubShot(models, choice, direction, input, allowEstimate
     return {status:'Unsupported',reason:'มุมหน้าปัดต้องอยู่ระหว่าง 0° ถึง 360°'};
   }
   const exact = selectShot(models,choice,direction);
-  if (exact.model) return evaluate(models,exact.profile,exact.wind,input);
+  if (exact.model) {
+    const primary = evaluate(models,exact.profile,exact.wind,input);
+    if (primary.status !== 'Unsupported' || input.spin === undefined || choice.spin !== null) return primary;
+    // With Auto group selection, another exact worksheet may solve the
+    // requested integer natively. Return all outputs from that worksheet.
+    for (const profile of candidates(choice)) {
+      if (profile === exact.profile || profile.distance !== choice.distance) continue;
+      const alternative = evaluate(models,profile,exact.wind,input);
+      if (alternative.status !== 'Unsupported') return {...alternative,spinGroup:profile.spin};
+    }
+    return primary;
+  }
   const wind = excelWind(direction);
   if (choice.club==='6I' && choice.shot==='iron' && choice.ps===0 &&
       (choice.spin===null||choice.spin===6) && Number.isInteger(choice.distance) &&
@@ -75,11 +87,13 @@ export function evaluateClubShot(models, choice, direction, input, allowEstimate
     const estimated=interpolateRange(
       {...lower,result:evaluate(models,lower,wind,input)},
       {...upper,result:evaluate(models,upper,wind,input)},choice.distance);
-    if (estimated) return estimated;
+    if (estimated) return {...estimated,spinGroup:lower.spin};
   }
   const dynamic = parametricShot(choice,input,profile=>evaluate(models,profile,wind,input));
   if (dynamic) return dynamic;
-  return {status:'Unsupported',reason:exact.reason+' · ไม่มีช่วงประมาณที่ผ่านเงื่อนไขสำหรับช็อตนี้'};
+  return {status:'Unsupported',reason:input.spin !== undefined
+    ? 'ระยะนี้ไม่มีสูตรที่ยืนยันผลสำหรับ Spin จำนวนเต็มที่เลือก'
+    : exact.reason+' · ไม่มีช่วงประมาณที่ผ่านเงื่อนไขสำหรับช็อตนี้'};
 }
 
 export function saveClubSet(storage, set) {

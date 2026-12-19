@@ -99,14 +99,20 @@ function render() {
     return;
   }
   $('result').textContent = result.status === 'Estimated'
-    ? (result.method === 'extrapolation' ? 'ประมาณนอกช่วง · ความไม่แน่นอนสูง · ' : 'ประมาณ · ') + side
-    : result.method === 'workbook-parameter' ? 'สูตรต้นทางตามระยะ · ' + side : side;
-  $('metrics-note').textContent = 'Aim และ PB ตามสเกล Excel · HWI ' +
-    (Number.isFinite(result.hwi) ? result.hwi.toFixed(3) + (result.hwiUnits ? ' (สัมประสิทธิ์ต้นทาง)' : ' (Excel)') : '—');
+    ? (result.method === 'extrapolation' ? 'ประมาณนอกช่วง · ความไม่แน่นอนสูง · ' : 'ประมาณในช่วง · ') + side
+    : result.method === 'workbook-parameter' ? 'สูตรต้นทางตามระยะ · ' + side : 'สูตรตรง Excel · ' + side;
+  const hwi = result.hwiCoefficient;
+  $('hwiOutput').textContent = hwi ? hwi.value.toFixed(3) : '—';
+  $('hwi-label').textContent = hwi ? 'HWI · ' + hwi.basis : 'HWI · สูตร';
+  const playable = result.playableSpin;
+  $('spin-label').textContent = playable == null ? 'Spin · Excel' : 'Spin ที่ใช้ยิง';
+  $('metrics-note').textContent = 'Aim และ PB ตามสเกล Excel · HWI เป็นสัมประสิทธิ์ของสูตร' +
+    (playable == null ? ' · ยังไม่มี Spin จำนวนเต็มที่ยืนยันได้' : '') +
+    (result.spinGroup == null ? '' : ' · Spin Group ' + result.spinGroup);
   $('power').textContent = result.percent.toFixed(2) + '%';
   $('caliper').textContent = result.caliper.toFixed(2) + 'y';
   $('aim').textContent = result.aimScreen?.toFixed(3) ?? '—';
-  $('spinOutput').textContent = result.spin.toFixed(3);
+  $('spinOutput').textContent = playable == null ? result.spin.toFixed(3) : String(playable);
   $('pb').textContent = result.pbScreen?.toFixed(3) ?? '—';
   $('metrics').hidden = $('metrics-note').hidden = false;
 }

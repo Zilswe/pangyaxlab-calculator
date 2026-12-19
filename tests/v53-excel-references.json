@@ -1,0 +1,117 @@
+[
+  {
+    "model": "dunk300-s11-tail",
+    "distance": 300,
+    "group": 11,
+    "input": {
+      "distance": 224.42,
+      "height": -3.41,
+      "wind": 4,
+      "angle": 80.9,
+      "slope": 0,
+      "lie": 100,
+      "screenMultiplier": 1.5
+    },
+    "expected": {
+      "pbScreen": 18.8048320752574,
+      "aimScreen": 1.55855038142674,
+      "percent": 85.7293455700902,
+      "caliper": 257.5,
+      "spin": 10.3112659224102,
+      "hwi": 4.78202114234941,
+      "hwiCoefficient": 143.460634270482
+    }
+  },
+  {
+    "model": "dunk300-s30-tail",
+    "distance": 300,
+    "group": 30,
+    "input": {
+      "distance": 224.42,
+      "height": -3.41,
+      "wind": 4,
+      "angle": 80.9,
+      "slope": 0,
+      "lie": 100,
+      "screenMultiplier": 1.5
+    },
+    "expected": {
+      "pbScreen": 19.4102522458875,
+      "aimScreen": 1.60872779508737,
+      "percent": 82.8409419155307,
+      "caliper": 249.166666666667,
+      "spin": 28.6075527974888,
+      "hwi": 148.067199617072,
+      "hwiCoefficient": 148.067199617072
+    }
+  },
+  {
+    "model": "1-5-tail",
+    "distance": 320,
+    "group": 11,
+    "input": {
+      "distance": 224.42,
+      "height": -3.41,
+      "wind": 4,
+      "angle": 80.9,
+      "slope": 0,
+      "lie": 100,
+      "screenMultiplier": 1.5
+    },
+    "expected": {
+      "pbScreen": 16.8771669820137,
+      "aimScreen": 1.39878489379492,
+      "percent": 80.7505797455945,
+      "caliper": 258.666666666667,
+      "spin": 10.3955274250858,
+      "hwi": 85.7118139218596,
+      "hwiCoefficient": 128.567720882789
+    }
+  },
+  {
+    "model": "legacy-dunk-s11-tail",
+    "distance": 280,
+    "group": 11,
+    "input": {
+      "distance": 236,
+      "height": -7,
+      "wind": 2,
+      "angle": 75.8,
+      "slope": -0.15,
+      "lie": 100,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "pbScreen": 7.50669401469973,
+      "aimScreen": 0.591629274039894,
+      "percent": 93.7901951171947,
+      "caliper": 262.888888888889,
+      "spin": 10,
+      "hwi": 4.11341304483291,
+      "hwiCoefficient": 4.11341304483291
+    }
+  },
+  {
+    "model": "legacy-dunk-s30-tail",
+    "distance": 280,
+    "group": 30,
+    "input": {
+      "distance": 236,
+      "height": -7,
+      "wind": 2,
+      "angle": 75.8,
+      "slope": -0.15,
+      "lie": 100,
+      "screenMultiplier": 1
+    },
+    "expected": {
+      "pbScreen": 7.76829700894147,
+      "aimScreen": 0.612247137145387,
+      "percent": 90.558637920728,
+      "caliper": 253.555555555556,
+      "spin": 30,
+      "hwi": 4.25049448096183,
+      "hwiCoefficient": 4.25049448096183
+    }
+  }
+]

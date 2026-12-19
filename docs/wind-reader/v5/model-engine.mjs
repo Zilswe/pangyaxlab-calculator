@@ -1,4 +1,5 @@
 import { excel } from '../v4/calculator-v1.5/excel.mjs';
+import { sourceScreenToBase, workbookHwi } from './units.mjs';
 const sourceFunctions = {
   INDEX(rows, row, column = 1) {
     if (!Number.isInteger(row) || !Number.isInteger(column) || !rows[row - 1] ||
@@ -54,7 +55,9 @@ export function calculateModel(model,input){
  const iron = model.id?.startsWith('6i-');
  const fixedRanges = model.clubDistances ?? (iron ? [158,160] : []);
  const nativeIronRange = iron && Number.isInteger(input.clubDistance) && input.clubDistance>=140 && input.clubDistance<=156;
- if (input.spin !== undefined && !model.rangeInput && !(iron && input.spin === 6)) return {status:'Unsupported',reason:'No source model for requested Spin'};
+ if (input.spin !== undefined && (!Number.isInteger(input.spin) || input.spin<0 || input.spin>30)) {
+   return {status:'Unsupported',reason:'Spin ที่ใช้ยิงต้องเป็นจำนวนเต็ม 0–30'};
+ }
  if (input.cardBonus !== undefined || input.powerShotBonus !== undefined ||
      (input.clubDistance !== undefined && !fixedRanges.includes(input.clubDistance) && !nativeIronRange)) {
    return {status:'Unsupported',reason:'No source model for requested club distance or bonus'};
@@ -74,10 +77,14 @@ export function calculateModel(model,input){
    return [name, expression?.[0] === 'value' && expression[1] == null ? null : read(ref)];
  }));
  if(Object.entries(output).some(([k,v])=>k!=='hwi'&&(typeof v!=='number'||!Number.isFinite(v))))return {status:'Unsupported',reason:'Source returned blank, FALSE or nonnumeric output'};
- if (model.rangeInput && input.spin !== undefined && input.spin !== output.spin) {
-   return { status: 'Unsupported', reason: 'Workbook solves its own Spin; no formula for the requested override' };
+ if (input.spin !== undefined && input.spin !== output.spin) {
+   return { status: 'Unsupported', reason: 'สูตร Excel ไม่มีผลที่ยืนยันได้สำหรับ Spin ที่เลือก' };
  }
  if(output.percent<0||output.percent>100)return {status:'Unsupported',reason:'Source power outside reachable range'};
- return {status:'Unverified',...output,source:model.source,model:model.id,warning:'Excel screen units; application Aim/PB conversion and integer-spin adjustment not validated'};
+ return {status:'Unverified',...output,source:model.source,model:model.id,
+   hwiCoefficient:workbookHwi(model,output.hwi,screenMultiplier),
+   sourceScale:output.aimScreen===undefined ? null : sourceScreenToBase({...output,screenMultiplier}),
+   playableSpin:Number.isInteger(output.spin)&&output.spin>=0&&output.spin<=30 ? output.spin : null,
+   warning:'Excel screen units; conversion to the game grid and Aim units remains unverified'};
  }catch(e){return {status:'Unsupported',reason:e.message};}
 }
