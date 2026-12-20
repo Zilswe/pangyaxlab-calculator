@@ -63,9 +63,16 @@ export function calculateModel(model,input){
      return { status: 'Unsupported', reason: error.message };
    }
  }
- const positiveHeightLimit = /^dunk300-s11-(?:tail|head)$/.test(model.id) ? 20
-   : /^1-5-(?:tail|head)$/.test(model.id) ? 3 : 0;
- if(![distance,height,wind,angle,slope,lie,screenMultiplier].every(Number.isFinite)||distance<=0||wind<0||wind>9||height<=-80||height>positiveHeightLimit||lie<75||lie>100||screenMultiplier<=0)return {status:'Unsupported',reason:'Input outside currently tested domain'};
+ const invalid = [
+   [!Number.isFinite(distance)||distance<=0,'distance','ระยะหลุมต้องมากกว่า 0y'],
+   [!Number.isFinite(height)||height< -80||height>20,'height','ความสูงต้องอยู่ในช่วง −80 ถึง +20m'],
+   [!Number.isFinite(wind)||wind<0||wind>9,'wind','แรงลมต้องอยู่ในช่วง 0–9m'],
+   [!Number.isFinite(angle),'angle','มุม Excel ต้องเป็นตัวเลข'],
+   [!Number.isFinite(slope),'slope','Slope ต้องเป็นตัวเลข'],
+   [!Number.isFinite(lie)||lie<75||lie>100,'lie','Lie ต้องอยู่ในช่วง 75–100%'],
+   [!Number.isFinite(screenMultiplier)||screenMultiplier<=0,'screenMultiplier','Screen Multiplier ต้องมากกว่า 0'],
+ ].find(([failed])=>failed);
+ if(invalid) return {status:'Unsupported',field:invalid[1],reason:invalid[2]};
  try{
  const sheet = model.sheet ?? 'Index';
  const iron = model.id?.startsWith('6i-');
@@ -92,16 +99,18 @@ export function calculateModel(model,input){
    const expression = model.cells[ref];
    return [name, expression?.[0] === 'value' && expression[1] == null ? null : read(ref)];
  }));
- if(Object.entries(output).some(([k,v])=>k!=='hwi'&&(typeof v!=='number'||!Number.isFinite(v))))return {status:'Unsupported',reason:'Source returned blank, FALSE or nonnumeric output'};
+ const nonnumeric = Object.keys(output).find(key=>key!=='hwi'&&!Number.isFinite(output[key]));
+ if(nonnumeric) return {status:'Unsupported',field:nonnumeric,source:model.source,model:model.id,
+   reason:'Excel ('+height+'m): '+sheet+'!'+model.roots[nonnumeric]+' คืนค่าว่าง, FALSE หรือค่าที่ไม่ใช่ตัวเลข'};
  if (input.spin !== undefined && input.spin !== output.spin) {
    return { status: 'Unsupported', reason: 'สูตร Excel ไม่มีผลที่ยืนยันได้สำหรับ Spin ที่เลือก' };
  }
- if(output.percent<0||output.percent>100)return {status:'Unsupported',reason:'Source power outside reachable range'};
+ if(output.percent<0||output.percent>100)return {status:'Unsupported',field:'percent',reason:'Power จากสูตร Excel อยู่นอกช่วง 0–100%'};
  return {status:'Unverified',...output,source:model.source,model:model.id,
    spinEquation:topDunkSpinEquation(model,read,output),
    hwiCoefficient:workbookHwi(model,output.hwi,screenMultiplier),
    sourceScale:output.aimScreen===undefined ? null : sourceScreenToBase({...output,screenMultiplier}),
    playableSpin:Number.isInteger(output.spin)&&output.spin>=0&&output.spin<=30 ? output.spin : null,
    warning:'Excel screen units; conversion to the game grid and Aim units remains unverified'};
- }catch(e){return {status:'Unsupported',reason:e.message};}
+ }catch(e){return {status:'Unsupported',source:model.source,model:model.id,reason:'Excel ('+height+'m): '+e.message};}
 }

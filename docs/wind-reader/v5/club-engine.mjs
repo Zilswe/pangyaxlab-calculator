@@ -1,6 +1,6 @@
-import {ONE_WOOD_TARGET, parametricShot, WOOD_OFFSETS} from './parametric-engine.mjs';
+import {ONE_WOOD_TARGET, parametricShot, WOOD_OFFSETS} from './parametric-engine.mjs?v=5.6';
 import { solveWorkbookSpin } from './inverse-spin.mjs';
-import { calculateModel } from './model-engine.mjs';
+import { calculateModel } from './model-engine.mjs?v=5.6';
 import { candidates, excelWind, profiles, selectShot } from './shot-selection.mjs';
 
 export const clubs = ['1W','2W','3W',...Array.from({length:9},(_,i)=>`${i+1}I`),'PW','SW'];
@@ -48,6 +48,9 @@ function evaluate(models, profile, wind, input) {
 export function evaluateClubShot(models, choice, direction, input, allowEstimate = false) {
   if (!Number.isFinite(direction) || direction<0 || direction>360) {
     return {status:'Unsupported',reason:'มุมหน้าปัดต้องอยู่ระหว่าง 0° ถึง 360°'};
+  }
+  if (!Number.isFinite(input.height) || input.height < -80 || input.height > 20) {
+    return {status:'Unsupported',field:'height',reason:'ความสูงต้องอยู่ในช่วง −80 ถึง +20m'};
   }
   const {spin:requested,maxSpin=30,...conditions} = input;
   if (requested !== undefined && (!Number.isInteger(requested) || requested<0 || requested>30)) {

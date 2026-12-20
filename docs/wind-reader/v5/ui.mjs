@@ -3,7 +3,7 @@ import {createRealAnalyzer} from '../real-regression.mjs';
 import {initWindCrop} from '../v4/manual-wind-crop.mjs';
 import {screenshotWind} from '../v4/integration.mjs';
 import {candidates, excelWind, selectShot} from './shot-selection.mjs';
-import {clubs, fields as profileFields, loadClubSet, saveClubSet, withRelatedWoods, evaluateClubShot, recommendClubs} from './club-engine.mjs';
+import {clubs, fields as profileFields, loadClubSet, saveClubSet, withRelatedWoods, evaluateClubShot, effectiveDistance, recommendClubs} from './club-engine.mjs?v=5.6';
 import {inspectShotHud} from '../v4/hud-capture.mjs?v=5.5';
 import {createSmartHistory} from './smart-history.mjs';
 import {createInputHistory} from '../v4/input-history.mjs';
@@ -62,6 +62,15 @@ function render() {
   $('customResolution').hidden = !customResolution;
 
   const choice = selected();
+  const row = clubSet[choice.club];
+  $('club-distance-status').textContent = rangeSource === 'pending' ? 'กำลังอ่านระยะไม้จากภาพ'
+    : rangeSource === 'ocr' ? 'ระยะรวมจากภาพ'
+    : rangeSource === 'manual' && Number.isFinite(choice.distance) ? 'ระยะรวมที่กรอกเอง'
+    : rangeSource === 'profile' && Number.isFinite(choice.distance) ? 'ระยะรวมจากชุดไม้ที่บันทึก'
+    : !choice.club || !Number.isFinite(choice.ps) ? 'เลือกหัวไม้และ Power Shot หรือกรอกระยะรวมเอง'
+    : !Number.isFinite(row?.base) ? 'ยังไม่มีระยะชุดไม้ที่บันทึกไว้ · กรอกระยะรวมเองได้'
+    : effectiveDistance(row,choice.ps) === null ? 'ยังไม่มีโบนัส PS ที่เลือกในชุดไม้ · กรอกระยะรวมเองได้'
+    : 'กรอกระยะรวมเองหรือเลือก PS เพื่อใช้ระยะจากชุดไม้';
   $('clubDistances').replaceChildren(...[...new Set(candidates(choice).map(p => p.distance))].map(option));
   const matchedProfiles = choice.club && Number.isFinite(choice.distance) && Number.isFinite(choice.ps)
     ? candidates({...choice,spin:null}).filter(profile => profile.distance === choice.distance)
@@ -129,6 +138,16 @@ function render() {
 }
 
 let clubSet = loadClubSet(localStorage);
+let rangeSource = 'unset';
+
+function useSavedClubDistance() {
+  const club = $('club').value;
+  const distance = effectiveDistance(clubSet[club] ?? {},number('ps'));
+  $('clubDistance').value = distance ?? '';
+  manual.delete('clubDistance');
+  rangeSource = 'profile';
+}
+
 for (const club of clubs) {
   $('profile-club').append(Object.assign(option(club),{textContent:club}));
   if (![...$('club').options].some(item=>item.value===club)) {
@@ -150,6 +169,7 @@ $('save-profile').onclick = () => {
     const values = Object.fromEntries(profileFields.map(field=>[field,$('profile-'+field).value]));
     clubSet = saveClubSet(localStorage,{...clubSet,[$('profile-club').value]:values});
     $('profile-message').textContent = 'บันทึกแล้ว';
+    if ($('profile-club').value === $('club').value) useSavedClubDistance();
     render();
   } catch (error) {
     $('profile-message').textContent = error.message;
@@ -189,6 +209,7 @@ $('recommend-clubs').onclick = () => {
         $(id).value = v;
         manual.add(id);
       }
+      rangeSource = 'manual';
       render();
     };
     card.append(title,summary,use);
@@ -204,9 +225,10 @@ for (const id of ['club','shot','ps','spin']) {
       if ($('club').value === '6I') $('shot').value = 'iron';
       else if ($('shot').value === 'iron') $('shot').value = 'dunk';
     }
-    const available = candidates(selected());
-    const profile = available.find(item => item.distance === number('clubDistance')) ?? available[0];
-    if (profile && !photoSelected && !manual.has('clubDistance')) $('clubDistance').value = profile.distance;
+    if (id === 'club' || id === 'ps') {
+      manual.add(id);
+      useSavedClubDistance();
+    }
     render();
   });
 }
@@ -223,7 +245,7 @@ function saveDraft() {
   try {
     const values = Object.fromEntries(draftFields.map(id => [id,$(id).value]));
     const checks = Object.fromEntries(draftChecks.map(id => [id,$(id).checked]));
-    const state = {version:1,values,checks,manual:[...manual].filter(id=>draftFields.includes(id))};
+    const state = {version:1,values,checks,rangeSource,manual:[...manual].filter(id=>draftFields.includes(id))};
     const encoded = JSON.stringify(state);
     if (localStorage.getItem(draftKey) !== encoded) localStorage.setItem(draftKey,encoded);
     const status = $('draft-status');
@@ -251,6 +273,8 @@ function restoreDraft() {
     }
     for (const id of draftChecks) if (typeof state.checks?.[id] === 'boolean') $(id).checked = state.checks[id];
     if (Array.isArray(state.manual)) for (const id of state.manual) if (draftFields.includes(id)) manual.add(id);
+    if (['manual','profile','ocr'].includes(state.rangeSource)) rangeSource = state.rangeSource;
+    else if ($('clubDistance').value !== '') rangeSource = 'manual';
     if ($('angle').value !== '') $('angle-status').textContent = 'มุมล่าสุด ' + $('angle').value + '° · แกนยังไม่ยืนยัน';
     const status = $('draft-status');
     if (status) status.textContent = 'คืนค่าล่าสุดแล้ว · ไม่รวมภาพต้นฉบับ';
@@ -259,7 +283,11 @@ function restoreDraft() {
   }
 }
 
-$('inputs').addEventListener('input',e=>{manual.add(e.target.id);render();});
+$('inputs').addEventListener('input',e=>{
+  manual.add(e.target.id);
+  if (e.target.id === 'clubDistance') rangeSource = 'manual';
+  render();
+});
 $('inputs').addEventListener('change',e=>{if(keys.includes(e.target.id)&&Number.isFinite(number(e.target.id)))smart.record(e.target.id==='clubDistance'?'normal':e.target.id,e.target.value);if(Number.isFinite(number('distance'))&&Number.isFinite(number('height')))smart.pair($('distance').value,$('height').value);if(e.target.id==='distance')history.record('distance',e.target.value);if(e.target.id==='height'&&Number.isFinite(number('height')))history.record('elevation',e.target.value);render();});
 $('height').addEventListener('input',() => { $('height-status').textContent = ''; });
 $('height-sign').addEventListener('click',() => {
@@ -313,7 +341,6 @@ document.addEventListener('click',event => {
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeDropdowns(); });
 
 let generation = 0;
-let photoSelected = false;
 let imageReading = null;
 let cropSelected = false;
 
@@ -369,7 +396,7 @@ const showWindCrop = initWindCrop($, reading => {
 
 function applyOcrField(field, value) {
   const id = {distance:'distance',elevation:'height',wind:'wind',club:'club',range:'clubDistance'}[field];
-  if (!id || value == null || manual.has(id)) return;
+  if (!id || value == null || manual.has(id) || (field === 'range' && rangeSource !== 'pending')) return;
   if (field === 'club') {
     if (!['1W','2W','3W','6I'].includes(value)) return;
     if (!manual.has('shot')) {
@@ -378,6 +405,8 @@ function applyOcrField(field, value) {
     }
   }
   $(id).value = value;
+  if (field === 'range') rangeSource = 'ocr';
+  else if (field === 'club' && rangeSource === 'profile') useSavedClubDistance();
 }
 
 $('photo').addEventListener('change', async () => {
@@ -385,7 +414,7 @@ $('photo').addEventListener('change', async () => {
   if (!file) return;
   $('photo').value = '';
   const token = ++generation;
-  photoSelected = true;
+  rangeSource = 'pending';
   imageReading = null;
   cropSelected = false;
   manual.clear();
@@ -429,9 +458,14 @@ $('photo').addEventListener('change', async () => {
   const reading = await wind;
   if (current() && !cropSelected) showAngle(reading,!manual.has('angle'));
   await ocr;
+  if (current() && rangeSource === 'pending') {
+    useSavedClubDistance();
+    render();
+  }
 });
 
 restoreDraft();
+if (rangeSource === 'profile' || rangeSource === 'unset') useSavedClubDistance();
 showClubProfile();
 refreshWindHistory();
 render();

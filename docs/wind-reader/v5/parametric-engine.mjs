@@ -56,6 +56,7 @@ export function parametricShot(choice, input, evaluate) {
   if (input.spin !== undefined) return null; // No forward imposed-Spin model.
   const screen = input.screenMultiplier ?? 1;
   if (!Number.isFinite(input.distance)||input.distance<=0||!Number.isFinite(screen)||screen<=0) return null;
+  let anchorFailure;
   for(const pair of pairs) {
     if(pair.club!==choice.club||pair.shot!==choice.shot||pair.ps!==choice.ps||
       (choice.spin!==null&&choice.spin!==pair.spin)||!domainAllows(pair,choice.distance)) continue;
@@ -65,9 +66,19 @@ export function parametricShot(choice, input, evaluate) {
     // Power/Caliper/Spin/PB roots and the Aim dependency of adjacent groups.
     const sourceIssue = pair.lowId === 'toma328-s30'
       ? 'new300 Home!AA19/AB19: #VALUE!; estimated Aim derived from PB' : null;
-    const a=inspectAnchor(evaluate({...pair,id:pair.lowId,distance:low,omitBrokenAim:!!sourceIssue}),low,pair.spin,!!sourceIssue);
-    const b=inspectAnchor(evaluate({...pair,id:pair.highId,distance:high}),high,pair.spin);
-    if(!a||!b)continue;
+    const lower = evaluate({...pair,id:pair.lowId,distance:low,omitBrokenAim:!!sourceIssue});
+    const upper = evaluate({...pair,id:pair.highId,distance:high});
+    const a=inspectAnchor(lower,low,pair.spin,!!sourceIssue);
+    const b=inspectAnchor(upper,high,pair.spin);
+    if(!a||!b) {
+      const failed = !a ? lower : upper;
+      const range = !a ? low : high;
+      if (!anchorFailure && failed?.status==='Unsupported') {
+        anchorFailure={status:'Unsupported',field:failed.field,anchors:[low,high],
+          reason:'จุดอ้างอิง '+range+'y คำนวณไม่ได้: '+failed.reason};
+      }
+      continue;
+    }
 
     // Fit the condition-specific continuous power solution and local
     // fractional-spin gain, before the original game-step quantization.
@@ -93,5 +104,5 @@ export function parametricShot(choice, input, evaluate) {
       warning:extrapolated?'Outside workbook anchors; higher uncertainty.':'Between workbook anchors; estimated.',
     };
   }
-  return null;
+  return anchorFailure ?? null;
 }
