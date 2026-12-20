@@ -1,9 +1,10 @@
+import {aimPbPresentation} from './units.mjs?v=5.5';
 import {createRealAnalyzer} from '../real-regression.mjs';
 import {initWindCrop} from '../v4/manual-wind-crop.mjs';
 import {screenshotWind} from '../v4/integration.mjs';
 import {candidates, excelWind, selectShot} from './shot-selection.mjs';
 import {clubs, fields as profileFields, loadClubSet, saveClubSet, withRelatedWoods, evaluateClubShot, recommendClubs} from './club-engine.mjs';
-import {inspectShotHud} from '../v4/hud-capture.mjs';
+import {inspectShotHud} from '../v4/hud-capture.mjs?v=5.5';
 import {createSmartHistory} from './smart-history.mjs';
 import {createInputHistory} from '../v4/input-history.mjs';
 const readWind = createRealAnalyzer({adaptive:true,gameHud:true,recoverRingArrow:true});
@@ -27,7 +28,11 @@ const models = (await Promise.all(
 for(const [field,id]of [['distance','recentDistance'],['elevation','recentHeight']])for(const value of history.recent(field)){$(id).append(Object.assign(document.createElement('option'),{value}));}
 $('inputs').addEventListener('submit', event => event.preventDefault());
 const keys = ['distance','height','wind','angle','slope','lie','clubDistance'];
-const number = id => $(id).value === '' ? NaN : Number($(id).value);
+const number = id => {
+  const value = $(id).value.trim();
+  if (!value || (['height','slope'].includes(id) && !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value))) return NaN;
+  return Number(value);
+};
 const option = value => Object.assign(document.createElement('option'), {value});
 const selected = () => ({club:$('club').value, shot:$('shot').value, ps:number('ps'),
   spin:$('spin').value === '' ? null : number('spin'), distance:number('clubDistance')});
@@ -94,7 +99,8 @@ function render() {
   const longitudinal = wind.crosswind ? 'ลมขวาง' : wind.side === 'head' ? 'ลมต้าน' : 'ลมส่ง';
   const lateral = {left:'พัดไปซ้าย',right:'พัดไปขวา'}[wind.lateral];
   const side = input.wind === 0 ? 'ลมสงบ' : [longitudinal,lateral].filter(Boolean).join(' · ');
-  $('technical').textContent = JSON.stringify({...result,excelAngle:wind.angle,windSide:side},null,2);
+  const aimPb = aimPbPresentation(result,input.screenMultiplier);
+  $('technical').textContent = JSON.stringify({...result,aimPb,excelAngle:wind.angle,windSide:side},null,2);
   if (result.status === 'Unsupported') {
     $('result').textContent = 'Unsupported · ' + result.reason;
     return;
@@ -107,7 +113,11 @@ function render() {
   $('hwi-label').textContent = hwi ? 'HWI · ' + hwi.basis : 'HWI · สูตร';
   const playable = result.playableSpin;
   $('spin-label').textContent = playable == null ? 'Spin · Excel' : 'Spin ที่ใช้ยิง';
-  $('metrics-note').textContent = 'Aim และ PB ตามสเกล Excel · HWI เป็นสัมประสิทธิ์ของสูตร' +
+  const sign = value => value < 0 ? '−' : value > 0 ? '+' : '0';
+  $('metrics-note').textContent = (aimPb
+    ? 'Excel ที่สเกล '+aimPb.workbook.screenMultiplier+' · เครื่องหมาย PB '+sign(aimPb.signs.pb)+
+      ' / Aim '+sign(aimPb.signs.aim)+' · หน่วยและทิศเล็งในเกมยังไม่ยืนยัน'
+    : 'Aim และ PB ตามสเกล Excel · หน่วยและทิศเล็งในเกมยังไม่ยืนยัน') +
     (playable == null ? ' · Spin จำนวนเต็ม: Unsupported · แสดงผลอ้างอิง Excel' : '') +
     (result.spinGroup == null ? '' : ' · Spin Group ' + result.spinGroup);
   $('power').textContent = result.percent.toFixed(2) + '%';
@@ -250,7 +260,16 @@ function restoreDraft() {
 }
 
 $('inputs').addEventListener('input',e=>{manual.add(e.target.id);render();});
-$('inputs').addEventListener('change',e=>{if(keys.includes(e.target.id))smart.record(e.target.id==='clubDistance'?'normal':e.target.id,e.target.value);if($('distance').value&&$('height').value)smart.pair($('distance').value,$('height').value);if(e.target.id==='distance')history.record('distance',e.target.value);if(e.target.id==='height')history.record('elevation',e.target.value);render();});
+$('inputs').addEventListener('change',e=>{if(keys.includes(e.target.id)&&Number.isFinite(number(e.target.id)))smart.record(e.target.id==='clubDistance'?'normal':e.target.id,e.target.value);if(Number.isFinite(number('distance'))&&Number.isFinite(number('height')))smart.pair($('distance').value,$('height').value);if(e.target.id==='distance')history.record('distance',e.target.value);if(e.target.id==='height'&&Number.isFinite(number('height')))history.record('elevation',e.target.value);render();});
+$('height').addEventListener('input',() => { $('height-status').textContent = ''; });
+$('height-sign').addEventListener('click',() => {
+  const input = $('height');
+  const value = input.value.trim();
+  input.value = value.startsWith('-') ? value.slice(1) : '-' + value.replace(/^\+/, '');
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  input.focus();
+  input.setSelectionRange(input.value.length,input.value.length);
+});
 const dropdowns = [...document.querySelectorAll('[data-history-field]')];
 function closeDropdowns() {
   for (const button of dropdowns) {
@@ -379,6 +398,7 @@ $('photo').addEventListener('change', async () => {
   $('wind-slider').value = '0';
   closeDropdowns();
   $('ocr').textContent = 'กำลังอ่านภาพ';
+  $('height-status').textContent = '';
   render();
 
   void showWindCrop(file);
@@ -392,10 +412,17 @@ $('photo').addEventListener('change', async () => {
   }, (field,result) => {
     if (!current()) return;
     applyOcrField(field,result.value);
+    if (field === 'elevation' && !manual.has('height')) {
+      $('height-status').textContent = result.value == null ? 'อ่านความสูงไม่ได้ · กรอกเองได้' : '';
+    }
     status.push(field + ': ' + (result.value ?? result.reason) + ' (' + (result.confidence ?? 0) + '/100)');
     $('ocr').textContent = status.join(' · ');
     render();
-  },current).catch(() => { if (current()) $('ocr').textContent = 'อ่านตัวเลขจากภาพไม่ได้'; });
+  },current,undefined,{elevationPunctuation:true}).catch(() => {
+    if (!current()) return;
+    $('ocr').textContent = 'อ่านตัวเลขจากภาพไม่ได้';
+    if (!manual.has('height')) $('height-status').textContent = 'อ่านความสูงไม่ได้ · กรอกเองได้';
+  });
 
   const wind = readWind(file)
     .catch(() => ({status:'Failed',reason:'IMAGE_DECODE'}));

@@ -1,8 +1,8 @@
 import { agreeOnClub, locateClubBadge } from './club-badge.mjs';
 import { loadScreenshot } from '../image-loader.mjs';
 import { locateScreenshot } from '../screenshot-analysis.mjs';
-import { corroborateRangeDigits, corroborateWindDigit, detectShotMode, resolveHudLayout, ocrFields, parseHudOcr, pinLabelRegions, pixelBounds, resolveRangeEvidence, resolveWindLabels,
-  reviewCandidate, summarizeWindFailure, validateCriticalPasses } from './shot-hud.mjs';
+import { corroborateRangeDigits, corroborateWindDigit, detectShotMode, resolveHudLayout, ocrFields, normalizeElevationOcr, parseHudOcr, pinLabelRegions, pixelBounds, resolveRangeEvidence, resolveWindLabels,
+  reviewCandidate, summarizeWindFailure, validateCriticalPasses } from './shot-hud.mjs?v=5.5';
 import { sha256 } from './ocr-fingerprint.mjs';
 
 const assets = new URL('./ocr-assets/', import.meta.url);
@@ -192,7 +192,7 @@ function textCrop(image, roi, ink, field, options = {}) {
   return cropped;
 }
 
-async function recognizeField(worker, image, layout, field, { whitelist, ink }, getCompass, onAttempt, pinRegions) {
+async function recognizeField(worker, image, layout, field, { whitelist, ink }, getCompass, onAttempt, pinRegions, elevationPunctuation) {
   let windFingerprintRecorded = false;
   const run = async ({ roi = layout[field], psm = '7', chars = whitelist, ...options } = {}) => {
     const crop = textCrop(image, roi, ink, field, options);
@@ -200,7 +200,8 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     if (crop) {
       await worker.setParameters({ tessedit_char_whitelist: chars, tessedit_pageseg_mode: psm });
       const { data } = await worker.recognize(crop);
-      reading = data;
+      reading = field === 'elevation' && elevationPunctuation
+        ? {...data,text:normalizeElevationOcr(data.text)} : data;
     }
     const bounds = pixelBounds(roi, image.naturalWidth, image.naturalHeight);
     let originalCrop, pixelSha256;
@@ -291,7 +292,15 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
         passes.push(await run({ chars: '0123456789.-+m', scale: 1, trim: true, threshold }));
       }
     }
-    const verified = validateCriticalPasses(field, passes);
+    let verified = validateCriticalPasses(field, passes);
+    if (field === 'elevation' && elevationPunctuation && verified.reason === 'OCR_ELEVATION_UNCERTAIN') {
+      const [left,top,right,bottom] = pinRegions?.elevation ?? layout.elevation;
+      const roi = [Math.max(0,left-.006),top,right,bottom];
+      const chars = '0123456789.,-+mM';
+      passes.push(await run({roi,chars,trim:true,smooth:false,scale:4}),
+        await run({roi,chars,rawColor:true,padding:25,smooth:true,scale:3}));
+      verified = validateCriticalPasses(field, passes);
+    }
     if (verified.reason === 'OCR_CRITICAL_CONFLICT' || !pinRegions ||
         (verified.value !== null && (field === 'elevation' || /y$/i.test(verified.raw)))) return verified;
 
@@ -520,7 +529,7 @@ function strongestFailure(attempts, result) {
   }
   return strongest;
 }
-export async function inspectShotHud(file, onMode, onField, stillCurrent = () => true, onAttempt) {
+export async function inspectShotHud(file, onMode, onField, stillCurrent = () => true, onAttempt, { elevationPunctuation = false } = {}) {
   const loaded = await loadScreenshot(file, () => {});
   try {
     const image = loaded.image;
@@ -568,7 +577,7 @@ export async function inspectShotHud(file, onMode, onField, stillCurrent = () =>
           const result = await recognizeField(worker, image, layout, field, { whitelist, ink }, getCompass, attempt => {
             attempts.push(attempt);
             if (stillCurrent()) onAttempt?.(attempt);
-          }, pinRegions);
+          }, pinRegions, elevationPunctuation);
           if (stillCurrent()) {
             const outcome = field === 'wind' ? summarizeWindFailure(result, attempts) :
               { ...result, candidate: reviewCandidate(field, result, attempts) };

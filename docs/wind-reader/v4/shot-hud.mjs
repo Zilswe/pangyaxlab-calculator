@@ -197,6 +197,13 @@ export function summarizeWindFailure(result, attempts) {
     candidate: !conflict && evidence.length ? { ...best, value: Number.parseInt(best.raw, 10) } : null };
 }
 
+// A visible separator is required. Keep sign disagreements for consensus.
+export function normalizeElevationOcr(text) {
+  const value = (text ?? '').trim().replace(/[−–－]/g, '-').replace(/＋/g, '+');
+  const label = /^([+-]?)\s*(\d{1,2})\s*[.,]\s*(\d{2})(\s*m)?$/i.exec(value);
+  return label ? label[1]+label[2]+'.'+label[3]+(label[4] ?? '') : value;
+}
+
 export function parseHudOcr(field, text, confidence) {
   const raw = (text ?? '').trim().replace(/−/g, '-');
   if (!raw) return { value: null, reason: 'OCR_EMPTY', confidence, raw };

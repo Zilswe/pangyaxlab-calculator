@@ -22,3 +22,17 @@ export function workbookHwi(model, hwi, screen) {
  const raw = ['dunk300-s30-tail','dunk260-s30-tail'].includes(model.id);
  return { value:raw?hwi:hwi*45/screen, basis:'new300/320-8' };
 }
+
+// Conversion stops at the workbook's reference screen scale. Signed
+// source outputs do not establish the direction of a movement in the game.
+export function aimPbPresentation(result, screenMultiplier) {
+ if (![result.pbScreen,result.aimScreen,screenMultiplier].every(Number.isFinite) ||
+     screenMultiplier<=0) return null;
+ const reference = sourceScreenToBase({...result,screenMultiplier});
+ return {
+   workbook:{pb:result.pbScreen,aim:result.aimScreen,screenMultiplier},
+   reference:{pb:reference.sourcePb,aim:reference.sourceAngle,screenMultiplier:1},
+   signs:{pb:Math.sign(result.pbScreen)||0,aim:Math.sign(result.aimScreen)||0},
+   game:{status:'unverified',pb:null,aim:null,compensationSide:null},
+ };
+}
