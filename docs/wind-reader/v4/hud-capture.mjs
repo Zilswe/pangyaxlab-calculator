@@ -2,7 +2,7 @@ import { agreeOnClub, locateClubBadge } from './club-badge.mjs';
 import { loadScreenshot } from '../image-loader.mjs';
 import { locateScreenshot } from '../screenshot-analysis.mjs';
 import { corroborateRangeDigits, corroborateWindDigit, detectShotMode, resolveHudLayout, ocrFields, normalizeElevationOcr, parseHudOcr, pinLabelRegions, pixelBounds, resolveRangeEvidence, resolveWindLabels,
-  reviewCandidate, summarizeWindFailure, validateCriticalPasses } from './shot-hud.mjs?v=5.5';
+  reviewCandidate, summarizeWindFailure, validateCriticalPasses } from './shot-hud.mjs?v=6.0';
 import { sha256 } from './ocr-fingerprint.mjs';
 
 const assets = new URL('./ocr-assets/', import.meta.url);

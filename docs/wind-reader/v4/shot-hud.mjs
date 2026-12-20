@@ -143,14 +143,14 @@ export function parseClubDistance(text, confidence) {
 export const ocrFields = {
   distance: { whitelist: '0123456789.yY', ink: 'red' },
   elevation: { whitelist: '0123456789.-+mM', ink: 'white' },
-  club: { whitelist: '123Ww', ink: 'white' },
+  club: { whitelist: '123456789WwIiPpSs', ink: 'white' },
   wind: { whitelist: '0123456789mM', ink: 'white' },
   range: { whitelist: '0123456789yY', ink: 'white' },
 };
 
 export function clubLabel(text) {
-  const match = /^([123])[^\S\r\n]*w$/i.exec(text.trim());
-  return match ? match[1] + 'W' : null;
+  const label = text.trim().replace(/\s+/g, '').toUpperCase();
+  return /^(?:[123]W|[1-9]I|PW|SW)$/.test(label) ? label : null;
 }
 
 export function resolveWindLabels(fixedText, readings) {

@@ -4,7 +4,7 @@ import {initWindCrop} from '../v4/manual-wind-crop.mjs';
 import {screenshotWind} from '../v4/integration.mjs';
 import {candidates, excelWind, selectShot} from './shot-selection.mjs';
 import {clubs, fields as profileFields, loadClubSet, saveClubSet, withRelatedWoods, evaluateClubShot, effectiveDistance, recommendClubs} from './club-engine.mjs?v=5.6';
-import {inspectShotHud} from '../v4/hud-capture.mjs?v=5.5';
+import {inspectShotHud} from '../v4/hud-capture.mjs?v=6.0';
 import {createSmartHistory} from './smart-history.mjs';
 import {createInputHistory} from '../v4/input-history.mjs';
 const readWind = createRealAnalyzer({adaptive:true,gameHud:true,recoverRingArrow:true});
@@ -398,7 +398,7 @@ function applyOcrField(field, value) {
   const id = {distance:'distance',elevation:'height',wind:'wind',club:'club',range:'clubDistance'}[field];
   if (!id || value == null || manual.has(id) || (field === 'range' && rangeSource !== 'pending')) return;
   if (field === 'club') {
-    if (!['1W','2W','3W','6I'].includes(value)) return;
+    if (!clubs.includes(value)) return;
     if (!manual.has('shot')) {
       if (value === '6I') $('shot').value = 'iron';
       else if ($('shot').value === 'iron') $('shot').value = 'dunk';

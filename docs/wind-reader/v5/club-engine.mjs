@@ -60,6 +60,9 @@ export function evaluateClubShot(models, choice, direction, input, allowEstimate
     return {status:'Unsupported',reason:'Spin ที่เลือกเกินค่า Spin สูงสุดของชุดไม้'};
   }
   const exact = selectShot(models,choice,direction);
+  if (!candidates(choice).length) {
+    return {status:'Unsupported',field:'formula',reason:'ยังไม่มีสูตร Excel สำหรับ '+choice.club+' · '+choice.shot+' · PS '+choice.ps+' · Spin Group '+(choice.spin ?? 'Auto')};
+  }
   if (exact.model) {
     const primary = evaluate(models,exact.profile,exact.wind,conditions);
     if (primary.status === 'Unsupported' && choice.spin !== null) return primary;
