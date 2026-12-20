@@ -25,7 +25,6 @@ const models = (await Promise.all(
     return response.json();
   })
 )).flat();
-for(const [field,id]of [['distance','recentDistance'],['elevation','recentHeight']])for(const value of history.recent(field)){$(id).append(Object.assign(document.createElement('option'),{value}));}
 $('inputs').addEventListener('submit', event => event.preventDefault());
 const keys = ['distance','height','wind','angle','slope','lie','clubDistance'];
 const number = id => {
@@ -71,7 +70,6 @@ function render() {
     : !Number.isFinite(row?.base) ? 'ยังไม่มีระยะชุดไม้ที่บันทึกไว้ · กรอกระยะรวมเองได้'
     : effectiveDistance(row,choice.ps) === null ? 'ยังไม่มีโบนัส PS ที่เลือกในชุดไม้ · กรอกระยะรวมเองได้'
     : 'กรอกระยะรวมเองหรือเลือก PS เพื่อใช้ระยะจากชุดไม้';
-  $('clubDistances').replaceChildren(...[...new Set(candidates(choice).map(p => p.distance))].map(option));
   const matchedProfiles = choice.club && Number.isFinite(choice.distance) && Number.isFinite(choice.ps)
     ? candidates({...choice,spin:null}).filter(profile => profile.distance === choice.distance)
     : [];
@@ -219,11 +217,17 @@ $('recommend-clubs').onclick = () => {
 showClubProfile();
 
 for (const id of ['resolution','screenMultiplier']) $(id).addEventListener('input', render);
+const specialShots = new Set(['tomahawk','spike','double-tomahawk','double-spike','cobra']);
 for (const id of ['club','shot','ps','spin']) {
   $(id).addEventListener('change', () => {
     if (id === 'club') {
       if ($('club').value === '6I') $('shot').value = 'iron';
       else if ($('shot').value === 'iron') $('shot').value = 'dunk';
+    }
+    if (id === 'shot' && specialShots.has($('shot').value)) {
+      $('ps').value = '1';
+      manual.add('ps');
+      useSavedClubDistance();
     }
     if (id === 'club' || id === 'ps') {
       manual.add(id);
@@ -232,7 +236,6 @@ for (const id of ['club','shot','ps','spin']) {
     render();
   });
 }
-for(const [id,field,list]of [['distance','distance','recentDistance'],['height','height','recentHeight']]){$(id).addEventListener('input',()=>{$(list).replaceChildren();for(const row of smart.suggest(field,$(id).value,$('historyOrder').value))$(list).append(Object.assign(document.createElement('option'),{value:row.value}));});}
 const manual=new Set();
 
 // V5.1: Last form state is independent of the existing history and profiles.
@@ -305,12 +308,11 @@ function closeDropdowns() {
     $(button.dataset.historyField+'Menu').hidden = true;
   }
 }
-for (const button of dropdowns) button.addEventListener('click', () => {
+function openDropdown(button) {
   const field = button.dataset.historyField;
   const menu = $(field+'Menu');
-  const opening = menu.hidden;
+  if (!menu.hidden) return;
   closeDropdowns();
-  if (!opening) return;
   const key = field === 'clubDistance' ? 'normal' : field;
   const suggestions = field === 'clubDistance' ? candidates(selected()).map(p => p.distance) : [];
   const legacyKey = field === 'height' ? 'elevation' : field === 'clubDistance' ? 'normal:'+$('club').value : field;
@@ -323,17 +325,50 @@ for (const button of dropdowns) button.addEventListener('click', () => {
   if (!values.length) menu.append(Object.assign(document.createElement('span'),{textContent:'ยังไม่มีประวัติ'}));
   for (const value of values) {
     const entry = Object.assign(document.createElement('button'),{type:'button',textContent:String(value)});
+    entry.addEventListener('pointerdown', event => {
+      if (document.activeElement === $(field)) event.preventDefault();
+    });
     entry.onclick = () => {
       $(field).value = value;
       $(field).dispatchEvent(new Event('input',{bubbles:true}));
       $(field).dispatchEvent(new Event('change',{bubbles:true}));
       closeDropdowns();
-      button.focus();
+      if (document.activeElement !== $(field)) button.focus();
     };
     menu.append(entry);
   }
   menu.hidden = false;
   button.setAttribute('aria-expanded','true');
+  keepHistoryVisible();
+}
+function keepHistoryVisible() {
+  const input = document.activeElement;
+  const field = input?.closest('.history-field');
+  const menu = field?.querySelector('.history-menu:not([hidden])');
+  const viewport = window.visualViewport;
+  if (!menu || !viewport) return;
+  const top = input.getBoundingClientRect().top;
+  const bottom = menu.getBoundingClientRect().bottom;
+  const visibleBottom = viewport.offsetTop + viewport.height;
+  if (bottom > visibleBottom && top > viewport.offsetTop + 8) {
+    window.scrollBy(0, Math.min(bottom - visibleBottom + 8, top - viewport.offsetTop - 8));
+  }
+}
+window.visualViewport?.addEventListener('resize', keepHistoryVisible);
+for (const button of dropdowns) {
+  const input = $(button.dataset.historyField);
+  input.addEventListener('focus', () => openDropdown(button));
+  input.addEventListener('click', () => openDropdown(button));
+  button.addEventListener('pointerdown', event => {
+    if (document.activeElement === input) event.preventDefault();
+  });
+  button.addEventListener('click', () => {
+    if ($(button.dataset.historyField+'Menu').hidden) openDropdown(button);
+    else closeDropdowns();
+  });
+}
+document.addEventListener('focusin', event => {
+  if (!event.target.closest('.history-field')) closeDropdowns();
 });
 document.addEventListener('click',event => {
   if (!event.target.closest('.history-field')) closeDropdowns();
@@ -399,10 +434,6 @@ function applyOcrField(field, value) {
   if (!id || value == null || manual.has(id) || (field === 'range' && rangeSource !== 'pending')) return;
   if (field === 'club') {
     if (!clubs.includes(value)) return;
-    if (!manual.has('shot')) {
-      if (value === '6I') $('shot').value = 'iron';
-      else if ($('shot').value === 'iron') $('shot').value = 'dunk';
-    }
   }
   $(id).value = value;
   if (field === 'range') rangeSource = 'ocr';
@@ -418,7 +449,9 @@ $('photo').addEventListener('change', async () => {
   imageReading = null;
   cropSelected = false;
   manual.clear();
-  for (const k of ['distance','height','wind','angle','clubDistance','ps','club']) $(k).value = '';
+  for (const k of ['distance','height','wind','angle','clubDistance','club']) $(k).value = '';
+  $('shot').value = 'dunk';
+  $('ps').value = '0';
   $('dial-original').hidden = true;
   $('dial-original').removeAttribute('src');
   $('angle-review').replaceChildren();
@@ -433,14 +466,13 @@ $('photo').addEventListener('change', async () => {
   void showWindCrop(file);
   const status = [];
   const current = () => token === generation;
+  let detectedMode = null;
   const ocr = inspectShotHud(file, detection => {
-    if (!current() || manual.has('ps')) return;
-    // An active Power Shot HUD alone does not tell us whether 1 PS or 2 PS was used.
-    $('ps').value = detection.mode === 'normal' ? '0' : '';
-    render();
+    if (current()) detectedMode = detection.mode;
   }, (field,result) => {
     if (!current()) return;
-    applyOcrField(field,result.value);
+    // A boosted or unconfirmed HUD range must not be used as a Normal range.
+    if (field !== 'range' || detectedMode === 'normal') applyOcrField(field,result.value);
     if (field === 'elevation' && !manual.has('height')) {
       $('height-status').textContent = result.value == null ? 'อ่านความสูงไม่ได้ · กรอกเองได้' : '';
     }
@@ -477,3 +509,4 @@ $('exportHistory').onclick=()=>{const a=document.createElement('a'),url=URL.crea
 $('importHistory').onchange=async()=>{const file=$('importHistory').files[0];if(!file)return;try{smart.merge(await file.text());$('historyStatus').textContent='Merge สำเร็จ';}catch(e){$('historyStatus').textContent=e.message;}};
 
 $('inputs').dataset.v5Ready = 'true';
+
