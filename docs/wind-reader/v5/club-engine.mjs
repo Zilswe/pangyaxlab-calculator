@@ -134,7 +134,7 @@ export function loadClubSet(storage) {
 export function effectiveDistance(row, ps) {
   const bonus = ps === 0 ? 0 : ps === 1 ? row.ps1 : ps === 2 ? row.ps2 : undefined;
   return Number.isFinite(row.base) && Number.isFinite(bonus)
-    ? Math.round((row.base+(row.card??0)+bonus)*1000)/1000 : null;
+    ? Math.round((row.base+(ps === 0 ? 0 : row.card??0)+bonus)*1000)/1000 : null;
 }
 
 export function withRelatedWoods(set) {
@@ -145,7 +145,7 @@ export function withRelatedWoods(set) {
   for (const [club,offset] of Object.entries(WOOD_OFFSETS).slice(1)) {
     const existing=rows[club]??{};
     if (!Number.isFinite(existing.base)) {
-      rows[club]={...existing,base:Math.round((normal-offset-(existing.card??0))*1000)/1000,
+      rows[club]={...existing,base:Math.round((normal-offset)*1000)/1000,
         inferred:true,relation:normal===300||normal===320?'Workbook relationship':normal<300||normal>320
           ?'Extrapolated relationship':'Estimated relationship'};
     }

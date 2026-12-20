@@ -78,7 +78,7 @@ test('all three Calc workbooks agree for ranges, boundary cases and branch error
 
 test('effective range selects the PS total and adds Card only once',()=>{
   const config={base:258,card:2,ps1:18,ps2:28};
-  assert.deepEqual([0,1,2].map(ps=>effectiveDistance(config,ps)),[260,278,288]);
+  assert.deepEqual([0,1,2].map(ps=>effectiveDistance(config,ps)),[258,278,288]);
   assert.equal(effectiveDistance({base:258,card:2},1),null);
   assert.equal(effectiveDistance({card:2,ps1:18},1),null);
 });

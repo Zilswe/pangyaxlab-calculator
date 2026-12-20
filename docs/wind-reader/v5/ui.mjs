@@ -3,7 +3,7 @@ import {createRealAnalyzer} from '../real-regression.mjs';
 import {initWindCrop} from '../v4/manual-wind-crop.mjs';
 import {screenshotWind} from '../v4/integration.mjs';
 import {candidates, excelWind, selectShot} from './shot-selection.mjs';
-import {clubs, fields as profileFields, loadClubSet, saveClubSet, withRelatedWoods, evaluateClubShot, effectiveDistance, recommendClubs} from './club-engine.mjs?v=6.0';
+import {clubs, fields as profileFields, loadClubSet, saveClubSet, withRelatedWoods, evaluateClubShot, effectiveDistance, recommendClubs} from './club-engine.mjs?v=6.0.1';
 import {inspectShotHud} from '../v4/hud-capture.mjs?v=6.0';
 import {createSmartHistory} from './smart-history.mjs';
 import {createInputHistory} from '../v4/input-history.mjs';

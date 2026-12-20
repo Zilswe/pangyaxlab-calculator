@@ -40,7 +40,7 @@ test('saved wood distance includes Card and total PS once', () => {
   for (const [club, base] of [['1W', 300], ['2W', 280], ['3W', 260]]) {
     const kit = {base, card: 2, ps1: 18, ps2: 28};
     assert.deepEqual([0, 1, 2].map(ps => effectiveDistance(kit, ps)),
-      [base + 2, base + 20, base + 30], club);
+      [base, base + 20, base + 30], club);
   }
 });
 
