@@ -128,6 +128,7 @@ function render() {
     (playable == null ? ' · Spin จำนวนเต็ม: Unsupported · แสดงผลอ้างอิง Excel' : '') +
     (result.spinGroup == null ? '' : ' · Spin Group ' + result.spinGroup);
   $('power').textContent = result.percent.toFixed(2) + '%';
+  $('power').dataset.percent = String(result.percent);
   $('caliper').textContent = result.caliper.toFixed(2) + 'y';
   $('aim').textContent = result.aimScreen?.toFixed(3) ?? '—';
   $('spinOutput').textContent = playable == null ? result.spin.toFixed(3) : String(playable);
