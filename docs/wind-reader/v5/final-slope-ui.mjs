@@ -1,5 +1,5 @@
 import {finalSlopeCorrection} from './final-slope.mjs';
-import {readBallTilt,lateralAngle} from './ball-tilt.mjs';
+import {readBallTilt,lateralAngle} from './ball-tilt.mjs?v=6.0.5';
 let generation=0;
 const $=id=>document.getElementById(id);
 const parse=id=>$(id).value.trim()===''?NaN:Number($(id).value);
