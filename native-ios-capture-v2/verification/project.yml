@@ -17,8 +17,8 @@ targets:
     sources:
       - App
       - ../phase1/ReceiveScreenshotIntent.swift
-    resources:
-      - ../phase1/image-handoff.mjs
+      - path: ../phase1/image-handoff.mjs
+        buildPhase: resources
     settings:
       base:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
