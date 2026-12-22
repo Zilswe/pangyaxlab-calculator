@@ -1,0 +1,38 @@
+name: XLabCaptureVerification
+options:
+  bundleIdPrefix: com.xlab.prototype
+  deploymentTarget:
+    iOS: '26.0'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    GENERATE_INFOPLIST_FILE: YES
+    TARGETED_DEVICE_FAMILY: '1'
+targets:
+  XLabCaptureVerification:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - ../phase1/ReceiveScreenshotIntent.swift
+    resources:
+      - ../phase1/image-handoff.mjs
+    settings:
+      base:
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+  CaptureVerificationTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: XLabCaptureVerification
+schemes:
+  XLabCaptureVerification:
+    build:
+      targets:
+        XLabCaptureVerification: all
+    test:
+      targets: [CaptureVerificationTests]
