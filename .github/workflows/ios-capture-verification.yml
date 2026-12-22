@@ -16,6 +16,17 @@ jobs:
         run: |
           mkdir -p build-evidence
           ls -d /Applications/Xcode*.app | tee build-evidence/xcodes.txt
+          XCODE=$(python3 - <<'PYCODE'
+          import glob,plistlib,re
+          apps=[]
+          for path in glob.glob('/Applications/Xcode*.app'):
+              with open(path+'/Contents/Info.plist','rb') as f: info=plistlib.load(f)
+              version=tuple(int(n) for n in re.findall(r'\d+',info['CFBundleShortVersionString']))
+              apps.append((version,path))
+          print(max(apps)[1]+'/Contents/Developer')
+          PYCODE
+          )
+          sudo xcode-select -s "$XCODE"
           xcodebuild -version | tee build-evidence/xcode.txt
           xcodebuild -showsdks | tee build-evidence/sdks.txt
           xcrun simctl list devices available -j > build-evidence/devices.json
