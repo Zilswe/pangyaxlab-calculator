@@ -7,9 +7,11 @@ import UniformTypeIdentifiers
 final class CaptureVerificationTests: XCTestCase {
     @MainActor
     private func png() -> Data {
-        UIGraphicsImageRenderer(size: CGSize(width: 430, height: 200)).pngData { context in
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: 430, height: 200), format: format).pngData { context in
             UIColor.systemBlue.setFill()
-            context.fill(CGRect(x: 0, y: 0, width: 430, height: 200))
+            context.cgContext.fill(CGRect(x: 0, y: 0, width: 430, height: 200))
         }
     }
 
