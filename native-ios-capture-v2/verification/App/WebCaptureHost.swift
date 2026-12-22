@@ -27,7 +27,7 @@ final class WebCaptureHost: NSObject, ObservableObject, WKNavigationDelegate {
         let path = Bundle.main.url(forResource: "image-handoff", withExtension: "mjs")!
         let source = try String(contentsOf: path, encoding: .utf8)
             .replacingOccurrences(of: "export function", with: "function")
-        _ = try await webView.evaluateJavaScript(source + "\nwindow.receiveNative = createImageHandoff(document.querySelector('#photo'));")
+        _ = try await webView.evaluateJavaScript(source + "\nwindow.receiveNative = createImageHandoff(document.querySelector('#photo')); true;")
     }
 
     func send(_ data: Data) async throws -> [String: Any] {
