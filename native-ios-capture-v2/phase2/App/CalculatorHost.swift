@@ -41,8 +41,14 @@ final class CalculatorHost: NSObject, ObservableObject, WKNavigationDelegate {
         throw CaptureFailure.pageNotReady
     }
 
+    static func isCalculatorURL(_ url: URL?) -> Bool {
+        guard let url else { return false }
+        return url.scheme == "http" && url.host == "127.0.0.1" &&
+            url.port == Int(LocalAssetServer.port) && ["/v5", "/v5/"].contains(url.path)
+    }
+
     func send(_ bytes: Data) async throws -> [String: Any] {
-        if !ready || webView.url?.path != "/v5/" {
+        if !ready || !Self.isCalculatorURL(webView.url) {
             ready = false
             try await prepare()
         }

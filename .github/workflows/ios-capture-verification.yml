@@ -4,11 +4,17 @@ on:
     branches: [feature/ios-native-capture-v2-build, feature/ios-native-capture-v2-phase2]
     paths: ['native-ios-capture-v2/**', '.github/workflows/ios-capture-verification.yml']
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Free standard runner for this public repository
+        type: choice
+        options: [macos-26-intel, macos-latest]
+        default: macos-26-intel
 permissions:
   contents: read
 jobs:
   simulator:
-    runs-on: macos-26-intel
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +46,10 @@ jobs:
           fi
       - name: Generate Xcode project
         run: |
-          brew install xcodegen
+          curl -fsSL --retry 3 https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen-tool"
+          export PATH="$RUNNER_TEMP/xcodegen-tool/xcodegen/bin:$PATH"
           if [[ "$GITHUB_REF_NAME" == "feature/ios-native-capture-v2-phase2" ]]; then
             swift -swift-version 5 native-ios-capture-v2/phase2/listener-smoke.swift
             python3 native-ios-capture-v2/phase2/bundle.py

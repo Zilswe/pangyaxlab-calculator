@@ -17,6 +17,9 @@ final class NativeCaptureTests: XCTestCase {
     @MainActor
     func testThirtyCapturesUseOriginalCalculatorAndSameWebView() async throws {
         executionTimeAllowance = 240
+        XCTAssertTrue(CalculatorHost.isCalculatorURL(URL(string: "http://127.0.0.1:18766/v5/")))
+        XCTAssertTrue(CalculatorHost.isCalculatorURL(URL(string: "http://127.0.0.1:18766/v5")))
+        XCTAssertFalse(CalculatorHost.isCalculatorURL(URL(string: "http://127.0.0.1:18766/v4/")))
         let host = CalculatorHost()
         let webView = host.webView
         try await host.prepare()
@@ -26,6 +29,8 @@ final class NativeCaptureTests: XCTestCase {
         for index in 0..<30 {
             let result = try await host.send(png(index))
             XCTAssertEqual(result["status"] as? String, "delivered", "capture \(index)")
+            let count = try await host.webView.evaluateJavaScript("window.nativeImportCount")
+            XCTAssertEqual(count as? Int, index + 1, "page must not reload after capture \(index)")
         }
         let count = try await host.webView.evaluateJavaScript("window.nativeImportCount")
         XCTAssertEqual(count as? Int, 30)

@@ -74,6 +74,14 @@ entered or supplied separately. No private history is copied into this repositor
   annotated macOS arm64 capacity constraints. The workflow now uses the standard
   `macos-26-intel` label, listed among free standard runners for public repositories:
   https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+- Intel Run 51234451328 compiled and passed 3/4 tests. The 30-image test
+  found the page reloaded after every image: Foundation canonicalizes `/v5/` to
+  `/v5`, while the old guard accepted only a trailing slash. The guard now accepts
+  both paths at the exact local origin, and the test checks the counter after
+  every capture. The original calculator and OCR files are unchanged.
+- XcodeGen 2.49.1 now uses its official universal release archive with a pinned
+  SHA-256 checksum instead of compiling Homebrew packages on Intel. Dispatch can
+  select either standard Intel or standard arm64; no larger paid label is offered.
 - Latest verification is tracked by the branch's GitHub Actions run. This file
   must be read with its accompanying CI result; no earlier failed run is a pass.
 
