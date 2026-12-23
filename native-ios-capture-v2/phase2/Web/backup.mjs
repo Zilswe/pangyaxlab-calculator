@@ -1,4 +1,5 @@
 import {openSpecialShots, exportSpecialShots, importSpecialShots} from '/wind-reader/v4/special-shot-store.mjs';
+import {createShotLearning, importShots} from '/wind-reader/v4/shot-learning.mjs';
 import {createSmartHistory} from '/wind-reader/v5/smart-history.mjs';
 
 function mergeExisting(existing, incoming) {
@@ -36,6 +37,18 @@ export async function exportBackup() {
 
 export async function importBackup(text) {
   const backup = JSON.parse(text);
+  if (backup.version === 1 && Array.isArray(backup.entries) && Array.isArray(backup.pairs)) {
+    createSmartHistory(localStorage).merge(text);
+    return {format: 'V6.0.6 input history'};
+  }
+  if (backup.schema === 1 && Array.isArray(backup.shots)) {
+    if (backup.shots.length && backup.shots.every(row => row.input && row.actual)) {
+      createShotLearning(() => localStorage).import(importShots(text, 'json'));
+      return {format: 'shot history'};
+    }
+    const db = await openSpecialShots();
+    try { return await importSpecialShots(db, backup); } finally { db.close(); }
+  }
   if (backup.schema !== 'xlab-native-v1' || !backup.local || typeof backup.local !== 'object'
       || backup.special?.schema !== 1 || !Array.isArray(backup.special.shots)) throw Error('Invalid native backup');
   const writes = [];

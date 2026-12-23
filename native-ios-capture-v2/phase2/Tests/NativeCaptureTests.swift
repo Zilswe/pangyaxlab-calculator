@@ -17,8 +17,7 @@ final class NativeCaptureTests: XCTestCase {
     @MainActor
     func testThirtyCapturesUseOriginalCalculatorAndSameWebView() async throws {
         executionTimeAllowance = 240
-        let host = CalculatorHost(), original = UUID()
-        _ = original
+        let host = CalculatorHost()
         let webView = host.webView
         try await host.prepare()
         try await host.prepare()
@@ -48,6 +47,7 @@ final class NativeCaptureTests: XCTestCase {
         XCTAssertEqual(values["caliper"] as! Double, 257.5, accuracy: 1e-9)
         XCTAssertEqual(values["percent"] as! Double, 85.72934557009023, accuracy: 1e-9)
         XCTAssertEqual(values["spin"] as! Double, 10.311265922410174, accuracy: 1e-9)
+        XCTAssertEqual(values["hwi"] as! Double, 3.188014094899608, accuracy: 1e-9)
         XCTAssertEqual(values["pbScreen"] as! Double, 12.536554716838292, accuracy: 1e-9)
         XCTAssertEqual(values["aimScreen"] as! Double, 1.039033587617825, accuracy: 1e-9)
     }
