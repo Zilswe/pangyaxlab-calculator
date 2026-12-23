@@ -22,7 +22,7 @@ final class LocalAssetServer {
     private func startListener() async throws {
         if listener != nil { return }
         let parameters = NWParameters.tcp
-        parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: NWEndpoint.Port(rawValue: Self.port)!)
+        parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
         let server = try NWListener(using: parameters, on: NWEndpoint.Port(rawValue: Self.port)!)
         listener = server
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
@@ -30,7 +30,7 @@ final class LocalAssetServer {
             server.stateUpdateHandler = { state in
                 guard !resumed else { return }
                 switch state {
-                case .ready: resumed = true; continuation.resume()
+                case .ready: print("XLab loopback ready on port \(server.port?.rawValue ?? 0)"); resumed = true; continuation.resume()
                 case .failed(let error): resumed = true; continuation.resume(throwing: error)
                 default: break
                 }
