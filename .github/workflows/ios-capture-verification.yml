@@ -42,6 +42,7 @@ jobs:
         run: |
           brew install xcodegen
           if [[ "$GITHUB_REF_NAME" == "feature/ios-native-capture-v2-phase2" ]]; then
+            swift -swift-version 5 native-ios-capture-v2/phase2/listener-smoke.swift
             python3 native-ios-capture-v2/phase2/bundle.py
             cd native-ios-capture-v2/phase2
           else
