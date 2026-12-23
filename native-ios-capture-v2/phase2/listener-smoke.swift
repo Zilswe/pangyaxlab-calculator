@@ -1,25 +1,21 @@
-// Fast native Network.framework check before booting a Simulator.
 import Foundation
-import Network
+import Darwin
 
-let parameters = NWParameters.tcp
-parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
-let listener = try NWListener(using: parameters, on: 18766)
-let completed = DispatchSemaphore(value: 0)
-var ready = false
-listener.stateUpdateHandler = { state in
-    switch state {
-    case .ready:
-        ready = listener.port?.rawValue == 18766
-        print("Loopback listener ready: \(listener.port?.rawValue ?? 0)")
-        completed.signal()
-    case .failed(let error):
-        print("Loopback listener failed: \(error)")
-        completed.signal()
-    default: break
+let descriptor = socket(AF_INET, SOCK_STREAM, 0)
+guard descriptor >= 0 else { exit(1) }
+defer { close(descriptor) }
+var address = sockaddr_in()
+address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+address.sin_family = sa_family_t(AF_INET)
+address.sin_port = UInt16(18766).bigEndian
+address.sin_addr.s_addr = inet_addr("127.0.0.1")
+let result = withUnsafePointer(to: &address) { pointer in
+    pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+        Darwin.bind(descriptor, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
     }
 }
-listener.start(queue: .global())
-let result = completed.wait(timeout: .now() + 10)
-listener.cancel()
-guard result == .success && ready else { exit(1) }
+guard result == 0 && listen(descriptor, 32) == 0 else {
+    print("Loopback bind failed, errno=\(errno)")
+    exit(1)
+}
+print("Loopback listener bound to 127.0.0.1:18766")
