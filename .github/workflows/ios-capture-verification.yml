@@ -1,7 +1,7 @@
 name: iOS Capture Build Verification
 on:
   push:
-    branches: [feature/ios-native-capture-v2-build]
+    branches: [feature/ios-native-capture-v2-build, feature/ios-native-capture-v2-phase2]
     paths: ['native-ios-capture-v2/**', '.github/workflows/ios-capture-verification.yml']
   workflow_dispatch:
 permissions:
@@ -39,7 +39,12 @@ jobs:
       - name: Generate Xcode project
         run: |
           brew install xcodegen
-          cd native-ios-capture-v2/verification
+          if [[ "$GITHUB_REF_NAME" == "feature/ios-native-capture-v2-phase2" ]]; then
+            python3 native-ios-capture-v2/phase2/bundle.py
+            cd native-ios-capture-v2/phase2
+          else
+            cd native-ios-capture-v2/verification
+          fi
           xcodegen generate
       - name: Build and test unsigned simulator application
         run: |
@@ -53,7 +58,13 @@ jobs:
           print(choices[0]['udid'])
           PY
           )
-          xcodebuild test -project native-ios-capture-v2/verification/XLabCaptureVerification.xcodeproj -scheme XLabCaptureVerification -destination "platform=iOS Simulator,id=$DEVICE" -resultBundlePath build-evidence/Capture.xcresult CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 2>&1 | tee build-evidence/build-test.log
+          PROJECT=native-ios-capture-v2/verification/XLabCaptureVerification.xcodeproj
+          SCHEME=XLabCaptureVerification
+          if [[ "$GITHUB_REF_NAME" == "feature/ios-native-capture-v2-phase2" ]]; then
+            PROJECT=native-ios-capture-v2/phase2/XLabNativeCapture.xcodeproj
+            SCHEME=XLabNativeCapture
+          fi
+          xcodebuild test -project "$PROJECT" -scheme "$SCHEME" -destination "platform=iOS Simulator,id=$DEVICE" -resultBundlePath build-evidence/Capture.xcresult CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 2>&1 | tee build-evidence/build-test.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -61,4 +72,6 @@ jobs:
           path: |
             build-evidence/
             native-ios-capture-v2/verification/XLabCaptureVerification.xcodeproj/
+            native-ios-capture-v2/phase2/XLabNativeCapture.xcodeproj/
+            native-ios-capture-v2/phase2/Generated/source-manifest.json
           retention-days: 7
