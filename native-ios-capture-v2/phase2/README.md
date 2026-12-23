@@ -82,8 +82,20 @@ entered or supplied separately. No private history is copied into this repositor
 - XcodeGen 2.49.1 now uses its official universal release archive with a pinned
   SHA-256 checksum instead of compiling Homebrew packages on Intel. Dispatch can
   select either standard Intel or standard arm64; no larger paid label is offered.
-- Latest verification is tracked by the branch's GitHub Actions run. This file
-  must be read with its accompanying CI result; no earlier failed run is a pass.
+- Final verified source: `1fb38ccf01c9fda6b057fb3daa9bb148df8edd27`.
+  [Run 51239052668](https://github.com/Zilswe/pangyaxlab-calculator/actions/runs/51239052668)
+  completed successfully on the standard arm64 runner: Xcode 26.6, iOS Simulator
+  26.5 SDK. XCTest executed **4 tests, 0 failures** in 11.629 seconds. The sequential
+  30-image test passed in 4.584 seconds, checking the counter after every image.
+  All six pinned V6.0.6 golden output assertions passed at tolerance 1e-9.
+- Artifact `capture-build-evidence` (ID 17624355869) contains the build log,
+  xcresult, SDK inventory, generated project and source hash manifest (7-day
+  retention). Logs are also visible in the linked run.
+- The duplicate Intel run 51239015790 used the same source and was canceled after
+  arm64 verification succeeded. It is not counted as a successful test run.
+- The installed runner did **not** have an iOS 27 SDK. These results do not verify
+  iOS 27.3 or a physical iPhone. No device signing or website deployment occurred.
+
 
 The native XCTest suite checks 30 sequential synthetic PNG deliveries through the
 original calculator import controls into the same WKWebView; the V6.0.6 page title
