@@ -11,6 +11,7 @@ struct CaptureEnvelope: Codable {
 final class NativeCaptureStore: ObservableObject {
     static let shared = NativeCaptureStore()
     @Published private(set) var pending: CaptureEnvelope?
+    private(set) var latestReceivedID: UUID?
     private let file: URL
 
     init(directory: URL? = nil) {
@@ -27,6 +28,7 @@ final class NativeCaptureStore: ObservableObject {
         var url = file
         var values = URLResourceValues(); values.isExcludedFromBackup = true
         try url.setResourceValues(values)
+        latestReceivedID = envelope.id
         pending = envelope
     }
 

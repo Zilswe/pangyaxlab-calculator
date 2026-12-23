@@ -23,7 +23,7 @@ final class LocalAssetServer {
         if listener != nil { return }
         let parameters = NWParameters.tcp
         parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: NWEndpoint.Port(rawValue: Self.port)!)
-        let server = try NWListener(using: parameters)
+        let server = try NWListener(using: parameters, on: NWEndpoint.Port(rawValue: Self.port)!)
         listener = server
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             var resumed = false

@@ -42,7 +42,10 @@ final class CalculatorHost: NSObject, ObservableObject, WKNavigationDelegate {
     }
 
     func send(_ bytes: Data) async throws -> [String: Any] {
-        guard ready else { throw CaptureFailure.pageNotReady }
+        if !ready || webView.url?.path != "/v5/" {
+            ready = false
+            try await prepare()
+        }
         let value = try await webView.callAsyncJavaScript("return await window.receiveNative({base64: data,mime:'image/png'});", arguments: ["data": bytes.base64EncodedString()], in: nil, contentWorld: .page)
         return value as? [String: Any] ?? [:]
     }

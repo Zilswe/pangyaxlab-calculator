@@ -68,8 +68,9 @@ final class NativeCaptureTests: XCTestCase {
         XCTAssertNil(NativeCaptureStore(directory: directory).pending)
         var intent = ReceiveNativeScreenshotIntent()
         intent.screenshot = IntentFile(data: png(), filename: "screenshot.png", type: .png)
+        let before = NativeCaptureStore.shared.latestReceivedID
         _ = try await intent.perform()
-        XCTAssertNotNil(NativeCaptureStore.shared.pending)
+        XCTAssertNotEqual(NativeCaptureStore.shared.latestReceivedID, before)
     }
 
     @MainActor
