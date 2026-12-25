@@ -115,6 +115,8 @@ def inspect_ipa(path):
             raise ValueError('Duplicate ZIP entries')
         files = {}
         prefix = 'Payload/' + APP_NAME + '/'
+        if 'Payload/' not in names or prefix not in names:
+            raise ValueError('Conventional Payload/app directory entries are missing')
         for entry in ipa.infolist():
             safe_path(entry.filename)
             if entry.is_dir():
@@ -155,6 +157,16 @@ def package(source, output):
     output.mkdir(parents=True, exist_ok=True)
     target = output / 'XLab.ipa'
     with zipfile.ZipFile(target, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as ipa:
+        directories = {'Payload/', 'Payload/' + APP_NAME + '/'}
+        for name in files:
+            for parent in PurePosixPath('Payload/' + APP_NAME + '/' + name).parents:
+                if str(parent) != '.':
+                    directories.add(str(parent) + '/')
+        for name in sorted(directories):
+            entry = zipfile.ZipInfo(name, date_time=(2020, 1, 1, 0, 0, 0))
+            entry.create_system = 3
+            entry.external_attr = ((stat.S_IFDIR | 0o755) << 16) | 0x10
+            ipa.writestr(entry, b'')
         for name in sorted(files):
             entry = zipfile.ZipInfo('Payload/' + APP_NAME + '/' + name, date_time=(2020, 1, 1, 0, 0, 0))
             entry.create_system = 3
