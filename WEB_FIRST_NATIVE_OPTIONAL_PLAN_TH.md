@@ -1,13 +1,13 @@
 # PangyaXlab — Web First + Optional Native App
 
-แผนปัจจุบันตามคำสั่งผู้ใช้: งบประมาณ **0 บาท**, ไม่สมัคร Apple Developer Program, ไม่ใช้บริการเสียเงิน, ไม่ Jailbreak และไม่เปลี่ยนระบบหลักก่อนอนุมัติ แผนนี้แทนข้อเสนอเส้นทาง Developer Program/TestFlight แบบเสียเงินในเอกสาร Phase 3A เดิม ส่วนผลงานเดิมเก็บเป็นประวัติ ไม่ลบหรือเปิดใช้ Signing workflow
+แผนปัจจุบันตามคำสั่งผู้ใช้ (อัปเดตหลังอนุมัติ Phase 3B Free Native Installation): งบประมาณ **0 บาท**, ไม่สมัคร Apple Developer Program, ไม่ใช้บริการเสียเงิน, ไม่ Jailbreak และไม่เปลี่ยนระบบหลักก่อนอนุมัติ แผนนี้แทนข้อเสนอเส้นทาง Developer Program/TestFlight แบบเสียเงินในเอกสาร Phase 3A เดิม ส่วนผลงานเดิมเก็บเป็นประวัติ ไม่ลบหรือเปิดใช้ Signing workflow
 
 ## ระบบหลัก: Web Calculator V6.0.6
 
 URL คงเดิม: **https://zilswe.github.io/pangyaxlab-calculator/v5/**
 
 - ใช้เป็นระบบหลักสำหรับ iPhone, iPad และ Windows
-- คง Shortcut บน iPhone: Take Screenshot → Copy Screenshot to Clipboard → เปิด URL เดิม → ผู้ใช้กดนำเข้าภาพจาก Clipboard ตามระบบปัจจุบัน
+- คง Shortcut บน iPhone: Take Screenshot → Copy Screenshot to Clipboard → **Open App → Chrome** → ผู้ใช้กดนำเข้าภาพจาก Clipboard; เปิดแท็บ URL เดิมไว้ก่อน ไม่ใช้ Open URL ทุกครั้ง ดู [คู่มือ](native-ios-capture-v2/phase3b/WEB_SHORTCUT_CHROME_TH.md)
 - ไม่สัญญาว่าเว็บจะวางภาพอัตโนมัติได้โดยไม่ใช้ user gesture/permission และไม่เปลี่ยน flow ที่ใช้งานได้อยู่
 - การพัฒนาสูตร, Engine, OCR, Wind Reader, Ball Tilt และฟีเจอร์ในอนาคตต้องเกิดใน source ของ Web Calculator ชุดเดียว ผ่านการทดสอบและอนุมัติก่อนเผยแพร่
 - เก็บ URL/origin/storage keys เดิม ไม่มี reset/migration/import ข้อมูลผู้ใช้ในรอบนี้
@@ -23,9 +23,9 @@ URL คงเดิม: **https://zilswe.github.io/pangyaxlab-calculator/v5/**
 
 ## Native Capture V2: ทางเลือกทดลองเท่านั้น
 
-สถานะ: **PAUSED — รอพิสูจน์เส้นทางติดตั้งฟรีสำหรับ XLab บน iOS 27.3** ไม่เดินหน้า TestFlight, paid signing หรือเพิ่มฟีเจอร์ Native
+สถานะ: **ACTIVE — Phase 3B Free Installation ผ่าน Sideloadly** ตามอนุมัติล่าสุด ไม่เดินหน้า TestFlight/paid signing และไม่แก้สูตร/OCR ดู [ไฟล์ IPA และคู่มือล่าสุด](native-ios-capture-v2/phase3b/README_TH.md)
 
-การพักนี้ไม่ได้หมายความว่าพิสูจน์แล้วว่าติดตั้งฟรีไม่ได้ แต่หมายถึงยังยืนยัน XLab + free signing + App Intent + Action Button บนเครื่องจริงไม่ได้ จึงไม่ใช้เวลา/งบพัฒนา Native เพิ่มก่อนผ่าน gate
+สถานะ PAUSED ในแผนก่อนหน้าถูกแทนด้วยคำสั่งอนุมัติให้เดินหน้าติดตั้งฟรี เริ่มสร้าง IPA/ทดสอบโครงสร้างและเตรียมเครื่องจริงได้ทันที แต่ผล self-sign/App Intent/Action Button บน iOS 27.3 ยังต้องทดสอบจริง ไม่ใช้คำโฆษณาของเครื่องมือแทนผลทดสอบ XLab
 
 ### เก็บผลงาน Phase 1–3A เดิม
 
@@ -38,7 +38,9 @@ URL คงเดิม: **https://zilswe.github.io/pangyaxlab-calculator/v5/**
 
 ไม่ reset/rebase/ลบสาขาเหล่านี้ Source แอปที่ผ่าน Simulator เดิมคือ `1fb38cc`; Device Archive ที่ผ่านมาเป็น unsigned SDK 26.5 ไม่ใช่หลักฐานว่าลง iOS 27.3 ผ่าน AltStore แล้ว
 
-## ผลศึกษาทางฟรีผ่าน Windows 11
+## ผลศึกษาทางฟรีผ่าน Windows 11 — อัปเดต Phase 3B
+
+Sideloadly v0.80.0 ระบุรองรับ Windows/iOS 27+ และ free Apple ID พร้อม Auto Refresh ตาม [เว็บไซต์](https://sideloadly.io/) / [FAQ](https://sideloadly.io/faq) จึงอนุมัติเดินหน้าสร้าง IPA และทดลองได้ โดยยังไม่ถือว่าทดสอบ XLab บน iOS 27.3 สำเร็จ
 
 อ้างอิงเอกสาร AltStore Classic/AltServer และ Apple ที่อ่านได้โดยตรง:
 
@@ -52,7 +54,7 @@ URL คงเดิม: **https://zilswe.github.io/pangyaxlab-calculator/v5/**
 | iOS 27.3 | Release notes AltStore Classic 2.3 ที่พบกล่าวถึง iOS 26 และ minimum iOS 17.4 ไม่ใช่คำยืนยัน iOS 27.3 แบบครบ flow | **ยังไม่ยืนยัน** ห้ามใช้เลข minimum OS เป็นหลักฐานว่าทุกเวอร์ชันใหม่ทำงานแน่นอน |
 | App Intent | Source XLab เป็น foreground IntentFile ใน app target ไม่มี App Group/Intent extension เพิ่ม; เดิมทดสอบบน Simulator 26.5 | ยังไม่พิสูจน์ discovery/สิทธิ์หลัง AltStore re-sign บน iOS 27.3 |
 | Action Button | ต้องให้ XLab action ปรากฏใน Shortcuts และรับ Take Screenshot ได้จริงก่อนผูกปุ่ม | การทำงานของ Shortcut เว็บเดิมไม่ใช่หลักฐานว่า Native Intent ทำงานแล้ว |
-| ไฟล์ติดตั้ง | Phase 3A เป็น `.xcarchive` แบบ unsigned | ยังไม่ใช่ IPA ที่ลงได้ ต้องเตรียม Payload/IPA และให้ AltServer re-sign หลังอนุมัติทดลองเท่านั้น |
+| ไฟล์ติดตั้ง | Phase 3A เป็น `.xcarchive` แบบ unsigned | Phase 3B เตรียม XLab.ipa จาก Archive เดิมแล้ว ให้ Sideloadly/AltServer self-sign บน Windows ของผู้ใช้ ไม่เซ็นใน CI |
 
 ใช้เฉพาะ AltServer บน Windows ในเครือข่ายของผู้ใช้ ไม่เลือก Remote AltServer/Patreon/beta ที่ต้องจ่ายเงิน ไม่สมัครบริการหรือเช่า Mac หากขั้นตอนใดต้องจ่ายเงิน ให้หยุด Native และกลับมาใช้เว็บต่อ
 
@@ -60,7 +62,7 @@ URL คงเดิม: **https://zilswe.github.io/pangyaxlab-calculator/v5/**
 
 ### Gate ก่อนจะพัฒนา Native ต่อ
 
-หลังได้รับอนุมัติการทดลองฟรีเท่านั้น:
+ได้รับอนุมัติการทดลองฟรีใน Phase 3B แล้ว ให้ดำเนินการตามคู่มือ Sideloadly โดยคง gate ด้านคุณภาพ/ข้อมูล:
 
 1. ตรวจ AltServer/AltStore Classic stable รุ่นที่ใช้และความเข้ากันได้กับ iOS 27.3 โดยไม่ซื้อ beta/service
 2. เตรียม unsigned IPA จาก source ที่ตรวจสอบได้ ใช้ standard macOS CI ฟรีตามเงื่อนไข public repository ไม่มีสูตรใหม่ใน Native
@@ -69,7 +71,7 @@ URL คงเดิม: **https://zilswe.github.io/pangyaxlab-calculator/v5/**
 5. ทดสอบ cold/warm capture, Action Button, OCR/มุมลม/Ball Tilt, ผลคำนวณเดียวกับเว็บ และ Profile/History ตามแผน 30 ภาพเดิม โดยไม่อัปโหลดภาพส่วนตัวขึ้น CI
 6. ทดสอบ refresh ก่อนครบ 7 วันและข้อมูลหลังเปิดใหม่ ห้ามนับเพียงติดตั้งครั้งแรกว่าใช้งานฟรีระยะต่อเนื่องได้แล้ว
 
-ถ้าติดตั้ง/refresh/App Intent ใช้ไม่ได้ หรือมีข้อกำหนดให้จ่ายเงิน ให้คงสถานะ Native เป็น PAUSED ทันที ไม่แก้ด้วย TestFlight แบบเสียเงินหรือ Jailbreak และไม่ให้ปัญหานี้ขวางการใช้งานเว็บ
+หากติดตั้ง/refresh/App Intent มีปัญหา ให้ตรวจ root cause และลองทางฟรีสำรอง AltStore ตามอนุมัติล่าสุด ไม่ซื้อ TestFlight/บริการเสียเงิน ไม่ Jailbreak และไม่ให้การทดลองกระทบเว็บหลัก
 
 รอบนี้ไม่มี Windows 11/iPhone 27.3 เชื่อมต่อให้ทดสอบ จึงยังไม่มีผล real-device pass และไม่ยืนยันว่าจะติดตั้งฟรีสำเร็จ
 
@@ -100,4 +102,4 @@ URL คงเดิม: **https://zilswe.github.io/pangyaxlab-calculator/v5/**
 
 ## ขอบเขตการเปลี่ยนแปลงรอบนี้
 
-มีเพียงเอกสารแผนบนสาขาเอกสารแยก ไม่มีการเปลี่ยนระบบหลัก ไม่รัน Signing/CI Build/Deploy ไม่เพิ่มข้อมูลยิงจริง และไม่แตะ Profile/History รออนุมัติก่อนเปลี่ยนระบบหลักหรือเริ่ม free-device pilot
+แผนรอบแรกมีเฉพาะเอกสาร ต่อมา Phase 3B อนุมัติสร้าง unsigned IPA/CI Artifact บนสาขา Native แยกแล้ว ยังคงไม่มีการเปลี่ยนระบบหลัก ไม่รัน Apple Signing/Deploy ไม่เพิ่มข้อมูลยิงจริง และไม่แตะ Profile/History รออนุมัติก่อนเปลี่ยนระบบหลัก ส่วน free-device pilot ได้รับอนุมัติใน Phase 3B แล้ว

@@ -8,7 +8,8 @@
 มีเส้นทางที่เอกสาร Apple รองรับสำหรับ Shortcuts ส่งภาพเป็น `IntentFile`
 เข้า App Intent ในแอป แล้วนำแอปขึ้น foreground ด้วย `supportedModes = .foreground`.
 Shortcut เป้าหมายคือ `Take Screenshot → Receive Screenshot in XLab` โดยผูกกับ
-Action Button แทนขั้นตอน Clipboard และ Open URL ของ Shortcut ปัจจุบัน
+Action Button แทนขั้นตอน Clipboard ของ Shortcut เว็บปัจจุบัน ซึ่งใช้ Open App → Chrome
+เพื่อเรียก browser เดิมโดยไม่สั่งเปิด URL/แท็บใหม่ซ้ำ ดูคู่มือ phase3b/WEB_SHORTCUT_CHROME_TH.md
 ตัวแอปต้องติดตั้งก่อนจึงจะพบ Action นี้ใน Shortcuts
 
 ยังไม่ยืนยัน workflow หนึ่งครั้งบน iOS 27 เครื่องจริง การรับชนิด Image จาก Take Screenshot

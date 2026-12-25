@@ -1,5 +1,7 @@
 # คู่มือติดตั้ง XLab บน iPhone จาก Windows
 
+> เอกสารประวัติ Phase 3A สำหรับ TestFlight ไม่ใช่เส้นทางปัจจุบัน อนุมัติ Phase 3B ล่าสุดเป็น **Free Installation เท่านั้น** ดู [คู่มือ Sideloadly](../phase3b/SIDELOADLY_INSTALL_TH.md) ไม่เปิด paid workflow
+
 เอกสารเตรียมการเท่านั้น: **ยังไม่มี TestFlight invite/IPA ที่ติดตั้งได้ และยังไม่อนุมัติ Signing**
 
 ## หลังอนุมัติ Phase 3B

@@ -1,0 +1,38 @@
+name: XLab Free Installation IPA - NO SIGNING
+on:
+  push:
+    branches: [feature/ios-native-capture-v2-phase3b-free]
+    paths: ['native-ios-capture-v2/phase3b/**', '.github/workflows/ios-native-free-ipa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ipa:
+    if: github.ref_name == 'feature/ios-native-capture-v2-phase3b-free'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download the approved unsigned Device Build (no Apple account)
+        uses: actions/download-artifact@v4
+        with:
+          name: xlab-phase3a-unsigned-device
+          run-id: 51803651285
+          github-token: ${{ github.token }}
+          path: source-device
+      - name: Test safe packaging and build the IPA
+        run: |
+          python3 -m unittest discover -s native-ios-capture-v2/phase3b/tests -v
+          python3 native-ios-capture-v2/phase3b/package_ipa.py source-device/XLab-UNSIGNED-NOT-INSTALLABLE.zip native-ios-capture-v2/phase3b/Generated
+          cd native-ios-capture-v2/phase3b/Generated
+          sha256sum -c XLab.ipa.sha256
+      - name: Upload unsigned IPA, SHA-256 and verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: XLab-free-install-unsigned-IPA
+          path: native-ios-capture-v2/phase3b/Generated/
+          retention-days: 90
