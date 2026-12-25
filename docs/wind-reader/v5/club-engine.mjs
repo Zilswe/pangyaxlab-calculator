@@ -1,7 +1,7 @@
 import {ONE_WOOD_TARGET, parametricShot, WOOD_OFFSETS} from './parametric-engine.mjs?v=5.6';
 import { solveWorkbookSpin } from './inverse-spin.mjs';
 import { calculateModel } from './model-engine.mjs?v=5.6';
-import { candidates, excelWind, profiles, selectShot } from './shot-selection.mjs';
+import { candidates, excelWind, profiles, selectShot, resolveSpinGroup } from './shot-selection.mjs?v=6.0.7';
 
 export const clubs = ['1W','2W','3W',...Array.from({length:9},(_,i)=>`${i+1}I`),'PW','SW'];
 export {ONE_WOOD_TARGET};
@@ -42,7 +42,9 @@ function evaluate(models, profile, wind, input) {
     ...(model.rangeInput || profile.club==='6I' ? {clubDistance:profile.sourceDistance ?? profile.distance} : {}),
     ...(profile.club==='6I' && input.spin===undefined ? {spin:6} : {}),
   });
-  return result.status==='Unsupported' ? result : {...result,spinGroup:profile.spin ?? 6};
+  return result.status==='Unsupported'
+    ? {...result,source:result.source??model.source,model:result.model??model.id}
+    : {...result,spinGroup:profile.spin ?? 6};
 }
 
 export function evaluateClubShot(models, choice, direction, input, allowEstimate = false) {
@@ -52,7 +54,12 @@ export function evaluateClubShot(models, choice, direction, input, allowEstimate
   if (!Number.isFinite(input.height) || input.height < -80 || input.height > 20) {
     return {status:'Unsupported',field:'height',reason:'ความสูงต้องอยู่ในช่วง −80 ถึง +20m'};
   }
+  const resolution = resolveSpinGroup(choice);
+  choice = resolution.choice;
   const {spin:requested,maxSpin=30,...conditions} = input;
+  if (!Number.isInteger(maxSpin) || maxSpin<0 || maxSpin>30) {
+    return {status:'Unsupported',field:'maxSpin',reason:'Max Spin ต้องเป็นจำนวนเต็ม 0–30'};
+  }
   if (requested !== undefined && (!Number.isInteger(requested) || requested<0 || requested>30)) {
     return {status:'Unsupported',reason:'Spin ที่ใช้ยิงต้องเป็นจำนวนเต็ม 0–30'};
   }
@@ -60,26 +67,46 @@ export function evaluateClubShot(models, choice, direction, input, allowEstimate
     return {status:'Unsupported',reason:'Spin ที่เลือกเกินค่า Spin สูงสุดของชุดไม้'};
   }
   const exact = selectShot(models,choice,direction);
+  const finish = result => {
+    if (result.status!=='Unsupported' && (result.spin<0 || result.spin>maxSpin ||
+        (result.playableSpin!=null && result.playableSpin>maxSpin))) {
+      return {status:'Unsupported',field:'spin',model:result.model,source:result.source,
+        reason:`Spin จากสูตร ${result.spin} เกินขอบเขต Actual Spin 0–${maxSpin} · ไม่ปัดหรือชดเชยผลอื่น`,
+        spinGroupResolution:resolution,referenceSpin:result.spin};
+    }
+    return {...result,spinGroupResolution:resolution};
+  };
   if (!candidates(choice).length) {
     return {status:'Unsupported',field:'formula',reason:'ยังไม่มีสูตร Excel สำหรับ '+choice.club+' · '+choice.shot+' · PS '+choice.ps+' · Spin Group '+(choice.spin ?? 'Auto')};
   }
-  if (exact.model) {
-    const primary = evaluate(models,exact.profile,exact.wind,conditions);
-    if (primary.status === 'Unsupported' && choice.spin !== null) return primary;
-    const options = [primary];
-    for (const profile of candidates(choice)) {
-      if (profile === exact.profile || profile.distance !== choice.distance) continue;
-      options.push(evaluate(models,profile,exact.wind,conditions));
+  const exactProfiles = candidates(choice).filter(p=>p.distance===choice.distance);
+  if (exactProfiles.length) {
+    const wind = excelWind(direction);
+    const attempts = exactProfiles.map(profile => {
+      const result = evaluate(models,profile,wind,conditions);
+      const overLimit = result.status!=='Unsupported' && (result.spin<0 || result.spin>maxSpin);
+      return {profile,result,usable:result.status!=='Unsupported'&&!overLimit,
+        reason:overLimit ? `Actual Spin ${result.spin} อยู่นอกช่วง 0–${maxSpin}` : result.reason};
+    });
+    const options = attempts.filter(row=>row.usable).map(row=>row.result);
+    const formulaSelection = {method:'exact',wind:wind.side,attempts:attempts.map(({profile,result,usable,reason})=>
+      ({model:profile.id+'-'+wind.side,spinGroup:profile.spin,source:result.source,usable,reason}))};
+    if (!options.length) {
+      const failed = attempts[0].result;
+      return finish({status:'Unsupported',field:attempts.some(row=>row.result.status!=='Unsupported')?'spin':failed.field,
+        source:failed.source,model:failed.model,formulaSelection,
+        reason:attempts.map(row=>`${row.profile.id} / s${row.profile.spin}: ${row.reason}`).join(' · ')});
     }
-    return solveWorkbookSpin(primary,options,requested,maxSpin);
+    // A failed first group must not hide a complete result from another exact group.
+    return finish({...solveWorkbookSpin(options[0],options,requested,maxSpin),formulaSelection});
   }
   const wind = excelWind(direction);
   if (choice.club==='6I' && choice.shot==='iron' && choice.ps===0 &&
       (choice.spin===null||choice.spin===6) && Number.isInteger(choice.distance) &&
       choice.distance>=140 && choice.distance<=156) {
     const result = evaluate(models,{...choice,id:'6i'},wind,conditions);
-    return result.status==='Unsupported' ? result
-      : solveWorkbookSpin({...result,method:'workbook-parameter'},[{...result,method:'workbook-parameter'}],requested,maxSpin);
+    return finish(result.status==='Unsupported' ? result
+      : solveWorkbookSpin({...result,method:'workbook-parameter'},[{...result,method:'workbook-parameter'}],requested,maxSpin));
   }
   if (!allowEstimate) return {status:'Unsupported',reason:exact.reason};
   const groups = new Map();
@@ -100,11 +127,11 @@ export function evaluateClubShot(models, choice, direction, input, allowEstimate
     const estimated=interpolateRange(
       {...lower,result:evaluate(models,lower,wind,input)},
       {...upper,result:evaluate(models,upper,wind,input)},choice.distance);
-    if (estimated) return {...estimated,spinGroup:lower.spin,
-      playableSpin:estimated.playableSpin<=maxSpin ? estimated.playableSpin : null};
+    if (estimated) return finish({...estimated,spinGroup:lower.spin,
+      playableSpin:estimated.playableSpin<=maxSpin ? estimated.playableSpin : null});
   }
   const dynamic = parametricShot(choice,input,profile=>evaluate(models,profile,wind,input));
-  if (dynamic) return dynamic;
+  if (dynamic) return finish(dynamic);
   return {status:'Unsupported',reason:input.spin !== undefined
     ? 'ระยะนี้ไม่มีสูตรที่ยืนยันผลสำหรับ Spin จำนวนเต็มที่เลือก'
     : exact.reason+' · ไม่มีช่วงประมาณที่ผ่านเงื่อนไขสำหรับช็อตนี้'};
@@ -164,7 +191,7 @@ export function recommendClubs(models, set, direction, input, allowEstimate = fa
     const choice={...profile,distance};
     // A user-forced spin for the current shot has no bearing on other clubs.
     const {spin:_,...conditions}=input;
-    const result=evaluateClubShot(models,choice,direction,conditions,allowEstimate);
+    const result=evaluateClubShot(models,choice,direction,{...conditions,maxSpin:row.maxSpin??input.maxSpin??30},allowEstimate);
     if (result.status==='Unsupported' || result.percent<=0 ||
         (row.maxSpin!==undefined&&Math.abs(result.spin)>row.maxSpin)) continue;
     options.push({choice,result,inferred:row.inferred,relation:row.relation});

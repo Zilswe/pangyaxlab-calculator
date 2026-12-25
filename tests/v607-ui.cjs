@@ -1,0 +1,51 @@
+const assert=require('node:assert/strict');
+const {chromium,webkit}=require('playwright');
+const kind=process.argv[2]||'chromium',engine=kind==='webkit'?webkit:chromium;
+(async()=>{
+ const browser=await engine.launch(kind==='chromium'?{executablePath:'/usr/bin/chromium',args:['--no-sandbox']}:{});
+ try{
+  const page=await browser.newPage({viewport:{width:430,height:932},isMobile:true,hasTouch:true});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const profiles=JSON.stringify({'1W':{base:320,card:8,ps1:10,ps2:20,maxSpin:30},'2W':{base:300,card:8,ps1:10,ps2:20,maxSpin:21},'3W':{base:280,card:8,ps1:10,ps2:20}});
+  await page.addInitScript(({profiles})=>{
+   if(sessionStorage.getItem('v607-seeded'))return;
+   localStorage.setItem('pangyaxlab.v5.clubSet.v1',profiles);
+   localStorage.setItem('v607.history-sentinel','unchanged');
+   localStorage.setItem('pangyaxlab.v5.lastInput.v1',JSON.stringify({version:1,rangeSource:'profile',manual:[],checks:{'allow-estimates':true},values:{club:'1W',shot:'tomahawk',ps:'1',spin:'11',clubDistance:'338',distance:'220',height:'0',wind:'3',angle:'60',slope:'0',lie:'100',actualSpin:'',resolution:'1'}}));
+   sessionStorage.setItem('v607-seeded','1');
+  },{profiles});
+  const url=process.env.TEST_URL||'http://127.0.0.1:3497/v5/';
+  const ready=()=>page.locator('#inputs[data-v5-ready]').waitFor({timeout:120000});
+  const val=id=>page.locator('#'+id).inputValue();
+  const select=(id,v)=>page.selectOption('#'+id,v);
+  const technical=()=>page.locator('#technical').textContent().then(JSON.parse);
+  await page.goto(url);await ready();
+  assert.equal(await val('spin'),'');
+  let result=await technical();assert.equal(result.model,'1-9-tail');assert.equal(result.actualSpinLimit,21);
+  assert.ok(result.spin<21);assert.equal(result.formulaSelection.method,'exact');
+  assert.equal(await page.locator('#spin').evaluate(e=>[...e.options].find(o=>o.value==='11').disabled),true);
+  assert.equal(await page.locator('#actualSpin').evaluate(e=>[...e.options].find(o=>o.value==='22').disabled),true);
+  await page.locator('#advanced > summary').tap();
+  await select('spin','7');assert.equal(await val('spin'),'7');
+  await select('club','2W');assert.equal(await val('spin'),'');assert.equal(await val('clubDistance'),'318');
+  result=await technical();assert.equal(result.model,'17-17-tail');assert.notEqual(result.status,'Unsupported');
+  await select('club','1W');
+  await page.fill('#angle','120');result=await technical();
+  assert.equal(result.status,'Unsupported');assert.match(result.reason,/Index!K3/);
+  await page.fill('#angle','60');
+  await select('ps','2');assert.equal(await val('ps'),'2');assert.equal(await val('clubDistance'),'348');
+  result=await technical();assert.equal(result.formulaSelection.method,'exact');
+  await select('shot','spike');assert.equal(await val('ps'),'2');assert.equal(await val('spin'),'');
+  await select('shot','double-tomahawk');assert.equal(await val('ps'),'2');
+  await select('shot','double-spike');result=await technical();assert.equal(result.status,'Unsupported');assert.equal(result.field,'formula');
+  await select('shot','cobra');result=await technical();assert.equal(result.status,'Unsupported');
+  await select('shot','dunk');await select('ps','0');await select('spin','11');
+  await select('shot','tomahawk');assert.equal(await val('ps'),'1');assert.equal(await val('spin'),'');
+  await page.reload();await ready();assert.equal(await val('spin'),'');result=await technical();assert.equal(result.model,'1-9-tail');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('pangyaxlab.v5.clubSet.v1')),profiles);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('v607.history-sentinel')),'unchanged');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  assert.deepEqual(errors,[]);
+  console.log(kind+': actual models, stale restore, Auto transitions, Exact priority, PS2, Max21, source errors, reload/profile preservation and 430x932 overflow passed');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

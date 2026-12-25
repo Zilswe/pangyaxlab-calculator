@@ -33,7 +33,9 @@ const engine=process.argv[2]==='webkit'?webkit:chromium;
     await select('shot','dunk'); await select('ps','0'); assert.equal(await value('clubDistance'),String(base));
     for(const shot of ['tomahawk','spike','double-tomahawk','double-spike','cobra']){
       await select('ps','2'); await select('shot',shot);
-      assert.equal(await value('ps'),'1'); assert.equal(await value('clubDistance'),String(base+18));
+      const expected=shot==='tomahawk'&&club!=='1W'?1:2;
+      assert.equal(await value('ps'),String(expected)); assert.equal(await value('clubDistance'),String(base+(expected===1?18:28)));
+      assert.equal(await value('spin'),'');
     }
     await select('ps','2');assert.equal(await value('clubDistance'),String(base+28));
   }
@@ -45,6 +47,7 @@ const engine=process.argv[2]==='webkit'?webkit:chromium;
   assert.equal(await value('distance'),'225.5');
   assert.equal(await page.locator('#distanceMenu').isVisible(),true);
   await page.locator('#distanceMenu button').filter({hasText:'224.42'}).tap();
+  await page.waitForFunction(()=>document.querySelector('#distance').value==='224.42');
   assert.equal(await value('distance'),'224.42');
   await page.locator('#height').tap();
   assert.equal(await page.locator('#heightMenu').isVisible(),true);
@@ -53,6 +56,7 @@ const engine=process.argv[2]==='webkit'?webkit:chromium;
   assert.equal(await value('height'),'-2.4');
   assert.equal(await page.locator('#heightMenu').isVisible(),true);
   await page.locator('#heightMenu button').filter({hasText:'-3.41'}).tap();
+  await page.waitForFunction(()=>document.querySelector('#height').value==='-3.41');
   assert.equal(await value('height'),'-3.41');
   for(const name of ['power.png','normal.png']){
     await select('club','1W');await select('shot','spike');await select('ps','2');

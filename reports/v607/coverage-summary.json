@@ -1,0 +1,555 @@
+[
+  {
+    "club": "1W",
+    "shot": "tomahawk",
+    "ps": 1,
+    "ranges": [
+      276,
+      292,
+      296,
+      302,
+      318,
+      338
+    ],
+    "groups": [
+      7,
+      30
+    ],
+    "cases": 486,
+    "referenceOutputs": 242,
+    "integerPlayable": 115,
+    "unsupported": 244,
+    "reasons": {
+      "legacy-toma-1w / s7: Excel (-6m): INDEX": 72,
+      "legacy-toma-1w / s7: Excel (0m): INDEX": 66,
+      "legacy-toma-1w / s7: Excel (6m): INDEX": 71,
+      "1-9 / s7: Actual Spin -10.840583797525948 อยู่นอกช่วง 0–21 · 17-9 / s30: Actual Spin 37.858318624035434 อยู่นอกช่วง 0–21": 2,
+      "1-9 / s7: Actual Spin -8.335373426833398 อยู่นอกช่วง 0–21 · 17-9 / s30: Actual Spin 48.48880208459575 อยู่นอกช่วง 0–21": 2,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 36.36311313254453 อยู่นอกช่วง 0–21": 2,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 41.8847264310399 อยู่นอกช่วง 0–21": 1,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 32.03318428918623 อยู่นอกช่วง 0–21": 2,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 42.9657783210571 อยู่นอกช่วง 0–21": 1,
+      "1-9 / s7: Actual Spin -10.832073513626693 อยู่นอกช่วง 0–21 · 17-9 / s30: Actual Spin 31.19932446802378 อยู่นอกช่วง 0–21": 2,
+      "1-9 / s7: Actual Spin -1.5353282796997707 อยู่นอกช่วง 0–21 · 17-9 / s30: Actual Spin 31.063887430395006 อยู่นอกช่วง 0–21": 2,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 48.96266868093244 อยู่นอกช่วง 0–21": 2,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 44.81111616587866 อยู่นอกช่วง 0–21": 1,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 29.751839019408415 อยู่นอกช่วง 0–21": 2,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 26.601825469589098 อยู่นอกช่วง 0–21": 1,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 27.471074661304332 อยู่นอกช่วง 0–21": 2,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 27.26658066624335 อยู่นอกช่วง 0–21": 1,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 28.604286477314005 อยู่นอกช่วง 0–21": 2,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 27.820638076778984 อยู่นอกช่วง 0–21": 1,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 28.785003520583498 อยู่นอกช่วง 0–21": 2,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 29.308670005040856 อยู่นอกช่วง 0–21": 1,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 29.478692387046504 อยู่นอกช่วง 0–21": 2,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 29.791795295546397 อยู่นอกช่วง 0–21": 1,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 28.9652586476984 อยู่นอกช่วง 0–21": 2,
+      "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 29.0618599520155 อยู่นอกช่วง 0–21": 1
+    }
+  },
+  {
+    "club": "1W",
+    "shot": "tomahawk",
+    "ps": 2,
+    "ranges": [
+      328,
+      348
+    ],
+    "groups": [
+      7,
+      30
+    ],
+    "cases": 162,
+    "referenceOutputs": 138,
+    "integerPlayable": 0,
+    "unsupported": 24,
+    "reasons": {
+      "9-9 / s7: Actual Spin -19.797000589357296 อยู่นอกช่วง 0–21 · 25-9 / s30: Actual Spin 32.12129597430882 อยู่นอกช่วง 0–21": 2,
+      "9-9 / s7: Actual Spin -16.294045928511682 อยู่นอกช่วง 0–21 · 25-9 / s30: Actual Spin 39.00255834904929 อยู่นอกช่วง 0–21": 2,
+      "9-9 / s7: Actual Spin -10.971522502779262 อยู่นอกช่วง 0–21 · 25-9 / s30: Actual Spin 32.00418398259705 อยู่นอกช่วง 0–21": 2,
+      "9-9 / s7: Actual Spin -3.703374604722274 อยู่นอกช่วง 0–21 · 25-9 / s30: Actual Spin 35.767091996074846 อยู่นอกช่วง 0–21": 2,
+      "9-9 / s7: Actual Spin -12.471842089133162 อยู่นอกช่วง 0–21 · 25-9 / s30: Actual Spin 42.06766238909822 อยู่นอกช่วง 0–21": 2,
+      "9-9 / s7: Actual Spin -13.94639390171838 อยู่นอกช่วง 0–21 · 25-9 / s30: Actual Spin 39.173885835928914 อยู่นอกช่วง 0–21": 2,
+      "9-9 / s7: Actual Spin -13.936113933521096 อยู่นอกช่วง 0–21 · 25-9 / s30: Actual Spin 35.04200754687356 อยู่นอกช่วง 0–21": 2,
+      "9-9 / s7: Actual Spin -12.339913748401163 อยู่นอกช่วง 0–21 · 25-9 / s30: Actual Spin 41.9523797368033 อยู่นอกช่วง 0–21": 2,
+      "9-9 / s7: Actual Spin -9.048853996908587 อยู่นอกช่วง 0–21 · 25-9 / s30: Actual Spin 35.019033125305725 อยู่นอกช่วง 0–21": 1,
+      "9-9 / s7: Actual Spin -4.562474249277312 อยู่นอกช่วง 0–21 · 25-9 / s30: Actual Spin 40.08770345816245 อยู่นอกช่วง 0–21": 2,
+      "9-9 / s7: Actual Spin -9.63572786932767 อยู่นอกช่วง 0–21 · 25-9 / s30: Actual Spin 38.68797830372733 อยู่นอกช่วง 0–21": 2,
+      "9-9 / s7: Actual Spin -13.473251986500767 อยู่นอกช่วง 0–21 · 25-9 / s30: Actual Spin 36.201156423456 อยู่นอกช่วง 0–21": 2,
+      "9-9 / s7: Actual Spin -15.99235937572766 อยู่นอกช่วง 0–21 · 25-9 / s30: Actual Spin 32.53622724574344 อยู่นอกช่วง 0–21": 1
+    }
+  },
+  {
+    "club": "1W",
+    "shot": "spike",
+    "ps": 1,
+    "ranges": [
+      276,
+      292,
+      296,
+      302,
+      318,
+      338
+    ],
+    "groups": [
+      7,
+      30
+    ],
+    "cases": 486,
+    "referenceOutputs": 209,
+    "integerPlayable": 95,
+    "unsupported": 277,
+    "reasons": {
+      "legacy-spike / s7: Excel (-6m): INDEX": 72,
+      "legacy-spike / s7: Excel (0m): INDEX": 77,
+      "legacy-spike / s7: Excel (6m): INDEX": 80,
+      "spike318-s7 / s7: Power จากสูตร Excel อยู่นอกช่วง 0–100% · spike318-s30 / s30: Power จากสูตร Excel อยู่นอกช่วง 0–100%": 44,
+      "spike318-s7 / s7: Excel (-6m): Home!G29 คืนค่าว่าง, FALSE หรือค่าที่ไม่ใช่ตัวเลข · spike318-s30 / s30: Actual Spin 29.160302265767267 อยู่นอกช่วง 0–21": 2,
+      "spike318-s7 / s7: Excel (-6m): Home!G29 คืนค่าว่าง, FALSE หรือค่าที่ไม่ใช่ตัวเลข · spike318-s30 / s30: Actual Spin 29.130679678034898 อยู่นอกช่วง 0–21": 2
+    }
+  },
+  {
+    "club": "1W",
+    "shot": "spike",
+    "ps": 2,
+    "ranges": [
+      328,
+      348
+    ],
+    "groups": [
+      7,
+      30
+    ],
+    "cases": 162,
+    "referenceOutputs": 98,
+    "integerPlayable": 0,
+    "unsupported": 64,
+    "reasons": {
+      "spike328-s7 / s7: Excel (-6m): Home!K29 คืนค่าว่าง, FALSE หรือค่าที่ไม่ใช่ตัวเลข · spike328-s30 / s30: Excel (-6m): Home!S29 คืนค่าว่าง, FALSE หรือค่าที่ไม่ใช่ตัวเลข": 18,
+      "spike328-s7 / s7: Excel (-6m): Home!L29 คืนค่าว่าง, FALSE หรือค่าที่ไม่ใช่ตัวเลข · spike328-s30 / s30: Excel (-6m): Home!T29 คืนค่าว่าง, FALSE หรือค่าที่ไม่ใช่ตัวเลข": 8,
+      "spike328-s7 / s7: Excel (0m): Home!K29 คืนค่าว่าง, FALSE หรือค่าที่ไม่ใช่ตัวเลข · spike328-s30 / s30: Excel (0m): Home!S29 คืนค่าว่าง, FALSE หรือค่าที่ไม่ใช่ตัวเลข": 14,
+      "spike328-s7 / s7: Excel (0m): Home!L29 คืนค่าว่าง, FALSE หรือค่าที่ไม่ใช่ตัวเลข · spike328-s30 / s30: Excel (0m): Home!T29 คืนค่าว่าง, FALSE หรือค่าที่ไม่ใช่ตัวเลข": 6,
+      "spike328-s7 / s7: Excel (6m): Home!K29 คืนค่าว่าง, FALSE หรือค่าที่ไม่ใช่ตัวเลข · spike328-s30 / s30: Excel (6m): Home!S29 คืนค่าว่าง, FALSE หรือค่าที่ไม่ใช่ตัวเลข": 12,
+      "spike328-s7 / s7: Excel (6m): Home!L29 คืนค่าว่าง, FALSE หรือค่าที่ไม่ใช่ตัวเลข · spike328-s30 / s30: Excel (6m): Home!T29 คืนค่าว่าง, FALSE หรือค่าที่ไม่ใช่ตัวเลข": 6
+    }
+  },
+  {
+    "club": "1W",
+    "shot": "double-tomahawk",
+    "ps": 1,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 1W · double-tomahawk · PS 1 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "1W",
+    "shot": "double-tomahawk",
+    "ps": 2,
+    "ranges": [
+      286,
+      302,
+      306,
+      312,
+      328
+    ],
+    "groups": [
+      7
+    ],
+    "cases": 405,
+    "referenceOutputs": 198,
+    "integerPlayable": 117,
+    "unsupported": 207,
+    "reasons": {
+      "legacy-double-toma / s7: Excel (-6m): INDEX": 72,
+      "legacy-double-toma / s7: Excel (0m): INDEX": 72,
+      "legacy-double-toma / s7: Excel (6m): INDEX": 63
+    }
+  },
+  {
+    "club": "1W",
+    "shot": "double-spike",
+    "ps": 1,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 1W · double-spike · PS 1 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "1W",
+    "shot": "double-spike",
+    "ps": 2,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 1W · double-spike · PS 2 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "1W",
+    "shot": "cobra",
+    "ps": 1,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 1W · cobra · PS 1 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "1W",
+    "shot": "cobra",
+    "ps": 2,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 1W · cobra · PS 2 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "2W",
+    "shot": "tomahawk",
+    "ps": 1,
+    "ranges": [
+      256,
+      272,
+      276,
+      282,
+      298,
+      318
+    ],
+    "groups": [
+      7
+    ],
+    "cases": 486,
+    "referenceOutputs": 259,
+    "integerPlayable": 114,
+    "unsupported": 227,
+    "reasons": {
+      "legacy-toma-2w / s7: Excel (-6m): INDEX": 72,
+      "legacy-toma-2w / s7: Excel (0m): INDEX": 74,
+      "legacy-toma-2w / s7: Excel (6m): INDEX": 64,
+      "17-17 / s7: Actual Spin -1.1828865043379473 อยู่นอกช่วง 0–21": 2,
+      "17-17 / s7: Actual Spin -1.3224485345196992 อยู่นอกช่วง 0–21": 2,
+      "17-17 / s7: Actual Spin -2.028685458967331 อยู่นอกช่วง 0–21": 2,
+      "17-17 / s7: Actual Spin -0.17413864062577034 อยู่นอกช่วง 0–21": 2,
+      "17-17 / s7: Actual Spin -1.0302570633170003 อยู่นอกช่วง 0–21": 2,
+      "17-17 / s7: Actual Spin -2.0369477388659902 อยู่นอกช่วง 0–21": 2,
+      "17-17 / s7: Actual Spin -2.6298874420514426 อยู่นอกช่วง 0–21": 2,
+      "17-17 / s7: Actual Spin -2.7810131335905197 อยู่นอกช่วง 0–21": 2,
+      "17-17 / s7: Actual Spin -2.459952221420064 อยู่นอกช่วง 0–21": 1
+    }
+  },
+  {
+    "club": "2W",
+    "shot": "tomahawk",
+    "ps": 2,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 2W · tomahawk · PS 2 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "2W",
+    "shot": "spike",
+    "ps": 1,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 2W · spike · PS 1 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "2W",
+    "shot": "spike",
+    "ps": 2,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 2W · spike · PS 2 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "2W",
+    "shot": "double-tomahawk",
+    "ps": 1,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 2W · double-tomahawk · PS 1 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "2W",
+    "shot": "double-tomahawk",
+    "ps": 2,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 2W · double-tomahawk · PS 2 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "2W",
+    "shot": "double-spike",
+    "ps": 1,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 2W · double-spike · PS 1 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "2W",
+    "shot": "double-spike",
+    "ps": 2,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 2W · double-spike · PS 2 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "2W",
+    "shot": "cobra",
+    "ps": 1,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 2W · cobra · PS 1 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "2W",
+    "shot": "cobra",
+    "ps": 2,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 2W · cobra · PS 2 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "3W",
+    "shot": "tomahawk",
+    "ps": 1,
+    "ranges": [
+      236,
+      252,
+      256,
+      262,
+      278,
+      298
+    ],
+    "groups": [
+      7
+    ],
+    "cases": 486,
+    "referenceOutputs": 230,
+    "integerPlayable": 93,
+    "unsupported": 256,
+    "reasons": {
+      "legacy-toma-3w / s7: Excel (-6m): INDEX": 83,
+      "legacy-toma-3w / s7: Excel (0m): INDEX": 76,
+      "legacy-toma-3w / s7: Excel (6m): INDEX": 72,
+      "toma278-s7 / s7: Actual Spin -10.065800415330731 อยู่นอกช่วง 0–21": 2,
+      "toma278-s7 / s7: Actual Spin -1.7207203090235303 อยู่นอกช่วง 0–21": 2,
+      "toma278-s7 / s7: Actual Spin -16.484617085794774 อยู่นอกช่วง 0–21": 2,
+      "toma278-s7 / s7: Actual Spin -6.0890796101236155 อยู่นอกช่วง 0–21": 1,
+      "toma278-s7 / s7: Actual Spin -14.454657404208636 อยู่นอกช่วง 0–21": 2,
+      "toma278-s7 / s7: Actual Spin -12.421555269691872 อยู่นอกช่วง 0–21": 2,
+      "toma278-s7 / s7: Actual Spin -9.432893257024286 อยู่นอกช่วง 0–21": 2,
+      "toma278-s7 / s7: Actual Spin -5.442743186724508 อยู่นอกช่วง 0–21": 2,
+      "toma278-s7 / s7: Actual Spin -0.4015443974001194 อยู่นอกช่วง 0–21": 1,
+      "toma278-s7 / s7: Actual Spin -8.778552808816496 อยู่นอกช่วง 0–21": 2,
+      "toma278-s7 / s7: Actual Spin -9.357847346237875 อยู่นอกช่วง 0–21": 2,
+      "toma278-s7 / s7: Actual Spin -9.437559593001211 อยู่นอกช่วง 0–21": 2,
+      "toma278-s7 / s7: Actual Spin -8.98847328714835 อยู่นอกช่วง 0–21": 2,
+      "toma278-s7 / s7: Actual Spin -7.979476417597388 อยู่นอกช่วง 0–21": 1
+    }
+  },
+  {
+    "club": "3W",
+    "shot": "tomahawk",
+    "ps": 2,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 3W · tomahawk · PS 2 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "3W",
+    "shot": "spike",
+    "ps": 1,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 3W · spike · PS 1 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "3W",
+    "shot": "spike",
+    "ps": 2,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 3W · spike · PS 2 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "3W",
+    "shot": "double-tomahawk",
+    "ps": 1,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 3W · double-tomahawk · PS 1 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "3W",
+    "shot": "double-tomahawk",
+    "ps": 2,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 3W · double-tomahawk · PS 2 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "3W",
+    "shot": "double-spike",
+    "ps": 1,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 3W · double-spike · PS 1 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "3W",
+    "shot": "double-spike",
+    "ps": 2,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 3W · double-spike · PS 2 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "3W",
+    "shot": "cobra",
+    "ps": 1,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 3W · cobra · PS 1 · Spin Group Auto": 9
+    }
+  },
+  {
+    "club": "3W",
+    "shot": "cobra",
+    "ps": 2,
+    "ranges": [],
+    "groups": [],
+    "cases": 9,
+    "referenceOutputs": 0,
+    "integerPlayable": 0,
+    "unsupported": 9,
+    "reasons": {
+      "ยังไม่มีสูตร Excel สำหรับ 3W · cobra · PS 2 · Spin Group Auto": 9
+    }
+  }
+]

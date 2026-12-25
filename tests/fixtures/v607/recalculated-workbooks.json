@@ -1,0 +1,7781 @@
+{
+  "provenance": "LibreOffice headless recalculation of separate copies of the original three workbooks; never JS-engine-generated expected values. Same acute angle evaluates both sheet head/tail columns. Synthetic input conditions, not real shots.",
+  "rows": [
+    {
+      "model": "1-5-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "F2",
+        "aimScreen": "F3",
+        "percent": "F4",
+        "caliper": "F5",
+        "spin": "F6",
+        "hwi": "F7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 80.2235753833829,
+        "caliper": 256.888888888889,
+        "spin": 10.591081595276,
+        "hwi": 120.718294053147
+      }
+    },
+    {
+      "model": "1-5-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "G2",
+        "aimScreen": "G3",
+        "percent": "G4",
+        "caliper": "G5",
+        "spin": "G6",
+        "hwi": "G7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 81.3779197929312,
+        "caliper": 260.444444444444,
+        "spin": 10.9172459949351,
+        "hwi": null
+      }
+    },
+    {
+      "model": "1-9-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "J2",
+        "aimScreen": "J3",
+        "percent": "J4",
+        "caliper": "J5",
+        "spin": "J6",
+        "hwi": "J7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 64.3727989952558,
+        "caliper": 217.822222222222,
+        "spin": 6.18687275803682,
+        "hwi": 92.3442169892462
+      }
+    },
+    {
+      "model": "1-9-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "K2",
+        "aimScreen": "K3",
+        "percent": "K4",
+        "caliper": "K5",
+        "spin": "K6",
+        "hwi": "K7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": "#VALUE!",
+        "percent": 65.2836667992341,
+        "caliper": 221.577777777778,
+        "spin": 3.91424707288451,
+        "hwi": null
+      }
+    },
+    {
+      "model": "1-13-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "N2",
+        "aimScreen": "N3",
+        "percent": "N4",
+        "caliper": "N5",
+        "spin": "N6",
+        "hwi": "N7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 47.5375116852219,
+        "caliper": 161.488888888889,
+        "spin": 6.35296993623885,
+        "hwi": 307.126562002055
+      }
+    },
+    {
+      "model": "1-13-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "O2",
+        "aimScreen": "O3",
+        "percent": "O4",
+        "caliper": "O5",
+        "spin": "O6",
+        "hwi": "O7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 50.5577114537118,
+        "caliper": 171.816666666667,
+        "spin": 6.25775776161992,
+        "hwi": null
+      }
+    },
+    {
+      "model": "1-17-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "R2",
+        "aimScreen": "R3",
+        "percent": "R4",
+        "caliper": "R5",
+        "spin": "R6",
+        "hwi": "R7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 83.1766000500233,
+        "caliper": 250,
+        "spin": 9.91013598501433,
+        "hwi": 148.751496536367
+      }
+    },
+    {
+      "model": "1-17-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "S2",
+        "aimScreen": "S3",
+        "percent": "S4",
+        "caliper": "S5",
+        "spin": "S6",
+        "hwi": "S7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 84.7612261610249,
+        "caliper": 255,
+        "spin": 9.33965696804707,
+        "hwi": null
+      }
+    },
+    {
+      "model": "1-21-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "V2",
+        "aimScreen": "V3",
+        "percent": "V4",
+        "caliper": "V5",
+        "spin": "V6",
+        "hwi": "V7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 87.206626893024,
+        "caliper": 244.222222222222,
+        "spin": 10.8977105062413,
+        "hwi": 183.254567701662
+      }
+    },
+    {
+      "model": "1-21-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "W2",
+        "aimScreen": "W3",
+        "percent": "W4",
+        "caliper": "W5",
+        "spin": "W6",
+        "hwi": "W7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 89.331221772391,
+        "caliper": 250.444444444444,
+        "spin": 10.2573744574991,
+        "hwi": null
+      }
+    },
+    {
+      "model": "9-5-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "F10",
+        "aimScreen": "F11",
+        "percent": "F12",
+        "caliper": "F13",
+        "spin": "F14",
+        "hwi": "F15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 77.680669252621,
+        "caliper": 248.888888888889,
+        "spin": 29.282508970212,
+        "hwi": 125.737579548323
+      }
+    },
+    {
+      "model": "9-5-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "G10",
+        "aimScreen": "G11",
+        "percent": "G12",
+        "caliper": "G13",
+        "spin": "G14",
+        "hwi": "G15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 78.7991734468897,
+        "caliper": 252.444444444444,
+        "spin": 29.3371331223091,
+        "hwi": null
+      }
+    },
+    {
+      "model": "9-9-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "J10",
+        "aimScreen": "J11",
+        "percent": "J12",
+        "caliper": "J13",
+        "spin": "J14",
+        "hwi": "J15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 62.4069002598845,
+        "caliper": 217.5,
+        "spin": 5.88262074723323,
+        "hwi": 92.9190540545671
+      }
+    },
+    {
+      "model": "9-9-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "K10",
+        "aimScreen": "K11",
+        "percent": "K12",
+        "caliper": "K13",
+        "spin": "K14",
+        "hwi": "K15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 63.320337336719,
+        "caliper": 220.4,
+        "spin": 6.84402258300798,
+        "hwi": null
+      }
+    },
+    {
+      "model": "9-13-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "N10",
+        "aimScreen": "N11",
+        "percent": "N12",
+        "caliper": "N13",
+        "spin": "N14",
+        "hwi": "N15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 47.4979423719483,
+        "caliper": 165.3,
+        "spin": 6.99448271940139,
+        "hwi": 307.138567732883
+      }
+    },
+    {
+      "model": "9-13-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "O10",
+        "aimScreen": "O11",
+        "percent": "O12",
+        "caliper": "O13",
+        "spin": "O14",
+        "hwi": "O15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 50.5121351170835,
+        "caliper": 175.933333333333,
+        "spin": 6.88357334914564,
+        "hwi": null
+      }
+    },
+    {
+      "model": "9-17-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "R10",
+        "aimScreen": "R11",
+        "percent": "R12",
+        "caliper": "R13",
+        "spin": "R14",
+        "hwi": "R15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 80.4226602942335,
+        "caliper": 241.666666666667,
+        "spin": 29.1028186600898,
+        "hwi": 153.980145385156
+      }
+    },
+    {
+      "model": "9-17-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "S10",
+        "aimScreen": "S11",
+        "percent": "S12",
+        "caliper": "S13",
+        "spin": "S14",
+        "hwi": "S15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 81.9589637097216,
+        "caliper": 246.666666666667,
+        "spin": 28.2227310241274,
+        "hwi": null
+      }
+    },
+    {
+      "model": "9-21-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "V10",
+        "aimScreen": "V11",
+        "percent": "V12",
+        "caliper": "V13",
+        "spin": "V14",
+        "hwi": "V15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 84.2568763137442,
+        "caliper": 236.444444444444,
+        "spin": 28.8252090275488,
+        "hwi": 188.399028749709
+      }
+    },
+    {
+      "model": "9-21-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "W10",
+        "aimScreen": "W11",
+        "percent": "W12",
+        "caliper": "W13",
+        "spin": "W14",
+        "hwi": "W15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 86.3260481922287,
+        "caliper": 241.888888888889,
+        "spin": 29.606411372426,
+        "hwi": null
+      }
+    },
+    {
+      "model": "17-5-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "F18",
+        "aimScreen": "F19",
+        "percent": "F20",
+        "caliper": "F21",
+        "spin": "F22",
+        "hwi": "F23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 74.3260213948163,
+        "caliper": 251.622222222222,
+        "spin": 29.0373058957463,
+        "hwi": 117.535067113796
+      }
+    },
+    {
+      "model": "17-5-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "G18",
+        "aimScreen": "G19",
+        "percent": "G20",
+        "caliper": "G21",
+        "spin": "G22",
+        "hwi": "G23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 75.3660486672732,
+        "caliper": 255.377777777778,
+        "spin": 28.4594454826345,
+        "hwi": null
+      }
+    },
+    {
+      "model": "17-9-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "J18",
+        "aimScreen": "J19",
+        "percent": "J20",
+        "caliper": "J21",
+        "spin": "J22",
+        "hwi": "J23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 62.3942281145816,
+        "caliper": 211.25,
+        "spin": 28.6572205581997,
+        "hwi": 109.915730486039
+      }
+    },
+    {
+      "model": "17-9-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "K18",
+        "aimScreen": "K19",
+        "percent": "K20",
+        "caliper": "K21",
+        "spin": "K22",
+        "hwi": "K23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 63.3957973316695,
+        "caliper": 215.005555555556,
+        "spin": 27.2665806662434,
+        "hwi": null
+      }
+    },
+    {
+      "model": "17-13-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "N18",
+        "aimScreen": "N19",
+        "percent": "N20",
+        "caliper": "N21",
+        "spin": "N22",
+        "hwi": "N23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 42.3007660207018,
+        "caliper": 143.65,
+        "spin": 29.5650307794026,
+        "hwi": 352.538091747234
+      }
+    },
+    {
+      "model": "17-13-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "O18",
+        "aimScreen": "O19",
+        "percent": "O20",
+        "caliper": "O21",
+        "spin": "O22",
+        "hwi": "O23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 44.2231514973114,
+        "caliper": 150.222222222222,
+        "spin": 29.5168714640083,
+        "hwi": null
+      }
+    },
+    {
+      "model": "17-17-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "R18",
+        "aimScreen": "R19",
+        "percent": "R20",
+        "caliper": "R21",
+        "spin": "R22",
+        "hwi": "R23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 65.4574188650245,
+        "caliper": 208.466666666667,
+        "spin": 6.00641383089524,
+        "hwi": 107.327378957709
+      }
+    },
+    {
+      "model": "17-17-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "S18",
+        "aimScreen": "S19",
+        "percent": "S20",
+        "caliper": "S21",
+        "spin": "S22",
+        "hwi": "S23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 66.650634248328,
+        "caliper": 212,
+        "spin": 6.83767957700233,
+        "hwi": null
+      }
+    },
+    {
+      "model": "17-21-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "V18",
+        "aimScreen": "V19",
+        "percent": "V20",
+        "caliper": "V21",
+        "spin": "V22",
+        "hwi": "V23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 67.8021261424542,
+        "caliper": 202.805555555556,
+        "spin": 4.6696920961832,
+        "hwi": 126.466489650189
+      }
+    },
+    {
+      "model": "17-21-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "W18",
+        "aimScreen": "W19",
+        "percent": "W20",
+        "caliper": "W21",
+        "spin": "W22",
+        "hwi": "W23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 69.3361214831479,
+        "caliper": 206.944444444444,
+        "spin": 6.00395992010124,
+        "hwi": null
+      }
+    },
+    {
+      "model": "25-5-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "F26",
+        "aimScreen": "F27",
+        "percent": "F28",
+        "caliper": "F29",
+        "spin": "F30",
+        "hwi": "F31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 72.7077794493379,
+        "caliper": 253.266666666667,
+        "spin": 29.397014457768,
+        "hwi": 113.851842084465
+      }
+    },
+    {
+      "model": "25-5-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "G26",
+        "aimScreen": "G27",
+        "percent": "G28",
+        "caliper": "G29",
+        "spin": "G30",
+        "hwi": "G31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 73.7199569394171,
+        "caliper": 257.133333333333,
+        "spin": 28.544772062092,
+        "hwi": null
+      }
+    },
+    {
+      "model": "25-9-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "J26",
+        "aimScreen": "J27",
+        "percent": "J28",
+        "caliper": "J29",
+        "spin": "J30",
+        "hwi": "J31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 60.5592528617698,
+        "caliper": 211.7,
+        "spin": 26.1691796421418,
+        "hwi": 112.092360702364
+      }
+    },
+    {
+      "model": "25-9-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "K26",
+        "aimScreen": "K27",
+        "percent": "K28",
+        "caliper": "K29",
+        "spin": "K30",
+        "hwi": "K31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 61.5841510122309,
+        "caliper": 214.6,
+        "spin": 28.8466794184524,
+        "hwi": null
+      }
+    },
+    {
+      "model": "25-13-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "N26",
+        "aimScreen": "N27",
+        "percent": "N28",
+        "caliper": "N29",
+        "spin": "N30",
+        "hwi": "N31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 42.2727709577434,
+        "caliper": 147.9,
+        "spin": 29.502598076082,
+        "hwi": 355.787365018228
+      }
+    },
+    {
+      "model": "25-13-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "O26",
+        "aimScreen": "O27",
+        "percent": "O28",
+        "caliper": "O29",
+        "spin": "O30",
+        "hwi": "O31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 44.1902503575454,
+        "caliper": 154.666666666667,
+        "spin": 29.4435718840491,
+        "hwi": null
+      }
+    },
+    {
+      "model": "1-5-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "F2",
+        "aimScreen": "F3",
+        "percent": "F4",
+        "caliper": "F5",
+        "spin": "F6",
+        "hwi": "F7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.9269055976239,
+        "aimScreen": 0.585638382344566,
+        "percent": 80.5054399040983,
+        "caliper": 257.777777777778,
+        "spin": 10.6219131557859,
+        "hwi": 120.718294053147
+      }
+    },
+    {
+      "model": "1-5-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "G2",
+        "aimScreen": "G3",
+        "percent": "G4",
+        "caliper": "G5",
+        "spin": "G6",
+        "hwi": "G7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.01151461562657,
+        "aimScreen": 0.592791690230246,
+        "percent": 81.0824163188158,
+        "caliper": 259.555555555556,
+        "spin": 10.7835182592893,
+        "hwi": null
+      }
+    },
+    {
+      "model": "1-9-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "J2",
+        "aimScreen": "J3",
+        "percent": "J4",
+        "caliper": "J5",
+        "spin": "J6",
+        "hwi": "J7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 5.48289468736267,
+        "aimScreen": 0.463553823567934,
+        "percent": 64.5949732832157,
+        "caliper": 218.761111111111,
+        "spin": 5.5558108716071,
+        "hwi": 92.3442169892462
+      }
+    },
+    {
+      "model": "1-9-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "K2",
+        "aimScreen": "K3",
+        "percent": "K4",
+        "caliper": "K5",
+        "spin": "K6",
+        "hwi": "K7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 5.45959798366252,
+        "aimScreen": "#VALUE!",
+        "percent": 65.0503070552989,
+        "caliper": 220.638888888889,
+        "spin": 4.41836162252896,
+        "hwi": null
+      }
+    },
+    {
+      "model": "1-13-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "N2",
+        "aimScreen": "N3",
+        "percent": "N4",
+        "caliper": "N5",
+        "spin": "N6",
+        "hwi": "N7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 17.7552336956372,
+        "aimScreen": 1.50112430335842,
+        "percent": 48.0712467290696,
+        "caliper": 163.366666666667,
+        "spin": 6.29420789066056,
+        "hwi": 307.126562002055
+      }
+    },
+    {
+      "model": "1-13-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "O2",
+        "aimScreen": "O3",
+        "percent": "O4",
+        "caliper": "O5",
+        "spin": "O6",
+        "hwi": "O7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 17.3869398294275,
+        "aimScreen": 1.46998673103342,
+        "percent": 49.6092709514103,
+        "caliper": 168.061111111111,
+        "spin": 6.69582529445609,
+        "hwi": null
+      }
+    },
+    {
+      "model": "1-17-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "R2",
+        "aimScreen": "R3",
+        "percent": "R4",
+        "caliper": "R5",
+        "spin": "R6",
+        "hwi": "R7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 8.51135306173195,
+        "aimScreen": 0.719596213400974,
+        "percent": 83.5609845046698,
+        "caliper": 250.833333333333,
+        "spin": 10.6514385240964,
+        "hwi": 148.751496536367
+      }
+    },
+    {
+      "model": "1-17-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "S2",
+        "aimScreen": "S3",
+        "percent": "S4",
+        "caliper": "S5",
+        "spin": "S6",
+        "hwi": "S7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 8.65583704347364,
+        "aimScreen": 0.731811677311862,
+        "percent": 84.3527981935185,
+        "caliper": 253.333333333333,
+        "spin": 10.3627266086493,
+        "hwi": null
+      }
+    },
+    {
+      "model": "1-21-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "V2",
+        "aimScreen": "V3",
+        "percent": "V4",
+        "caliper": "V5",
+        "spin": "V6",
+        "hwi": "V7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 10.4657517914225,
+        "aimScreen": 0.884831742365719,
+        "percent": 87.7178005778219,
+        "caliper": 245.777777777778,
+        "spin": 10.6066105856085,
+        "hwi": 183.254567701662
+      }
+    },
+    {
+      "model": "1-21-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "W2",
+        "aimScreen": "W3",
+        "percent": "W4",
+        "caliper": "W5",
+        "spin": "W6",
+        "hwi": "W7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 10.69768082471,
+        "aimScreen": 0.904440287907299,
+        "percent": 88.7790134384714,
+        "caliper": 248.888888888889,
+        "spin": 10.2793288261618,
+        "hwi": null
+      }
+    },
+    {
+      "model": "9-5-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "F10",
+        "aimScreen": "F11",
+        "percent": "F12",
+        "caliper": "F13",
+        "spin": "F14",
+        "hwi": "F15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.22427898742166,
+        "aimScreen": 0.61077995075474,
+        "percent": 77.9537353633106,
+        "caliper": 249.777777777778,
+        "spin": 29.247696590293,
+        "hwi": 125.737579548323
+      }
+    },
+    {
+      "model": "9-5-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "G10",
+        "aimScreen": "G11",
+        "percent": "G12",
+        "caliper": "G13",
+        "spin": "G14",
+        "hwi": "G15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.3047543470723,
+        "aimScreen": 0.617583776616113,
+        "percent": 78.5128450852327,
+        "caliper": 251.555555555556,
+        "spin": 29.2739567202073,
+        "hwi": null
+      }
+    },
+    {
+      "model": "9-9-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "J10",
+        "aimScreen": "J11",
+        "percent": "J12",
+        "caliper": "J13",
+        "spin": "J14",
+        "hwi": "J15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 5.56356014953673,
+        "aimScreen": 0.47037372173356,
+        "percent": 62.6289590649806,
+        "caliper": 218.466666666667,
+        "spin": 5.21388392817496,
+        "hwi": 92.9190540545671
+      }
+    },
+    {
+      "model": "9-9-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "K10",
+        "aimScreen": "K11",
+        "percent": "K12",
+        "caliper": "K13",
+        "spin": "K14",
+        "hwi": "K15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 5.5268417312704,
+        "aimScreen": 0.467269346371043,
+        "percent": 63.0855372979693,
+        "caliper": 220.4,
+        "spin": 4.02596217250326,
+        "hwi": null
+      }
+    },
+    {
+      "model": "9-13-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "N10",
+        "aimScreen": "N11",
+        "percent": "N12",
+        "caliper": "N13",
+        "spin": "N14",
+        "hwi": "N15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 17.7554440002479,
+        "aimScreen": 1.50114208365732,
+        "percent": 48.0296469548737,
+        "caliper": 167.233333333333,
+        "spin": 6.93052922283,
+        "hwi": 307.138567732883
+      }
+    },
+    {
+      "model": "9-13-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "O10",
+        "aimScreen": "O11",
+        "percent": "O12",
+        "caliper": "O13",
+        "spin": "O14",
+        "hwi": "O15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 17.3871267103048,
+        "aimScreen": 1.47000253096213,
+        "percent": 49.5647097012038,
+        "caliper": 173.033333333333,
+        "spin": 6.57764923766009,
+        "hwi": null
+      }
+    },
+    {
+      "model": "9-17-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "R10",
+        "aimScreen": "R11",
+        "percent": "R12",
+        "caliper": "R13",
+        "spin": "R14",
+        "hwi": "R15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 8.81807613276023,
+        "aimScreen": 0.745528254860638,
+        "percent": 80.7952953262819,
+        "caliper": 242.5,
+        "spin": 29.743203859984,
+        "hwi": 153.980145385156
+      }
+    },
+    {
+      "model": "9-17-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "S10",
+        "aimScreen": "S11",
+        "percent": "S12",
+        "caliper": "S13",
+        "spin": "S14",
+        "hwi": "S15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 8.96095320899413,
+        "aimScreen": 0.757607862214959,
+        "percent": 81.5629908946127,
+        "caliper": 245,
+        "spin": 29.3000806261844,
+        "hwi": null
+      }
+    },
+    {
+      "model": "9-21-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "V10",
+        "aimScreen": "V11",
+        "percent": "V12",
+        "caliper": "V13",
+        "spin": "V14",
+        "hwi": "V15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 10.7519636555901,
+        "aimScreen": 0.909029654518072,
+        "percent": 84.7542962336477,
+        "caliper": 238,
+        "spin": 28.4610894956925,
+        "hwi": 188.399028749709
+      }
+    },
+    {
+      "model": "9-21-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "W10",
+        "aimScreen": "W11",
+        "percent": "W12",
+        "caliper": "W13",
+        "spin": "W14",
+        "hwi": "W15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 10.9940994089122,
+        "aimScreen": 0.929501131844394,
+        "percent": 85.7877539144422,
+        "caliper": 240.333333333333,
+        "spin": 29.714523519305,
+        "hwi": null
+      }
+    },
+    {
+      "model": "17-5-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "F18",
+        "aimScreen": "F19",
+        "percent": "F20",
+        "caliper": "F21",
+        "spin": "F22",
+        "hwi": "F23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.77167202015813,
+        "aimScreen": 0.572514088977005,
+        "percent": 74.5802813272201,
+        "caliper": 252.561111111111,
+        "spin": 28.8461227505954,
+        "hwi": 117.535067113796
+      }
+    },
+    {
+      "model": "17-5-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "G18",
+        "aimScreen": "G19",
+        "percent": "G20",
+        "caliper": "G21",
+        "spin": "G22",
+        "hwi": "G23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.81610852219471,
+        "aimScreen": 0.576270993240098,
+        "percent": 75.1002371622882,
+        "caliper": 254.438888888889,
+        "spin": 28.5567226622348,
+        "hwi": null
+      }
+    },
+    {
+      "model": "17-9-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "J18",
+        "aimScreen": "J19",
+        "percent": "J20",
+        "caliper": "J21",
+        "spin": "J22",
+        "hwi": "J23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.48129319605917,
+        "aimScreen": 0.547963879303185,
+        "percent": 62.6337497164292,
+        "caliper": 212.188888888889,
+        "spin": 28.1715564674283,
+        "hwi": 109.915730486039
+      }
+    },
+    {
+      "model": "17-9-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "K18",
+        "aimScreen": "K19",
+        "percent": "K20",
+        "caliper": "K21",
+        "spin": "K22",
+        "hwi": "K23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.41592838213734,
+        "aimScreen": 0.542437581398884,
+        "percent": 63.1341277208334,
+        "caliper": 214.066666666667,
+        "spin": 27.471074661305,
+        "hwi": null
+      }
+    },
+    {
+      "model": "17-13-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "N18",
+        "aimScreen": "N19",
+        "percent": "N20",
+        "caliper": "N21",
+        "spin": "N22",
+        "hwi": "N23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 20.2171219890824,
+        "aimScreen": 1.70926576816787,
+        "percent": 42.4996154943192,
+        "caliper": 143.65,
+        "spin": 29.9991605441156,
+        "hwi": 352.538091747234
+      }
+    },
+    {
+      "model": "17-13-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "O18",
+        "aimScreen": "O19",
+        "percent": "O20",
+        "caliper": "O21",
+        "spin": "O22",
+        "hwi": "O23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 19.7353756952998,
+        "aimScreen": 1.66853630878444,
+        "percent": 43.4931339768068,
+        "caliper": 147.405555555556,
+        "spin": 29.7424313747213,
+        "hwi": null
+      }
+    },
+    {
+      "model": "17-17-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "R18",
+        "aimScreen": "R19",
+        "percent": "R20",
+        "caliper": "R21",
+        "spin": "R22",
+        "hwi": "R23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.3353275188044,
+        "aimScreen": 0.535623144771645,
+        "percent": 65.7493682607222,
+        "caliper": 209.35,
+        "spin": 6.14989455643084,
+        "hwi": 107.327378957709
+      }
+    },
+    {
+      "model": "17-17-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "S18",
+        "aimScreen": "S19",
+        "percent": "S20",
+        "caliper": "S21",
+        "spin": "S22",
+        "hwi": "S23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.32458375032486,
+        "aimScreen": 0.534714807982011,
+        "percent": 66.3459062387513,
+        "caliper": 211.116666666667,
+        "spin": 6.56482161302705,
+        "hwi": null
+      }
+    },
+    {
+      "model": "17-21-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "V18",
+        "aimScreen": "V19",
+        "percent": "V20",
+        "caliper": "V21",
+        "spin": "V22",
+        "hwi": "V23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.39494138229632,
+        "aimScreen": 0.625208680503235,
+        "percent": 68.1780069208671,
+        "caliper": 203.633333333333,
+        "spin": 5.57175865179934,
+        "hwi": 126.466489650189
+      }
+    },
+    {
+      "model": "17-21-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "W18",
+        "aimScreen": "W19",
+        "percent": "W20",
+        "caliper": "W21",
+        "spin": "W22",
+        "hwi": "W23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.40247617389799,
+        "aimScreen": 0.625845712884103,
+        "percent": 68.9449274358717,
+        "caliper": 206.116666666667,
+        "spin": 4.96108637989427,
+        "hwi": null
+      }
+    },
+    {
+      "model": "25-5-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "F26",
+        "aimScreen": "F27",
+        "percent": "F28",
+        "caliper": "F29",
+        "spin": "F30",
+        "hwi": "F31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.57004060172634,
+        "aimScreen": 0.555467069055045,
+        "percent": 72.955134812217,
+        "caliper": 254.233333333333,
+        "spin": 29.1349471091244,
+        "hwi": 113.851842084465
+      }
+    },
+    {
+      "model": "25-5-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "G26",
+        "aimScreen": "G27",
+        "percent": "G28",
+        "caliper": "G29",
+        "spin": "G30",
+        "hwi": "G31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.60080503535943,
+        "aimScreen": 0.558068062080388,
+        "percent": 73.4611718476669,
+        "caliper": 256.166666666667,
+        "spin": 28.7083804701502,
+        "hwi": null
+      }
+    },
+    {
+      "model": "25-9-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "J26",
+        "aimScreen": "J27",
+        "percent": "J28",
+        "caliper": "J29",
+        "spin": "J30",
+        "hwi": "J31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.64747578524375,
+        "aimScreen": 0.562013861843336,
+        "percent": 60.8028651758309,
+        "caliper": 211.7,
+        "spin": 29.574146828627,
+        "hwi": 112.092360702364
+      }
+    },
+    {
+      "model": "25-9-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "K26",
+        "aimScreen": "K27",
+        "percent": "K28",
+        "caliper": "K29",
+        "spin": "K30",
+        "hwi": "K31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.56453466473425,
+        "aimScreen": 0.55500156710935,
+        "percent": 61.3147872768514,
+        "caliper": 213.633333333333,
+        "spin": 28.9642824155836,
+        "hwi": null
+      }
+    },
+    {
+      "model": "25-13-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "N26",
+        "aimScreen": "N27",
+        "percent": "N28",
+        "caliper": "N29",
+        "spin": "N30",
+        "hwi": "N31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 20.4095491174303,
+        "aimScreen": 1.72553460720092,
+        "percent": 42.4703478582301,
+        "caliper": 147.9,
+        "spin": 29.9350917813226,
+        "hwi": 355.787365018228
+      }
+    },
+    {
+      "model": "25-13-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "O26",
+        "aimScreen": "O27",
+        "percent": "O28",
+        "caliper": "O29",
+        "spin": "O30",
+        "hwi": "O31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 19.9157979902104,
+        "aimScreen": 1.68379019371779,
+        "percent": 43.4614820254096,
+        "caliper": 151.766666666667,
+        "spin": 29.6724635444356,
+        "hwi": null
+      }
+    },
+    {
+      "model": "1-5-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "F2",
+        "aimScreen": "F3",
+        "percent": "F4",
+        "caliper": "F5",
+        "spin": "F6",
+        "hwi": "F7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 8.04625367470706,
+        "aimScreen": 0.680274174316143,
+        "percent": 80.7916581050424,
+        "caliper": 258.666666666667,
+        "spin": 10.6855901282688,
+        "hwi": 120.718294053147
+      }
+    },
+    {
+      "model": "1-5-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "G2",
+        "aimScreen": "G3",
+        "percent": "G4",
+        "caliper": "G5",
+        "spin": "G6",
+        "hwi": "G7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 8.04625367470706,
+        "aimScreen": 0.680274174316142,
+        "percent": 80.7916581050424,
+        "caliper": 258.666666666667,
+        "spin": 10.6855901282688,
+        "hwi": null
+      }
+    },
+    {
+      "model": "1-9-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "J2",
+        "aimScreen": "J3",
+        "percent": "J4",
+        "caliper": "J5",
+        "spin": "J6",
+        "hwi": "J7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.31720247672571,
+        "aimScreen": 0.534090754850447,
+        "percent": 64.8207763848653,
+        "caliper": 219.7,
+        "spin": 4.96593355866308,
+        "hwi": 92.3442169892462
+      }
+    },
+    {
+      "model": "1-9-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "K2",
+        "aimScreen": "K3",
+        "percent": "K4",
+        "caliper": "K5",
+        "spin": "K6",
+        "hwi": "K7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.31720247672572,
+        "aimScreen": "#VALUE!",
+        "percent": 64.8207763848654,
+        "caliper": 219.7,
+        "spin": 4.96593355866442,
+        "hwi": null
+      }
+    },
+    {
+      "model": "1-13-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "N2",
+        "aimScreen": "N3",
+        "percent": "N4",
+        "caliper": "N5",
+        "spin": "N6",
+        "hwi": "N7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 20.288498321928,
+        "aimScreen": 1.71530031267209,
+        "percent": 48.771694923797,
+        "caliper": 165.244444444444,
+        "spin": 6.68439983395403,
+        "hwi": 307.126562002055
+      }
+    },
+    {
+      "model": "1-13-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "O2",
+        "aimScreen": "O3",
+        "percent": "O4",
+        "caliper": "O5",
+        "spin": "O6",
+        "hwi": "O7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 20.288498321928,
+        "aimScreen": 1.71530031267209,
+        "percent": 48.771694923797,
+        "caliper": 165.244444444444,
+        "spin": 6.68439983395403,
+        "hwi": null
+      }
+    },
+    {
+      "model": "1-17-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "R2",
+        "aimScreen": "R3",
+        "percent": "R4",
+        "caliper": "R5",
+        "spin": "R6",
+        "hwi": "R7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 9.90943860151929,
+        "aimScreen": 0.837797990855722,
+        "percent": 83.9528934841261,
+        "caliper": 252.5,
+        "spin": 9.51350208392494,
+        "hwi": 148.751496536367
+      }
+    },
+    {
+      "model": "1-17-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "S2",
+        "aimScreen": "S3",
+        "percent": "S4",
+        "caliper": "S5",
+        "spin": "S6",
+        "hwi": "S7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 9.90943860151929,
+        "aimScreen": 0.837797990855722,
+        "percent": 83.9528934841261,
+        "caliper": 252.5,
+        "spin": 9.51350208392494,
+        "hwi": null
+      }
+    },
+    {
+      "model": "1-21-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "V2",
+        "aimScreen": "V3",
+        "percent": "V4",
+        "caliper": "V5",
+        "spin": "V6",
+        "hwi": "V7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 12.2150181139988,
+        "aimScreen": 1.03272425872899,
+        "percent": 88.2415900382906,
+        "caliper": 247.333333333333,
+        "spin": 10.3982573188189,
+        "hwi": 183.254567701662
+      }
+    },
+    {
+      "model": "1-21-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "W2",
+        "aimScreen": "W3",
+        "percent": "W4",
+        "caliper": "W5",
+        "spin": "W6",
+        "hwi": "W7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 12.2150181139988,
+        "aimScreen": 1.03272425872899,
+        "percent": 88.2415900382906,
+        "caliper": 247.333333333333,
+        "spin": 10.3982573188189,
+        "hwi": null
+      }
+    },
+    {
+      "model": "9-5-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "F10",
+        "aimScreen": "F11",
+        "percent": "F12",
+        "caliper": "F13",
+        "spin": "F14",
+        "hwi": "F15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 8.38710170882094,
+        "aimScreen": 0.709091326291225,
+        "percent": 78.2310819083341,
+        "caliper": 250.666666666667,
+        "spin": 29.2445104062541,
+        "hwi": 125.737579548323
+      }
+    },
+    {
+      "model": "9-5-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "G10",
+        "aimScreen": "G11",
+        "percent": "G12",
+        "caliper": "G13",
+        "spin": "G14",
+        "hwi": "G15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 8.38710170882094,
+        "aimScreen": 0.709091326291225,
+        "percent": 78.2310819083341,
+        "caliper": 250.666666666667,
+        "spin": 29.2445104062542,
+        "hwi": null
+      }
+    },
+    {
+      "model": "9-9-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "J10",
+        "aimScreen": "J11",
+        "percent": "J12",
+        "caliper": "J13",
+        "spin": "J14",
+        "hwi": "J15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.40263392496696,
+        "aimScreen": 0.54131359547448,
+        "percent": 62.8551256430407,
+        "caliper": 219.433333333333,
+        "spin": 4.59444843132625,
+        "hwi": 92.9190540545671
+      }
+    },
+    {
+      "model": "9-9-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "K10",
+        "aimScreen": "K11",
+        "percent": "K12",
+        "caliper": "K13",
+        "spin": "K14",
+        "hwi": "K15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.40263392496697,
+        "aimScreen": 0.54131359547448,
+        "percent": 62.8551256430406,
+        "caliper": 219.433333333333,
+        "spin": 4.59444843132559,
+        "hwi": null
+      }
+    },
+    {
+      "model": "9-13-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "N10",
+        "aimScreen": "N11",
+        "percent": "N12",
+        "caliper": "N13",
+        "spin": "N14",
+        "hwi": "N15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 20.2887297636454,
+        "aimScreen": 1.71531988001729,
+        "percent": 48.7284456160744,
+        "caliper": 170.133333333333,
+        "spin": 6.56979078140975,
+        "hwi": 307.138567732883
+      }
+    },
+    {
+      "model": "9-13-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "O10",
+        "aimScreen": "O11",
+        "percent": "O12",
+        "caliper": "O13",
+        "spin": "O14",
+        "hwi": "O15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 20.2887297636453,
+        "aimScreen": 1.71531988001729,
+        "percent": 48.7284456160764,
+        "caliper": 170.133333333333,
+        "spin": 6.56979078141523,
+        "hwi": null
+      }
+    },
+    {
+      "model": "9-17-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "R10",
+        "aimScreen": "R11",
+        "percent": "R12",
+        "caliper": "R13",
+        "spin": "R14",
+        "hwi": "R15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 10.2623895109483,
+        "aimScreen": 0.867638385925627,
+        "percent": 81.1752630936659,
+        "caliper": 244.166666666667,
+        "spin": 28.5578035266952,
+        "hwi": 153.980145385156
+      }
+    },
+    {
+      "model": "9-17-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "S10",
+        "aimScreen": "S11",
+        "percent": "S12",
+        "caliper": "S13",
+        "spin": "S14",
+        "hwi": "S15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 10.2623895109483,
+        "aimScreen": 0.867638385925627,
+        "percent": 81.1752630936659,
+        "caliper": 244.166666666667,
+        "spin": 28.5578035266952,
+        "hwi": null
+      }
+    },
+    {
+      "model": "9-21-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "V10",
+        "aimScreen": "V11",
+        "percent": "V12",
+        "caliper": "V13",
+        "spin": "V14",
+        "hwi": "V15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 12.5507344946234,
+        "aimScreen": 1.06110755272725,
+        "percent": 85.2642393920152,
+        "caliper": 238.777777777778,
+        "spin": 29.9152053532972,
+        "hwi": 188.399028749709
+      }
+    },
+    {
+      "model": "9-21-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "W10",
+        "aimScreen": "W11",
+        "percent": "W12",
+        "caliper": "W13",
+        "spin": "W14",
+        "hwi": "W15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 12.5507344946234,
+        "aimScreen": 1.06110755272725,
+        "percent": 85.2642393920152,
+        "caliper": 238.777777777778,
+        "spin": 29.9152053532972,
+        "hwi": null
+      }
+    },
+    {
+      "model": "17-5-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "F18",
+        "aimScreen": "F19",
+        "percent": "F20",
+        "caliper": "F21",
+        "spin": "F22",
+        "hwi": "F23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.84388269163918,
+        "aimScreen": 0.663164627565858,
+        "percent": 74.8383337357337,
+        "caliper": 253.5,
+        "spin": 28.6857697048462,
+        "hwi": 117.535067113796
+      }
+    },
+    {
+      "model": "17-5-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "G18",
+        "aimScreen": "G19",
+        "percent": "G20",
+        "caliper": "G21",
+        "spin": "G22",
+        "hwi": "G23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.84388269163918,
+        "aimScreen": 0.663164627565858,
+        "percent": 74.8383337357337,
+        "caliper": 253.5,
+        "spin": 28.6857697048462,
+        "hwi": null
+      }
+    },
+    {
+      "model": "17-9-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "J18",
+        "aimScreen": "J19",
+        "percent": "J20",
+        "caliper": "J21",
+        "spin": "J22",
+        "hwi": "J23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.4456178625925,
+        "aimScreen": 0.629493146564639,
+        "percent": 62.88025251367,
+        "caliper": 213.127777777778,
+        "spin": 27.7745190057085,
+        "hwi": 109.915730486039
+      }
+    },
+    {
+      "model": "17-9-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "K18",
+        "aimScreen": "K19",
+        "percent": "K20",
+        "caliper": "K21",
+        "spin": "K22",
+        "hwi": "K23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.44561786259249,
+        "aimScreen": 0.629493146564638,
+        "percent": 62.8802525136701,
+        "caliper": 213.127777777778,
+        "spin": 27.7745190057099,
+        "hwi": null
+      }
+    },
+    {
+      "model": "17-13-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "N18",
+        "aimScreen": "N19",
+        "percent": "N20",
+        "caliper": "N21",
+        "spin": "N22",
+        "hwi": "N23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 23.065924500365,
+        "aimScreen": 1.9501190713945,
+        "percent": 42.9084819740153,
+        "caliper": 145.527777777778,
+        "spin": 29.6789077778884,
+        "hwi": 352.538091747234
+      }
+    },
+    {
+      "model": "17-13-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "O18",
+        "aimScreen": "O19",
+        "percent": "O20",
+        "caliper": "O21",
+        "spin": "O22",
+        "hwi": "O23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 23.0659245003651,
+        "aimScreen": 1.9501190713945,
+        "percent": 42.9084819740174,
+        "caliper": 145.527777777778,
+        "spin": 29.6789077778928,
+        "hwi": null
+      }
+    },
+    {
+      "model": "17-17-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "R18",
+        "aimScreen": "R19",
+        "percent": "R20",
+        "caliper": "R21",
+        "spin": "R22",
+        "hwi": "R23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.30847191637882,
+        "aimScreen": 0.617898080202937,
+        "percent": 66.0455071853907,
+        "caliper": 210.233333333333,
+        "spin": 6.3357922212172,
+        "hwi": 107.327378957709
+      }
+    },
+    {
+      "model": "17-17-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "S18",
+        "aimScreen": "S19",
+        "percent": "S20",
+        "caliper": "S21",
+        "spin": "S22",
+        "hwi": "S23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.30847191637882,
+        "aimScreen": 0.617898080202936,
+        "percent": 66.0455071853908,
+        "caliper": 210.233333333333,
+        "spin": 6.33579222121816,
+        "hwi": null
+      }
+    },
+    {
+      "model": "17-21-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "V18",
+        "aimScreen": "V19",
+        "percent": "V20",
+        "caliper": "V21",
+        "spin": "V22",
+        "hwi": "V23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 8.54214833445054,
+        "aimScreen": 0.722199813730818,
+        "percent": 68.5589148830874,
+        "caliper": 204.461111111111,
+        "spin": 6.52005064753729,
+        "hwi": 126.466489650189
+      }
+    },
+    {
+      "model": "17-21-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "W18",
+        "aimScreen": "W19",
+        "percent": "W20",
+        "caliper": "W21",
+        "spin": "W22",
+        "hwi": "W23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 8.54214833445053,
+        "aimScreen": 0.722199813730818,
+        "percent": 68.5589148830874,
+        "caliper": 204.461111111111,
+        "spin": 6.52005064753664,
+        "hwi": null
+      }
+    },
+    {
+      "model": "25-5-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "F26",
+        "aimScreen": "F27",
+        "percent": "F28",
+        "caliper": "F29",
+        "spin": "F30",
+        "hwi": "F31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.60325480512446,
+        "aimScreen": 0.642820633524159,
+        "percent": 73.2062477480342,
+        "caliper": 255.2,
+        "spin": 28.9052485642242,
+        "hwi": 113.851842084465
+      }
+    },
+    {
+      "model": "25-5-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "G26",
+        "aimScreen": "G27",
+        "percent": "G28",
+        "caliper": "G29",
+        "spin": "G30",
+        "hwi": "G31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.60325480512446,
+        "aimScreen": 0.642820633524159,
+        "percent": 73.2062477480342,
+        "caliper": 255.2,
+        "spin": 28.9052485642242,
+        "hwi": null
+      }
+    },
+    {
+      "model": "25-9-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "J26",
+        "aimScreen": "J27",
+        "percent": "J28",
+        "caliper": "J29",
+        "spin": "J30",
+        "hwi": "J31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.62747394006093,
+        "aimScreen": 0.644868251296061,
+        "percent": 61.0545415671135,
+        "caliper": 212.666666666667,
+        "spin": 29.2093279774933,
+        "hwi": 112.092360702364
+      }
+    },
+    {
+      "model": "25-9-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "K26",
+        "aimScreen": "K27",
+        "percent": "K28",
+        "caliper": "K29",
+        "spin": "K30",
+        "hwi": "K31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.62747394006092,
+        "aimScreen": 0.64486825129606,
+        "percent": 61.0545415671137,
+        "caliper": 212.666666666667,
+        "spin": 29.2093279774964,
+        "hwi": null
+      }
+    },
+    {
+      "model": "25-13-tail",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "N26",
+        "aimScreen": "N27",
+        "percent": "N28",
+        "caliper": "N29",
+        "spin": "N30",
+        "hwi": "N31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 23.2814539207175,
+        "aimScreen": 1.96834110420611,
+        "percent": 42.8780219188595,
+        "caliper": 149.833333333333,
+        "spin": 29.6113807831261,
+        "hwi": 355.787365018228
+      }
+    },
+    {
+      "model": "25-13-head",
+      "workbook": "320-8.xlsx",
+      "sheet": "Index",
+      "roots": {
+        "pbScreen": "O26",
+        "aimScreen": "O27",
+        "percent": "O28",
+        "caliper": "O29",
+        "spin": "O30",
+        "hwi": "O31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 23.2814539207175,
+        "aimScreen": 1.96834110420612,
+        "percent": 42.8780219188602,
+        "caliper": 149.833333333333,
+        "spin": 29.6113807831276,
+        "hwi": null
+      }
+    },
+    {
+      "model": "double-toma-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "S18",
+        "aimScreen": "S19",
+        "percent": "S20",
+        "caliper": "S21",
+        "spin": "S22",
+        "hwi": "S23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 66.9043556891644,
+        "caliper": 219.577777777778,
+        "spin": 6.59960316213456,
+        "hwi": 2.00199787648656
+      }
+    },
+    {
+      "model": "double-toma-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "T18",
+        "aimScreen": "T19",
+        "percent": "T20",
+        "caliper": "T21",
+        "spin": "T22"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 67.8147866577301,
+        "caliper": 223.222222222222,
+        "spin": 4.59525820464446
+      }
+    },
+    {
+      "model": "dunk300-s11-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "G2",
+        "aimScreen": "G3",
+        "percent": "G4",
+        "caliper": "G5",
+        "spin": "G6",
+        "hwi": "G7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 85.0331128385607,
+        "caliper": 255.833333333333,
+        "spin": 9.33571797091904,
+        "hwi": 2.99409046925328
+      }
+    },
+    {
+      "model": "dunk300-s11-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "H2",
+        "aimScreen": "H3",
+        "percent": "H4",
+        "caliper": "H5",
+        "spin": "H6",
+        "hwi": "H7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 86.341371497684,
+        "caliper": 259.166666666667,
+        "spin": 10.6767728939661,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk300-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "G10",
+        "aimScreen": "G11",
+        "percent": "G12",
+        "caliper": "G13",
+        "spin": "G14",
+        "hwi": "G15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 82.2394984298428,
+        "caliper": 247.5,
+        "spin": 28.2532957935682,
+        "hwi": 139.015453018157
+      }
+    },
+    {
+      "model": "dunk300-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "H10",
+        "aimScreen": "H11",
+        "percent": "H12",
+        "caliper": "H13",
+        "spin": "H14",
+        "hwi": "H15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 83.5011377557009,
+        "caliper": 250.833333333333,
+        "spin": 29.2626112680448,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk280-s11-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "K2",
+        "aimScreen": "K3",
+        "percent": "K4",
+        "caliper": "K5",
+        "spin": "K6",
+        "hwi": "K7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 88.6387461875037,
+        "caliper": 248.888888888889,
+        "spin": 9.38767997222668,
+        "hwi": 3.74252643328093
+      }
+    },
+    {
+      "model": "dunk280-s11-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "L2",
+        "aimScreen": "L3",
+        "percent": "L4",
+        "caliper": "L5",
+        "spin": "L6",
+        "hwi": "L7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 90.4388496917237,
+        "caliper": 253.555555555556,
+        "spin": 10.2477605759725,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk260-s11-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "O2",
+        "aimScreen": "O3",
+        "percent": "O4",
+        "caliper": "O5",
+        "spin": "O6",
+        "hwi": "O7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 93.3247430276831,
+        "caliper": 242.666666666667,
+        "spin": 10.948367722922,
+        "hwi": 4.64384485774054
+      }
+    },
+    {
+      "model": "dunk260-s11-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "P2",
+        "aimScreen": "P3",
+        "percent": "P4",
+        "caliper": "P5",
+        "spin": "P6",
+        "hwi": "P7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 95.7387440332044,
+        "caliper": 249.166666666667,
+        "spin": 10.4314683142025,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk318-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "K10",
+        "aimScreen": "K11",
+        "percent": "K12",
+        "caliper": "K13",
+        "spin": "K14",
+        "hwi": "K15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 78.5771720140029,
+        "caliper": 249.983333333333,
+        "spin": 29.7577531391089,
+        "hwi": 2.79339942849741
+      }
+    },
+    {
+      "model": "dunk318-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "L10",
+        "aimScreen": "L11",
+        "percent": "L12",
+        "caliper": "L13",
+        "spin": "L14",
+        "hwi": "L15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 79.7152974806273,
+        "caliper": 253.516666666667,
+        "spin": 29.9505733193637,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk328-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "O10",
+        "aimScreen": "O11",
+        "percent": "O12",
+        "caliper": "O13",
+        "spin": "O14",
+        "hwi": "O15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 76.8313028390956,
+        "caliper": 252.377777777778,
+        "spin": 29.1407771159488,
+        "hwi": 2.65931661938639
+      }
+    },
+    {
+      "model": "dunk328-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "P10",
+        "aimScreen": "P11",
+        "percent": "P12",
+        "caliper": "P13",
+        "spin": "P14",
+        "hwi": "P15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 77.9186557652492,
+        "caliper": 256.022222222222,
+        "spin": 28.9603520977954,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk280-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "S10",
+        "aimScreen": "S11",
+        "percent": "S12",
+        "caliper": "S13",
+        "spin": "S14",
+        "hwi": "S15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 85.6384341719122,
+        "caliper": 240.333333333333,
+        "spin": 28.7976224044272,
+        "hwi": 3.85296451828602
+      }
+    },
+    {
+      "model": "dunk280-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "T10",
+        "aimScreen": "T11",
+        "percent": "T12",
+        "caliper": "T13",
+        "spin": "T14",
+        "hwi": "T15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 87.3878566956537,
+        "caliper": 245,
+        "spin": 29.3081622534634,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk260-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "W10",
+        "aimScreen": "W11",
+        "percent": "W12",
+        "caliper": "W13",
+        "spin": "W14",
+        "hwi": "W15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 90.1398651329869,
+        "caliper": 234.722222222222,
+        "spin": 29.194459783358,
+        "hwi": 215.420854488966
+      }
+    },
+    {
+      "model": "dunk260-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "X10",
+        "aimScreen": "X11",
+        "percent": "X12",
+        "caliper": "X13",
+        "spin": "X14",
+        "hwi": "X15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 92.5004697844001,
+        "caliper": 241.222222222222,
+        "spin": 28.380259174924,
+        "hwi": null
+      }
+    },
+    {
+      "model": "toma318-s7-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "G18",
+        "aimScreen": "G19",
+        "percent": "G20",
+        "caliper": "G21",
+        "spin": "G22",
+        "hwi": "G23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 69.0128680526494,
+        "caliper": 219.95,
+        "spin": 5.56702417078386,
+        "hwi": 2.03543944143625
+      }
+    },
+    {
+      "model": "toma318-s7-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "H18",
+        "aimScreen": "H19",
+        "percent": "H20",
+        "caliper": "H21",
+        "spin": "H22",
+        "hwi": "H23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 69.9387345909532,
+        "caliper": 222.6,
+        "spin": 6.42917658333811,
+        "hwi": null
+      }
+    },
+    {
+      "model": "toma298-s7-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "K18",
+        "aimScreen": "K19",
+        "percent": "K20",
+        "caliper": "K21",
+        "spin": "K22",
+        "hwi": "K23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 70.8105411167289,
+        "caliper": 211.083333333333,
+        "spin": 6.7956012002732,
+        "hwi": 2.4490201253691
+      }
+    },
+    {
+      "model": "toma298-s7-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "L18",
+        "aimScreen": "L19",
+        "percent": "L20",
+        "caliper": "L21",
+        "spin": "L22",
+        "hwi": "L23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 72.0490005496134,
+        "caliper": 215.222222222222,
+        "spin": 5.44656171084877,
+        "hwi": null
+      }
+    },
+    {
+      "model": "toma278-s7-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "O18",
+        "aimScreen": "O19",
+        "percent": "O20",
+        "caliper": "O21",
+        "spin": "O22",
+        "hwi": "O23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 73.9028850876858,
+        "caliper": 206.183333333333,
+        "spin": 4.73620197077792,
+        "hwi": 2.90827799185658
+      }
+    },
+    {
+      "model": "toma278-s7-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "P18",
+        "aimScreen": "P19",
+        "percent": "P20",
+        "caliper": "P21",
+        "spin": "P22",
+        "hwi": "P23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 75.5354773496626,
+        "caliper": 210.044444444444,
+        "spin": 6.82768697076439,
+        "hwi": null
+      }
+    },
+    {
+      "model": "toma318-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "W18",
+        "aimScreen": "W19",
+        "percent": "W20",
+        "caliper": "W21",
+        "spin": "W22",
+        "hwi": "W23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 66.6323227875801,
+        "caliper": 212,
+        "spin": 29.7547370177899,
+        "hwi": 2.29163138271529
+      }
+    },
+    {
+      "model": "toma318-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "X18",
+        "aimScreen": "X19",
+        "percent": "X20",
+        "caliper": "X21",
+        "spin": "X22",
+        "hwi": "X23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 67.588909592501,
+        "caliper": 215.533333333333,
+        "spin": 28.6512189188402,
+        "hwi": null
+      }
+    },
+    {
+      "model": "toma328-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "AA18",
+        "aimScreen": "AA19",
+        "percent": "AA20",
+        "caliper": "AA21",
+        "spin": "AA22",
+        "hwi": "AA23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": "#VALUE!",
+        "percent": 64.6635347477502,
+        "caliper": 212.288888888889,
+        "spin": 29.5694393231537,
+        "hwi": 2.29094676204811
+      }
+    },
+    {
+      "model": "toma328-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "AB18",
+        "aimScreen": "AB19",
+        "percent": "AB20",
+        "caliper": "AB21",
+        "spin": "AB22",
+        "hwi": "AB23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": "#VALUE!",
+        "percent": 65.6076804958336,
+        "caliper": 215.933333333333,
+        "spin": 28.3444978793131,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike318-s7-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "G27",
+        "aimScreen": "G28",
+        "percent": "G29",
+        "caliper": "G30",
+        "spin": "G31",
+        "hwi": "G32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 107.204645113242,
+        "caliper": 340.083333333333,
+        "spin": 7.05068623715341,
+        "hwi": 2.91373949633865
+      }
+    },
+    {
+      "model": "spike318-s7-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "H27",
+        "aimScreen": "H28",
+        "percent": "H29",
+        "caliper": "H30",
+        "spin": "H31",
+        "hwi": "H32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 97.4440595098808,
+        "caliper": 310.05,
+        "spin": 7.1613128161083,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike328-s7-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "K27",
+        "aimScreen": "K28",
+        "percent": "K29",
+        "caliper": "K30",
+        "spin": "K31",
+        "hwi": "K32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": "#VALUE!",
+        "aimScreen": "#VALUE!",
+        "percent": null,
+        "caliper": null,
+        "spin": null,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike328-s7-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "L27",
+        "aimScreen": "L28",
+        "percent": "L29",
+        "caliper": "L30",
+        "spin": "L31",
+        "hwi": "L32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": "#VALUE!",
+        "aimScreen": "#VALUE!",
+        "percent": null,
+        "caliper": null,
+        "spin": null,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike318-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "O27",
+        "aimScreen": "O28",
+        "percent": "O29",
+        "caliper": "O30",
+        "spin": "O31",
+        "hwi": "O32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 135.698742793363,
+        "caliper": 431.066666666667,
+        "spin": 32.7908669441271,
+        "hwi": 0.765974414905213
+      }
+    },
+    {
+      "model": "spike318-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "P27",
+        "aimScreen": "P28",
+        "percent": "P29",
+        "caliper": "P30",
+        "spin": "P31",
+        "hwi": "P32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 120.639865436573,
+        "caliper": 383.366666666667,
+        "spin": 34.0117467240627,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike328-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "S27",
+        "aimScreen": "S28",
+        "percent": "S29",
+        "caliper": "S30",
+        "spin": "S31",
+        "hwi": "S32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": "#VALUE!",
+        "aimScreen": "#VALUE!",
+        "percent": null,
+        "caliper": null,
+        "spin": null,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike328-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "T27",
+        "aimScreen": "T28",
+        "percent": "T29",
+        "caliper": "T30",
+        "spin": "T31",
+        "hwi": "T32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": "#VALUE!",
+        "aimScreen": "#VALUE!",
+        "percent": null,
+        "caliper": null,
+        "spin": null,
+        "hwi": null
+      }
+    },
+    {
+      "model": "double-toma-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "S18",
+        "aimScreen": "S19",
+        "percent": "S20",
+        "caliper": "S21",
+        "spin": "S22",
+        "hwi": "S23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 5.33207091390561,
+        "aimScreen": 0.450802359084747,
+        "percent": 67.1275739381026,
+        "caliper": 220.488888888889,
+        "spin": 6.05467572125522,
+        "hwi": 2.00199787648656
+      }
+    },
+    {
+      "model": "double-toma-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "T18",
+        "aimScreen": "T19",
+        "percent": "T20",
+        "caliper": "T21",
+        "spin": "T22"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 5.32375562538565,
+        "aimScreen": 0.45009933923715,
+        "percent": 67.5827430191934,
+        "caliper": 222.311111111111,
+        "spin": 5.05203977859759
+      }
+    },
+    {
+      "model": "dunk300-s11-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "G2",
+        "aimScreen": "G3",
+        "percent": "G4",
+        "caliper": "G5",
+        "spin": "G6",
+        "hwi": "G7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.71081744209554,
+        "aimScreen": 0.651914565558986,
+        "percent": 85.3508267069616,
+        "caliper": 256.666666666667,
+        "spin": 9.60737486687007,
+        "hwi": 2.99409046925328
+      }
+    },
+    {
+      "model": "dunk300-s11-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "H2",
+        "aimScreen": "H3",
+        "percent": "H4",
+        "caliper": "H5",
+        "spin": "H6",
+        "hwi": "H7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.83697223035395,
+        "aimScreen": 0.66258037947538,
+        "percent": 86.0045844525181,
+        "caliper": 258.333333333333,
+        "spin": 10.2753747059887,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk300-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "G10",
+        "aimScreen": "G11",
+        "percent": "G12",
+        "caliper": "G13",
+        "spin": "G14",
+        "hwi": "G15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.95875706882996,
+        "aimScreen": 0.672876734001079,
+        "percent": 82.545918505712,
+        "caliper": 248.333333333333,
+        "spin": 28.445346929874,
+        "hwi": 139.015453018157
+      }
+    },
+    {
+      "model": "dunk300-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "H10",
+        "aimScreen": "H11",
+        "percent": "H12",
+        "caliper": "H13",
+        "spin": "H14",
+        "hwi": "H15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 8.08557762087026,
+        "aimScreen": 0.683598835219031,
+        "percent": 83.176395766895,
+        "caliper": 250,
+        "spin": 28.9477088092803,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk280-s11-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "K2",
+        "aimScreen": "K3",
+        "percent": "K4",
+        "caliper": "K5",
+        "spin": "K6",
+        "hwi": "K7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 9.62515793119555,
+        "aimScreen": 0.813763352364715,
+        "percent": 89.0727404060449,
+        "caliper": 249.666666666667,
+        "spin": 10.3945888075261,
+        "hwi": 3.74252643328093
+      }
+    },
+    {
+      "model": "dunk280-s11-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "L2",
+        "aimScreen": "L3",
+        "percent": "L4",
+        "caliper": "L5",
+        "spin": "L6",
+        "hwi": "L7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 9.82775603128649,
+        "aimScreen": 0.830892100826949,
+        "percent": 89.9720070612309,
+        "caliper": 252,
+        "spin": 10.819568687938,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk260-s11-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "O2",
+        "aimScreen": "O3",
+        "percent": "O4",
+        "caliper": "O5",
+        "spin": "O6",
+        "hwi": "O7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 11.9275029286999,
+        "aimScreen": 1.00841615669917,
+        "percent": 93.9015100252427,
+        "caliper": 244.833333333333,
+        "spin": 9.40626844533494,
+        "hwi": 4.64384485774054
+      }
+    },
+    {
+      "model": "dunk260-s11-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "P2",
+        "aimScreen": "P3",
+        "percent": "P4",
+        "caliper": "P5",
+        "spin": "P6",
+        "hwi": "P7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 12.2401166132614,
+        "aimScreen": 1.03484622275755,
+        "percent": 95.1070210487157,
+        "caliper": 247.722222222222,
+        "spin": 9.97366181055778,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk318-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "K10",
+        "aimScreen": "K11",
+        "percent": "K12",
+        "caliper": "K13",
+        "spin": "K14",
+        "hwi": "K15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.21923261592839,
+        "aimScreen": 0.610353302983037,
+        "percent": 78.8548833890229,
+        "caliper": 250.866666666667,
+        "spin": 29.7572791765994,
+        "hwi": 2.79339942849741
+      }
+    },
+    {
+      "model": "dunk318-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "L10",
+        "aimScreen": "L11",
+        "percent": "L12",
+        "caliper": "L13",
+        "spin": "L14",
+        "hwi": "L15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.30449738726048,
+        "aimScreen": 0.617562051832022,
+        "percent": 79.4237885090382,
+        "caliper": 252.633333333333,
+        "spin": 29.8525642713775,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk328-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "O10",
+        "aimScreen": "O11",
+        "percent": "O12",
+        "caliper": "O13",
+        "spin": "O14",
+        "hwi": "O15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.88766579851087,
+        "aimScreen": 0.582320835692283,
+        "percent": 77.0971742541938,
+        "caliper": 253.288888888889,
+        "spin": 29.0503575108127,
+        "hwi": 2.65931661938639
+      }
+    },
+    {
+      "model": "dunk328-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "P10",
+        "aimScreen": "P11",
+        "percent": "P12",
+        "caliper": "P13",
+        "spin": "P14",
+        "hwi": "P15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.95352683539084,
+        "aimScreen": 0.587889086992135,
+        "percent": 77.6407358678418,
+        "caliper": 255.111111111111,
+        "spin": 28.9592728092556,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk280-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "S10",
+        "aimScreen": "S11",
+        "percent": "S12",
+        "caliper": "S13",
+        "spin": "S14",
+        "hwi": "S15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 9.89927917969328,
+        "aimScreen": 0.836939057919522,
+        "percent": 86.0597401246319,
+        "caliper": 241.111111111111,
+        "spin": 29.6830806107391,
+        "hwi": 3.85296451828602
+      }
+    },
+    {
+      "model": "dunk280-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "T10",
+        "aimScreen": "T11",
+        "percent": "T12",
+        "caliper": "T13",
+        "spin": "T14",
+        "hwi": "T15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 10.113481115631,
+        "aimScreen": 0.855048857957892,
+        "percent": 86.9336020823402,
+        "caliper": 243.444444444444,
+        "spin": 29.9331109832274,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk260-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "W10",
+        "aimScreen": "W11",
+        "percent": "W12",
+        "caliper": "W13",
+        "spin": "W14",
+        "hwi": "W15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 12.280207437621,
+        "aimScreen": 1.03823571972614,
+        "percent": 90.7028081689225,
+        "caliper": 236.166666666667,
+        "spin": 29.2376096522829,
+        "hwi": 215.420854488966
+      }
+    },
+    {
+      "model": "dunk260-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "X10",
+        "aimScreen": "X11",
+        "percent": "X12",
+        "caliper": "X13",
+        "spin": "X14",
+        "hwi": "X15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 12.6224737078744,
+        "aimScreen": 1.06717277712029,
+        "percent": 91.8813699527587,
+        "caliper": 239.055555555556,
+        "spin": 29.6315853432137,
+        "hwi": null
+      }
+    },
+    {
+      "model": "toma318-s7-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "G18",
+        "aimScreen": "G19",
+        "percent": "G20",
+        "caliper": "G21",
+        "spin": "G22",
+        "hwi": "G23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 5.37858149828114,
+        "aimScreen": 0.454734617581951,
+        "percent": 69.2401206528741,
+        "caliper": 220.833333333333,
+        "spin": 5.09626987521949,
+        "hwi": 2.03543944143625
+      }
+    },
+    {
+      "model": "toma318-s7-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "H18",
+        "aimScreen": "H19",
+        "percent": "H20",
+        "caliper": "H21",
+        "spin": "H22",
+        "hwi": "H23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 5.38202321395508,
+        "aimScreen": 0.455025598998021,
+        "percent": 69.7030194385586,
+        "caliper": 221.716666666667,
+        "spin": 6.82108340169685,
+        "hwi": null
+      }
+    },
+    {
+      "model": "toma298-s7-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "K18",
+        "aimScreen": "K19",
+        "percent": "K20",
+        "caliper": "K21",
+        "spin": "K22",
+        "hwi": "K23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.41898003721196,
+        "aimScreen": 0.542695584964284,
+        "percent": 71.1149405158893,
+        "caliper": 212.738888888889,
+        "spin": 4.54325261118295,
+        "hwi": 2.4490201253691
+      }
+    },
+    {
+      "model": "toma298-s7-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "L18",
+        "aimScreen": "L19",
+        "percent": "L20",
+        "caliper": "L21",
+        "spin": "L22",
+        "hwi": "L23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.4420792287319,
+        "aimScreen": 0.54464851661097,
+        "percent": 71.7340715784248,
+        "caliper": 214.394444444444,
+        "spin": 5.11339274034476,
+        "hwi": null
+      }
+    },
+    {
+      "model": "toma278-s7-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "O18",
+        "aimScreen": "O19",
+        "percent": "O20",
+        "caliper": "O21",
+        "spin": "O22",
+        "hwi": "O23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.55673306780506,
+        "aimScreen": 0.638887432096246,
+        "percent": 74.3018450829631,
+        "caliper": 206.955555555556,
+        "spin": 5.77619902520523,
+        "hwi": 2.90827799185658
+      }
+    },
+    {
+      "model": "toma278-s7-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "P18",
+        "aimScreen": "P19",
+        "percent": "P20",
+        "caliper": "P21",
+        "spin": "P22",
+        "hwi": "P23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.61843176408552,
+        "aimScreen": 0.644103776418139,
+        "percent": 75.1179931293948,
+        "caliper": 209.272222222222,
+        "spin": 5.62871329564825,
+        "hwi": null
+      }
+    },
+    {
+      "model": "toma318-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "W18",
+        "aimScreen": "W19",
+        "percent": "W20",
+        "caliper": "W21",
+        "spin": "W22",
+        "hwi": "W23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.09832682617602,
+        "aimScreen": 0.515585813485791,
+        "percent": 66.864685357477,
+        "caliper": 212.883333333333,
+        "spin": 29.4304093757529,
+        "hwi": 2.29163138271529
+      }
+    },
+    {
+      "model": "toma318-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "X18",
+        "aimScreen": "X19",
+        "percent": "X20",
+        "caliper": "X21",
+        "spin": "X22",
+        "hwi": "X23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.07510446598944,
+        "aimScreen": 0.513622468488198,
+        "percent": 67.3428544624244,
+        "caliper": 214.65,
+        "spin": 28.8777626694508,
+        "hwi": null
+      }
+    },
+    {
+      "model": "toma328-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "AA18",
+        "aimScreen": "AA19",
+        "percent": "AA20",
+        "caliper": "AA21",
+        "spin": "AA22",
+        "hwi": "AA23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.14555307848629,
+        "aimScreen": "#VALUE!",
+        "percent": 64.8905236261772,
+        "caliper": 213.2,
+        "spin": 29.1968265454275,
+        "hwi": 2.29094676204811
+      }
+    },
+    {
+      "model": "toma328-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "AB18",
+        "aimScreen": "AB19",
+        "percent": "AB20",
+        "caliper": "AB21",
+        "spin": "AB22",
+        "hwi": "AB23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.10612230133553,
+        "aimScreen": "#VALUE!",
+        "percent": 65.3624278702671,
+        "caliper": 215.022222222222,
+        "spin": 28.5831186698073,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike318-s7-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "G27",
+        "aimScreen": "G28",
+        "percent": "G29",
+        "caliper": "G30",
+        "spin": "G31",
+        "hwi": "G32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 14.212260917601,
+        "aimScreen": 1.20158205939717,
+        "percent": 104.691448671226,
+        "caliper": 332.133333333333,
+        "spin": 7.08874016230964,
+        "hwi": 2.91373949633865
+      }
+    },
+    {
+      "model": "spike318-s7-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "H27",
+        "aimScreen": "H28",
+        "percent": "H29",
+        "caliper": "H30",
+        "spin": "H31",
+        "hwi": "H32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 15.81940582864,
+        "aimScreen": 1.33745885642138,
+        "percent": 99.7924102989002,
+        "caliper": 318,
+        "spin": 7.59861612238572,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike328-s7-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "K27",
+        "aimScreen": "K28",
+        "percent": "K29",
+        "caliper": "K30",
+        "spin": "K31",
+        "hwi": "K32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": "#VALUE!",
+        "aimScreen": "#VALUE!",
+        "percent": null,
+        "caliper": null,
+        "spin": null,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike328-s7-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "L27",
+        "aimScreen": "L28",
+        "percent": "L29",
+        "caliper": "L30",
+        "spin": "L31",
+        "hwi": "L32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": "#VALUE!",
+        "aimScreen": "#VALUE!",
+        "percent": null,
+        "caliper": null,
+        "spin": null,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike318-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "O27",
+        "aimScreen": "O28",
+        "percent": "O29",
+        "caliper": "O30",
+        "spin": "O31",
+        "hwi": "O32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": -7.86860717883686,
+        "aimScreen": -0.665254970574389,
+        "percent": 131.908006059894,
+        "caliper": 418.7,
+        "spin": 30.7555856671856,
+        "hwi": 0.765974414905213
+      }
+    },
+    {
+      "model": "spike318-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "P27",
+        "aimScreen": "P28",
+        "percent": "P29",
+        "caliper": "P30",
+        "spin": "P31",
+        "hwi": "P32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0.83181558569525,
+        "aimScreen": 0.0703262267905984,
+        "percent": 124.356076349034,
+        "caliper": 394.85,
+        "spin": 31.8323991898003,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike328-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "S27",
+        "aimScreen": "S28",
+        "percent": "S29",
+        "caliper": "S30",
+        "spin": "S31",
+        "hwi": "S32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": "#VALUE!",
+        "aimScreen": "#VALUE!",
+        "percent": null,
+        "caliper": null,
+        "spin": null,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike328-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "T27",
+        "aimScreen": "T28",
+        "percent": "T29",
+        "caliper": "T30",
+        "spin": "T31",
+        "hwi": "T32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": "#VALUE!",
+        "aimScreen": "#VALUE!",
+        "percent": null,
+        "caliper": null,
+        "spin": null,
+        "hwi": null
+      }
+    },
+    {
+      "model": "double-toma-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "S18",
+        "aimScreen": "S19",
+        "percent": "S20",
+        "caliper": "S21",
+        "spin": "S22",
+        "hwi": "S23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.15170705153236,
+        "aimScreen": 0.520098868902282,
+        "percent": 67.3536874880614,
+        "caliper": 221.4,
+        "spin": 5.53866585003306,
+        "hwi": 2.00199787648656
+      }
+    },
+    {
+      "model": "double-toma-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "T18",
+        "aimScreen": "T19",
+        "percent": "T20",
+        "caliper": "T21",
+        "spin": "T22"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.15170705153238,
+        "aimScreen": 0.520098868902283,
+        "percent": 67.3536874880614,
+        "caliper": 221.4,
+        "spin": 5.53866585003266
+      }
+    },
+    {
+      "model": "dunk300-s11-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "G2",
+        "aimScreen": "G3",
+        "percent": "G4",
+        "caliper": "G5",
+        "spin": "G6",
+        "hwi": "G7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 8.97498001230218,
+        "aimScreen": 0.758793764676457,
+        "percent": 85.6745326319487,
+        "caliper": 257.5,
+        "spin": 9.91979147332862,
+        "hwi": 2.99409046925328
+      }
+    },
+    {
+      "model": "dunk300-s11-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "H2",
+        "aimScreen": "H3",
+        "percent": "H4",
+        "caliper": "H5",
+        "spin": "H6",
+        "hwi": "H7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 8.97498001230218,
+        "aimScreen": 0.758793764676457,
+        "percent": 85.6745326319487,
+        "caliper": 257.5,
+        "spin": 9.91979147332862,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk300-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "G10",
+        "aimScreen": "G11",
+        "percent": "G12",
+        "caliper": "G13",
+        "spin": "G14",
+        "hwi": "G15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 9.26146143150849,
+        "aimScreen": 0.783014466482081,
+        "percent": 82.8581099522074,
+        "caliper": 249.166666666667,
+        "spin": 28.6760960185322,
+        "hwi": 139.015453018157
+      }
+    },
+    {
+      "model": "dunk300-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "H10",
+        "aimScreen": "H11",
+        "percent": "H12",
+        "caliper": "H13",
+        "spin": "H14",
+        "hwi": "H15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 9.26146143150849,
+        "aimScreen": 0.783014466482081,
+        "percent": 82.8581099522074,
+        "caliper": 249.166666666667,
+        "spin": 28.6760960185323,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk280-s11-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "K2",
+        "aimScreen": "K3",
+        "percent": "K4",
+        "caliper": "K5",
+        "spin": "K6",
+        "hwi": "K7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 11.2282693990551,
+        "aimScreen": 0.949299140101932,
+        "percent": 89.51691355285,
+        "caliper": 251.222222222222,
+        "spin": 9.67666225050284,
+        "hwi": 3.74252643328093
+      }
+    },
+    {
+      "model": "dunk280-s11-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "L2",
+        "aimScreen": "L3",
+        "percent": "L4",
+        "caliper": "L5",
+        "spin": "L6",
+        "hwi": "L7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 11.2282693990551,
+        "aimScreen": 0.949299140101932,
+        "percent": 89.51691355285,
+        "caliper": 251.222222222222,
+        "spin": 9.67666225050284,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk260-s11-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "O2",
+        "aimScreen": "O3",
+        "percent": "O4",
+        "caliper": "O5",
+        "spin": "O6",
+        "hwi": "O7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 13.9480022186845,
+        "aimScreen": 1.17924018757969,
+        "percent": 94.4951331597218,
+        "caliper": 246.277777777778,
+        "spin": 9.63507471401551,
+        "hwi": 4.64384485774054
+      }
+    },
+    {
+      "model": "dunk260-s11-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "P2",
+        "aimScreen": "P3",
+        "percent": "P4",
+        "caliper": "P5",
+        "spin": "P6",
+        "hwi": "P7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 13.9480022186845,
+        "aimScreen": 1.17924018757969,
+        "percent": 94.4951331597217,
+        "caliper": 246.277777777778,
+        "spin": 9.63507471401542,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk318-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "K10",
+        "aimScreen": "K11",
+        "percent": "K12",
+        "caliper": "K13",
+        "spin": "K14",
+        "hwi": "K15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 8.3840159809321,
+        "aimScreen": 0.70883044202426,
+        "percent": 79.1370389717061,
+        "caliper": 251.75,
+        "spin": 29.7885266046778,
+        "hwi": 2.79339942849741
+      }
+    },
+    {
+      "model": "dunk318-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "L10",
+        "aimScreen": "L11",
+        "percent": "L12",
+        "caliper": "L13",
+        "spin": "L14",
+        "hwi": "L15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 8.3840159809321,
+        "aimScreen": 0.708830442024259,
+        "percent": 79.1370389717061,
+        "caliper": 251.75,
+        "spin": 29.7885266046777,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk328-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "O10",
+        "aimScreen": "O11",
+        "percent": "O12",
+        "caliper": "O13",
+        "spin": "O14",
+        "hwi": "O15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.99013772995926,
+        "aimScreen": 0.675529826260192,
+        "percent": 77.3669483358406,
+        "caliper": 254.2,
+        "spin": 28.9895756361743,
+        "hwi": 2.65931661938639
+      }
+    },
+    {
+      "model": "dunk328-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "P10",
+        "aimScreen": "P11",
+        "percent": "P12",
+        "caliper": "P13",
+        "spin": "P14",
+        "hwi": "P15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.99013772995926,
+        "aimScreen": 0.675529826260192,
+        "percent": 77.3669483358406,
+        "caliper": 254.2,
+        "spin": 28.9895756361743,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk280-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "S10",
+        "aimScreen": "S11",
+        "percent": "S12",
+        "caliper": "S13",
+        "spin": "S14",
+        "hwi": "S15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 11.5510014753612,
+        "aimScreen": 0.976584670189628,
+        "percent": 86.4911975163413,
+        "caliper": 242.666666666667,
+        "spin": 28.9174905960238,
+        "hwi": 3.85296451828602
+      }
+    },
+    {
+      "model": "dunk280-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "T10",
+        "aimScreen": "T11",
+        "percent": "T12",
+        "caliper": "T13",
+        "spin": "T14",
+        "hwi": "T15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 11.5510014753612,
+        "aimScreen": 0.976584670189628,
+        "percent": 86.4911975163413,
+        "caliper": 242.666666666667,
+        "spin": 28.9174905960238,
+        "hwi": null
+      }
+    },
+    {
+      "model": "dunk260-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "W10",
+        "aimScreen": "W11",
+        "percent": "W12",
+        "caliper": "W13",
+        "spin": "W14",
+        "hwi": "W15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 14.3713991449458,
+        "aimScreen": 1.2150364731636,
+        "percent": 91.2827688063786,
+        "caliper": 237.611111111111,
+        "spin": 29.3801584011024,
+        "hwi": 215.420854488966
+      }
+    },
+    {
+      "model": "dunk260-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "X10",
+        "aimScreen": "X11",
+        "percent": "X12",
+        "caliper": "X13",
+        "spin": "X14",
+        "hwi": "X15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 14.3713991449458,
+        "aimScreen": 1.2150364731636,
+        "percent": 91.2827688063786,
+        "caliper": 237.611111111111,
+        "spin": 29.3801584011024,
+        "hwi": null
+      }
+    },
+    {
+      "model": "toma318-s7-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "G18",
+        "aimScreen": "G19",
+        "percent": "G20",
+        "caliper": "G21",
+        "spin": "G22",
+        "hwi": "G23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.21216783581622,
+        "aimScreen": 0.525210553391735,
+        "percent": 69.4701594443327,
+        "caliper": 221.716666666667,
+        "spin": 4.65147514190033,
+        "hwi": 2.03543944143625
+      }
+    },
+    {
+      "model": "toma318-s7-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "H18",
+        "aimScreen": "H19",
+        "percent": "H20",
+        "caliper": "H21",
+        "spin": "H22",
+        "hwi": "H23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.21216783581622,
+        "aimScreen": 0.525210553391735,
+        "percent": 69.4701594443327,
+        "caliper": 221.716666666667,
+        "spin": 4.65147514190018,
+        "hwi": null
+      }
+    },
+    {
+      "model": "toma298-s7-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "K18",
+        "aimScreen": "K19",
+        "percent": "K20",
+        "caliper": "K21",
+        "spin": "K22",
+        "hwi": "K23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.42457640304855,
+        "aimScreen": 0.627714186803195,
+        "percent": 71.4227516809949,
+        "caliper": 213.566666666667,
+        "spin": 4.81258965847786,
+        "hwi": 2.4490201253691
+      }
+    },
+    {
+      "model": "toma298-s7-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "L18",
+        "aimScreen": "L19",
+        "percent": "L20",
+        "caliper": "L21",
+        "spin": "L22",
+        "hwi": "L23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.42457640304855,
+        "aimScreen": 0.627714186803195,
+        "percent": 71.4227516809949,
+        "caliper": 213.566666666667,
+        "spin": 4.81258965847757,
+        "hwi": null
+      }
+    },
+    {
+      "model": "toma278-s7-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "O18",
+        "aimScreen": "O19",
+        "percent": "O20",
+        "caliper": "O21",
+        "spin": "O22",
+        "hwi": "O23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 8.76005379432199,
+        "aimScreen": 0.740622729883586,
+        "percent": 74.7068344171253,
+        "caliper": 207.727777777778,
+        "spin": 6.86794042636723,
+        "hwi": 2.90827799185658
+      }
+    },
+    {
+      "model": "toma278-s7-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "P18",
+        "aimScreen": "P19",
+        "percent": "P20",
+        "caliper": "P21",
+        "spin": "P22",
+        "hwi": "P23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 8.76005379432199,
+        "aimScreen": 0.740622729883586,
+        "percent": 74.7068344171253,
+        "caliper": 207.727777777778,
+        "spin": 6.86794042636723,
+        "hwi": null
+      }
+    },
+    {
+      "model": "toma318-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "W18",
+        "aimScreen": "W19",
+        "percent": "W20",
+        "caliper": "W21",
+        "spin": "W22",
+        "hwi": "W23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.02766098086588,
+        "aimScreen": 0.594156792018661,
+        "percent": 67.1014883338931,
+        "caliper": 213.766666666667,
+        "spin": 29.1377924016452,
+        "hwi": 2.29163138271529
+      }
+    },
+    {
+      "model": "toma318-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "X18",
+        "aimScreen": "X19",
+        "percent": "X20",
+        "caliper": "X21",
+        "spin": "X22",
+        "hwi": "X23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.02766098086588,
+        "aimScreen": 0.594156792018661,
+        "percent": 67.1014883338931,
+        "caliper": 213.766666666667,
+        "spin": 29.1377924016452,
+        "hwi": null
+      }
+    },
+    {
+      "model": "toma328-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "AA18",
+        "aimScreen": "AA19",
+        "percent": "AA20",
+        "caliper": "AA21",
+        "spin": "AA22",
+        "hwi": "AA23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.07290578695988,
+        "aimScreen": "#VALUE!",
+        "percent": 65.1234328648595,
+        "caliper": 214.111111111111,
+        "spin": 28.8676484927707,
+        "hwi": 2.29094676204811
+      }
+    },
+    {
+      "model": "toma328-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "AB18",
+        "aimScreen": "AB19",
+        "percent": "AB20",
+        "caliper": "AB21",
+        "spin": "AB22",
+        "hwi": "AB23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 7.07290578695986,
+        "aimScreen": "#VALUE!",
+        "percent": 65.1234328648596,
+        "caliper": 214.111111111111,
+        "spin": 28.8676484927711,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike318-s7-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "G27",
+        "aimScreen": "G28",
+        "percent": "G29",
+        "caliper": "G30",
+        "spin": "G31",
+        "hwi": "G32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 17.4395016754896,
+        "aimScreen": 1.47443059620049,
+        "percent": 102.214202981247,
+        "caliper": 324.183333333333,
+        "spin": 7.02312468736016,
+        "hwi": 2.91373949633865
+      }
+    },
+    {
+      "model": "spike318-s7-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "H27",
+        "aimScreen": "H28",
+        "percent": "H29",
+        "caliper": "H30",
+        "spin": "H31",
+        "hwi": "H32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 17.439501675489,
+        "aimScreen": 1.47443059620044,
+        "percent": 102.214202981248,
+        "caliper": 324.183333333333,
+        "spin": 7.02312468735624,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike328-s7-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "K27",
+        "aimScreen": "K28",
+        "percent": "K29",
+        "caliper": "K30",
+        "spin": "K31",
+        "hwi": "K32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": "#VALUE!",
+        "aimScreen": "#VALUE!",
+        "percent": null,
+        "caliper": null,
+        "spin": null,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike328-s7-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "L27",
+        "aimScreen": "L28",
+        "percent": "L29",
+        "caliper": "L30",
+        "spin": "L31",
+        "hwi": "L32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": "#VALUE!",
+        "aimScreen": "#VALUE!",
+        "percent": null,
+        "caliper": null,
+        "spin": null,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike318-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "O27",
+        "aimScreen": "O28",
+        "percent": "O29",
+        "caliper": "O30",
+        "spin": "O31",
+        "hwi": "O32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": -3.80558043689433,
+        "aimScreen": -0.32174452784652,
+        "percent": 128.119468384694,
+        "caliper": 407.216666666667,
+        "spin": 34.4346996140628,
+        "hwi": 0.765974414905213
+      }
+    },
+    {
+      "model": "spike318-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "P27",
+        "aimScreen": "P28",
+        "percent": "P29",
+        "caliper": "P30",
+        "spin": "P31",
+        "hwi": "P32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": -3.80558043689918,
+        "aimScreen": -0.321744527846931,
+        "percent": 128.119468384698,
+        "caliper": 407.216666666667,
+        "spin": 34.4346996139875,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike328-s30-tail",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "S27",
+        "aimScreen": "S28",
+        "percent": "S29",
+        "caliper": "S30",
+        "spin": "S31",
+        "hwi": "S32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": "#VALUE!",
+        "aimScreen": "#VALUE!",
+        "percent": null,
+        "caliper": null,
+        "spin": null,
+        "hwi": null
+      }
+    },
+    {
+      "model": "spike328-s30-head",
+      "workbook": "2-new300.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "pbScreen": "T27",
+        "aimScreen": "T28",
+        "percent": "T29",
+        "caliper": "T30",
+        "spin": "T31",
+        "hwi": "T32"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": "#VALUE!",
+        "aimScreen": "#VALUE!",
+        "percent": null,
+        "caliper": null,
+        "spin": null,
+        "hwi": null
+      }
+    },
+    {
+      "model": "legacy-dunk-s11-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "H2",
+        "pbScreen": "H3",
+        "percent": "H4",
+        "caliper": "H5",
+        "spin": "H6",
+        "aimScreen": "H7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 3.41099053067128,
+        "pbScreen": 0,
+        "percent": 90.3508615056116,
+        "caliper": 252.777777777778,
+        "spin": 11,
+        "aimScreen": 0
+      }
+    },
+    {
+      "model": "legacy-dunk-s11-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "I2",
+        "pbScreen": "I3",
+        "percent": "I4",
+        "caliper": "I5",
+        "spin": "I6",
+        "aimScreen": "I7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 0,
+        "percent": 91.8204316853446,
+        "caliper": 257.444444444445,
+        "spin": 10,
+        "aimScreen": 0
+      }
+    },
+    {
+      "model": "legacy-dunk-s30-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "H10",
+        "pbScreen": "H11",
+        "percent": "H12",
+        "caliper": "H13",
+        "spin": "H14",
+        "aimScreen": "H15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 3.53093014090097,
+        "pbScreen": 0,
+        "percent": 87.3245950644022,
+        "caliper": 245,
+        "spin": 29,
+        "aimScreen": 0
+      }
+    },
+    {
+      "model": "legacy-dunk-s30-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "I10",
+        "pbScreen": "I11",
+        "percent": "I12",
+        "caliper": "I13",
+        "spin": "I14",
+        "aimScreen": "I15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 0,
+        "percent": 88.7834999897398,
+        "caliper": 248.888888888889,
+        "spin": 29,
+        "aimScreen": 0
+      }
+    },
+    {
+      "model": "legacy-toma-1w-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "H18",
+        "pbScreen": "H19",
+        "percent": "H20",
+        "caliper": "H21",
+        "spin": "H22",
+        "aimScreen": "H23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 2.1161035586636,
+        "pbScreen": 0,
+        "percent": 74.7203278578764,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0
+      }
+    },
+    {
+      "model": "legacy-toma-1w-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "I18",
+        "pbScreen": "I19",
+        "percent": "I20",
+        "caliper": "I21",
+        "spin": "I22",
+        "aimScreen": "I23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 0,
+        "percent": 75.6945159975583,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0
+      }
+    },
+    {
+      "model": "legacy-toma-2w-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "J18",
+        "pbScreen": "J19",
+        "percent": "J20",
+        "caliper": "J21",
+        "spin": "J22",
+        "aimScreen": "J23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 2.61901227517794,
+        "pbScreen": 0,
+        "percent": 77.4205911478019,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0
+      }
+    },
+    {
+      "model": "legacy-toma-2w-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "K18",
+        "pbScreen": "K19",
+        "percent": "K20",
+        "caliper": "K21",
+        "spin": "K22",
+        "aimScreen": "K23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 0,
+        "percent": 78.7428720104531,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0
+      }
+    },
+    {
+      "model": "legacy-toma-3w-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "L18",
+        "pbScreen": "L19",
+        "percent": "L20",
+        "caliper": "L21",
+        "spin": "L22",
+        "aimScreen": "L23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 3.24918003785536,
+        "pbScreen": 0,
+        "percent": 81.4232715428955,
+        "caliper": 209.066666666667,
+        "spin": 7,
+        "aimScreen": 0
+      }
+    },
+    {
+      "model": "legacy-toma-3w-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "M18",
+        "pbScreen": "M19",
+        "percent": "M20",
+        "caliper": "M21",
+        "spin": "M22",
+        "aimScreen": "M23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 0,
+        "percent": 83.2006404381135,
+        "caliper": 213.333333333333,
+        "spin": 7,
+        "aimScreen": 0
+      }
+    },
+    {
+      "model": "legacy-double-toma-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "N18",
+        "pbScreen": "N19",
+        "percent": "N20",
+        "caliper": "N21",
+        "spin": "N22",
+        "aimScreen": "N23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 1.94681527397051,
+        "pbScreen": 0,
+        "percent": 72.4203278578764,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0
+      }
+    },
+    {
+      "model": "legacy-double-toma-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "O18",
+        "pbScreen": "O19",
+        "percent": "O20",
+        "caliper": "O21",
+        "spin": "O22",
+        "aimScreen": "O23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 0,
+        "percent": 73.3945159975583,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0
+      }
+    },
+    {
+      "model": "legacy-spike-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "H26",
+        "pbScreen": "H27",
+        "percent": "H28",
+        "caliper": "H29",
+        "spin": "H30",
+        "aimScreen": "H31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 5.33168499419439,
+        "pbScreen": 0,
+        "percent": 65.1842062638989,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0
+      }
+    },
+    {
+      "model": "legacy-spike-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "I26",
+        "pbScreen": "I27",
+        "percent": "I28",
+        "caliper": "I29",
+        "spin": "I30",
+        "aimScreen": "I31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 0,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 0,
+        "percent": 68.0141743029027,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0
+      }
+    },
+    {
+      "model": "legacy-dunk-s11-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "H2",
+        "pbScreen": "H3",
+        "percent": "H4",
+        "caliper": "H5",
+        "spin": "H6",
+        "aimScreen": "H7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 3.41099053067128,
+        "pbScreen": 8.79452407780758,
+        "percent": 90.6783521125828,
+        "caliper": 254.333333333334,
+        "spin": 10,
+        "aimScreen": 0.743537035669187
+      }
+    },
+    {
+      "model": "legacy-dunk-s11-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "I2",
+        "pbScreen": "I3",
+        "percent": "I4",
+        "caliper": "I5",
+        "spin": "I6",
+        "aimScreen": "I7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 8.94124849411973,
+        "percent": 91.4132285805772,
+        "caliper": 255.888888888889,
+        "spin": 11,
+        "aimScreen": 0.755941918139213
+      }
+    },
+    {
+      "model": "legacy-dunk-s30-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "H10",
+        "pbScreen": "H11",
+        "percent": "H12",
+        "caliper": "H13",
+        "spin": "H14",
+        "aimScreen": "H15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 3.53093014090097,
+        "pbScreen": 9.1020298611491,
+        "percent": 87.6435586745929,
+        "caliper": 245.777777777778,
+        "spin": 29,
+        "aimScreen": 0.769535251897151
+      }
+    },
+    {
+      "model": "legacy-dunk-s30-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "I10",
+        "pbScreen": "I11",
+        "percent": "I12",
+        "caliper": "I13",
+        "spin": "I14",
+        "aimScreen": "I15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 9.26061535133451,
+        "percent": 88.3731298486436,
+        "caliper": 247.333333333334,
+        "spin": 30,
+        "aimScreen": 0.78294293424919
+      }
+    },
+    {
+      "model": "legacy-toma-1w-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "H18",
+        "pbScreen": "H19",
+        "percent": "H20",
+        "caliper": "H21",
+        "spin": "H22",
+        "aimScreen": "H23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 2.1161035586636,
+        "pbScreen": 5.47312251950893,
+        "percent": 74.9309296197443,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0.462727631194846
+      }
+    },
+    {
+      "model": "legacy-toma-1w-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "I18",
+        "pbScreen": "I19",
+        "percent": "I20",
+        "caliper": "I21",
+        "spin": "I22",
+        "aimScreen": "I23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 5.52819030031307,
+        "percent": 75.4180771916228,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0.467383361753741
+      }
+    },
+    {
+      "model": "legacy-toma-2w-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "J18",
+        "pbScreen": "J19",
+        "percent": "J20",
+        "caliper": "J21",
+        "spin": "J22",
+        "aimScreen": "J23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 2.61901227517794,
+        "pbScreen": 6.76659517596075,
+        "percent": 77.7065891482669,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0.572084864876682
+      }
+    },
+    {
+      "model": "legacy-toma-2w-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "K18",
+        "pbScreen": "K19",
+        "percent": "K20",
+        "caliper": "K21",
+        "spin": "K22",
+        "aimScreen": "K23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 6.85100908353489,
+        "percent": 78.3678313819965,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0.579221677062496
+      }
+    },
+    {
+      "model": "legacy-toma-3w-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "L18",
+        "pbScreen": "L19",
+        "percent": "L20",
+        "caliper": "L21",
+        "spin": "L22",
+        "aimScreen": "L23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 3.24918003785536,
+        "pbScreen": 8.38344122217063,
+        "percent": 81.8080474291567,
+        "caliper": 209.777777777778,
+        "spin": 7,
+        "aimScreen": 0.708781848783517
+      }
+    },
+    {
+      "model": "legacy-toma-3w-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "M18",
+        "pbScreen": "M19",
+        "percent": "M20",
+        "caliper": "M21",
+        "spin": "M22",
+        "aimScreen": "M23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 8.51348281899227,
+        "percent": 82.6969384419415,
+        "caliper": 211.911111111111,
+        "spin": 7,
+        "aimScreen": 0.719776274696619
+      }
+    },
+    {
+      "model": "legacy-double-toma-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "N18",
+        "pbScreen": "N19",
+        "percent": "N20",
+        "caliper": "N21",
+        "spin": "N22",
+        "aimScreen": "N23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 1.94681527397051,
+        "pbScreen": 5.03527271794822,
+        "percent": 72.6309296197443,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0.425709420699258
+      }
+    },
+    {
+      "model": "legacy-double-toma-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "O18",
+        "pbScreen": "O19",
+        "percent": "O20",
+        "caliper": "O21",
+        "spin": "O22",
+        "aimScreen": "O23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 5.08593507628803,
+        "percent": 73.1180771916228,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0.429992692813442
+      }
+    },
+    {
+      "model": "legacy-spike-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "H26",
+        "pbScreen": "H27",
+        "percent": "H28",
+        "caliper": "H29",
+        "spin": "H30",
+        "aimScreen": "H31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 5.33168499419439,
+        "pbScreen": 13.9804522119583,
+        "percent": 65.8916982736499,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 1.18198368701102
+      }
+    },
+    {
+      "model": "legacy-spike-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "I26",
+        "pbScreen": "I27",
+        "percent": "I28",
+        "caliper": "I29",
+        "spin": "I30",
+        "aimScreen": "I31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 13.9804522119583,
+        "percent": 67.3066822931518,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 1.18198368701102
+      }
+    },
+    {
+      "model": "legacy-dunk-s11-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "H2",
+        "pbScreen": "H3",
+        "percent": "H4",
+        "caliper": "H5",
+        "spin": "H6",
+        "aimScreen": "H7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 3.41099053067128,
+        "pbScreen": 10.2329715920139,
+        "percent": 91.0052870184848,
+        "caliper": 255.111111111111,
+        "spin": 10,
+        "aimScreen": 0.865151234597535
+      }
+    },
+    {
+      "model": "legacy-dunk-s11-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "I2",
+        "pbScreen": "I3",
+        "percent": "I4",
+        "caliper": "I5",
+        "spin": "I6",
+        "aimScreen": "I7"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 10.2329715920139,
+        "percent": 91.0052870184848,
+        "caliper": 255.111111111111,
+        "spin": 10,
+        "aimScreen": 0.865151234597535
+      }
+    },
+    {
+      "model": "legacy-dunk-s30-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "H10",
+        "pbScreen": "H11",
+        "percent": "H12",
+        "caliper": "H13",
+        "spin": "H14",
+        "aimScreen": "H15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 3.53093014090097,
+        "pbScreen": 10.5927904227029,
+        "percent": 87.9620382478596,
+        "caliper": 246.555555555556,
+        "spin": 29,
+        "aimScreen": 0.895572281192155
+      }
+    },
+    {
+      "model": "legacy-dunk-s30-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "I10",
+        "pbScreen": "I11",
+        "percent": "I12",
+        "caliper": "I13",
+        "spin": "I14",
+        "aimScreen": "I15"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 10.5927904227029,
+        "percent": 87.9620382478596,
+        "caliper": 246.555555555556,
+        "spin": 29,
+        "aimScreen": 0.895572281192155
+      }
+    },
+    {
+      "model": "legacy-toma-1w-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "H18",
+        "pbScreen": "H19",
+        "percent": "H20",
+        "caliper": "H21",
+        "spin": "H22",
+        "aimScreen": "H23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 2.1161035586636,
+        "pbScreen": 6.34831067599081,
+        "percent": 75.1413850616457,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0.536720811697405
+      }
+    },
+    {
+      "model": "legacy-toma-1w-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "I18",
+        "pbScreen": "I19",
+        "percent": "I20",
+        "caliper": "I21",
+        "spin": "I22",
+        "aimScreen": "I23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 6.34831067599081,
+        "percent": 75.1413850616457,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0.536720811697405
+      }
+    },
+    {
+      "model": "legacy-toma-2w-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "J18",
+        "pbScreen": "J19",
+        "percent": "J20",
+        "caliper": "J21",
+        "spin": "J22",
+        "aimScreen": "J23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 2.61901227517794,
+        "pbScreen": 7.85703682553381,
+        "percent": 77.9923087345816,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0.664276749795131
+      }
+    },
+    {
+      "model": "legacy-toma-2w-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "K18",
+        "pbScreen": "K19",
+        "percent": "K20",
+        "caliper": "K21",
+        "spin": "K22",
+        "aimScreen": "K23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 7.85703682553381,
+        "percent": 77.9923087345816,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0.664276749795131
+      }
+    },
+    {
+      "model": "legacy-toma-3w-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "L18",
+        "pbScreen": "L19",
+        "percent": "L20",
+        "caliper": "L21",
+        "spin": "L22",
+        "aimScreen": "L23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 3.24918003785536,
+        "pbScreen": 9.74754011356609,
+        "percent": 82.1922583909597,
+        "caliper": 210.488888888889,
+        "spin": 7,
+        "aimScreen": 0.824110209601496
+      }
+    },
+    {
+      "model": "legacy-toma-3w-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "M18",
+        "pbScreen": "M19",
+        "percent": "M20",
+        "caliper": "M21",
+        "spin": "M22",
+        "aimScreen": "M23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 9.74754011356609,
+        "percent": 82.1922583909597,
+        "caliper": 210.488888888889,
+        "spin": 7,
+        "aimScreen": 0.824110209601496
+      }
+    },
+    {
+      "model": "legacy-double-toma-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "N18",
+        "pbScreen": "N19",
+        "percent": "N20",
+        "caliper": "N21",
+        "spin": "N22",
+        "aimScreen": "N23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 1.94681527397051,
+        "pbScreen": 5.84044582191155,
+        "percent": 72.8413850616457,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0.493783146761612
+      }
+    },
+    {
+      "model": "legacy-double-toma-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "O18",
+        "pbScreen": "O19",
+        "percent": "O20",
+        "caliper": "O21",
+        "spin": "O22",
+        "aimScreen": "O23"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 5.84044582191155,
+        "percent": 72.8413850616457,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 0.493783146761612
+      }
+    },
+    {
+      "model": "legacy-spike-tail",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "H26",
+        "pbScreen": "H27",
+        "percent": "H28",
+        "caliper": "H29",
+        "spin": "H30",
+        "aimScreen": "H31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": 5.33168499419439,
+        "pbScreen": 16.1432356959337,
+        "percent": 66.5991902834008,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 1.36483719974712
+      }
+    },
+    {
+      "model": "legacy-spike-head",
+      "workbook": "3-280.xlsx",
+      "sheet": "Home",
+      "roots": {
+        "hwi": "I26",
+        "pbScreen": "I27",
+        "percent": "I28",
+        "caliper": "I29",
+        "spin": "I30",
+        "aimScreen": "I31"
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 90,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "clubDistance": 280
+      },
+      "expected": {
+        "hwi": null,
+        "pbScreen": 16.1432356959337,
+        "percent": 66.5991902834008,
+        "caliper": "#VALUE!",
+        "spin": 7,
+        "aimScreen": 1.36483719974712
+      }
+    }
+  ]
+}

@@ -5,14 +5,14 @@ import {evaluateClubShot, effectiveDistance} from '../docs/wind-reader/v5/club-e
 
 const models = ['models', 'extra-models'].flatMap(name =>
   JSON.parse(readFileSync(new URL(`../docs/wind-reader/v5/${name}.json`, import.meta.url))));
-const conditions = {height: 0, wind: 2, slope: 0, lie: 100, screenMultiplier: 1};
+const conditions = {height: 0, wind: 2, slope: 0, lie: 100, screenMultiplier: 1, maxSpin:21};
 const woods = [
   {club: '1W', shot: 'dunk', ps: 0, range: 300, supported: [65.25, 125.37, 165.74, 216.43, 245.69], rejected: [275.83]},
   {club: '2W', shot: 'dunk', ps: 0, range: 280, supported: [165.74, 216.43, 245.69], rejected: [65.25, 125.37, 275.83]},
-  {club: '3W', shot: 'dunk', ps: 0, range: 260, supported: [165.74, 216.43], rejected: [65.25, 125.37, 245.69]},
-  {club: '1W', shot: 'tomahawk', ps: 1, range: 318, supported: [65.25, 125.37, 165.74, 216.43, 245.69, 275.83, 310.12], rejected: []},
-  {club: '2W', shot: 'tomahawk', ps: 1, range: 298, supported: [65.25, 125.37, 165.74, 216.43, 245.69, 275.83], rejected: [310.12]},
-  {club: '3W', shot: 'tomahawk', ps: 1, range: 278, supported: [65.25, 125.37, 165.74, 216.43, 245.69, 275.83], rejected: [310.12]},
+  {club: '3W', shot: 'dunk', ps: 0, range: 260, supported: [65.25, 165.74, 216.43], rejected: [125.37, 245.69]},
+  {club: '1W', shot: 'tomahawk', ps: 1, range: 318, supported: [65.25, 165.74, 216.43, 245.69, 275.83, 310.12], rejected: [125.37]},
+  {club: '2W', shot: 'tomahawk', ps: 1, range: 298, supported: [65.25, 165.74, 216.43, 245.69, 275.83], rejected: [125.37, 310.12]},
+  {club: '3W', shot: 'tomahawk', ps: 1, range: 278, supported: [65.25, 125.37, 216.43, 245.69, 275.83], rejected: [165.74, 310.12]},
 ];
 
 test('remaining distance is independent of course, hole and shot number', () => {

@@ -10,7 +10,10 @@ export const profiles = [
   ['2W','tomahawk',1,7,318,'17-17'], ['3W','tomahawk',1,7,298,'17-21'],
   ['1W','spike',1,7,338,'1-13'], ['1W','spike',1,30,338,'17-13'],
   ['1W','spike',2,7,348,'9-13'], ['1W','spike',2,30,348,'25-13'],
-  ['1W','double-tomahawk',1,7,328,'double-toma'],
+  // new300 Home!R17 = "1w2p to s7", backed by sheet "1w D.toma s7".
+  // It is a PS2 source (328y), not a PS1/318y source.
+  ['1W','double-tomahawk',2,7,328,'double-toma'],
+  ['1W','tomahawk',2,7,328,'double-toma'],
   ['6I','iron',0,6,158,'6i'], ['6I','iron',0,6,160,'6i'],
   ['2W','dunk',0,11,280,'dunk280-s11'], ['2W','dunk',0,30,280,'dunk280-s30'],
   ['3W','dunk',0,11,260,'dunk260-s11'], ['3W','dunk',0,30,260,'dunk260-s30'],
@@ -50,7 +53,27 @@ export function excelWind(direction) {
 
 export function candidates({club,shot,ps,spin}) {
   return profiles.filter(p => p.club === club && p.shot === shot && p.ps === ps &&
-    (spin === null || p.spin === spin));
+    (spin == null || p.spin === spin));
+}
+
+// Spin Group is a formula selector, not the character's actual Spin.
+export function resolveSpinGroup(choice) {
+  const family = candidates({...choice,spin:null});
+  const groups = [...new Set(family.map(p=>p.spin))];
+  const reset = choice.spin != null && !groups.includes(choice.spin);
+  return {choice:{...choice,spin:reset || choice.spin == null ? null : choice.spin},groups,reset,
+    requested:choice.spin ?? null,
+    reason:reset ? `Spin Group ${choice.spin} ไม่รองรับ ${choice.club} / ${choice.shot} / PS${choice.ps} · ใช้ Auto` : null};
+}
+
+export function supportedPowerShots({club,shot}) {
+  return [...new Set(profiles.filter(p=>p.club===club&&p.shot===shot).map(p=>p.ps))].sort();
+}
+
+export const RELEASE_MAX_SPIN = 21;
+export function actualSpinLimit(profile = {}) {
+  return Number.isInteger(profile.maxSpin) && profile.maxSpin>=0
+    ? Math.min(RELEASE_MAX_SPIN,profile.maxSpin) : RELEASE_MAX_SPIN;
 }
 
 export function selectShot(models, choice, direction) {

@@ -1,0 +1,35 @@
+{
+  "calculator": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "originals": {
+    "1-320-8.xls": {
+      "sha256": "12eccabd1418787fed448d90b2a78547838121c0961af1489b1ec9e4ca73a488",
+      "size": 538298
+    },
+    "3-280.xls": {
+      "sha256": "934b7361390bef6cf1d1a952af3e442675f7a2178ec5cda485a0b3158a4113c5",
+      "size": 3351040
+    },
+    "2-new300.xls": {
+      "sha256": "d28bf857e46a5324ac2d2bfee39caabbd2610a84411a1f7ef69490820553b310",
+      "size": 705024
+    }
+  },
+  "convertedCopies": {
+    "320-8.xlsx": {
+      "converted_sha256": "12eccabd1418787fed448d90b2a78547838121c0961af1489b1ec9e4ca73a488"
+    },
+    "2-new300.xlsx": {
+      "converted_sha256": "602c562ab838df79525122f94d6b3458b39ba816ae20751c9823a7137ac02f6f"
+    },
+    "3-280.xlsx": {
+      "converted_sha256": "f288e3e1413b4766ef09cb406e60b9a9c48956b383a55bcb9fcc30b464eb0927"
+    }
+  },
+  "inputCells": {
+    "common": "B1=220, B2=0, B3=3, B4=0/60/90, B5=0, B6=1",
+    "320-8": "Index!B9=1 (screen multiplier)",
+    "new300": "Home!B25=1 (screen multiplier)",
+    "280": "Home!B23=1 (screen multiplier), Home!A20=280 (source range)"
+  },
+  "limitations": "Workbook-formula recalculation using LibreOffice, not a Microsoft Excel execution or gameplay validation. Originals were not edited. Expected outputs extracted from recalculated workbook cells, never from the JS implementation."
+}

@@ -61,8 +61,9 @@ test('Auto and Manual select complete native results within the saved spin cap',
   }
   assert.equal(shot(280,{...input,spin:30,maxSpin:11},null,75.8).status,'Unsupported');
   const capped=shot(280,{...input,maxSpin:8},null,75.8);
-  assert.equal(capped.playableSpin,null);
-  assert.equal(capped.spinSolver.status,'unsupported');
+  assert.equal(capped.status,'Unsupported');
+  assert.equal(capped.field,'spin');
+  assert.equal(capped.caliper,undefined);
 });
 
 test('the native 6I range keeps its combined output at Spin 6',()=>{

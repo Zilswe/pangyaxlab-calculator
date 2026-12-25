@@ -51,7 +51,10 @@ test('V6.0.2 real UI handlers: special shots, upload reset, history focus and pr
   await select('club',club);
   await select('shot','dunk');await select('ps','0');assert.equal(get('clubDistance').value,String(base));
   for(const shot of ['tomahawk','spike','double-tomahawk','double-spike','cobra']){
-   await select('ps','2');await select('shot',shot);assert.equal(get('ps').value,'1');assert.equal(get('clubDistance').value,String(base+18));
+   await select('ps','2');await select('shot',shot);
+   const expected=shot==='tomahawk'&&club!=='1W'?1:2;
+   assert.equal(get('ps').value,String(expected));assert.equal(get('clubDistance').value,String(base+(expected===1?18:28)));
+   assert.equal(get('spin').value,'');
   }
   await select('ps','2');assert.equal(get('clubDistance').value,String(base+28));
  }
