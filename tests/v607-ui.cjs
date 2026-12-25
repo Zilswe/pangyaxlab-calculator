@@ -31,7 +31,9 @@ const kind=process.argv[2]||'chromium',engine=kind==='webkit'?webkit:chromium;
   result=await technical();assert.equal(result.model,'17-17-tail');assert.notEqual(result.status,'Unsupported');
   await select('club','1W');
   await page.fill('#angle','120');result=await technical();
-  assert.equal(result.status,'Unsupported');assert.match(result.reason,/Index!K3/);
+  assert.equal(result.status,'Recovered');assert.equal(result.recovery.cell,'Index!K3');
+  assert.match(await page.locator('#result').textContent(),/Recovered/);
+  assert.equal(result.hwi,null);
   await page.fill('#angle','60');
   await select('ps','2');assert.equal(await val('ps'),'2');assert.equal(await val('clubDistance'),'348');
   result=await technical();assert.equal(result.formulaSelection.method,'exact');
@@ -46,6 +48,6 @@ const kind=process.argv[2]||'chromium',engine=kind==='webkit'?webkit:chromium;
   assert.equal(await page.evaluate(()=>localStorage.getItem('v607.history-sentinel')),'unchanged');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.deepEqual(errors,[]);
-  console.log(kind+': actual models, stale restore, Auto transitions, Exact priority, PS2, Max21, source errors, reload/profile preservation and 430x932 overflow passed');
+  console.log(kind+': actual models, stale restore, Auto transitions, Exact priority, PS2, Max21, explicit recovery, reload/profile preservation and 430x932 overflow passed');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

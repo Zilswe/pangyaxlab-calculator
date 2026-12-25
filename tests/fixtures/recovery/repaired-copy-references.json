@@ -1,0 +1,1039 @@
+{
+  "provenance": "Independent LibreOffice recalculation of specifically repaired copies. Inferred wrapper repairs, NOT original Exact or gameplay ground truth.",
+  "copies": [
+    {
+      "book": "320-8",
+      "case": 0,
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "patches": {
+        "K3": "=(K2/(B1/186))*0.1"
+      },
+      "original": {
+        "K3": "=(K2,K2/(B1/186))*0.1"
+      },
+      "sourceSha256": "12eccabd1418787fed448d90b2a78547838121c0961af1489b1ec9e4ca73a488"
+    },
+    {
+      "book": "320-8",
+      "case": 1,
+      "input": {
+        "distance": 160.37,
+        "height": -6.25,
+        "wind": 6,
+        "angle": 30,
+        "slope": -0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5
+      },
+      "patches": {
+        "K3": "=(K2/(B1/186))*0.1"
+      },
+      "original": {
+        "K3": "=(K2,K2/(B1/186))*0.1"
+      },
+      "sourceSha256": "12eccabd1418787fed448d90b2a78547838121c0961af1489b1ec9e4ca73a488"
+    },
+    {
+      "book": "320-8",
+      "case": 2,
+      "input": {
+        "distance": 275.83,
+        "height": 6,
+        "wind": 2,
+        "angle": 75,
+        "slope": 0.15,
+        "lie": 85,
+        "screenMultiplier": 1.25
+      },
+      "patches": {
+        "K3": "=(K2/(B1/186))*0.1"
+      },
+      "original": {
+        "K3": "=(K2,K2/(B1/186))*0.1"
+      },
+      "sourceSha256": "12eccabd1418787fed448d90b2a78547838121c0961af1489b1ec9e4ca73a488"
+    },
+    {
+      "book": "320-8",
+      "case": 3,
+      "input": {
+        "distance": 224.42,
+        "height": -3.41,
+        "wind": 4,
+        "angle": 80.9,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1.5
+      },
+      "patches": {
+        "K3": "=(K2/(B1/186))*0.1"
+      },
+      "original": {
+        "K3": "=(K2,K2/(B1/186))*0.1"
+      },
+      "sourceSha256": "12eccabd1418787fed448d90b2a78547838121c0961af1489b1ec9e4ca73a488"
+    },
+    {
+      "book": "320-8",
+      "case": 4,
+      "input": {
+        "distance": 220,
+        "height": -80,
+        "wind": 9,
+        "angle": 0,
+        "slope": 0.3,
+        "lie": 98,
+        "screenMultiplier": 1
+      },
+      "patches": {
+        "K3": "=(K2/(B1/186))*0.1"
+      },
+      "original": {
+        "K3": "=(K2,K2/(B1/186))*0.1"
+      },
+      "sourceSha256": "12eccabd1418787fed448d90b2a78547838121c0961af1489b1ec9e4ca73a488"
+    },
+    {
+      "book": "320-8",
+      "case": 5,
+      "input": {
+        "distance": 220,
+        "height": 20,
+        "wind": 7,
+        "angle": 90,
+        "slope": -0.3,
+        "lie": 100,
+        "screenMultiplier": 1.125
+      },
+      "patches": {
+        "K3": "=(K2/(B1/186))*0.1"
+      },
+      "original": {
+        "K3": "=(K2,K2/(B1/186))*0.1"
+      },
+      "sourceSha256": "12eccabd1418787fed448d90b2a78547838121c0961af1489b1ec9e4ca73a488"
+    },
+    {
+      "book": "320-8",
+      "case": 6,
+      "input": {
+        "distance": 300,
+        "height": 0,
+        "wind": 0,
+        "angle": 45,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "patches": {
+        "K3": "=(K2/(B1/186))*0.1"
+      },
+      "original": {
+        "K3": "=(K2,K2/(B1/186))*0.1"
+      },
+      "sourceSha256": "12eccabd1418787fed448d90b2a78547838121c0961af1489b1ec9e4ca73a488"
+    },
+    {
+      "book": "320-8",
+      "case": 7,
+      "input": {
+        "distance": 120.25,
+        "height": -20,
+        "wind": 9,
+        "angle": 60,
+        "slope": 0,
+        "lie": 95,
+        "screenMultiplier": 1
+      },
+      "patches": {
+        "K3": "=(K2/(B1/186))*0.1"
+      },
+      "original": {
+        "K3": "=(K2,K2/(B1/186))*0.1"
+      },
+      "sourceSha256": "12eccabd1418787fed448d90b2a78547838121c0961af1489b1ec9e4ca73a488"
+    },
+    {
+      "book": "2-new300",
+      "case": 0,
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "patches": {
+        "AA19": "=(AA18/(B1/186))*0.1",
+        "AB19": "=(AB18/(B1/186))*0.1"
+      },
+      "original": {
+        "AA19": "=AA18/Z19",
+        "AB19": "=AB18/Z19"
+      },
+      "sourceSha256": "602c562ab838df79525122f94d6b3458b39ba816ae20751c9823a7137ac02f6f"
+    },
+    {
+      "book": "2-new300",
+      "case": 1,
+      "input": {
+        "distance": 160.37,
+        "height": -6.25,
+        "wind": 6,
+        "angle": 30,
+        "slope": -0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5
+      },
+      "patches": {
+        "AA19": "=(AA18/(B1/186))*0.1",
+        "AB19": "=(AB18/(B1/186))*0.1"
+      },
+      "original": {
+        "AA19": "=AA18/Z19",
+        "AB19": "=AB18/Z19"
+      },
+      "sourceSha256": "602c562ab838df79525122f94d6b3458b39ba816ae20751c9823a7137ac02f6f"
+    },
+    {
+      "book": "2-new300",
+      "case": 2,
+      "input": {
+        "distance": 275.83,
+        "height": 6,
+        "wind": 2,
+        "angle": 75,
+        "slope": 0.15,
+        "lie": 85,
+        "screenMultiplier": 1.25
+      },
+      "patches": {
+        "AA19": "=(AA18/(B1/186))*0.1",
+        "AB19": "=(AB18/(B1/186))*0.1"
+      },
+      "original": {
+        "AA19": "=AA18/Z19",
+        "AB19": "=AB18/Z19"
+      },
+      "sourceSha256": "602c562ab838df79525122f94d6b3458b39ba816ae20751c9823a7137ac02f6f"
+    },
+    {
+      "book": "2-new300",
+      "case": 3,
+      "input": {
+        "distance": 224.42,
+        "height": -3.41,
+        "wind": 4,
+        "angle": 80.9,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1.5
+      },
+      "patches": {
+        "AA19": "=(AA18/(B1/186))*0.1",
+        "AB19": "=(AB18/(B1/186))*0.1"
+      },
+      "original": {
+        "AA19": "=AA18/Z19",
+        "AB19": "=AB18/Z19"
+      },
+      "sourceSha256": "602c562ab838df79525122f94d6b3458b39ba816ae20751c9823a7137ac02f6f"
+    },
+    {
+      "book": "2-new300",
+      "case": 4,
+      "input": {
+        "distance": 220,
+        "height": -80,
+        "wind": 9,
+        "angle": 0,
+        "slope": 0.3,
+        "lie": 98,
+        "screenMultiplier": 1
+      },
+      "patches": {
+        "AA19": "=(AA18/(B1/186))*0.1",
+        "AB19": "=(AB18/(B1/186))*0.1"
+      },
+      "original": {
+        "AA19": "=AA18/Z19",
+        "AB19": "=AB18/Z19"
+      },
+      "sourceSha256": "602c562ab838df79525122f94d6b3458b39ba816ae20751c9823a7137ac02f6f"
+    },
+    {
+      "book": "2-new300",
+      "case": 5,
+      "input": {
+        "distance": 220,
+        "height": 20,
+        "wind": 7,
+        "angle": 90,
+        "slope": -0.3,
+        "lie": 100,
+        "screenMultiplier": 1.125
+      },
+      "patches": {
+        "AA19": "=(AA18/(B1/186))*0.1",
+        "AB19": "=(AB18/(B1/186))*0.1"
+      },
+      "original": {
+        "AA19": "=AA18/Z19",
+        "AB19": "=AB18/Z19"
+      },
+      "sourceSha256": "602c562ab838df79525122f94d6b3458b39ba816ae20751c9823a7137ac02f6f"
+    },
+    {
+      "book": "2-new300",
+      "case": 6,
+      "input": {
+        "distance": 300,
+        "height": 0,
+        "wind": 0,
+        "angle": 45,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "patches": {
+        "AA19": "=(AA18/(B1/186))*0.1",
+        "AB19": "=(AB18/(B1/186))*0.1"
+      },
+      "original": {
+        "AA19": "=AA18/Z19",
+        "AB19": "=AB18/Z19"
+      },
+      "sourceSha256": "602c562ab838df79525122f94d6b3458b39ba816ae20751c9823a7137ac02f6f"
+    },
+    {
+      "book": "2-new300",
+      "case": 7,
+      "input": {
+        "distance": 120.25,
+        "height": -20,
+        "wind": 9,
+        "angle": 60,
+        "slope": 0,
+        "lie": 95,
+        "screenMultiplier": 1
+      },
+      "patches": {
+        "AA19": "=(AA18/(B1/186))*0.1",
+        "AB19": "=(AB18/(B1/186))*0.1"
+      },
+      "original": {
+        "AA19": "=AA18/Z19",
+        "AB19": "=AB18/Z19"
+      },
+      "sourceSha256": "602c562ab838df79525122f94d6b3458b39ba816ae20751c9823a7137ac02f6f"
+    }
+  ],
+  "rows": [
+    {
+      "model": "1-9-head",
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 5.45959798366252,
+        "aimScreen": 0.461584193164195,
+        "percent": 65.0503070552989,
+        "caliper": 220.638888888889,
+        "spin": 4.41836162252896,
+        "hwi": null
+      },
+      "roots": {
+        "pbScreen": "K2",
+        "aimScreen": "K3",
+        "percent": "K4",
+        "caliper": "K5",
+        "spin": "K6",
+        "hwi": "K7"
+      },
+      "workbook": "320-8"
+    },
+    {
+      "model": "1-9-head",
+      "input": {
+        "distance": 160.37,
+        "height": -6.25,
+        "wind": 6,
+        "angle": 30,
+        "slope": -0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5
+      },
+      "expected": {
+        "pbScreen": 14.2179810882735,
+        "aimScreen": 1.6490269267437,
+        "percent": 43.2072664303435,
+        "caliper": 146.466666666667,
+        "spin": -0.118548322607311,
+        "hwi": null
+      },
+      "roots": {
+        "pbScreen": "K2",
+        "aimScreen": "K3",
+        "percent": "K4",
+        "caliper": "K5",
+        "spin": "K6",
+        "hwi": "K7"
+      },
+      "workbook": "320-8"
+    },
+    {
+      "model": "1-9-head",
+      "input": {
+        "distance": 275.83,
+        "height": 6,
+        "wind": 2,
+        "angle": 75,
+        "slope": 0.15,
+        "lie": 85,
+        "screenMultiplier": 1.25
+      },
+      "expected": {
+        "pbScreen": 8.59184989506261,
+        "aimScreen": 0.579372831266231,
+        "percent": 87.590585051335,
+        "caliper": 296.688888888889,
+        "spin": 5.78816987080125,
+        "hwi": null
+      },
+      "roots": {
+        "pbScreen": "K2",
+        "aimScreen": "K3",
+        "percent": "K4",
+        "caliper": "K5",
+        "spin": "K6",
+        "hwi": "K7"
+      },
+      "workbook": "320-8"
+    },
+    {
+      "model": "1-9-head",
+      "input": {
+        "distance": 224.42,
+        "height": -3.41,
+        "wind": 4,
+        "angle": 80.9,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1.5
+      },
+      "expected": {
+        "pbScreen": 13.2634577883741,
+        "aimScreen": 1.09927954221441,
+        "percent": 64.5833481709259,
+        "caliper": 218.761111111111,
+        "spin": 5.50530466496031,
+        "hwi": null
+      },
+      "roots": {
+        "pbScreen": "K2",
+        "aimScreen": "K3",
+        "percent": "K4",
+        "caliper": "K5",
+        "spin": "K6",
+        "hwi": "K7"
+      },
+      "workbook": "320-8"
+    },
+    {
+      "model": "1-9-head",
+      "input": {
+        "distance": 220,
+        "height": -80,
+        "wind": 9,
+        "angle": 0,
+        "slope": 0.3,
+        "lie": 98,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": "#DIV/0!",
+        "aimScreen": "#DIV/0!",
+        "percent": "#DIV/0!",
+        "caliper": "#DIV/0!",
+        "spin": "#DIV/0!",
+        "hwi": null
+      },
+      "roots": {
+        "pbScreen": "K2",
+        "aimScreen": "K3",
+        "percent": "K4",
+        "caliper": "K5",
+        "spin": "K6",
+        "hwi": "K7"
+      },
+      "workbook": "320-8"
+    },
+    {
+      "model": "1-9-head",
+      "input": {
+        "distance": 220,
+        "height": 20,
+        "wind": 7,
+        "angle": 90,
+        "slope": -0.3,
+        "lie": 100,
+        "screenMultiplier": 1.125
+      },
+      "expected": {
+        "pbScreen": 11.1908261477664,
+        "aimScreen": 0.946133483402068,
+        "percent": 77.4239598402313,
+        "caliper": 261.95,
+        "spin": 6.13602600150607,
+        "hwi": null
+      },
+      "roots": {
+        "pbScreen": "K2",
+        "aimScreen": "K3",
+        "percent": "K4",
+        "caliper": "K5",
+        "spin": "K6",
+        "hwi": "K7"
+      },
+      "workbook": "320-8"
+    },
+    {
+      "model": "1-9-head",
+      "input": {
+        "distance": 300,
+        "height": 0,
+        "wind": 0,
+        "angle": 45,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 89.0255795599307,
+        "caliper": 301.383333333333,
+        "spin": 6.13722953620221,
+        "hwi": null
+      },
+      "roots": {
+        "pbScreen": "K2",
+        "aimScreen": "K3",
+        "percent": "K4",
+        "caliper": "K5",
+        "spin": "K6",
+        "hwi": "K7"
+      },
+      "workbook": "320-8"
+    },
+    {
+      "model": "1-9-head",
+      "input": {
+        "distance": 120.25,
+        "height": -20,
+        "wind": 9,
+        "angle": 60,
+        "slope": 0,
+        "lie": 95,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 52.2326871542339,
+        "aimScreen": 8.0792347698025,
+        "percent": 20.3730186458399,
+        "caliper": 69.4777777777778,
+        "spin": 12.1524228400228,
+        "hwi": null
+      },
+      "roots": {
+        "pbScreen": "K2",
+        "aimScreen": "K3",
+        "percent": "K4",
+        "caliper": "K5",
+        "spin": "K6",
+        "hwi": "K7"
+      },
+      "workbook": "320-8"
+    },
+    {
+      "model": "toma328-s30-tail",
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.14555307848629,
+        "aimScreen": 0.519578578453841,
+        "percent": 64.8905236261772,
+        "caliper": 213.2,
+        "spin": 29.1968265454275,
+        "hwi": 2.29094676204811
+      },
+      "roots": {
+        "pbScreen": "AA18",
+        "aimScreen": "AA19",
+        "percent": "AA20",
+        "caliper": "AA21",
+        "spin": "AA22",
+        "hwi": "AA23"
+      },
+      "workbook": "2-new300"
+    },
+    {
+      "model": "toma328-s30-head",
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 3,
+        "angle": 60,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 6.10612230133553,
+        "aimScreen": 0.516244885476549,
+        "percent": 65.3624278702671,
+        "caliper": 215.022222222222,
+        "spin": 28.5831186698073,
+        "hwi": null
+      },
+      "roots": {
+        "pbScreen": "AB18",
+        "aimScreen": "AB19",
+        "percent": "AB20",
+        "caliper": "AB21",
+        "spin": "AB22",
+        "hwi": "AB23"
+      },
+      "workbook": "2-new300"
+    },
+    {
+      "model": "toma328-s30-tail",
+      "input": {
+        "distance": 160.37,
+        "height": -6.25,
+        "wind": 6,
+        "angle": 30,
+        "slope": -0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5
+      },
+      "expected": {
+        "pbScreen": 18.9461852912989,
+        "aimScreen": 2.19741252365255,
+        "percent": 42.3616698189539,
+        "caliper": 139.4,
+        "spin": 28.7770750981039,
+        "hwi": 5.17824893013144
+      },
+      "roots": {
+        "pbScreen": "AA18",
+        "aimScreen": "AA19",
+        "percent": "AA20",
+        "caliper": "AA21",
+        "spin": "AA22",
+        "hwi": "AA23"
+      },
+      "workbook": "2-new300"
+    },
+    {
+      "model": "toma328-s30-head",
+      "input": {
+        "distance": 160.37,
+        "height": -6.25,
+        "wind": 6,
+        "angle": 30,
+        "slope": -0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5
+      },
+      "expected": {
+        "pbScreen": 16.2764315694456,
+        "aimScreen": 1.88776970251099,
+        "percent": 45.4591726153769,
+        "caliper": 149.422222222222,
+        "spin": 29.1479148167734,
+        "hwi": null
+      },
+      "roots": {
+        "pbScreen": "AB18",
+        "aimScreen": "AB19",
+        "percent": "AB20",
+        "caliper": "AB21",
+        "spin": "AB22",
+        "hwi": "AB23"
+      },
+      "workbook": "2-new300"
+    },
+    {
+      "model": "toma328-s30-tail",
+      "input": {
+        "distance": 275.83,
+        "height": 6,
+        "wind": 2,
+        "angle": 75,
+        "slope": 0.15,
+        "lie": 85,
+        "screenMultiplier": 1.25
+      },
+      "expected": {
+        "pbScreen": 9.24556302621672,
+        "aimScreen": 0.623454563635685,
+        "percent": 86.4711642009245,
+        "caliper": 284.266666666667,
+        "spin": 28.8908558419751,
+        "hwi": 3.94125964874425
+      },
+      "roots": {
+        "pbScreen": "AA18",
+        "aimScreen": "AA19",
+        "percent": "AA20",
+        "caliper": "AA21",
+        "spin": "AA22",
+        "hwi": "AA23"
+      },
+      "workbook": "2-new300"
+    },
+    {
+      "model": "toma328-s30-head",
+      "input": {
+        "distance": 275.83,
+        "height": 6,
+        "wind": 2,
+        "angle": 75,
+        "slope": 0.15,
+        "lie": 85,
+        "screenMultiplier": 1.25
+      },
+      "expected": {
+        "pbScreen": 9.30708054567807,
+        "aimScreen": 0.627602864625357,
+        "percent": 86.7002108158464,
+        "caliper": 285.177777777778,
+        "spin": 28.6143893309765,
+        "hwi": null
+      },
+      "roots": {
+        "pbScreen": "AB18",
+        "aimScreen": "AB19",
+        "percent": "AB20",
+        "caliper": "AB21",
+        "spin": "AB22",
+        "hwi": "AB23"
+      },
+      "workbook": "2-new300"
+    },
+    {
+      "model": "toma328-s30-tail",
+      "input": {
+        "distance": 224.42,
+        "height": -3.41,
+        "wind": 4,
+        "angle": 80.9,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1.5
+      },
+      "expected": {
+        "pbScreen": 14.8885377960295,
+        "aimScreen": 1.23396668303248,
+        "percent": 64.7150767664037,
+        "caliper": 212.288888888889,
+        "spin": 29.9483990494766,
+        "hwi": 3.64036246894563
+      },
+      "roots": {
+        "pbScreen": "AA18",
+        "aimScreen": "AA19",
+        "percent": "AA20",
+        "caliper": "AA21",
+        "spin": "AA22",
+        "hwi": "AA23"
+      },
+      "workbook": "2-new300"
+    },
+    {
+      "model": "toma328-s30-head",
+      "input": {
+        "distance": 224.42,
+        "height": -3.41,
+        "wind": 4,
+        "angle": 80.9,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1.5
+      },
+      "expected": {
+        "pbScreen": 14.845489237497,
+        "aimScreen": 1.23039880499708,
+        "percent": 64.9467730203449,
+        "caliper": 213.2,
+        "spin": 29.6156210585486,
+        "hwi": null
+      },
+      "roots": {
+        "pbScreen": "AB18",
+        "aimScreen": "AB19",
+        "percent": "AB20",
+        "caliper": "AB21",
+        "spin": "AB22",
+        "hwi": "AB23"
+      },
+      "workbook": "2-new300"
+    },
+    {
+      "model": "toma328-s30-tail",
+      "input": {
+        "distance": 220,
+        "height": -80,
+        "wind": 9,
+        "angle": 0,
+        "slope": 0.3,
+        "lie": 98,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0.755749887811809,
+        "aimScreen": 0.0638952177877257,
+        "percent": 35.1746385328361,
+        "caliper": 115.711111111111,
+        "spin": 29.2477736742971,
+        "hwi": 5.33769692508051
+      },
+      "roots": {
+        "pbScreen": "AA18",
+        "aimScreen": "AA19",
+        "percent": "AA20",
+        "caliper": "AA21",
+        "spin": "AA22",
+        "hwi": "AA23"
+      },
+      "workbook": "2-new300"
+    },
+    {
+      "model": "toma328-s30-head",
+      "input": {
+        "distance": 220,
+        "height": -80,
+        "wind": 9,
+        "angle": 0,
+        "slope": 0.3,
+        "lie": 98,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0.632724388094854,
+        "aimScreen": 0.0534939709934741,
+        "percent": 44.8452539978307,
+        "caliper": 147.6,
+        "spin": 28.8713896762109,
+        "hwi": null
+      },
+      "roots": {
+        "pbScreen": "AB18",
+        "aimScreen": "AB19",
+        "percent": "AB20",
+        "caliper": "AB21",
+        "spin": "AB22",
+        "hwi": "AB23"
+      },
+      "workbook": "2-new300"
+    },
+    {
+      "model": "toma328-s30-tail",
+      "input": {
+        "distance": 220,
+        "height": 20,
+        "wind": 7,
+        "angle": 90,
+        "slope": -0.3,
+        "lie": 100,
+        "screenMultiplier": 1.125
+      },
+      "expected": {
+        "pbScreen": 12.1733566994668,
+        "aimScreen": 1.02920197550038,
+        "percent": 77.2826085498075,
+        "caliper": 254.2,
+        "spin": 28.404725057594,
+        "hwi": 1.83269438717803
+      },
+      "roots": {
+        "pbScreen": "AA18",
+        "aimScreen": "AA19",
+        "percent": "AA20",
+        "caliper": "AA21",
+        "spin": "AA22",
+        "hwi": "AA23"
+      },
+      "workbook": "2-new300"
+    },
+    {
+      "model": "toma328-s30-head",
+      "input": {
+        "distance": 220,
+        "height": 20,
+        "wind": 7,
+        "angle": 90,
+        "slope": -0.3,
+        "lie": 100,
+        "screenMultiplier": 1.125
+      },
+      "expected": {
+        "pbScreen": 12.1733566994668,
+        "aimScreen": 1.02920197550038,
+        "percent": 77.2826085498075,
+        "caliper": 254.2,
+        "spin": 28.404725057594,
+        "hwi": null
+      },
+      "roots": {
+        "pbScreen": "AB18",
+        "aimScreen": "AB19",
+        "percent": "AB20",
+        "caliper": "AB21",
+        "spin": "AB22",
+        "hwi": "AB23"
+      },
+      "workbook": "2-new300"
+    },
+    {
+      "model": "toma328-s30-tail",
+      "input": {
+        "distance": 300,
+        "height": 0,
+        "wind": 0,
+        "angle": 45,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 87.9792912030771,
+        "caliper": 288.822222222222,
+        "spin": 29.5850379254463,
+        "hwi": 4.11525047145065
+      },
+      "roots": {
+        "pbScreen": "AA18",
+        "aimScreen": "AA19",
+        "percent": "AA20",
+        "caliper": "AA21",
+        "spin": "AA22",
+        "hwi": "AA23"
+      },
+      "workbook": "2-new300"
+    },
+    {
+      "model": "toma328-s30-head",
+      "input": {
+        "distance": 300,
+        "height": 0,
+        "wind": 0,
+        "angle": 45,
+        "slope": 0,
+        "lie": 100,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 0,
+        "aimScreen": 0,
+        "percent": 87.9792912030771,
+        "caliper": 288.822222222222,
+        "spin": 29.5850379254463,
+        "hwi": null
+      },
+      "roots": {
+        "pbScreen": "AB18",
+        "aimScreen": "AB19",
+        "percent": "AB20",
+        "caliper": "AB21",
+        "spin": "AB22",
+        "hwi": "AB23"
+      },
+      "workbook": "2-new300"
+    },
+    {
+      "model": "toma328-s30-tail",
+      "input": {
+        "distance": 120.25,
+        "height": -20,
+        "wind": 9,
+        "angle": 60,
+        "slope": 0,
+        "lie": 95,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 80.7045739913058,
+        "aimScreen": 12.4832022971999,
+        "percent": 17.245644414164,
+        "caliper": 57.4,
+        "spin": 27.5444339849788,
+        "hwi": 6.64507065522917
+      },
+      "roots": {
+        "pbScreen": "AA18",
+        "aimScreen": "AA19",
+        "percent": "AA20",
+        "caliper": "AA21",
+        "spin": "AA22",
+        "hwi": "AA23"
+      },
+      "workbook": "2-new300"
+    },
+    {
+      "model": "toma328-s30-head",
+      "input": {
+        "distance": 120.25,
+        "height": -20,
+        "wind": 9,
+        "angle": 60,
+        "slope": 0,
+        "lie": 95,
+        "screenMultiplier": 1
+      },
+      "expected": {
+        "pbScreen": 56.5201178451207,
+        "aimScreen": 8.74240492240537,
+        "percent": 25.4327002136179,
+        "caliper": 83.8222222222222,
+        "spin": 28.8139462263649,
+        "hwi": null
+      },
+      "roots": {
+        "pbScreen": "AB18",
+        "aimScreen": "AB19",
+        "percent": "AB20",
+        "caliper": "AB21",
+        "spin": "AB22",
+        "hwi": "AB23"
+      },
+      "workbook": "2-new300"
+    }
+  ]
+}

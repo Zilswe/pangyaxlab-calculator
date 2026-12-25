@@ -1,0 +1,3414 @@
+{
+  "provenance": "Synthetic engine-to-engine comparisons, not gameplay or independent Excel expected values.",
+  "changes": [
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 7,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.247530528091193 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 7,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 270.6,
+        "percent": 82.3046073145783,
+        "spin": 5.565354473090794,
+        "pbScreen": 0.4938364140362654,
+        "aimScreen": 0.03526996621385607,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 0,
+        "angle": 120,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 9,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.247530528091193 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 9,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 270.6,
+        "percent": 82.3046073145783,
+        "spin": 5.565354473090794,
+        "pbScreen": 0.4938364140362654,
+        "aimScreen": 0.03526996621385607,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 0,
+        "angle": 180,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 11,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.247530528091193 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 11,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 270.6,
+        "percent": 82.3046073145783,
+        "spin": 5.565354473090794,
+        "pbScreen": 0.4938364140362654,
+        "aimScreen": 0.03526996621385607,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 0,
+        "angle": 240,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 25,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.529910121280942 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 25,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 270.6,
+        "percent": 82.48268822221839,
+        "spin": 6.872890510186586,
+        "pbScreen": 7.438529155641298,
+        "aimScreen": 0.531262305782468,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 2,
+        "angle": 120,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 27,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.719694907680434 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 27,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 271.5111111111111,
+        "percent": 82.66142839162816,
+        "spin": 6.14571967708056,
+        "pbScreen": 0.4996907064568497,
+        "aimScreen": 0.03568808178818648,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 2,
+        "angle": 180,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 29,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.529910121280942 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 29,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 270.6,
+        "percent": 82.48268822221839,
+        "spin": 6.872890510186586,
+        "pbScreen": 7.438529155641298,
+        "aimScreen": 0.531262305782468,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 2,
+        "angle": 240,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 43,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.085140596508474 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 43,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 272.4222222222222,
+        "percent": 82.85167199268126,
+        "spin": 5.503011303332012,
+        "pbScreen": 21.51137115893966,
+        "aimScreen": 1.5363495125610633,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 6,
+        "angle": 120,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 44,
+        "status": "Unsupported",
+        "reason": "จุดอ้างอิง 338y คำนวณไม่ได้: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized."
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 44,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 147.6,
+        "percent": 44.94871085562471,
+        "spin": 4.870275149061401,
+        "pbScreen": -0.19540907348258868,
+        "aimScreen": -0.022663894536235893,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 160.37,
+        "height": -6,
+        "wind": 6,
+        "angle": 180,
+        "slope": -0.15,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 45,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.967769641020485 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 45,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 274.24444444444447,
+        "percent": 83.40668911625139,
+        "spin": 5.499057936102431,
+        "pbScreen": 0.5124970354402412,
+        "aimScreen": 0.03660271420031673,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 6,
+        "angle": 180,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 47,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.085140596508474 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 47,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 272.4222222222222,
+        "percent": 82.85167199268126,
+        "spin": 5.503011303332012,
+        "pbScreen": 21.51137115893966,
+        "aimScreen": 1.5363495125610633,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 6,
+        "angle": 240,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 61,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.10548273338998 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 61,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 273.3333333333333,
+        "percent": 83.14026943981509,
+        "spin": 5.58245332651066,
+        "pbScreen": 32.24155743658434,
+        "aimScreen": 2.302703099951882,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 9,
+        "angle": 120,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 63,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.078960194591065 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 63,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 276.06666666666666,
+        "percent": 83.99642224721985,
+        "spin": 5.750002364144429,
+        "pbScreen": 0.5231935199054023,
+        "aimScreen": 0.037366660792690874,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 9,
+        "angle": 180,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 65,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.10548273338998 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 65,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 273.3333333333333,
+        "percent": 83.14026943981509,
+        "spin": 5.58245332651066,
+        "pbScreen": 32.24155743658434,
+        "aimScreen": 2.302703099951882,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 9,
+        "angle": 240,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 76,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.005603023193242 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 76,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 208.64444444444445,
+        "percent": 63.512934456142304,
+        "spin": 6.106447478093895,
+        "pbScreen": 12.023574758219578,
+        "aimScreen": 1.016538593194928,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 220,
+        "height": -20,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 77,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.591310916866494 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 77,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 303.4,
+        "percent": 92.32781314277113,
+        "spin": 6.033036318586312,
+        "pbScreen": 20.947653295805114,
+        "aimScreen": 1.2987545043399171,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 300,
+        "height": -20,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 78,
+        "status": "Unsupported",
+        "reason": "จุดอ้างอิง 338y คำนวณไม่ได้: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized."
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 78,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 132.11111111111111,
+        "percent": 40.25179837752523,
+        "spin": 7.200004042916307,
+        "pbScreen": 14.090122901489934,
+        "aimScreen": 2.179428573536073,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 120.25,
+        "height": 0,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 79,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.734840359171773 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 79,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 235.9777777777778,
+        "percent": 71.69564553417352,
+        "spin": 4.735562555164332,
+        "pbScreen": 9.595713781970273,
+        "aimScreen": 0.8112739833847595,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 80,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.677403728182828 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 80,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 316.15555555555557,
+        "percent": 96.12303155564231,
+        "spin": 5.507003439029875,
+        "pbScreen": 20.152043221854136,
+        "aimScreen": 1.2494266797549567,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 300,
+        "height": 0,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 81,
+        "status": "Unsupported",
+        "reason": "จุดอ้างอิง 338y คำนวณไม่ได้: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized."
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 81,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 215.93333333333334,
+        "percent": 65.79095707386895,
+        "spin": 7.3262362923761355,
+        "pbScreen": 2.9292600544638168,
+        "aimScreen": 0.4530913680917006,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 120.25,
+        "height": 20,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 82,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 27.99311851265251 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 310,
+        "range": 328,
+        "condition": 82,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 270.6,
+        "percent": 82.27566057224533,
+        "spin": 4.958179961449483,
+        "pbScreen": 7.847158456646239,
+        "aimScreen": 0.663441578607364,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 220,
+        "height": 20,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 7,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 29.394717791082517 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 7,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 270.4,
+        "percent": 79.96017953666626,
+        "spin": 6.695321650546424,
+        "pbScreen": 0.4551659499022994,
+        "aimScreen": 0.03250810839067223,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 0,
+        "angle": 120,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 9,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 29.394717791082517 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 9,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 270.4,
+        "percent": 79.96017953666626,
+        "spin": 6.695321650546424,
+        "pbScreen": 0.4551659499022994,
+        "aimScreen": 0.03250810839067223,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 0,
+        "angle": 180,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 11,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 29.394717791082517 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 11,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 270.4,
+        "percent": 79.96017953666626,
+        "spin": 6.695321650546424,
+        "pbScreen": 0.4551659499022994,
+        "aimScreen": 0.03250810839067223,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 0,
+        "angle": 240,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 25,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 28.540248073809497 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 25,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 271.3388888888889,
+        "percent": 80.12849888399842,
+        "spin": 5.857822256266475,
+        "pbScreen": 7.054711698015487,
+        "aimScreen": 0.5038499312025806,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 2,
+        "angle": 120,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 27,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 29.782543100283213 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 27,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 272.27777777777777,
+        "percent": 80.29730757859643,
+        "spin": 5.024067005193079,
+        "pbScreen": 0.45998961860668974,
+        "aimScreen": 0.032852616465401184,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 2,
+        "angle": 180,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 29,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 28.540248073809497 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 29,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 271.3388888888889,
+        "percent": 80.12849888399842,
+        "spin": 5.857822256266475,
+        "pbScreen": 7.054711698015487,
+        "aimScreen": 0.5038499312025806,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 2,
+        "angle": 240,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 43,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 29.009826607727764 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 43,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 272.27777777777777,
+        "percent": 80.47628986715581,
+        "spin": 6.393514362012117,
+        "pbScreen": 20.40755015368206,
+        "aimScreen": 1.4575142374476302,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 6,
+        "angle": 120,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 44,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 34.46631699535607 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 44,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 145.52777777777777,
+        "percent": 43.013534599803734,
+        "spin": 4.269005733193184,
+        "pbScreen": -0.20146301627482172,
+        "aimScreen": -0.0233660416705848,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 160.37,
+        "height": -6,
+        "wind": 6,
+        "angle": 180,
+        "slope": -0.15,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 45,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 28.662311884741893 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 45,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 274.15555555555557,
+        "percent": 80.99837996145195,
+        "spin": 6.137460046049734,
+        "pbScreen": 0.47050348016538024,
+        "aimScreen": 0.03360352006710468,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 6,
+        "angle": 180,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 47,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 29.009826607727764 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 47,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 272.27777777777777,
+        "percent": 80.47628986715581,
+        "spin": 6.393514362012117,
+        "pbScreen": 20.40755015368206,
+        "aimScreen": 1.4575142374476302,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 6,
+        "angle": 240,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 61,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 28.915986740010226 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 61,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 273.21666666666664,
+        "percent": 80.7473744728823,
+        "spin": 6.342302888250367,
+        "pbScreen": 30.56891184029459,
+        "aimScreen": 2.183242177281724,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 9,
+        "angle": 120,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 63,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 28.530149708975365 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 63,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 276.03333333333336,
+        "percent": 81.54988774055661,
+        "spin": 6.106489290192917,
+        "pbScreen": 0.4792361952885279,
+        "aimScreen": 0.03422721357895258,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 9,
+        "angle": 180,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 65,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 28.915986740010226 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 65,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 273.21666666666664,
+        "percent": 80.7473744728823,
+        "spin": 6.342302888250367,
+        "pbScreen": 30.56891184029459,
+        "aimScreen": 2.183242177281724,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 9,
+        "angle": 240,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 75,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 32.846280329531815 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 75,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 77.92777777777778,
+        "percent": 23.042559299713957,
+        "spin": 7.615095415538956,
+        "pbScreen": 27.52213892495768,
+        "aimScreen": 4.257062652841688,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 120.25,
+        "height": -20,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 76,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 27.89640209898547 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 76,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 206.55555555555554,
+        "percent": 61.04073468875822,
+        "spin": 6.313299942185726,
+        "pbScreen": 12.192250648875858,
+        "aimScreen": 1.0307993730413225,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 220,
+        "height": -20,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 77,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 29.658555968948146 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 77,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 303.2611111111111,
+        "percent": 89.62409670288567,
+        "spin": 6.434720036932276,
+        "pbScreen": 19.82521541920831,
+        "aimScreen": 1.2291633559909154,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 300,
+        "height": -20,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 78,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 33.832468908258335 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 78,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 130.50555555555556,
+        "percent": 38.46272825907795,
+        "spin": 14.022762027971915,
+        "pbScreen": 15.335314421623652,
+        "aimScreen": 2.3720320020141368,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 120.25,
+        "height": 0,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 79,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 29.33154702479524 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 79,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 234.72222222222223,
+        "percent": 69.3628097527442,
+        "spin": 6.2034470404148525,
+        "pbScreen": 9.466179190100299,
+        "aimScreen": 0.8003224224357525,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 80,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 28.823628263038664 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 80,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 317.34444444444443,
+        "percent": 93.63484424653156,
+        "spin": 5.536503582144047,
+        "pbScreen": 19.051330216889742,
+        "aimScreen": 1.181182473447164,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 300,
+        "height": 0,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 81,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 34.001508435467095 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 81,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 215.00555555555556,
+        "percent": 63.39249583426357,
+        "spin": 17.34676880746497,
+        "pbScreen": 3.3152383699122656,
+        "aimScreen": 0.5127936272795688,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 120.25,
+        "height": 20,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 82,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 27.523963738095496 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 82,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 271.3388888888889,
+        "percent": 80.22550091944193,
+        "spin": 6.48990698246103,
+        "pbScreen": 7.444441132958628,
+        "aimScreen": 0.6293936594228658,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 220,
+        "height": 20,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 83,
+        "status": "Unsupported",
+        "model": "1-9-head",
+        "reason": "1-9 / s7: Index!K3 uses comma union; freshly recalculated source returns #VALUE!. No scalar rewrite is authorized. · 17-9 / s30: Actual Spin 28.546158786046952 อยู่นอกช่วง 0–21"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 1,
+        "base": 320,
+        "range": 338,
+        "condition": 83,
+        "status": "Recovered",
+        "model": "1-9-head",
+        "caliper": 331.4277777777778,
+        "percent": 97.96880875812825,
+        "spin": 6.500270400834566,
+        "pbScreen": 18.262586084472748,
+        "aimScreen": 1.1322803372373105,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 300,
+        "height": 20,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 1,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.803325620722454 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 1,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 272.27777777777777,
+        "percent": 80.46790813939626,
+        "spin": 6.333500953865937,
+        "pbScreen": 0.4583952659681495,
+        "aimScreen": 0.032738747252649775,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 0,
+        "angle": 0,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 3,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.803325620722454 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 3,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 272.27777777777777,
+        "percent": 80.46790813939626,
+        "spin": 6.333500953865937,
+        "pbScreen": 0.4583952659681495,
+        "aimScreen": 0.032738747252649775,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 0,
+        "angle": 45,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 5,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.803325620722454 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 5,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 272.27777777777777,
+        "percent": 80.46790813939626,
+        "spin": 6.333500953865937,
+        "pbScreen": 0.4583952659681495,
+        "aimScreen": 0.032738747252649775,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 0,
+        "angle": 90,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 7,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.803325620722454 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 7,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 272.27777777777777,
+        "percent": 80.46790813939626,
+        "spin": 6.333500953865937,
+        "pbScreen": 0.4583952659681495,
+        "aimScreen": 0.032738747252649775,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 0,
+        "angle": 120,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 9,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.803325620722454 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 9,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 272.27777777777777,
+        "percent": 80.46790813939626,
+        "spin": 6.333500953865937,
+        "pbScreen": 0.4583952659681495,
+        "aimScreen": 0.032738747252649775,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 0,
+        "angle": 180,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 11,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.803325620722454 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 11,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 272.27777777777777,
+        "percent": 80.46790813939626,
+        "spin": 6.333500953865937,
+        "pbScreen": 0.4583952659681495,
+        "aimScreen": 0.032738747252649775,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 0,
+        "angle": 240,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 13,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.803325620722454 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 13,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 272.27777777777777,
+        "percent": 80.46790813939626,
+        "spin": 6.333500953865937,
+        "pbScreen": 0.4583952659681495,
+        "aimScreen": 0.032738747252649775,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 0,
+        "angle": 270,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 15,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.803325620722454 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 15,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 272.27777777777777,
+        "percent": 80.46790813939626,
+        "spin": 6.333500953865937,
+        "pbScreen": 0.4583952659681495,
+        "aimScreen": 0.032738747252649775,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 0,
+        "angle": 315,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 17,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.803325620722454 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 17,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 272.27777777777777,
+        "percent": 80.46790813939626,
+        "spin": 6.333500953865937,
+        "pbScreen": 0.4583952659681495,
+        "aimScreen": 0.032738747252649775,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 0,
+        "angle": 360,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 19,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.484382989280114 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 19,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 271.3388888888889,
+        "percent": 80.13593506668329,
+        "spin": 5.921382559940771,
+        "pbScreen": 0.453852982983349,
+        "aimScreen": 0.032414335842607576,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 2,
+        "angle": 0,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 21,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.15215271408674 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 21,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 271.3388888888889,
+        "percent": 80.23286638697513,
+        "spin": 6.6584793888719345,
+        "pbScreen": 5.790426161493867,
+        "aimScreen": 0.41355422418225984,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 2,
+        "angle": 45,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 23,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.81120691878787 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 23,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 272.27777777777777,
+        "percent": 80.46898948062774,
+        "spin": 6.341723819192879,
+        "pbScreen": 8.040475326420767,
+        "aimScreen": 0.5742535079346707,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 2,
+        "angle": 90,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 25,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.978572077503053 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 25,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 273.21666666666664,
+        "percent": 80.63786554523384,
+        "spin": 5.513600285928986,
+        "pbScreen": 7.05031792530667,
+        "aimScreen": 0.5035361264474295,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 2,
+        "angle": 120,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 27,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.188199716500534 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 27,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 273.21666666666664,
+        "percent": 80.80833720328692,
+        "spin": 6.809921415108372,
+        "pbScreen": 0.46320677649088815,
+        "aimScreen": 0.03308238698587152,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 2,
+        "angle": 180,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 29,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.978572077503053 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 29,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 273.21666666666664,
+        "percent": 80.63786554523384,
+        "spin": 5.513600285928986,
+        "pbScreen": 7.05031792530667,
+        "aimScreen": 0.5035361264474295,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 2,
+        "angle": 240,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 31,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.81120691878787 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 31,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 272.27777777777777,
+        "percent": 80.46898948062774,
+        "spin": 6.341723819192879,
+        "pbScreen": 8.040475326420767,
+        "aimScreen": 0.5742535079346707,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 2,
+        "angle": 270,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 33,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.15215271408674 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 33,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 271.3388888888889,
+        "percent": 80.23286638697513,
+        "spin": 6.6584793888719345,
+        "pbScreen": 5.790426161493867,
+        "aimScreen": 0.41355422418225984,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 2,
+        "angle": 315,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 35,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.484382989280114 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 35,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 271.3388888888889,
+        "percent": 80.13593506668329,
+        "spin": 5.921382559940771,
+        "pbScreen": 0.453852982983349,
+        "aimScreen": 0.032414335842607576,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 2,
+        "angle": 360,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 37,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.036000764639663 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 37,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 269.4611111111111,
+        "percent": 79.49561987134322,
+        "spin": 5.276843090980725,
+        "pbScreen": 0.4455071612743279,
+        "aimScreen": 0.03181827439120877,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 6,
+        "angle": 0,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 39,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.966116568122835 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 39,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 270.4,
+        "percent": 79.77765950140001,
+        "spin": 5.309251581763382,
+        "pbScreen": 16.309693495773914,
+        "aimScreen": 1.1648439082340545,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 6,
+        "angle": 45,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 41,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.87109386995163 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 41,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 272.27777777777777,
+        "percent": 80.47719005837831,
+        "spin": 6.404083640942396,
+        "pbScreen": 23.209331972014507,
+        "aimScreen": 1.6576184567041812,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 6,
+        "angle": 90,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 43,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.47404236210841 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 43,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 274.15555555555557,
+        "percent": 80.98912197297042,
+        "spin": 6.072355492354627,
+        "pbScreen": 20.383919722677994,
+        "aimScreen": 1.4558265439535027,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 6,
+        "angle": 120,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 45,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.194799075637025 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 45,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 276.03333333333336,
+        "percent": 81.51660557129016,
+        "spin": 5.858887331618531,
+        "pbScreen": 0.4737189452080528,
+        "aimScreen": 0.03383316968425213,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 6,
+        "angle": 180,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 47,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.47404236210841 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 47,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 274.15555555555557,
+        "percent": 80.98912197297042,
+        "spin": 6.072355492354627,
+        "pbScreen": 20.383919722677994,
+        "aimScreen": 1.4558265439535027,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 6,
+        "angle": 240,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 49,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.87109386995163 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 49,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 272.27777777777777,
+        "percent": 80.47719005837831,
+        "spin": 6.404083640942396,
+        "pbScreen": 23.209331972014507,
+        "aimScreen": 1.6576184567041812,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 6,
+        "angle": 270,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 51,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.966116568122835 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 51,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 270.4,
+        "percent": 79.77765950140001,
+        "spin": 5.309251581763382,
+        "pbScreen": 16.309693495773914,
+        "aimScreen": 1.1648439082340545,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 6,
+        "angle": 315,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 53,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.036000764639663 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 53,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 269.4611111111111,
+        "percent": 79.49561987134322,
+        "spin": 5.276843090980725,
+        "pbScreen": 0.4455071612743279,
+        "aimScreen": 0.03181827439120877,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 6,
+        "angle": 360,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 55,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.843196668759308 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 55,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 267.5833333333333,
+        "percent": 79.03456890236254,
+        "spin": 5.995486258886024,
+        "pbScreen": 0.43983531149744176,
+        "aimScreen": 0.03141318893311991,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 9,
+        "angle": 0,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 57,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.688991042936117 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 57,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 269.4611111111111,
+        "percent": 79.44854353610162,
+        "spin": 4.918859548408351,
+        "pbScreen": 24.085020025508843,
+        "aimScreen": 1.7201603980895617,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 9,
+        "angle": 45,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 59,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.95468342430146 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 59,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 272.27777777777777,
+        "percent": 80.48863115022277,
+        "spin": 6.491085370545149,
+        "pbScreen": 34.594542909255026,
+        "aimScreen": 2.4707541301391682,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 9,
+        "angle": 90,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 60,
+        "status": "Unsupported",
+        "reason": "ระยะไม้ที่สูตรรองรับ: 348 / 328y · ไม่มีช่วงประมาณที่ผ่านเงื่อนไขสำหรับช็อตนี้"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 60,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 143.65,
+        "percent": 42.448461748988336,
+        "spin": 3.9053360875214302,
+        "pbScreen": 25.189164995573556,
+        "aimScreen": 2.9214844978341845,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 160.37,
+        "height": -6,
+        "wind": 9,
+        "angle": 120,
+        "slope": -0.15,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 61,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.408710990742296 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 61,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 275.09444444444443,
+        "percent": 81.26299289540836,
+        "spin": 6.0426465120846355,
+        "pbScreen": 30.527453198198593,
+        "aimScreen": 2.1802811868313707,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 9,
+        "angle": 120,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 63,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.13403896922746 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 63,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 277.9111111111111,
+        "percent": 82.07415289769159,
+        "spin": 5.874033395556491,
+        "pbScreen": 0.48247570249358146,
+        "aimScreen": 0.03445858029559043,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 9,
+        "angle": 180,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 64,
+        "status": "Unsupported",
+        "reason": "ระยะไม้ที่สูตรรองรับ: 348 / 328y · ไม่มีช่วงประมาณที่ผ่านเงื่อนไขสำหรับช็อตนี้"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 64,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 143.65,
+        "percent": 42.448461748988336,
+        "spin": 3.9053360875214302,
+        "pbScreen": 25.189164995573556,
+        "aimScreen": 2.9214844978341845,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 160.37,
+        "height": -6,
+        "wind": 9,
+        "angle": 240,
+        "slope": -0.15,
+        "lie": 100,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 65,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.408710990742296 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 65,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 275.09444444444443,
+        "percent": 81.26299289540836,
+        "spin": 6.0426465120846355,
+        "pbScreen": 30.527453198198593,
+        "aimScreen": 2.1802811868313707,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 9,
+        "angle": 240,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 67,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.95468342430146 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 67,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 272.27777777777777,
+        "percent": 80.48863115022277,
+        "spin": 6.491085370545149,
+        "pbScreen": 34.594542909255026,
+        "aimScreen": 2.4707541301391682,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 9,
+        "angle": 270,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 69,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.688991042936117 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 69,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 269.4611111111111,
+        "percent": 79.44854353610162,
+        "spin": 4.918859548408351,
+        "pbScreen": 24.085020025508843,
+        "aimScreen": 1.7201603980895617,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 9,
+        "angle": 315,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 71,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.843196668759308 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 71,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 267.5833333333333,
+        "percent": 79.03456890236254,
+        "spin": 5.995486258886024,
+        "pbScreen": 0.43983531149744176,
+        "aimScreen": 0.03141318893311991,
+        "hwi": 112.03856880197452,
+        "hwiCoefficient": {
+          "value": 112.03856880197452,
+          "basis": "new300/320-8"
+        }
+      },
+      "input": {
+        "distance": 260.43,
+        "height": 6,
+        "wind": 9,
+        "angle": 360,
+        "slope": 0.15,
+        "lie": 98,
+        "screenMultiplier": 1.5,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 76,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 28.5989829996876 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 76,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 207.49444444444444,
+        "percent": 61.252986481246865,
+        "spin": 5.700761770070775,
+        "pbScreen": 12.047357927838565,
+        "aimScreen": 1.0185493520808968,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 220,
+        "height": -20,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 77,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.713238864906195 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 77,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 305.1388888888889,
+        "percent": 90.20302291397948,
+        "spin": 6.569976088158715,
+        "pbScreen": 19.77429065350759,
+        "aimScreen": 1.226006020517471,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 300,
+        "height": -20,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 79,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.657631592082634 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 79,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 235.6611111111111,
+        "percent": 69.71820537568462,
+        "spin": 6.96159861568339,
+        "pbScreen": 9.416353110714986,
+        "aimScreen": 0.7961098539059034,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 220,
+        "height": 0,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 80,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 29.131823167873446 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 80,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 319.22222222222223,
+        "percent": 94.26206460114355,
+        "spin": 5.950868349263798,
+        "pbScreen": 18.957299323226252,
+        "aimScreen": 1.1753525580400277,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 300,
+        "height": 0,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    },
+    {
+      "before": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 82,
+        "status": "Unsupported",
+        "reason": "Spin จากสูตร 27.576858604042837 เกินขอบเขต Actual Spin 0–21 · ไม่ปัดหรือชดเชยผลอื่น"
+      },
+      "after": {
+        "club": "1W",
+        "shot": "tomahawk",
+        "ps": 2,
+        "base": 310,
+        "range": 338,
+        "condition": 82,
+        "status": "Estimated",
+        "method": "interpolation",
+        "caliper": 273.21666666666664,
+        "percent": 80.77529287833259,
+        "spin": 6.4451284614612705,
+        "pbScreen": 7.4122022170085735,
+        "aimScreen": 0.6266680056198157,
+        "hwi": null,
+        "hwiCoefficient": null
+      },
+      "input": {
+        "distance": 220,
+        "height": 20,
+        "wind": 5,
+        "angle": 120,
+        "slope": 0,
+        "lie": 85,
+        "screenMultiplier": 1,
+        "maxSpin": 21
+      }
+    }
+  ]
+}

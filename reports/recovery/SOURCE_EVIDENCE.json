@@ -1,0 +1,3124 @@
+{
+  "scope": "Only existing compiled root dependencies and corresponding original output cells; no full formula re-extraction. B1 flag, B2 height, B3 wind, B4 acute source angle, B5 slope, B6 lie fraction; Index B7=45/B9=screen, Home B25=screen. Output units remain original Excel units.",
+  "models": [
+    {
+      "model": "1-5-tail",
+      "label": "1w",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!F2",
+          "formula": "='1w s11'!E29/$B$7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!F3",
+          "formula": "=(F2/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!F4",
+          "formula": "='1w s11'!E30"
+        },
+        "caliper": {
+          "cell": "Index!F5",
+          "formula": "='1w s11'!E31"
+        },
+        "spin": {
+          "cell": "Index!F6",
+          "formula": "='1w s11'!E32"
+        },
+        "hwi": {
+          "cell": "Index!F7",
+          "formula": "='1w s11'!E33/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 2494
+    },
+    {
+      "model": "1-5-head",
+      "label": "1w",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!G2",
+          "formula": "='1w s11'!G29/$B$7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!G3",
+          "formula": "=(G2/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!G4",
+          "formula": "='1w s11'!G30"
+        },
+        "caliper": {
+          "cell": "Index!G5",
+          "formula": "='1w s11'!G31"
+        },
+        "spin": {
+          "cell": "Index!G6",
+          "formula": "='1w s11'!G32"
+        },
+        "hwi": {
+          "cell": "Index!G7",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 2493
+    },
+    {
+      "model": "1-9-tail",
+      "label": "1w to s7",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!J2",
+          "formula": "='1w toma s7'!B22/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!J3",
+          "formula": "=(J2/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!J4",
+          "formula": "='1w toma s7'!B23"
+        },
+        "caliper": {
+          "cell": "Index!J5",
+          "formula": "='1w toma s7'!B24"
+        },
+        "spin": {
+          "cell": "Index!J6",
+          "formula": "='1w toma s7'!B25"
+        },
+        "hwi": {
+          "cell": "Index!J7",
+          "formula": "='1w toma s7'!B8/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "1-9-head",
+      "label": "1w to s7",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "Unsupported",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!K2",
+          "formula": "='1w toma s7'!B27/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!K3",
+          "formula": "=(K2,K2/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!K4",
+          "formula": "='1w toma s7'!B28"
+        },
+        "caliper": {
+          "cell": "Index!K5",
+          "formula": "='1w toma s7'!B29"
+        },
+        "spin": {
+          "cell": "Index!K6",
+          "formula": "='1w toma s7'!B30"
+        },
+        "hwi": {
+          "cell": "Index!K7",
+          "formula": null
+        }
+      },
+      "inputs": [],
+      "dependencyCells": 0
+    },
+    {
+      "model": "1-13-tail",
+      "label": "1ps sk s7",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!N2",
+          "formula": "='1w spike s7'!B22/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!N3",
+          "formula": "=(N2/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!N4",
+          "formula": "='1w spike s7'!B23"
+        },
+        "caliper": {
+          "cell": "Index!N5",
+          "formula": "='1w spike s7'!B24"
+        },
+        "spin": {
+          "cell": "Index!N6",
+          "formula": "='1w spike s7'!B25"
+        },
+        "hwi": {
+          "cell": "Index!N7",
+          "formula": "='1w spike s7'!B8/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "1-13-head",
+      "label": "1ps sk s7",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!O2",
+          "formula": "='1w spike s7'!B27/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!O3",
+          "formula": "=(O2/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!O4",
+          "formula": "='1w spike s7'!B28"
+        },
+        "caliper": {
+          "cell": "Index!O5",
+          "formula": "='1w spike s7'!B29"
+        },
+        "spin": {
+          "cell": "Index!O6",
+          "formula": "='1w spike s7'!B30"
+        },
+        "hwi": {
+          "cell": "Index!O7",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "1-17-tail",
+      "label": "2w",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!R2",
+          "formula": "='2w s11'!E29/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!R3",
+          "formula": "=(R2/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!R4",
+          "formula": "='2w s11'!E30"
+        },
+        "caliper": {
+          "cell": "Index!R5",
+          "formula": "='2w s11'!E31"
+        },
+        "spin": {
+          "cell": "Index!R6",
+          "formula": "='2w s11'!E32"
+        },
+        "hwi": {
+          "cell": "Index!R7",
+          "formula": "='2w s11'!E33/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 2266
+    },
+    {
+      "model": "1-17-head",
+      "label": "2w",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!S2",
+          "formula": "='2w s11'!G29/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!S3",
+          "formula": "=(S2/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!S4",
+          "formula": "='2w s11'!G30"
+        },
+        "caliper": {
+          "cell": "Index!S5",
+          "formula": "='2w s11'!G31"
+        },
+        "spin": {
+          "cell": "Index!S6",
+          "formula": "='2w s11'!G32"
+        },
+        "hwi": {
+          "cell": "Index!S7",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 2265
+    },
+    {
+      "model": "1-21-tail",
+      "label": "3w",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!V2",
+          "formula": "='3w s11'!E29/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!V3",
+          "formula": "=(V2/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!V4",
+          "formula": "='3w s11'!E30"
+        },
+        "caliper": {
+          "cell": "Index!V5",
+          "formula": "='3w s11'!E31"
+        },
+        "spin": {
+          "cell": "Index!V6",
+          "formula": "='3w s11'!E32"
+        },
+        "hwi": {
+          "cell": "Index!V7",
+          "formula": "='3w s11'!E33/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 2266
+    },
+    {
+      "model": "1-21-head",
+      "label": "3w",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!W2",
+          "formula": "='3w s11'!G29/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!W3",
+          "formula": "=(W2/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!W4",
+          "formula": "='3w s11'!G30"
+        },
+        "caliper": {
+          "cell": "Index!W5",
+          "formula": "='3w s11'!G31"
+        },
+        "spin": {
+          "cell": "Index!W6",
+          "formula": "='3w s11'!G32"
+        },
+        "hwi": {
+          "cell": "Index!W7",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 2265
+    },
+    {
+      "model": "9-5-tail",
+      "label": "1w s30",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!F10",
+          "formula": "='1w s30'!$B$22/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!F11",
+          "formula": "=(F10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!F12",
+          "formula": "='1w s30'!B23"
+        },
+        "caliper": {
+          "cell": "Index!F13",
+          "formula": "='1w s30'!B24"
+        },
+        "spin": {
+          "cell": "Index!F14",
+          "formula": "='1w s30'!B25"
+        },
+        "hwi": {
+          "cell": "Index!F15",
+          "formula": "='1w s30'!B8/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "9-5-head",
+      "label": "1w s30",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!G10",
+          "formula": "='1w s30'!$B$27/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!G11",
+          "formula": "=(G10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!G12",
+          "formula": "='1w s30'!B28"
+        },
+        "caliper": {
+          "cell": "Index!G13",
+          "formula": "='1w s30'!B29"
+        },
+        "spin": {
+          "cell": "Index!G14",
+          "formula": "='1w s30'!B30"
+        },
+        "hwi": {
+          "cell": "Index!G15",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "9-9-tail",
+      "label": "1w2ps to s7",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!J10",
+          "formula": "='1w 2ps toma s7'!B22/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!J11",
+          "formula": "=(J10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!J12",
+          "formula": "='1w 2ps toma s7'!B23"
+        },
+        "caliper": {
+          "cell": "Index!J13",
+          "formula": "='1w 2ps toma s7'!B24"
+        },
+        "spin": {
+          "cell": "Index!J14",
+          "formula": "='1w 2ps toma s7'!B25"
+        },
+        "hwi": {
+          "cell": "Index!J15",
+          "formula": "='1w 2ps toma s7'!B8/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "9-9-head",
+      "label": "1w2ps to s7",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!K10",
+          "formula": "='1w 2ps toma s7'!B27/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!K11",
+          "formula": "=(K10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!K12",
+          "formula": "='1w 2ps toma s7'!B28"
+        },
+        "caliper": {
+          "cell": "Index!K13",
+          "formula": "='1w 2ps toma s7'!B29"
+        },
+        "spin": {
+          "cell": "Index!K14",
+          "formula": "='1w 2ps toma s7'!B30"
+        },
+        "hwi": {
+          "cell": "Index!K15",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "9-13-tail",
+      "label": "2ps sk s7",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!N10",
+          "formula": "='1w 2ps spike s7'!B22/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!N11",
+          "formula": "=(N10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!N12",
+          "formula": "='1w 2ps spike s7'!B23"
+        },
+        "caliper": {
+          "cell": "Index!N13",
+          "formula": "='1w 2ps spike s7'!B24"
+        },
+        "spin": {
+          "cell": "Index!N14",
+          "formula": "='1w 2ps spike s7'!B25"
+        },
+        "hwi": {
+          "cell": "Index!N15",
+          "formula": "='1w 2ps spike s7'!B8/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "9-13-head",
+      "label": "2ps sk s7",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!O10",
+          "formula": "='1w 2ps spike s7'!B27/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!O11",
+          "formula": "=(O10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!O12",
+          "formula": "='1w 2ps spike s7'!B28"
+        },
+        "caliper": {
+          "cell": "Index!O13",
+          "formula": "='1w 2ps spike s7'!B29"
+        },
+        "spin": {
+          "cell": "Index!O14",
+          "formula": "='1w 2ps spike s7'!B30"
+        },
+        "hwi": {
+          "cell": "Index!O15",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "9-17-tail",
+      "label": "2w s30",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!R10",
+          "formula": "='2w s30'!B22/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!R11",
+          "formula": "=(R10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!R12",
+          "formula": "='2w s30'!B23"
+        },
+        "caliper": {
+          "cell": "Index!R13",
+          "formula": "='2w s30'!B24"
+        },
+        "spin": {
+          "cell": "Index!R14",
+          "formula": "='2w s30'!B25"
+        },
+        "hwi": {
+          "cell": "Index!R15",
+          "formula": "='2w s30'!B8/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "9-17-head",
+      "label": "2w s30",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!S10",
+          "formula": "='2w s30'!B27/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!S11",
+          "formula": "=(S10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!S12",
+          "formula": "='2w s30'!B28"
+        },
+        "caliper": {
+          "cell": "Index!S13",
+          "formula": "='2w s30'!B29"
+        },
+        "spin": {
+          "cell": "Index!S14",
+          "formula": "='2w s30'!B30"
+        },
+        "hwi": {
+          "cell": "Index!S15",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "9-21-tail",
+      "label": "3w s30",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!V10",
+          "formula": "='3w s30'!B22/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!V11",
+          "formula": "=(V10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!V12",
+          "formula": "='3w s30'!B23"
+        },
+        "caliper": {
+          "cell": "Index!V13",
+          "formula": "='3w s30'!B24"
+        },
+        "spin": {
+          "cell": "Index!V14",
+          "formula": "='3w s30'!B25"
+        },
+        "hwi": {
+          "cell": "Index!V15",
+          "formula": "='3w s30'!B8/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "9-21-head",
+      "label": "3w s30",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!W10",
+          "formula": "='3w s30'!B27/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!W11",
+          "formula": "=(W10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!W12",
+          "formula": "='3w s30'!B28"
+        },
+        "caliper": {
+          "cell": "Index!W13",
+          "formula": "='3w s30'!B29"
+        },
+        "spin": {
+          "cell": "Index!W14",
+          "formula": "='3w s30'!B30"
+        },
+        "hwi": {
+          "cell": "Index!W15",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "17-5-tail",
+      "label": "1ps s30",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!F18",
+          "formula": "='1ps s30'!B22/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!F19",
+          "formula": "=(F18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!F20",
+          "formula": "='1ps s30'!B23"
+        },
+        "caliper": {
+          "cell": "Index!F21",
+          "formula": "='1ps s30'!B24"
+        },
+        "spin": {
+          "cell": "Index!F22",
+          "formula": "='1ps s30'!B25"
+        },
+        "hwi": {
+          "cell": "Index!F23",
+          "formula": "='1ps s30'!B8/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "17-5-head",
+      "label": "1ps s30",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!G18",
+          "formula": "='1ps s30'!B27/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!G19",
+          "formula": "=(G18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!G20",
+          "formula": "='1ps s30'!B28"
+        },
+        "caliper": {
+          "cell": "Index!G21",
+          "formula": "='1ps s30'!B29"
+        },
+        "spin": {
+          "cell": "Index!G22",
+          "formula": "='1ps s30'!B30"
+        },
+        "hwi": {
+          "cell": "Index!G23",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "17-9-tail",
+      "label": "1ps to s30",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!J18",
+          "formula": "='1w toma s30'!B22/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!J19",
+          "formula": "=(J18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!J20",
+          "formula": "='1w toma s30'!B23"
+        },
+        "caliper": {
+          "cell": "Index!J21",
+          "formula": "='1w toma s30'!B24"
+        },
+        "spin": {
+          "cell": "Index!J22",
+          "formula": "='1w toma s30'!B25"
+        },
+        "hwi": {
+          "cell": "Index!J23",
+          "formula": "='1w toma s30'!B8/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "17-9-head",
+      "label": "1ps to s30",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!K18",
+          "formula": "='1w toma s30'!B27/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!K19",
+          "formula": "=(K18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!K20",
+          "formula": "='1w toma s30'!B28"
+        },
+        "caliper": {
+          "cell": "Index!K21",
+          "formula": "='1w toma s30'!B29"
+        },
+        "spin": {
+          "cell": "Index!K22",
+          "formula": "='1w toma s30'!B30"
+        },
+        "hwi": {
+          "cell": "Index!K23",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "17-13-tail",
+      "label": "1ps sk s30",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!N18",
+          "formula": "='1w spike s30'!B22/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!N19",
+          "formula": "=(N18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!N20",
+          "formula": "='1w spike s30'!B23"
+        },
+        "caliper": {
+          "cell": "Index!N21",
+          "formula": "='1w spike s30'!B24"
+        },
+        "spin": {
+          "cell": "Index!N22",
+          "formula": "='1w spike s30'!B25"
+        },
+        "hwi": {
+          "cell": "Index!N23",
+          "formula": "='1w spike s30'!B8/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "17-13-head",
+      "label": "1ps sk s30",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!O18",
+          "formula": "='1w spike s30'!B27/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!O19",
+          "formula": "=(O18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!O20",
+          "formula": "='1w spike s30'!B28"
+        },
+        "caliper": {
+          "cell": "Index!O21",
+          "formula": "='1w spike s30'!B29"
+        },
+        "spin": {
+          "cell": "Index!O22",
+          "formula": "='1w spike s30'!B30"
+        },
+        "hwi": {
+          "cell": "Index!O23",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "17-17-tail",
+      "label": "2w to s7",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!R18",
+          "formula": "='2w toma s7'!B22/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!R19",
+          "formula": "=(R18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!R20",
+          "formula": "='2w toma s7'!B23"
+        },
+        "caliper": {
+          "cell": "Index!R21",
+          "formula": "='2w toma s7'!B24"
+        },
+        "spin": {
+          "cell": "Index!R22",
+          "formula": "='2w toma s7'!B25"
+        },
+        "hwi": {
+          "cell": "Index!R23",
+          "formula": "='2w toma s7'!B8/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "17-17-head",
+      "label": "2w to s7",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!S18",
+          "formula": "='2w toma s7'!B27/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!S19",
+          "formula": "=(S18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!S20",
+          "formula": "='2w toma s7'!B28"
+        },
+        "caliper": {
+          "cell": "Index!S21",
+          "formula": "='2w toma s7'!B29"
+        },
+        "spin": {
+          "cell": "Index!S22",
+          "formula": "='2w toma s7'!B30"
+        },
+        "hwi": {
+          "cell": "Index!S23",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "17-21-tail",
+      "label": "3w to s7",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!V18",
+          "formula": "='3w toma s7'!B22/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!V19",
+          "formula": "=(V18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!V20",
+          "formula": "='3w toma s7'!B23"
+        },
+        "caliper": {
+          "cell": "Index!V21",
+          "formula": "='3w toma s7'!B24"
+        },
+        "spin": {
+          "cell": "Index!V22",
+          "formula": "='3w toma s7'!B25"
+        },
+        "hwi": {
+          "cell": "Index!V23",
+          "formula": "='3w toma s7'!B8/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "17-21-head",
+      "label": "3w to s7",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!W18",
+          "formula": "='3w toma s7'!B27/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!W19",
+          "formula": "=(W18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!W20",
+          "formula": "='3w toma s7'!B28"
+        },
+        "caliper": {
+          "cell": "Index!W21",
+          "formula": "='3w toma s7'!B29"
+        },
+        "spin": {
+          "cell": "Index!W22",
+          "formula": "='3w toma s7'!B30"
+        },
+        "hwi": {
+          "cell": "Index!W23",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "25-5-tail",
+      "label": "1w2ps s30",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!F26",
+          "formula": "='1w 2ps s30'!B22/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!F27",
+          "formula": "=(F26/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!F28",
+          "formula": "='1w 2ps s30'!B23"
+        },
+        "caliper": {
+          "cell": "Index!F29",
+          "formula": "='1w 2ps s30'!B24"
+        },
+        "spin": {
+          "cell": "Index!F30",
+          "formula": "='1w 2ps s30'!B25"
+        },
+        "hwi": {
+          "cell": "Index!F31",
+          "formula": "='1w 2ps s30'!B8/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "25-5-head",
+      "label": "1w2ps s30",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!G26",
+          "formula": "='1w 2ps s30'!B27/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!G27",
+          "formula": "=(G26/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!G28",
+          "formula": "='1w 2ps s30'!B28"
+        },
+        "caliper": {
+          "cell": "Index!G29",
+          "formula": "='1w 2ps s30'!B29"
+        },
+        "spin": {
+          "cell": "Index!G30",
+          "formula": "='1w 2ps s30'!B30"
+        },
+        "hwi": {
+          "cell": "Index!G31",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "25-9-tail",
+      "label": "2ps to s30",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!J26",
+          "formula": "='1w 2ps toma s30'!B22/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!J27",
+          "formula": "=(J26/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!J28",
+          "formula": "='1w 2ps toma s30'!B23"
+        },
+        "caliper": {
+          "cell": "Index!J29",
+          "formula": "='1w 2ps toma s30'!B24"
+        },
+        "spin": {
+          "cell": "Index!J30",
+          "formula": "='1w 2ps toma s30'!B25"
+        },
+        "hwi": {
+          "cell": "Index!J31",
+          "formula": "='1w 2ps toma s30'!B8/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "25-9-head",
+      "label": "2ps to s30",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!K26",
+          "formula": "='1w 2ps toma s30'!B27/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!K27",
+          "formula": "=(K26/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!K28",
+          "formula": "='1w 2ps toma s30'!B28"
+        },
+        "caliper": {
+          "cell": "Index!K29",
+          "formula": "='1w 2ps toma s30'!B29"
+        },
+        "spin": {
+          "cell": "Index!K30",
+          "formula": "='1w 2ps toma s30'!B30"
+        },
+        "hwi": {
+          "cell": "Index!K31",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "25-13-tail",
+      "label": "2ps sk s30",
+      "side": "tail",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!N26",
+          "formula": "='1w 2ps spike s30'!B22/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!N27",
+          "formula": "=(N26/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!N28",
+          "formula": "='1w 2ps spike s30'!B23"
+        },
+        "caliper": {
+          "cell": "Index!N29",
+          "formula": "='1w 2ps spike s30'!B24"
+        },
+        "spin": {
+          "cell": "Index!N30",
+          "formula": "='1w 2ps spike s30'!B25"
+        },
+        "hwi": {
+          "cell": "Index!N31",
+          "formula": "='1w 2ps spike s30'!B8/B9"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "25-13-head",
+      "label": "2ps sk s30",
+      "side": "head",
+      "source": "320-8 / Index",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Index!O26",
+          "formula": "='1w 2ps spike s30'!B27/B7*B9"
+        },
+        "aimScreen": {
+          "cell": "Index!O27",
+          "formula": "=(O26/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Index!O28",
+          "formula": "='1w 2ps spike s30'!B28"
+        },
+        "caliper": {
+          "cell": "Index!O29",
+          "formula": "='1w 2ps spike s30'!B29"
+        },
+        "spin": {
+          "cell": "Index!O30",
+          "formula": "='1w 2ps spike s30'!B30"
+        },
+        "hwi": {
+          "cell": "Index!O31",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B9"
+      ],
+      "dependencyCells": 623
+    },
+    {
+      "model": "double-toma-tail",
+      "label": "1W Double Tomahawk s7",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!S18",
+          "formula": "='1w D.toma s7'!B22/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!S19",
+          "formula": "=(S18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!S20",
+          "formula": "='1w D.toma s7'!B23"
+        },
+        "caliper": {
+          "cell": "Home!S21",
+          "formula": "='1w D.toma s7'!B24"
+        },
+        "spin": {
+          "cell": "Home!S22",
+          "formula": "='1w D.toma s7'!B25"
+        },
+        "hwi": {
+          "cell": "Home!S23",
+          "formula": "='1w D.toma s7'!B8/45*$B$25"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 92
+    },
+    {
+      "model": "double-toma-head",
+      "label": "1W Double Tomahawk s7",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!T18",
+          "formula": "='1w D.toma s7'!B27/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!T19",
+          "formula": "=(T18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!T20",
+          "formula": "='1w D.toma s7'!B28"
+        },
+        "caliper": {
+          "cell": "Home!T21",
+          "formula": "='1w D.toma s7'!B29"
+        },
+        "spin": {
+          "cell": "Home!T22",
+          "formula": "='1w D.toma s7'!B30"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 91
+    },
+    {
+      "model": "dunk300-s11-tail",
+      "label": "1W Dunk 300y s11",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!G2",
+          "formula": "='1w s11'!E33/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!G3",
+          "formula": "=(G2/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!G4",
+          "formula": "='1w s11'!E34"
+        },
+        "caliper": {
+          "cell": "Home!G5",
+          "formula": "='1w s11'!E35"
+        },
+        "spin": {
+          "cell": "Home!G6",
+          "formula": "='1w s11'!E36"
+        },
+        "hwi": {
+          "cell": "Home!G7",
+          "formula": "='1w s11'!E37/45*$B$25"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 332
+    },
+    {
+      "model": "dunk300-s11-head",
+      "label": "1W Dunk 300y s11",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!H2",
+          "formula": "='1w s11'!G33/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!H3",
+          "formula": "=(H2/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!H4",
+          "formula": "='1w s11'!G34"
+        },
+        "caliper": {
+          "cell": "Home!H5",
+          "formula": "='1w s11'!G35"
+        },
+        "spin": {
+          "cell": "Home!H6",
+          "formula": "='1w s11'!G36"
+        },
+        "hwi": {
+          "cell": "Home!H7",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 331
+    },
+    {
+      "model": "dunk300-s30-tail",
+      "label": "1W Dunk 300y s30",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!G10",
+          "formula": "='1w s30'!E33/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!G11",
+          "formula": "=(G10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!G12",
+          "formula": "='1w s30'!E34"
+        },
+        "caliper": {
+          "cell": "Home!G13",
+          "formula": "='1w s30'!E35"
+        },
+        "spin": {
+          "cell": "Home!G14",
+          "formula": "='1w s30'!E36"
+        },
+        "hwi": {
+          "cell": "Home!G15",
+          "formula": "='1w s30'!E37"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 289
+    },
+    {
+      "model": "dunk300-s30-head",
+      "label": "1W Dunk 300y s30",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!H10",
+          "formula": "='1w s30'!G33/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!H11",
+          "formula": "=(H10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!H12",
+          "formula": "='1w s30'!G34"
+        },
+        "caliper": {
+          "cell": "Home!H13",
+          "formula": "='1w s30'!G35"
+        },
+        "spin": {
+          "cell": "Home!H14",
+          "formula": "='1w s30'!G36"
+        },
+        "hwi": {
+          "cell": "Home!H15",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 288
+    },
+    {
+      "model": "dunk280-s11-tail",
+      "label": "2W Dunk 280y s11",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!K2",
+          "formula": "='2w s11'!E33/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!K3",
+          "formula": "=(K2/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!K4",
+          "formula": "='2w s11'!E34"
+        },
+        "caliper": {
+          "cell": "Home!K5",
+          "formula": "='2w s11'!E35"
+        },
+        "spin": {
+          "cell": "Home!K6",
+          "formula": "='2w s11'!E36"
+        },
+        "hwi": {
+          "cell": "Home!K7",
+          "formula": "='2w s11'!E37/45*$B$25"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 180
+    },
+    {
+      "model": "dunk280-s11-head",
+      "label": "2W Dunk 280y s11",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!L2",
+          "formula": "='2w s11'!G33/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!L3",
+          "formula": "=(L2/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!L4",
+          "formula": "='2w s11'!G34"
+        },
+        "caliper": {
+          "cell": "Home!L5",
+          "formula": "='2w s11'!G35"
+        },
+        "spin": {
+          "cell": "Home!L6",
+          "formula": "='2w s11'!G36"
+        },
+        "hwi": {
+          "cell": "Home!L7",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 175
+    },
+    {
+      "model": "dunk260-s11-tail",
+      "label": "3W Dunk 260y s11",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!O2",
+          "formula": "='3w s11'!E33/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!O3",
+          "formula": "=(O2/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!O4",
+          "formula": "='3w s11'!E34"
+        },
+        "caliper": {
+          "cell": "Home!O5",
+          "formula": "='3w s11'!E35"
+        },
+        "spin": {
+          "cell": "Home!O6",
+          "formula": "='3w s11'!E36"
+        },
+        "hwi": {
+          "cell": "Home!O7",
+          "formula": "='3w s11'!E37/45*$B$25"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 162
+    },
+    {
+      "model": "dunk260-s11-head",
+      "label": "3W Dunk 260y s11",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!P2",
+          "formula": "='3w s11'!G33/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!P3",
+          "formula": "=(P2/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!P4",
+          "formula": "='3w s11'!G34"
+        },
+        "caliper": {
+          "cell": "Home!P5",
+          "formula": "='3w s11'!G35"
+        },
+        "spin": {
+          "cell": "Home!P6",
+          "formula": "='3w s11'!G36"
+        },
+        "hwi": {
+          "cell": "Home!P7",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 157
+    },
+    {
+      "model": "dunk318-s30-tail",
+      "label": "1W Dunk 318y s30",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!K10",
+          "formula": "='1ps s30'!B22/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!K11",
+          "formula": "=(K10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!K12",
+          "formula": "='1ps s30'!B23"
+        },
+        "caliper": {
+          "cell": "Home!K13",
+          "formula": "='1ps s30'!B24"
+        },
+        "spin": {
+          "cell": "Home!K14",
+          "formula": "='1ps s30'!B25"
+        },
+        "hwi": {
+          "cell": "Home!K15",
+          "formula": "='1ps s30'!B8/45*$B$25"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 88
+    },
+    {
+      "model": "dunk318-s30-head",
+      "label": "1W Dunk 318y s30",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!L10",
+          "formula": "='1ps s30'!B27/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!L11",
+          "formula": "=(L10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!L12",
+          "formula": "='1ps s30'!B28"
+        },
+        "caliper": {
+          "cell": "Home!L13",
+          "formula": "='1ps s30'!B29"
+        },
+        "spin": {
+          "cell": "Home!L14",
+          "formula": "='1ps s30'!B30"
+        },
+        "hwi": {
+          "cell": "Home!L15",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 88
+    },
+    {
+      "model": "dunk328-s30-tail",
+      "label": "1W Dunk 328y s30",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!O10",
+          "formula": "='1w 2ps s30'!B22/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!O11",
+          "formula": "=(O10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!O12",
+          "formula": "='1w 2ps s30'!B23"
+        },
+        "caliper": {
+          "cell": "Home!O13",
+          "formula": "='1w 2ps s30'!B24"
+        },
+        "spin": {
+          "cell": "Home!O14",
+          "formula": "='1w 2ps s30'!B25"
+        },
+        "hwi": {
+          "cell": "Home!O15",
+          "formula": "='1w 2ps s30'!B8/45*$B$25"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 86
+    },
+    {
+      "model": "dunk328-s30-head",
+      "label": "1W Dunk 328y s30",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!P10",
+          "formula": "='1w 2ps s30'!B27/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!P11",
+          "formula": "=(P10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!P12",
+          "formula": "='1w 2ps s30'!B28"
+        },
+        "caliper": {
+          "cell": "Home!P13",
+          "formula": "='1w 2ps s30'!B29"
+        },
+        "spin": {
+          "cell": "Home!P14",
+          "formula": "='1w 2ps s30'!B30"
+        },
+        "hwi": {
+          "cell": "Home!P15",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 86
+    },
+    {
+      "model": "dunk280-s30-tail",
+      "label": "2W Dunk 280y s30",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!S10",
+          "formula": "='2w s30'!E33/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!S11",
+          "formula": "=(S10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!S12",
+          "formula": "='2w s30'!E34"
+        },
+        "caliper": {
+          "cell": "Home!S13",
+          "formula": "='2w s30'!E35"
+        },
+        "spin": {
+          "cell": "Home!S14",
+          "formula": "='2w s30'!E36"
+        },
+        "hwi": {
+          "cell": "Home!S15",
+          "formula": "='2w s30'!B8/45*$B$25"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 171
+    },
+    {
+      "model": "dunk280-s30-head",
+      "label": "2W Dunk 280y s30",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!T10",
+          "formula": "='2w s30'!G33/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!T11",
+          "formula": "=(T10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!T12",
+          "formula": "='2w s30'!G34"
+        },
+        "caliper": {
+          "cell": "Home!T13",
+          "formula": "='2w s30'!G35"
+        },
+        "spin": {
+          "cell": "Home!T14",
+          "formula": "='2w s30'!G36"
+        },
+        "hwi": {
+          "cell": "Home!T15",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 171
+    },
+    {
+      "model": "dunk260-s30-tail",
+      "label": "3W Dunk 260y s30",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!W10",
+          "formula": "='3w s30'!E33/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!W11",
+          "formula": "=(W10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!W12",
+          "formula": "='3w s30'!E34"
+        },
+        "caliper": {
+          "cell": "Home!W13",
+          "formula": "='3w s30'!E35"
+        },
+        "spin": {
+          "cell": "Home!W14",
+          "formula": "='3w s30'!E36"
+        },
+        "hwi": {
+          "cell": "Home!W15",
+          "formula": "='3w s30'!E37"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 307
+    },
+    {
+      "model": "dunk260-s30-head",
+      "label": "3W Dunk 260y s30",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!X10",
+          "formula": "='3w s30'!G33/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!X11",
+          "formula": "=(X10/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!X12",
+          "formula": "='3w s30'!G34"
+        },
+        "caliper": {
+          "cell": "Home!X13",
+          "formula": "='3w s30'!G35"
+        },
+        "spin": {
+          "cell": "Home!X14",
+          "formula": "='3w s30'!G36"
+        },
+        "hwi": {
+          "cell": "Home!X15",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 306
+    },
+    {
+      "model": "toma318-s7-tail",
+      "label": "1W Tomahawk 318y s7",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!G18",
+          "formula": "='1w toma s7'!B22/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!G19",
+          "formula": "=(G18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!G20",
+          "formula": "='1w toma s7'!B23"
+        },
+        "caliper": {
+          "cell": "Home!G21",
+          "formula": "='1w toma s7'!B24"
+        },
+        "spin": {
+          "cell": "Home!G22",
+          "formula": "='1w toma s7'!B25"
+        },
+        "hwi": {
+          "cell": "Home!G23",
+          "formula": "='1w toma s7'!B8/45*$B$25"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 92
+    },
+    {
+      "model": "toma318-s7-head",
+      "label": "1W Tomahawk 318y s7",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!H18",
+          "formula": "='1w toma s7'!B27/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!H19",
+          "formula": "=(H18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!H20",
+          "formula": "='1w toma s7'!B28"
+        },
+        "caliper": {
+          "cell": "Home!H21",
+          "formula": "='1w toma s7'!B29"
+        },
+        "spin": {
+          "cell": "Home!H22",
+          "formula": "='1w toma s7'!B30"
+        },
+        "hwi": {
+          "cell": "Home!H23",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 92
+    },
+    {
+      "model": "toma298-s7-tail",
+      "label": "2W Tomahawk 298y s7",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!K18",
+          "formula": "='2w toma s7'!B22/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!K19",
+          "formula": "=(K18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!K20",
+          "formula": "='2w toma s7'!B23"
+        },
+        "caliper": {
+          "cell": "Home!K21",
+          "formula": "='2w toma s7'!B24"
+        },
+        "spin": {
+          "cell": "Home!K22",
+          "formula": "='2w toma s7'!B25"
+        },
+        "hwi": {
+          "cell": "Home!K23",
+          "formula": "='2w toma s7'!B8/45*$B$25"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 90
+    },
+    {
+      "model": "toma298-s7-head",
+      "label": "2W Tomahawk 298y s7",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!L18",
+          "formula": "='2w toma s7'!B27/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!L19",
+          "formula": "=(L18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!L20",
+          "formula": "='2w toma s7'!B28"
+        },
+        "caliper": {
+          "cell": "Home!L21",
+          "formula": "='2w toma s7'!B29"
+        },
+        "spin": {
+          "cell": "Home!L22",
+          "formula": "='2w toma s7'!B30"
+        },
+        "hwi": {
+          "cell": "Home!L23",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 90
+    },
+    {
+      "model": "toma278-s7-tail",
+      "label": "3W Tomahawk 278y s7",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!O18",
+          "formula": "='3w toma s7'!B22/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!O19",
+          "formula": "=(O18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!O20",
+          "formula": "='3w toma s7'!B23"
+        },
+        "caliper": {
+          "cell": "Home!O21",
+          "formula": "='3w toma s7'!B24"
+        },
+        "spin": {
+          "cell": "Home!O22",
+          "formula": "='3w toma s7'!B25"
+        },
+        "hwi": {
+          "cell": "Home!O23",
+          "formula": "='3w toma s7'!B8/45*$B$25"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 86
+    },
+    {
+      "model": "toma278-s7-head",
+      "label": "3W Tomahawk 278y s7",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!P18",
+          "formula": "='3w toma s7'!B27/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!P19",
+          "formula": "=(P18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!P20",
+          "formula": "='3w toma s7'!B28"
+        },
+        "caliper": {
+          "cell": "Home!P21",
+          "formula": "='3w toma s7'!B29"
+        },
+        "spin": {
+          "cell": "Home!P22",
+          "formula": "='3w toma s7'!B30"
+        },
+        "hwi": {
+          "cell": "Home!P23",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 86
+    },
+    {
+      "model": "toma318-s30-tail",
+      "label": "1W Tomahawk 318y s30",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!W18",
+          "formula": "='1w toma s30'!B22/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!W19",
+          "formula": "=(W18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!W20",
+          "formula": "='1w toma s30'!B23"
+        },
+        "caliper": {
+          "cell": "Home!W21",
+          "formula": "='1w toma s30'!B24"
+        },
+        "spin": {
+          "cell": "Home!W22",
+          "formula": "='1w toma s30'!B25"
+        },
+        "hwi": {
+          "cell": "Home!W23",
+          "formula": "='1w toma s30'!B8/45*$B$25"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 68
+    },
+    {
+      "model": "toma318-s30-head",
+      "label": "1W Tomahawk 318y s30",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!X18",
+          "formula": "='1w toma s30'!B27/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!X19",
+          "formula": "=(X18/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!X20",
+          "formula": "='1w toma s30'!B28"
+        },
+        "caliper": {
+          "cell": "Home!X21",
+          "formula": "='1w toma s30'!B29"
+        },
+        "spin": {
+          "cell": "Home!X22",
+          "formula": "='1w toma s30'!B30"
+        },
+        "hwi": {
+          "cell": "Home!X23",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 68
+    },
+    {
+      "model": "toma328-s30-tail",
+      "label": "1W Tomahawk 328y s30",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!AA18",
+          "formula": "='1w 2ps toma s30'!B22/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!AA19",
+          "formula": "=AA18/Z19"
+        },
+        "percent": {
+          "cell": "Home!AA20",
+          "formula": "='1w 2ps toma s30'!B23"
+        },
+        "caliper": {
+          "cell": "Home!AA21",
+          "formula": "='1w 2ps toma s30'!B24"
+        },
+        "spin": {
+          "cell": "Home!AA22",
+          "formula": "='1w 2ps toma s30'!B25"
+        },
+        "hwi": {
+          "cell": "Home!AA23",
+          "formula": "='1w 2ps toma s30'!B8/45*$B$25"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 69
+    },
+    {
+      "model": "toma328-s30-head",
+      "label": "1W Tomahawk 328y s30",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!AB18",
+          "formula": "='1w 2ps toma s30'!B27/45*$B$25"
+        },
+        "aimScreen": {
+          "cell": "Home!AB19",
+          "formula": "=AB18/Z19"
+        },
+        "percent": {
+          "cell": "Home!AB20",
+          "formula": "='1w 2ps toma s30'!B28"
+        },
+        "caliper": {
+          "cell": "Home!AB21",
+          "formula": "='1w 2ps toma s30'!B29"
+        },
+        "spin": {
+          "cell": "Home!AB22",
+          "formula": "='1w 2ps toma s30'!B30"
+        },
+        "hwi": {
+          "cell": "Home!AB23",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 69
+    },
+    {
+      "model": "spike318-s7-tail",
+      "label": "1W Spike 318y s7",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!G27",
+          "formula": "='1w spike s7'!E30*B25"
+        },
+        "aimScreen": {
+          "cell": "Home!G28",
+          "formula": "=(G27/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!G29",
+          "formula": "='1w spike s7'!E31"
+        },
+        "caliper": {
+          "cell": "Home!G30",
+          "formula": "='1w spike s7'!E32"
+        },
+        "spin": {
+          "cell": "Home!G31",
+          "formula": "='1w spike s7'!E33"
+        },
+        "hwi": {
+          "cell": "Home!G32",
+          "formula": "='1w spike s7'!E34"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 116
+    },
+    {
+      "model": "spike318-s7-head",
+      "label": "1W Spike 318y s7",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!H27",
+          "formula": "='1w spike s7'!G30*B25"
+        },
+        "aimScreen": {
+          "cell": "Home!H28",
+          "formula": "=(H27/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!H29",
+          "formula": "='1w spike s7'!G31"
+        },
+        "caliper": {
+          "cell": "Home!H30",
+          "formula": "='1w spike s7'!G32"
+        },
+        "spin": {
+          "cell": "Home!H31",
+          "formula": "='1w spike s7'!G33"
+        },
+        "hwi": {
+          "cell": "Home!H32",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 113
+    },
+    {
+      "model": "spike328-s7-tail",
+      "label": "1W Spike 328y s7",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!K27",
+          "formula": "='1w 2ps spike s7'!E30*B25"
+        },
+        "aimScreen": {
+          "cell": "Home!K28",
+          "formula": "=(K27/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!K29",
+          "formula": "='1w 2ps spike s7'!E31"
+        },
+        "caliper": {
+          "cell": "Home!K30",
+          "formula": "='1w 2ps spike s7'!E32"
+        },
+        "spin": {
+          "cell": "Home!K31",
+          "formula": "='1w 2ps spike s7'!E33"
+        },
+        "hwi": {
+          "cell": "Home!K32",
+          "formula": "='1w 2ps spike s7'!E34"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 115
+    },
+    {
+      "model": "spike328-s7-head",
+      "label": "1W Spike 328y s7",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!L27",
+          "formula": "='1w 2ps spike s7'!G30*B25"
+        },
+        "aimScreen": {
+          "cell": "Home!L28",
+          "formula": "=(L27/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!L29",
+          "formula": "='1w 2ps spike s7'!G31"
+        },
+        "caliper": {
+          "cell": "Home!L30",
+          "formula": "='1w 2ps spike s7'!G32"
+        },
+        "spin": {
+          "cell": "Home!L31",
+          "formula": "='1w 2ps spike s7'!G33"
+        },
+        "hwi": {
+          "cell": "Home!L32",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 112
+    },
+    {
+      "model": "spike318-s30-tail",
+      "label": "1W Spike 318y s30",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!O27",
+          "formula": "='1w spike s30'!E30*B25"
+        },
+        "aimScreen": {
+          "cell": "Home!O28",
+          "formula": "=(O27/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!O29",
+          "formula": "='1w spike s30'!E31"
+        },
+        "caliper": {
+          "cell": "Home!O30",
+          "formula": "='1w spike s30'!E32"
+        },
+        "spin": {
+          "cell": "Home!O31",
+          "formula": "='1w spike s30'!E33"
+        },
+        "hwi": {
+          "cell": "Home!O32",
+          "formula": "='1w spike s30'!E34"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 145
+    },
+    {
+      "model": "spike318-s30-head",
+      "label": "1W Spike 318y s30",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!P27",
+          "formula": "='1w spike s30'!G30*B25"
+        },
+        "aimScreen": {
+          "cell": "Home!P28",
+          "formula": "=(P27/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!P29",
+          "formula": "='1w spike s30'!G31"
+        },
+        "caliper": {
+          "cell": "Home!P30",
+          "formula": "='1w spike s30'!G32"
+        },
+        "spin": {
+          "cell": "Home!P31",
+          "formula": "='1w spike s30'!G33"
+        },
+        "hwi": {
+          "cell": "Home!P32",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 142
+    },
+    {
+      "model": "spike328-s30-tail",
+      "label": "1W Spike 328y s30",
+      "side": "tail",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!S27",
+          "formula": "='1w 2ps spike s30'!E30*B25"
+        },
+        "aimScreen": {
+          "cell": "Home!S28",
+          "formula": "=(S27/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!S29",
+          "formula": "='1w 2ps spike s30'!E31"
+        },
+        "caliper": {
+          "cell": "Home!S30",
+          "formula": "='1w 2ps spike s30'!E32"
+        },
+        "spin": {
+          "cell": "Home!S31",
+          "formula": "='1w 2ps spike s30'!E33"
+        },
+        "hwi": {
+          "cell": "Home!S32",
+          "formula": "='1w 2ps spike s30'!E34"
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 145
+    },
+    {
+      "model": "spike328-s30-head",
+      "label": "1W Spike 328y s30",
+      "side": "head",
+      "source": "2-new300.xlsx / Home",
+      "status": "compiled",
+      "roots": {
+        "pbScreen": {
+          "cell": "Home!T27",
+          "formula": "='1w 2ps spike s30'!G30*B25"
+        },
+        "aimScreen": {
+          "cell": "Home!T28",
+          "formula": "=(T27/(B1/186))*0.1"
+        },
+        "percent": {
+          "cell": "Home!T29",
+          "formula": "='1w 2ps spike s30'!G31"
+        },
+        "caliper": {
+          "cell": "Home!T30",
+          "formula": "='1w 2ps spike s30'!G32"
+        },
+        "spin": {
+          "cell": "Home!T31",
+          "formula": "='1w 2ps spike s30'!G33"
+        },
+        "hwi": {
+          "cell": "Home!T32",
+          "formula": null
+        }
+      },
+      "inputs": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B25"
+      ],
+      "dependencyCells": 142
+    }
+  ]
+}

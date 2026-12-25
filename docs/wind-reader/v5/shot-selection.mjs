@@ -14,6 +14,9 @@ export const profiles = [
   // It is a PS2 source (328y), not a PS1/318y source.
   ['1W','double-tomahawk',2,7,328,'double-toma'],
   ['1W','tomahawk',2,7,328,'double-toma'],
+  // Its original AA19/AB19 Aim error is retained in the Exact evaluator;
+  // the separate recovery tier may repair only that documented wrapper.
+  ['1W','tomahawk',2,30,328,'toma328-s30'],
   ['6I','iron',0,6,158,'6i'], ['6I','iron',0,6,160,'6i'],
   ['2W','dunk',0,11,280,'dunk280-s11'], ['2W','dunk',0,30,280,'dunk280-s30'],
   ['3W','dunk',0,11,260,'dunk260-s11'], ['3W','dunk',0,30,260,'dunk260-s30'],

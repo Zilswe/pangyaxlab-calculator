@@ -2,8 +2,8 @@ import {aimPbPresentation} from './units.mjs?v=5.5';
 import {createRealAnalyzer} from '../real-regression.mjs';
 import {initWindCrop} from '../v4/manual-wind-crop.mjs';
 import {screenshotWind} from '../v4/integration.mjs';
-import {candidates, excelWind, selectShot, resolveSpinGroup, supportedPowerShots, actualSpinLimit} from './shot-selection.mjs?v=6.0.7';
-import {clubs, fields as profileFields, loadClubSet, saveClubSet, withRelatedWoods, evaluateClubShot, effectiveDistance, recommendClubs} from './club-engine.mjs?v=6.0.7';
+import {candidates, excelWind, selectShot, resolveSpinGroup, supportedPowerShots, actualSpinLimit} from './shot-selection.mjs?v=6.0.7-recovery';
+import {clubs, fields as profileFields, loadClubSet, saveClubSet, withRelatedWoods, evaluateClubShot, effectiveDistance, recommendClubs} from './club-engine.mjs?v=6.0.7-recovery';
 import {inspectShotHud} from '../v4/hud-capture.mjs?v=6.0';
 import {createSmartHistory} from './smart-history.mjs';
 import {createInputHistory} from '../v4/input-history.mjs';
@@ -19,7 +19,7 @@ void fetch(new URL('./build-info.json', import.meta.url), {cache:'no-store'})
   })
   .catch(() => { $('build-id').textContent = 'Build · ไม่พบรหัส'; });
 const models = (await Promise.all(
-  ['./models.json', './extra-models.json'].map(async path => {
+  ['./models.json', './extra-models.json', './1w-toma-s7.json'].map(async path => {
     const response = await fetch(path);
     if (!response.ok) throw Error('โหลดชุดสูตรไม่สำเร็จ');
     return response.json();
@@ -137,7 +137,9 @@ function render() {
     $('result').textContent = 'Unsupported · ' + result.reason;
     return;
   }
-  $('result').textContent = result.status === 'Estimated'
+  $('result').textContent = result.status === 'Recovered'
+    ? 'Recovered · สูตรกู้คืน · '+side+' · '+result.source+' · '+result.recovery.cell
+    : result.status === 'Estimated'
     ? (result.method === 'extrapolation' ? 'ประมาณนอกช่วง · ความไม่แน่นอนสูง · ' : 'ประมาณในช่วง · ') + side
     : result.method === 'workbook-parameter' ? 'สูตรต้นทางตามระยะ · ' + side : 'สูตรตรง Excel · ' + side;
   const hwi = result.hwiCoefficient;
@@ -151,7 +153,9 @@ function render() {
       ' / Aim '+sign(aimPb.signs.aim)+' · หน่วยและทิศเล็งในเกมยังไม่ยืนยัน'
     : 'Aim และ PB ตามสเกล Excel · หน่วยและทิศเล็งในเกมยังไม่ยืนยัน') +
     (playable == null ? ' · Spin จำนวนเต็ม: Unsupported · แสดงผลอ้างอิง Excel' : '') +
-    (result.spinGroup == null ? '' : ' · Spin Group ' + result.spinGroup) + ' · Actual Spin สูงสุด '+input.maxSpin;
+    (result.spinGroup == null ? '' : ' · Spin Group ' + result.spinGroup) + ' · Actual Spin สูงสุด '+input.maxSpin +
+    (result.recoveredAnchors ? ' · ใช้จุดอ้างอิง Recovered: '+result.recoveredAnchors.map(r=>r.recovery.cell).join(', ') : '') +
+    (result.status==='Estimated' ? ' · อ้างอิง '+result.source : '');
   $('power').textContent = result.percent.toFixed(2) + '%';
   $('power').dataset.percent = String(result.percent);
   $('caliper').textContent = result.caliper.toFixed(2) + 'y';
@@ -225,7 +229,7 @@ $('recommend-clubs').onclick = () => {
     const title = Object.assign(document.createElement('strong'),{textContent:label});
     const status = result.status === 'Estimated'
       ? result.method === 'extrapolation' ? 'ประมาณนอกช่วง' : 'ประมาณ'
-      : 'สูตรตรงระยะ';
+      : result.status==='Recovered' ? 'Recovered · '+result.recovery.cell+' · '+result.source : 'สูตรตรงระยะ';
     const summary = Object.assign(document.createElement('p'),{textContent:
       `${status} · Caliper ${value(result.caliper,2)}y · Power ${value(result.percent,2)}% · Spin ${value(result.spin,3)} · Aim Excel ${value(result.aimScreen,3)} · PB Excel ${value(result.pbScreen,3)}${relation ? ' · '+relation : ''}`});
     const use = Object.assign(document.createElement('button'),{type:'button',textContent:'ใช้ตัวเลือกนี้'});

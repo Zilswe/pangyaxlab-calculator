@@ -1,7 +1,8 @@
-import {ONE_WOOD_TARGET, parametricShot, WOOD_OFFSETS} from './parametric-engine.mjs?v=5.6';
+import {ONE_WOOD_TARGET, parametricShot, WOOD_OFFSETS} from './parametric-engine.mjs?v=6.0.7-recovery';
 import { solveWorkbookSpin } from './inverse-spin.mjs';
 import { calculateModel } from './model-engine.mjs?v=5.6';
-import { candidates, excelWind, profiles, selectShot, resolveSpinGroup } from './shot-selection.mjs?v=6.0.7';
+import { recoveredModel, formulaRank } from './formula-recovery.mjs';
+import { candidates, excelWind, profiles, selectShot, resolveSpinGroup } from './shot-selection.mjs?v=6.0.7-recovery';
 
 export const clubs = ['1W','2W','3W',...Array.from({length:9},(_,i)=>`${i+1}I`),'PW','SW'];
 export {ONE_WOOD_TARGET};
@@ -29,7 +30,7 @@ export function interpolateRange(lower, upper, at) {
     source:'280.xls · interpolation',warning:'Interpolated between exact workbook outputs; Aim/PB remain in Excel units.'};
 }
 
-function evaluate(models, profile, wind, input) {
+function evaluate(models, profile, wind, input, recover = false) {
   const model = models.find(row=>row.id===profile.id+'-'+wind.side);
   if (!model) return {status:'Unsupported',reason:'ไม่มีสูตรสำหรับฝั่งลมที่เลือก'};
   let source = model;
@@ -37,11 +38,22 @@ function evaluate(models, profile, wind, input) {
     const {aimScreen:_,...roots} = model.roots;
     source = {...model,roots};
   }
-  const result = calculateModel(source,{
+  const conditions = {
     ...input,angle:wind.angle,
     ...(model.rangeInput || profile.club==='6I' ? {clubDistance:profile.sourceDistance ?? profile.distance} : {}),
     ...(profile.club==='6I' && input.spin===undefined ? {spin:6} : {}),
-  });
+  };
+  let result = calculateModel(source,conditions);
+  if(recover && result.status==='Unsupported') {
+    const repaired=recoveredModel(models,source);
+    if(repaired) {
+      const originalFailure=result.reason;
+      const candidate=calculateModel(repaired,conditions);
+      result={...candidate,recovery:repaired.recovery,originalFailure};
+      if(candidate.status!=='Unsupported')result={...result,status:'Recovered',
+        formulaTier:'Recovered',warning:'Recovered output wrapper; original source error retained in diagnostics. Game units remain unverified.'};
+    }
+  }
   return result.status==='Unsupported'
     ? {...result,source:result.source??model.source,model:result.model??model.id}
     : {...result,spinGroup:profile.spin ?? 6};
@@ -91,14 +103,40 @@ export function evaluateClubShot(models, choice, direction, input, allowEstimate
     const options = attempts.filter(row=>row.usable).map(row=>row.result);
     const formulaSelection = {method:'exact',wind:wind.side,attempts:attempts.map(({profile,result,usable,reason})=>
       ({model:profile.id+'-'+wind.side,spinGroup:profile.spin,source:result.source,usable,reason}))};
-    if (!options.length) {
+    let failedSolution;
+    if (options.length) {
+      const solution=solveWorkbookSpin(options[0],options,requested,maxSpin);
+      if(solution.status!=='Unsupported')return finish({...solution,formulaSelection});
+      failedSolution=solution;
+    }
+    // Recovery is considered only after every working exact group. It must
+    // never replace a valid original solution, even when its group differs.
+    const recoveryAttempts=attempts.filter(row=>row.result.status==='Unsupported').map(row=>{
+      const result=evaluate(models,row.profile,wind,conditions,true);
+      return {...row,result,usable:result.status==='Recovered'&&result.spin>=0&&result.spin<=maxSpin};
+    }).filter(row=>row.result.recovery);
+    const recovered=recoveryAttempts.filter(row=>row.usable).map(row=>({...row.result,status:'Unverified'}));
+    if(recovered.length){
+      const solution=solveWorkbookSpin(recovered[0],recovered,requested,maxSpin);
+      if(solution.status!=='Unsupported')return finish({...solution,status:'Recovered',formulaTier:'Recovered',
+        formulaSelection:{...formulaSelection,method:'recovered',recoveryAttempts:recoveryAttempts.map(({profile,result,usable})=>
+          ({model:profile.id+'-'+wind.side,spinGroup:profile.spin,source:result.source,usable,
+            reason:usable?null:result.reason??`Actual Spin ${result.spin} อยู่นอกช่วง 0–${maxSpin}`,recovery:result.recovery}))}});
+      // The wrapper is recovered, but an imposed integer Spin still has no
+      // complete native solution. Report that constraint, not the old Aim error.
+      return finish({...solution,field:'spin',source:recovered[0].source,model:recovered[0].model,
+        recovery:recovered[0].recovery,originalFailure:recovered[0].originalFailure,formulaSelection});
+    }
+    if (failedSolution)return finish({...failedSolution,formulaSelection});
+    {
       const failed = attempts[0].result;
       return finish({status:'Unsupported',field:attempts.some(row=>row.result.status!=='Unsupported')?'spin':failed.field,
         source:failed.source,model:failed.model,formulaSelection,
-        reason:attempts.map(row=>`${row.profile.id} / s${row.profile.spin}: ${row.reason}`).join(' · ')});
+        reason:attempts.map(row=>`${row.profile.id} / s${row.profile.spin}: ${row.reason}`).join(' · ')+
+          recoveryAttempts.map(row=>' · Recovered '+row.profile.id+': '+(row.result.reason??`Actual Spin ${row.result.spin} อยู่นอกช่วง 0–${maxSpin}`)).join(''),
+        recoveryAttempts:recoveryAttempts.map(row=>({model:row.result.model,recovery:row.result.recovery,
+          reason:row.result.reason??`Actual Spin ${row.result.spin} อยู่นอกช่วง 0–${maxSpin}`}))});
     }
-    // A failed first group must not hide a complete result from another exact group.
-    return finish({...solveWorkbookSpin(options[0],options,requested,maxSpin),formulaSelection});
   }
   const wind = excelWind(direction);
   if (choice.club==='6I' && choice.shot==='iron' && choice.ps===0 &&
@@ -131,7 +169,12 @@ export function evaluateClubShot(models, choice, direction, input, allowEstimate
       playableSpin:estimated.playableSpin<=maxSpin ? estimated.playableSpin : null});
   }
   const dynamic = parametricShot(choice,input,profile=>evaluate(models,profile,wind,input));
-  if (dynamic) return finish(dynamic);
+  if (dynamic && dynamic.status!=='Unsupported') return finish(dynamic);
+  // Keep an already-working estimate unchanged. Recovered anchors are a
+  // fallback only; the resulting interpolation is still Estimated.
+  const recoveredDynamic=parametricShot(choice,input,profile=>evaluate(models,profile,wind,input,true));
+  if(recoveredDynamic && recoveredDynamic.status!=='Unsupported' && recoveredDynamic.method!=='extrapolation')return finish(recoveredDynamic);
+  if(dynamic)return finish(dynamic);
   return {status:'Unsupported',reason:input.spin !== undefined
     ? 'ระยะนี้ไม่มีสูตรที่ยืนยันผลสำหรับ Spin จำนวนเต็มที่เลือก'
     : exact.reason+' · ไม่มีช่วงประมาณที่ผ่านเงื่อนไขสำหรับช็อตนี้'};
@@ -198,6 +241,6 @@ export function recommendClubs(models, set, direction, input, allowEstimate = fa
   }
   // Compare exact outputs first, then available power margin. This is not
   // a claim that lower required power yields better on-course accuracy.
-  return options.sort((a,b)=>Number(a.result.status==='Estimated')-Number(b.result.status==='Estimated') ||
+  return options.sort((a,b)=>formulaRank(a.result)-formulaRank(b.result) ||
     a.result.percent-b.result.percent);
 }

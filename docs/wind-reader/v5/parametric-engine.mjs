@@ -18,8 +18,11 @@ const pairs = [
   ['1W','spike',2,7,328,'spike328-s7','9-13'],
   ['1W','spike',1,30,318,'spike318-s30','17-13'],
   ['1W','spike',2,30,328,'spike328-s30','25-13'],
+  // Same 1W/PS2/s7 source family: new300 Home S18:S23/T18:T22
+  // and 320-8 Index J10:J15/K10:K15. No 2W/3W substitution.
+  ['1W','tomahawk',2,7,328,'double-toma','9-9','scaled'],
 ].map(([club,shot,ps,spin,range,lowId,highId,hwiKind]) =>
-  ({club,shot,ps,spin,range,lowId,highId,hwiKind}));
+  ({club,shot,ps,spin,range,lowId,highId,hwiKind,interpolationOnly:lowId==='double-toma'}));
 
 export const ONE_WOOD_TARGET = [270,358];
 export const WOOD_OFFSETS = {'1W':0,'2W':20,'3W':40};
@@ -61,6 +64,7 @@ export function parametricShot(choice, input, evaluate) {
     if(pair.club!==choice.club||pair.shot!==choice.shot||pair.ps!==choice.ps||
       (choice.spin!==null&&choice.spin!==pair.spin)||!domainAllows(pair,choice.distance)) continue;
     const low=pair.range, high=low+20, at=choice.distance;
+    if(pair.interpolationOnly && (at<low || at>high))continue;
     // Home!AA19/AB19 divide by the text heading Z19. Keep that error
     // in the exact evaluator. The estimate uses the independently valid
     // Power/Caliper/Spin/PB roots and the Aim dependency of adjacent groups.
@@ -88,7 +92,7 @@ export function parametricShot(choice, input, evaluate) {
     const spin=pair.spin-tickPhase(percent)*fit(a.spinGain,b.spinGain);
     const pbScreen=screen*fit(a.result.pbScreen/screen,b.result.pbScreen/screen);
     const aimScreen=pbScreen/(input.distance/186)*0.1;
-    if(percent<=0||percent>100||spin<0||spin>30||
+    if(percent<=0||percent>100||spin<0||spin>(input.maxSpin??30)||
         ![percent,spin,pbScreen,aimScreen].every(Number.isFinite)) continue;
     const caliper=(steps-Math.trunc((1-percent/100)*steps))*at/steps;
     const extrapolated=t<0||t>1;
@@ -100,7 +104,9 @@ export function parametricShot(choice, input, evaluate) {
       caliper,percent,spin,playableSpin:null,pbScreen,aimScreen,hwi,
       hwiCoefficient:hwi===null?null:{value:hwi,basis:aHwi.basis},
       ...(sourceIssue?{sourceIssue}:{}),
+      ...([a.result,b.result].some(r=>r.recovery)?{recoveredAnchors:[a.result,b.result].filter(r=>r.recovery).map(r=>({model:r.model,recovery:r.recovery}))}:{}),
       spinGroup:pair.spin,anchors:[low,high],source:'new300 / 320-8 · parametric',
+      anchorModels:[a.result,b.result].map(r=>({model:r.model,source:r.source})),
       warning:extrapolated?'Outside workbook anchors; higher uncertainty.':'Between workbook anchors; estimated.',
     };
   }
