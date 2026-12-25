@@ -1,0 +1,22 @@
+{
+  "bundle_id": "com.zilswe.xlab.capture",
+  "version": "0.3.0",
+  "build": "1",
+  "minimum_os": "26.0",
+  "platforms": [
+    "iPhoneOS"
+  ],
+  "original_calculator_files_verified_in_archive": 144,
+  "unexpected_calculator_files": [],
+  "signature_or_profile_present": false,
+  "native_backup_matches_source": true,
+  "app_intents_metadata_present": true,
+  "ci_run": 51803651285,
+  "artifact_id": 17856005958,
+  "packaging_source": "95646c7cb13d344a0591118c673740749cea08c6",
+  "native_source": "1fb38ccf01c9fda6b057fb3daa9bb148df8edd27",
+  "sdk": "26.5",
+  "xcode": "26.6",
+  "physical_captures_tested": 0,
+  "planned_physical_captures": 30
+}
