@@ -1,0 +1,11 @@
+{
+  "native_source": "1fb38ccf01c9fda6b057fb3daa9bb148df8edd27",
+  "calculator_source": "ad80f75391ad8d275d59a59281ca817f3d474143",
+  "verified_simulator_run": 51239052668,
+  "proposed_bundle_id": "com.zilswe.xlab.capture",
+  "marketing_version": "0.3.0",
+  "target_device": "iPhone 15 Pro Max",
+  "target_ios": "27.3",
+  "minimum_upload_sdk_reviewed": "26.0",
+  "requirements_checked": "2026-12-25"
+}

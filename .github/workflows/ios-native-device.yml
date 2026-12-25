@@ -1,0 +1,47 @@
+name: XLab Phase 3A Unsigned Device Build
+on:
+  push:
+    branches: [feature/ios-native-capture-v2-phase3a]
+    paths: ['native-ios-capture-v2/phase3a/**', '.github/workflows/ios-native-device.yml']
+  workflow_dispatch:
+    inputs:
+      runner:
+        type: choice
+        description: Free standard runner only
+        options: [macos-latest, macos-26-intel]
+        default: macos-latest
+permissions:
+  contents: read
+jobs:
+  device:
+    if: github.ref_name == 'feature/ios-native-capture-v2-phase3a'
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare public build tools and verify immutable source
+        run: bash native-ios-capture-v2/phase3a/setup_ci.sh
+      - name: Validate packaging and safety checks
+        run: python3 -m unittest discover -s native-ios-capture-v2/phase3a/tests -v
+      - name: Generate device project
+        run: |
+          python3 native-ios-capture-v2/phase3a/prepare_project.py --build-number 1
+          xcodegen generate --spec native-ios-capture-v2/phase3a/Generated/project.json --project native-ios-capture-v2/phase3a/Generated
+      - name: Archive arm64 device application without signing
+        run: |
+          set -o pipefail
+          xcodebuild archive -project native-ios-capture-v2/phase3a/Generated/XLabNativeCapture.xcodeproj -scheme XLabNativeCapture -destination 'generic/platform=iOS' -sdk iphoneos -archivePath "$RUNNER_TEMP/XLab-unsigned.xcarchive" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 2>&1 | tee native-ios-capture-v2/phase3a/Generated/evidence/device-build.log
+      - name: Verify device artifact and record SDK limitations
+        run: |
+          python3 native-ios-capture-v2/phase3a/device_report.py "$RUNNER_TEMP/XLab-unsigned.xcarchive" native-ios-capture-v2/phase3a/Generated/evidence
+          cp native-ios-capture-v2/phase3a/Generated/source-verification.json native-ios-capture-v2/phase3a/Generated/evidence/
+          ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/XLab-unsigned.xcarchive" native-ios-capture-v2/phase3a/Generated/evidence/XLab-UNSIGNED-NOT-INSTALLABLE.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xlab-phase3a-unsigned-device
+          path: native-ios-capture-v2/phase3a/Generated/evidence/
+          retention-days: 7

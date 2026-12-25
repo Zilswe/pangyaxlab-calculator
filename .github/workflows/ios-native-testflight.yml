@@ -1,0 +1,44 @@
+name: XLab TestFlight PREPARED NOT AUTHORIZED
+on:
+  push:
+    branches: [feature/ios-native-capture-v2-phase3a]
+    paths: ['.github/workflows/ios-native-testflight.yml']
+  workflow_dispatch:
+    inputs:
+      phase_approval:
+        description: Use only after separate Phase 3B approval
+        required: true
+        type: string
+      build_number:
+        description: Unique integer 1–9999, never reuse an uploaded build number
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  testflight:
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'feature/ios-native-capture-v2-phase3a' && inputs.phase_approval == 'APPROVED_PHASE_3B' && vars.XLAB_TESTFLIGHT_APPROVED == 'true'
+    environment: xlab-testflight-approval
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare verified source without creating signing assets
+        run: bash native-ios-capture-v2/phase3a/setup_ci.sh
+      - name: Import approved existing assets, sign and upload
+        env:
+          XLAB_TESTFLIGHT_APPROVED: ${{ vars.XLAB_TESTFLIGHT_APPROVED }}
+          PHASE_APPROVAL: ${{ inputs.phase_approval }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          IOS_DISTRIBUTION_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_P12_BASE64 }}
+          IOS_DISTRIBUTION_P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_P12_PASSWORD }}
+          IOS_APPSTORE_PROFILE_BASE64: ${{ secrets.IOS_APPSTORE_PROFILE_BASE64 }}
+          ASC_API_KEY_P8_BASE64: ${{ secrets.ASC_API_KEY_P8_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          IOS_USES_NON_EXEMPT_ENCRYPTION: ${{ vars.IOS_USES_NON_EXEMPT_ENCRYPTION }}
+        run: python3 native-ios-capture-v2/phase3a/sign_upload.py
