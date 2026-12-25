@@ -16,6 +16,8 @@ def report(archive, output):
         raise ValueError('Wrong proposed Bundle ID')
     if info['CFBundleSupportedPlatforms'] != ['iPhoneOS']:
         raise ValueError('This is not a device archive')
+    if info['CFBundleShortVersionString'] != CONFIG['marketing_version']:
+        raise ValueError('Archive marketing version differs from the packaging configuration')
     binary = app / info['CFBundleExecutable']
     archs = subprocess.check_output(['xcrun', 'lipo', '-archs', str(binary)], text=True).strip()
     if archs != 'arm64':
@@ -24,6 +26,7 @@ def report(archive, output):
         raise ValueError('Unsigned workflow unexpectedly produced provisioning/signing data')
     sdk = subprocess.check_output(['xcrun', '--sdk', 'iphoneos', '--show-sdk-version'], text=True).strip()
     data = {**CONFIG, 'sdk': sdk, 'architectures': archs, 'minimum_os': info['MinimumOSVersion'],
+            'marketing_version': info['CFBundleShortVersionString'],
             'build_number': info['CFBundleVersion'], 'device_compile': 'passed',
             'target_sdk_available': version(sdk) >= version(CONFIG['target_ios']),
             'reviewed_upload_sdk_minimum_met': version(sdk) >= version(CONFIG['minimum_upload_sdk_reviewed']),

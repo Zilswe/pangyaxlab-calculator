@@ -45,6 +45,8 @@ class PackagingTests(unittest.TestCase):
         self.assertEqual(list(spec['targets']), ['XLabNativeCapture'])
         target = spec['targets']['XLabNativeCapture']
         self.assertEqual(target['settings']['base']['PRODUCT_BUNDLE_IDENTIFIER'], CONFIG['proposed_bundle_id'])
+        self.assertEqual(target['info']['properties']['CFBundleShortVersionString'], '$(MARKETING_VERSION)')
+        self.assertEqual(target['info']['properties']['CFBundleVersion'], '$(CURRENT_PROJECT_VERSION)')
         self.assertTrue(any(isinstance(x, str) and x.endswith('/phase2/App') for x in target['sources']))
         self.assertNotIn('test', spec['schemes']['XLabNativeCapture'])
         self.assertEqual(spec['options']['deploymentTarget']['iOS'], '26.0')

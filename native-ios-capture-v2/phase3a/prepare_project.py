@@ -36,6 +36,8 @@ def prepare(build_number, signed=False):
     target['settings']['base']['PRODUCT_BUNDLE_IDENTIFIER'] = CONFIG['proposed_bundle_id']
     target['settings']['base']['MARKETING_VERSION'] = CONFIG['marketing_version']
     target['settings']['base']['CURRENT_PROJECT_VERSION'] = build_number
+    target['info']['properties']['CFBundleShortVersionString'] = '$(MARKETING_VERSION)'
+    target['info']['properties']['CFBundleVersion'] = '$(CURRENT_PROJECT_VERSION)'
     target['sources'].append({'path': str(HERE / 'Packaging/PrivacyInfo.xcprivacy'), 'buildPhase': 'resources'})
     icon = HERE / 'Packaging/Assets.xcassets/AppIcon.appiconset/Icon1024.png'
     if icon.exists():
