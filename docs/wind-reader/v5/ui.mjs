@@ -1,4 +1,5 @@
 import {aimPbPresentation} from './units.mjs?v=5.5';
+import {createAimCalibrationUI} from './real-shot-ui.mjs?v=6.0.8';
 import {createRealAnalyzer} from '../real-regression.mjs';
 import {initWindCrop} from '../v4/manual-wind-crop.mjs';
 import {screenshotWind} from '../v4/integration.mjs';
@@ -14,7 +15,7 @@ void fetch(new URL('./build-info.json', import.meta.url), {cache:'no-store'})
   .then(response => response.ok ? response.json() : null)
   .then(build => {
     $('build-id').textContent = /^[a-f0-9]{40}$/.test(build?.commit ?? '')
-      ? 'Build · ' + build.commit.slice(0,12) : 'Build · ไม่พบรหัส';
+      ? 'Build · ' + build.commit.slice(0,12)+(build.version!==document.documentElement?.dataset?.version?' · ฐาน V'+build.version+' / รุ่นพัฒนายังไม่เผยแพร่':'') : 'Build · ไม่พบรหัส';
     if (/^[a-f0-9]{40}$/.test(build?.commit ?? '')) $('build-id').title = build.commit;
   })
   .catch(() => { $('build-id').textContent = 'Build · ไม่พบรหัส'; });
@@ -37,6 +38,7 @@ const selected = () => ({club:$('club').value, shot:$('shot').value, ps:number('
   spin:$('spin').value === '' ? null : number('spin'), distance:number('clubDistance')});
 let lastFormulaContext;
 let formulaNotice = '';
+let calibrationUI;
 function synchronizeFormulaControls() {
   const choice = selected();
   const context = JSON.stringify([choice.club,choice.shot,choice.ps]);
@@ -114,6 +116,12 @@ function render() {
 
   $('metrics').hidden = $('metrics-note').hidden = true;
   $('technical').textContent = '';
+  const known=value=>Number.isFinite(value)?value:null;
+  const shotContext={club:choice.club,shot:choice.shot,ps:known(ps),
+    normalRange:known(ps===0?choice.distance:(rangeSource==='profile'?clubSet[choice.club]?.base:null)),
+    effectiveRange:known(choice.distance),...Object.fromEntries(Object.entries(input).map(([k,v])=>[k,known(v)])),
+    angle:known(direction),spinRequest:$('actualSpin').value===''?null:known(number('actualSpin'))};
+  calibrationUI?.update({baseline:null,context:shotContext});
   if (!choice.club || ![choice.distance,direction,ps,...Object.values(input)].every(Number.isFinite)) {
     $('result').textContent = 'กรอกข้อมูลให้ครบ';
     return;
@@ -132,7 +140,8 @@ function render() {
   const lateral = {left:'พัดไปซ้าย',right:'พัดไปขวา'}[wind.lateral];
   const side = input.wind === 0 ? 'ลมสงบ' : [longitudinal,lateral].filter(Boolean).join(' · ');
   const aimPb = aimPbPresentation(result,input.screenMultiplier);
-  $('technical').textContent = JSON.stringify({...result,aimPb,actualSpinLimit:input.maxSpin,formulaNotice,excelAngle:wind.angle,windSide:side},null,2);
+  const aimCalibration=calibrationUI?.update({baseline:result,context:shotContext});
+  $('technical').textContent = JSON.stringify({...result,aimPb,aimCalibration,actualSpinLimit:input.maxSpin,formulaNotice,excelAngle:wind.angle,windSide:side},null,2);
   if (result.status === 'Unsupported') {
     $('result').textContent = 'Unsupported · ' + result.reason;
     return;
@@ -534,6 +543,21 @@ restoreDraft();
 if (rangeSource === 'profile' || rangeSource === 'unset') useSavedClubDistance();
 showClubProfile();
 refreshWindHistory();
+calibrationUI=createAimCalibrationUI($,{onChange:render,onUseContext:c=>{
+  for(const [id,value]of [['club',c.club],['shot',c.shot],['ps',c.ps]]){
+    if(![...$(id).options].some(o=>o.value===String(value)))throw Error('ตัวเลือกไม่รองรับ: '+id);
+  }
+  for(const [id,value]of [['club',c.club],['shot',c.shot],['ps',c.ps]]){
+    $(id).value=value;$(id).dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  for(const [id,value]of [['clubDistance',c.effectiveRange],['distance',c.distance],['height',c.height],['wind',c.wind],['angle',c.angle],['slope',c.slope],['actualSpin',c.spinRequest]]){
+    $(id).value=value??'';$(id).dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  $('spin').value='';
+  $('lie').value=[...$('lie').options].some(o=>o.value===String(c.lie))?String(c.lie):'custom';$('lieValue').value=c.lie??'';
+  $('resolution').value=[...$('resolution').options].some(o=>o.value===String(c.screenMultiplier))?String(c.screenMultiplier):'custom';$('screenMultiplier').value=c.screenMultiplier??'';
+  render();
+}});
 render();
 
 $('distance').addEventListener('change',()=>{
