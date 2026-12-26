@@ -1,0 +1,18 @@
+{
+  "scope": "Offline preparatory analysis only; no V6.0.8 runtime code or deployment. Synthetic matrix from V6.0.7, not real shots.",
+  "cases": 6804,
+  "unsupportedCases": 5400,
+  "multiLabelCounts": {
+    "ACTUAL_SPIN_ABOVE_21": 458,
+    "SOURCE_POWER_OUTSIDE_0_100": 357,
+    "UNVALIDATED_RANGE_OR_ANCHOR": 574,
+    "SOURCE_VALUE_OR_NUMERICAL_ERROR": 294,
+    "ACTUAL_SPIN_BELOW_0": 126,
+    "NO_REGISTERED_CLUB_SHOT_PS_FORMULA": 4032
+  },
+  "unknownExamples": [],
+  "method": "Diagnostic text flags, not mutually exclusive physical causes. Original wrapper-failure segments are excluded when the same formula has an explicit Recovered-attempt diagnostic; original text is preserved in CSV.",
+  "sourceFile": "reports/recovery/coverage-cases.csv",
+  "sourceFileSha256": "363a85f12f66f108d136d21baeee480af44ddadceab491fafeaa9744dc7b2d85",
+  "recordsWhoseOnlyFlagIsSpinAbove21": 314
+}

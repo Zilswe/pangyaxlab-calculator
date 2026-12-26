@@ -1,26 +1,26 @@
-# PangyaXlab V5 Pages handoff
+# PangyaXlab V6.0.7 — release handoff
 
-The prepared release is on `publish/v5`. The application build is
-`971b9caaf43059e830d8f5b4d247e70182552577`. The existing Pages site is
-still served from `main:/docs`.
+- Live URL: https://zilswe.github.io/pangyaxlab-calculator/v5/
+- Approved runtime source:`c3d5175e0ec739a1aa7568817d21d0d02a3ead23`.
+- Published commit:`c359ce3f099bdb44b2cd07fdd6a2ccd1260b625a` (only build metadata added to that source).
+- Page title:`PangyaXlab V6.0.7`; marker:`Build · c3d5175e0ec7`.
+- GitHub Pages remains `publish/v5:/docs`; do not switch it to main.
+- Successful run:[51869948243](https://github.com/Zilswe/pangyaxlab-calculator/actions/runs/51869948243).
 
-1. With a GitHub account that has repository administration access, open
-   [Settings → Pages](https://github.com/Zilswe/pangyaxlab-calculator/settings/pages).
-   Keep **Deploy from a branch** and set the branch to `publish/v5` with
-   folder `/docs`.
-2. Monitor the [GitHub Actions runs](https://github.com/Zilswe/pangyaxlab-calculator/actions)
-   until the Pages deployment for the publishing branch succeeds.
-3. In a fresh browser session without a GitHub login, check [the existing site](https://zilswe.github.io/pangyaxlab-calculator/)
-   and [V5](https://zilswe.github.io/pangyaxlab-calculator/v5/). Check that V5
-   shows Build `971b9caaf430`, loads its formula files, and calculates
-   Caliper `257.50y` for 1W Dunk Normal 300y, flag 224.42y, elevation
-   −3.41m, wind 4m and bearing 80.9°. Repeat on iPhone Safari. Follow the
-   V4 library link and check the Shot History and Special Shot Library UI.
-4. If the deployment or live site checks fail, set Pages back to
-   `main:/docs` and confirm the original website returns HTTP 200.
-5. Record the Pages workflow run, the public checks, and the real iPhone
-   result in `MASTER_PROJECT_STATUS.md`.
+## Rollback
 
-Browser storage belongs to the site origin. Users can transfer their own
-history through the existing Export/Import tools without committing the
-exported files or uploading them to GitHub Pages.
+Remote tag `restore/v6.0.6-before-v6.0.7` preserves the previous complete published commit `ad80f75391ad8d275d59a59281ca817f3d474143`, whose application source was `e7fd4900a4a9bd6d7d7ea88fb3a5c7c8a99d3859`.
+
+If rollback is authorized/needed, use a clean publishing worktree, fetch the current `publish/v5`, restore only `/docs` from the tag, commit the rollback as a descendant and push normally to `publish/v5`. Monitor Pages and verify the V6.0.6 marker. Keep main and all user browser storage untouched. No force push or Pages-source setting change is required.
+
+The static archive `/workspace/v607-deployment-evidence/v6.0.6-ad80f75391ad.tar.gz` has SHA256 `2f23febbd9859d4f63848eece1a8008515dc186c9f22038f5c81749e6faa4869`. It is code backup, not a backup of private client storage.
+
+## Storage and acceptance
+
+Origin and `/v5/` route are unchanged. No Profile/History/Library schema migration or reset ran. Users retain the existing JSON export/import tools; never commit personal exported history. If a cached page is shown, reload and check both the V6.0.7 title and Build marker; do not clear site data as a deployment step.
+
+[Live test evidence](reports/v607-deployment/REPORT.md) distinguishes expected Unsupported outcomes from test failures. Chromium functional QA used a strict-TLS API relay with a process-only Cloud proxy CA; WebKit used direct validated HTTPS. No physical iPhone or actual-game accuracy test is claimed. Source units and fractional-Spin limitations remain visible.
+
+## V6.0.8 boundary
+
+[Smart Shot Fallback study](studies/v608/README.md) categorizes existing synthetic diagnostics and outlines a joint Power/Spin feasibility investigation. It does not implement a new solver, UI or data system. Wait for actual gameplay evidence and further approval before V6.0.8 implementation/deployment. Preserve the live V6.0.7 Exact models, OCR, Clipboard, Ball Tilt, Profile, History and separate Native work.

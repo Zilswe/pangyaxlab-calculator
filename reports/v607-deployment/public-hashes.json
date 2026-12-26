@@ -1,0 +1,110 @@
+[
+  {
+    "path": "v5/index.html",
+    "http": 200,
+    "sha256": "abe3141a06939ad1ba9cadd89f3a96ddfbf680a5467896f12190b63f0b48ecba",
+    "matchesReleaseTree": true
+  },
+  {
+    "path": "wind-reader/v5/build-info.json",
+    "http": 200,
+    "sha256": "861a02d0aa974413a44188e84c73a82cd4c85f82525dc1e61bb2b13fefd0e993",
+    "matchesReleaseTree": true
+  },
+  {
+    "path": "wind-reader/v5/ui.mjs",
+    "http": 200,
+    "sha256": "c7a1f65fb0c2f58453d89472ba651f496250c05786e04d80a12e729a55bf6785",
+    "matchesReleaseTree": true
+  },
+  {
+    "path": "wind-reader/v5/club-engine.mjs",
+    "http": 200,
+    "sha256": "16089c334b6690fb2d15f7eca9e1bbc69ebb91191c5b94777acc256a0f724b3a",
+    "matchesReleaseTree": true
+  },
+  {
+    "path": "wind-reader/v5/shot-selection.mjs",
+    "http": 200,
+    "sha256": "36ebbcf9ac7fb278664fb339dd793fd2ee85023cae0d7618657b90c31768e73d",
+    "matchesReleaseTree": true
+  },
+  {
+    "path": "wind-reader/v5/parametric-engine.mjs",
+    "http": 200,
+    "sha256": "d847e85ae6a16631b5e052fbbc39917e557110d3b6dea82727f5b667fe4482f6",
+    "matchesReleaseTree": true
+  },
+  {
+    "path": "wind-reader/v5/formula-recovery.mjs",
+    "http": 200,
+    "sha256": "9918f15efc0e81132f5e0248cc120fa64bf7b4fe61de6723d94e31ecf65c1a9c",
+    "matchesReleaseTree": true
+  },
+  {
+    "path": "wind-reader/v5/model-engine.mjs",
+    "http": 200,
+    "sha256": "a38cadf94f0bea5d75d5a4949defb7101d7c9336d4c7e6c7c9a07e519667a49d",
+    "matchesReleaseTree": true
+  },
+  {
+    "path": "wind-reader/v5/models.json",
+    "http": 200,
+    "sha256": "ff9e3f7c101191c245bf22c025e9cef0ce76f479dcd74036b1345bd53610d1d6",
+    "matchesReleaseTree": true
+  },
+  {
+    "path": "wind-reader/v5/extra-models.json",
+    "http": 200,
+    "sha256": "4419195a9d0a69c6d23480fb85ed7966e1b2541829dccf744d23277209669316",
+    "matchesReleaseTree": true
+  },
+  {
+    "path": "wind-reader/v5/units.mjs",
+    "http": 200,
+    "sha256": "5d87396472bcecd959c803b2a50ee7bf8f6dd96cb17b7737b877cfa379d08156",
+    "matchesReleaseTree": true
+  },
+  {
+    "path": "wind-reader/v5/clipboard-image.mjs",
+    "http": 200,
+    "sha256": "3dc51b5aa636ff56e12000ffd13edc4395d8e587d15d851f2ba1fe92bf874d2c",
+    "matchesReleaseTree": true
+  },
+  {
+    "path": "wind-reader/v5/ball-tilt.mjs",
+    "http": 200,
+    "sha256": "6840b58c404174d72925f028800a5bdf4cca2c017a45ea15eb81add7f9072f00",
+    "matchesReleaseTree": true
+  },
+  {
+    "path": "wind-reader/v5/final-slope-ui.mjs",
+    "http": 200,
+    "sha256": "0f08a5ad38c08051f332d28c759ee0e2402faacc39db86ee9fbf10aafcb3a939",
+    "matchesReleaseTree": true
+  },
+  {
+    "path": "wind-reader/v4/hud-capture.mjs",
+    "http": 200,
+    "sha256": "1cad5d9ad0c2bbafd4386f57c8ef600f08b073cb04b37d3abd5be2505b9b91de",
+    "matchesReleaseTree": true
+  },
+  {
+    "path": "wind-reader/v4/special-shot-store.mjs",
+    "http": 200,
+    "sha256": "04548872a9126cb60a21c0a2590f7defa3e6795eb75e19595512c137432405b5",
+    "matchesReleaseTree": true
+  },
+  {
+    "path": "index.html",
+    "http": 200,
+    "sha256": "c7f3c923379bcf4752fc11900a056e2cca497112b708bf38a5a9ed1c4a523b1c",
+    "matchesReleaseTree": true
+  },
+  {
+    "path": "wind-reader/v4/index.html",
+    "http": 200,
+    "sha256": "f344137b01b6228b5165401d9c9e20cdc9fcfe03bebeeda23c381b535d81ff8e",
+    "matchesReleaseTree": true
+  }
+]

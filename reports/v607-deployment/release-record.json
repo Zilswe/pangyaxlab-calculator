@@ -1,0 +1,64 @@
+{
+  "version": "6.0.7",
+  "buildId": "v6.0.7-c3d5175e0ec7",
+  "approvedSource": "c3d5175e0ec739a1aa7568817d21d0d02a3ead23",
+  "publishedCommit": "c359ce3f099bdb44b2cd07fdd6a2ccd1260b625a",
+  "url": "https://zilswe.github.io/pangyaxlab-calculator/v5/",
+  "pagesSource": "publish/v5:/docs",
+  "pagesSettingsChanged": false,
+  "actionsRun": {
+    "conclusion": "success",
+    "head_sha": "c359ce3f099bdb44b2cd07fdd6a2ccd1260b625a",
+    "html_url": "https://github.com/Zilswe/pangyaxlab-calculator/actions/runs/51869948243",
+    "id": 51869948243,
+    "status": "completed"
+  },
+  "rollback": {
+    "ref": "restore/v6.0.6-before-v6.0.7",
+    "publishedCommit": "ad80f75391ad8d275d59a59281ca817f3d474143",
+    "applicationSource": "e7fd4900a4a9bd6d7d7ea88fb3a5c7c8a99d3859",
+    "staticArchiveSha256": "2f23febbd9859d4f63848eece1a8008515dc186c9f22038f5c81749e6faa4869"
+  },
+  "mainUnchanged": "19d4648f7f8f6a9379459c30dad65a7d7d2bdddb",
+  "publicFileChecks": {
+    "checked": 18,
+    "matching": 18,
+    "mismatched": 0
+  },
+  "predeployTests": {
+    "pass": 61,
+    "fail": 0,
+    "skip": 1
+  },
+  "liveTests": [
+    {
+      "browser": "chromium",
+      "cases": 81,
+      "calculated": 27,
+      "recovered": 1,
+      "expectedUnsupported": 54,
+      "sourceParityChecks": 153,
+      "workbookChecks": 153,
+      "maxSourceDifference": 1.0480505352461478e-13,
+      "maxWorkbookDifference": 1.9699797348948778e-12,
+      "isolatedSyntheticStoragePreserved": true
+    },
+    {
+      "browser": "webkit",
+      "cases": 81,
+      "calculated": 27,
+      "recovered": 1,
+      "expectedUnsupported": 54,
+      "sourceParityChecks": 153,
+      "workbookChecks": 153,
+      "maxSourceDifference": 1.0480505352461478e-13,
+      "maxWorkbookDifference": 1.9699797348948778e-12,
+      "isolatedSyntheticStoragePreserved": true
+    }
+  ],
+  "physicalIphoneTested": false,
+  "realGameplayAccuracyValidated": false,
+  "chromiumTransport": "TLS-validating API relay with process-only system proxy CA; no NSS change and no certificate-validation bypass",
+  "webkitTransport": "Direct certificate-validated HTTPS",
+  "v608": "Preparatory documents and offline synthetic diagnostic classification only; no runtime implementation/deployment"
+}

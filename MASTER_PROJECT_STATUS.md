@@ -1,29 +1,24 @@
-# PangyaXlab project status
+# PangyaXlab — current project status
 
-## V5 GitHub Pages release
+Web Calculator V6.0.7 is live at https://zilswe.github.io/pangyaxlab-calculator/v5/ without login.
 
-| Item | State |
+| Item | Verified state |
 |---|---|
-| Application build | `971b9caaf43059e830d8f5b4d247e70182552577` |
-| Prepared Pages bundle | `ffa04e83a63c9739f958f8fbc39ad53637858b30` |
-| Approved Pages source | `publish/v5:/docs` |
-| Current Pages source | `main:/docs` |
-| Current state | Blocked on Pages settings write permission |
-| Existing website | HTTP 200 without authentication |
-| V5 release route | HTTP 404 without authentication |
-| Pages workflow for `publish/v5` | No run observed |
+| Approved runtime source | `c3d5175e0ec739a1aa7568817d21d0d02a3ead23` |
+| Published packaging commit | `c359ce3f099bdb44b2cd07fdd6a2ccd1260b625a` |
+| Build ID | `v6.0.7-c3d5175e0ec7` |
+| Visible marker | `Build · c3d5175e0ec7` |
+| Pages source | `publish/v5:/docs`, unchanged |
+| Pages run | [51869948243 — success](https://github.com/Zilswe/pangyaxlab-calculator/actions/runs/51869948243) |
+| Rollback tag | `restore/v6.0.6-before-v6.0.7` → `ad80f75391ad8d275d59a59281ca817f3d474143` |
+| Main | Unchanged, `19d4648f7f8f6a9379459c30dad65a7d7d2bdddb` |
 
-The GitHub API rejected the Pages source update with HTTP 403
-(`Resource not accessible by integration`). GitHub Settings showed a signed-out
-session. The Pages source remained `main:/docs`.
+Predeploy regression:61 passed,0 failed,1 optional reference test skipped. Live Chromium/WebKit checks:81 conditions each,27 numerical results and54 expected Unsupported results per browser.18 public files match the released tree. Synthetic browser Profile/IndexedDB storage survived reload. No personal data was read, migrated or published.
 
-Preflight verified that all six existing `main:/docs` files match the prepared
-branch byte for byte. The 14 V5 runtime files match the application commit.
-The release route adds the project-relative asset base. The build marker
-matches the requested commit. No user backup, spreadsheet, archive or game
-image was added to the published tree by this release attempt.
+Chromium used a process-scoped TLS-validating API transport for the Cloud proxy CA; WebKit tested HTTPS directly. No persistent trust change, physical iPhone test or game-accuracy validation is claimed.
 
-- [Existing Pages website](https://zilswe.github.io/pangyaxlab-calculator/)
-- [Target V5 URL, pending publication](https://zilswe.github.io/pangyaxlab-calculator/v5/)
+Exact formulas, OCR, Clipboard, Ball Tilt, storage schemas and Native code are unchanged apart from the user-approved V6.0.7 formula selection/recovery changes. Other published versions and URLs remain intact. The old V5 Pages-settings blocker described in earlier revisions is no longer current; no settings change was needed for this release.
 
-Unauthenticated public V5 browser checks and real iPhone acceptance are pending.
+See [deployment evidence](reports/v607-deployment/REPORT.md) and [rollback handoff](HANDOFF.md).
+
+V6.0.8 Smart Shot Fallback: [preparatory study only](studies/v608/README.md). No runtime changes or deployment. Actual gameplay evidence and further approval are required before implementation/release.

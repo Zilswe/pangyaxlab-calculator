@@ -1,0 +1,78 @@
+{"repairedCopyCases":24,"numeric":123,"expectedSourceInvalid":1,"maxError":{"pbScreen":5.861977570020827e-14,"aimScreen":5.329070518200751e-15,"percent":1.8474111129762605e-13,"caliper":3.410605131648481e-13,"spin":1.9522161665008753e-12,"hwi":2.220446049250313e-15}}
+{"workingExactBranchesUnchanged":32}
+{"PS2s7EndpointChecks":20,"maxAbsoluteEndpointError":0,"interiorValidation":"Unavailable: only two source anchors; always Estimated"}
+{"calcCases":5,"maxError":{"pbScreen":3.552713678800501e-14,"aimScreen":4.6629367034256575e-15,"percent":4.263256414560601e-14,"caliper":3.410605131648481e-13,"spin":2.842170943040401e-14,"hwi":2.2737367544323206e-13,"hwiCoefficient":3.979039320256561e-13},"oldHwiDisplayDifference":138.67861312813258}
+{"continuitySweep":{"1W":{"ranges":89,"maxCaliperStep":1.608333333333718},"2W":{"ranges":89,"maxCaliperStep":1.1166666666666458},"3W":{"ranges":89,"maxCaliperStep":1.0888888888888744}}}
+{"workbooks":3,"maxError":{"pbScreen":3.552713678800501e-14,"aimScreen":4.6629367034256575e-15,"percent":2.842170943040401e-14,"caliper":3.410605131648481e-13,"spin":2.6645352591003757e-14,"hwi":1.4210854715202004e-14}}
+{"fixtures":9,"counts":{"280":{"valid":31,"rejected":39},"300":{"valid":55,"rejected":17},"320":{"valid":33,"rejected":41}},"values":712,"maxError":8.242295734817162e-12}
+{"sourceCases":258,"numericComparisons":1117,"expectedUnsupported":55,"maxAbsoluteError":4.941824727211497e-12}
+✔ signed image angles scale with HUD dimensions (42.054816ms)
+✔ missing and one-sided line abstain without zero substitution (3.649688ms)
+✔ lateral angle is geometry, with signed correction and actual flag distance (0.264438ms)
+✔ partial curved line excludes left label and blue marker (9.775948ms)
+✔ full 1W right low -> 4.65y left (0.520701ms)
+✔ left low reverses sign (0.189347ms)
+✔ flat neutral (0.162666ms)
+✔ 90% anchor (0.156796ms)
+✔ 1W 348y (0.397267ms)
+✔ 2W and 3W (0.376839ms)
+✔ manual game offset: same direction and opposite (0.381698ms)
+✔ never double count workbook slope (0.162476ms)
+✔ unknown special/iron blocked (0.147457ms)
+✔ invalid numbers blocked (0.24432ms)
+✔ other power marks approximation (0.162375ms)
+✔ PS marked experimental (0.160112ms)
+✔ K3 recovery uses the real headwind roots, preserves original error and absent HWI (352.926036ms)
+✔ all independent repaired-copy reference outputs agree, with per-field errors (18.418781ms)
+✔ unbroken original K2/K4:K6 outputs agree with the earlier unpatched workbook (5.23394ms)
+✔ working Exact results win and all six original outputs remain unchanged (48.251271ms)
+✔ only same-club PS2 s7 anchors fill the missing middle range; recovered anchors stay Estimated (11.878686ms)
+✔ Spin cap, manual integer, missing club formulas and original domain errors are never bypassed (4.051394ms)
+✔ the new same-family interpolation agrees with independent source endpoints, not a claim of interior accuracy (5.800928ms)
+✔ club comparison ranks Exact before Recovered before Estimated (7.395798ms)
+✔ migrate legacy without inventing coordinates or dropping data (0.767424ms)
+✔ compare X and Z only on common plane (0.158928ms)
+✔ reject malformed current input and actual power exceeding selected range (0.707291ms)
+✔ legacy abnormal values are preserved and flagged (0.280257ms)
+✔ 001: ระยะตกที่ 100% สั้นกว่าหลุมและแสดงแรงเกินช่วงเป็นค่าจำลอง (14.639211ms)
+✔ เมื่อหลุมใกล้ขึ้นจะพบแรงที่ใช้ได้พร้อมชดเชยลม (18.044419ms)
+✔ มุมหลักของลมและความสมมาตรซ้ายขวา (22.047663ms)
+✔ ศูนย์ลมข้างไม่ให้ HWI และลมส่งเพิ่ม carry (4.849687ms)
+✔ พื้น สปิน เคิร์ฟ และความเอียงเปลี่ยนวิถีตามโมเดล (0.808061ms)
+✔ หลุมไกลเกินและระดับสูงกว่าวิถีสูงสุด (8.837222ms)
+﹣ เทียบตำแหน่งตกกับซอร์สอ้างอิงโดยตรง (0.114806ms) # SKIP
+✔ worksheet outputs and the unwrapped HWI match Calc on three workbooks (11.179529ms)
+✔ manual integer with Auto group uses the complete matching native 280 solution (6.550718ms)
+✔ dynamic coefficient is on the same source scale, with exact endpoints and guarded bounds (4.937883ms)
+✔ range sweeps retain finite results and distinguish estimate from exact (185.349621ms)
+✔ back-substitution recovers 10 and 11 in Calc but breaks the original power constraint (2.235767ms)
+✔ a flat response and an out-of-domain spin are explicitly separated (3.405269ms)
+✔ Auto and Manual select complete native results within the saved spin cap (4.13902ms)
+✔ the native 6I range keeps its combined output at Spin 6 (7.357466ms)
+✔ recalculated results validate source scaling and signed outputs on all three workbooks (13.155349ms)
+✔ sign and screen scale remain independent of the folded dashboard bearing (180.938295ms)
+✔ height normalization keeps signs and an explicit decimal separator, with no guessed punctuation (1.247688ms)
+✔ source controls define inclusive target, with worksheet failures and per-input errors (4.563509ms)
+✔ 3W Tomahawk PS1 uphill matches the real workbook, with Spin Group separate (0.96742ms)
+✔ all three Calc workbooks agree for ranges, boundary cases and branch errors (85.881366ms)
+✔ effective range selects the PS total and adds Card only once (0.460266ms)
+✔ remaining distance is independent of course, hole and shot number (34.290223ms)
+✔ saved wood distance includes Card and total PS once (0.523104ms)
+✔ unmapped Normal Shot and other wood formulas remain explicit (0.484803ms)
+✔ height, wind bearing, lie and slope stay in the original wood model (7.558355ms)
+✔ Card applies to PS only, without changing stored profiles (13.380813ms)
+✔ V6.0.2 real UI handlers: special shots, upload reset, history focus and profile preservation (29.439533ms)
+✔ stale Dunk group 11 resolves to Auto for both reported special-shot profiles (8.331239ms)
+✔ Auto tries all exact groups; a first invalid table branch does not hide a valid source result (3.034451ms)
+✔ real source errors, missing clubs/modes and cap violations stay explicit (2.67784ms)
+✔ new300 double-toma is PS2 per Home R17, never PS1 (1.210067ms)
+✔ 360 degree wind selection preserves source head/tail and left/right folding (223.551737ms)
+✔ independently recalculated workbook outputs match unmodified source evaluator (136.087858ms)
+ℹ tests 62
+ℹ suites 0
+ℹ pass 61
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 6804.347427
