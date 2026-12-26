@@ -1,1 +1,7 @@
-{"version": "6.0.6", "commit": "e7fd4900a4a9bd6d7d7ea88fb3a5c7c8a99d3859"}
+{
+  "version": "6.0.7",
+  "commit": "c3d5175e0ec739a1aa7568817d21d0d02a3ead23",
+  "buildId": "v6.0.7-c3d5175e0ec7",
+  "previousDeploymentCommit": "ad80f75391ad8d275d59a59281ca817f3d474143",
+  "rollbackRef": "restore/v6.0.6-before-v6.0.7"
+}
