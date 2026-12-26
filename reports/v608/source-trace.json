@@ -1,0 +1,128 @@
+[
+  {
+    "workbook": "320-8",
+    "sheet": "Index",
+    "cell": "B7",
+    "formula": 45
+  },
+  {
+    "workbook": "320-8",
+    "sheet": "Index",
+    "cell": "B9",
+    "formula": 1
+  },
+  {
+    "workbook": "320-8",
+    "sheet": "Index",
+    "cell": "F2",
+    "formula": "='1w s11'!E29/$B$7*B9"
+  },
+  {
+    "workbook": "320-8",
+    "sheet": "Index",
+    "cell": "F3",
+    "formula": "=(F2/(B1/186))*0.1"
+  },
+  {
+    "workbook": "320-8",
+    "sheet": "Index",
+    "cell": "F7",
+    "formula": "='1w s11'!E33/B9"
+  },
+  {
+    "workbook": "320-8",
+    "sheet": "1w s11",
+    "cell": "B12",
+    "formula": "=B5-ABS((((E24-G20)/(77/(243.3/8.1))/(D24/100))*(B4-G21)*(B4-G22)/((G20-G21)*(G20-G22))+((E25-G21)/(77/(243.3/8.1))/(D25/100))*(B4-G20)*(B4-G22)/((G21-G20)*(G21-G22))+((E26-G22)/(77/(243.3/8.1))/(D26/100))*(B4-G20)*(B4-G21)/((G22-G20)*(G22-G21)))*Index!$B$5)"
+  },
+  {
+    "workbook": "320-8",
+    "sheet": "1w s11",
+    "cell": "B14",
+    "formula": "=SIN(RADIANS(Index!$B$4+B13*0.707))*Index!$B$3"
+  },
+  {
+    "workbook": "320-8",
+    "sheet": "1w s11",
+    "cell": "B16",
+    "formula": "=SIN(RADIANS(Index!$B$4-B13*0.707))*Index!$B$3"
+  },
+  {
+    "workbook": "320-8",
+    "sheet": "1w s11",
+    "cell": "B22",
+    "formula": "=(G16*(B23-D25)*(B23-D26)/((D24-D25)*(D24-D26))+G17*(B23-D24)*(B23-D26)/((D25-D24)*(D25-D26))+G18*(B23-D24)*(B23-D25)/((D26-D24)*(D26-D25)))*(B14+(Index!$B$5*(B9/B8))*(B23/100))"
+  },
+  {
+    "workbook": "320-8",
+    "sheet": "1w s11",
+    "cell": "E29",
+    "formula": "=IF($B$23>80,B22,IF($B$23>60,B70,IF($B$23>40,B118,IF($B$23>20,B165))))"
+  },
+  {
+    "workbook": "320-8",
+    "sheet": "1w s11",
+    "cell": "E33",
+    "formula": "=IF($B$23>80,B8,IF($B$23>60,B56,IF($B$23>40,B104,IF($B$23>20,B151))))"
+  },
+  {
+    "workbook": "2-new300",
+    "sheet": "Home",
+    "cell": "B25",
+    "formula": 1
+  },
+  {
+    "workbook": "2-new300",
+    "sheet": "Home",
+    "cell": "G2",
+    "formula": "='1w s11'!E33/45*$B$25"
+  },
+  {
+    "workbook": "2-new300",
+    "sheet": "Home",
+    "cell": "G3",
+    "formula": "=(G2/(B1/186))*0.1"
+  },
+  {
+    "workbook": "2-new300",
+    "sheet": "Home",
+    "cell": "G7",
+    "formula": "='1w s11'!E37/45*$B$25"
+  },
+  {
+    "workbook": "2-new300",
+    "sheet": "1w s11",
+    "cell": "B12",
+    "formula": "=B5-ABS((((F19-E19)/(81/(61.55/2)))*(B4-E20)*(B4-E21)/((E19-E20)*(E19-E21))+((F20-E20)/(81/(61.55/2)))*(B4-E19)*(B4-E21)/((E20-E19)*(E20-E21))+((F21-E21)/(81/(61.55/2)))*(B4-E19)*(B4-E20)/((E21-E19)*(E21-E20)))*Home!$B$5)"
+  },
+  {
+    "workbook": "2-new300",
+    "sheet": "1w s11",
+    "cell": "B14",
+    "formula": "=SIN(RADIANS(Home!$B$4+B13*0.707))*Home!$B$3"
+  },
+  {
+    "workbook": "2-new300",
+    "sheet": "1w s11",
+    "cell": "B16",
+    "formula": "=SIN(RADIANS(Home!$B$4-B13*0.707))*Home!$B$3"
+  },
+  {
+    "workbook": "2-new300",
+    "sheet": "1w s11",
+    "cell": "B22",
+    "formula": "=(G14*(B23-E25)*(B23-E26)/((E24-E25)*(E24-E26))+G15*(B23-E24)*(B23-E26)/((E25-E24)*(E25-E26))+G16*(B23-E24)*(B23-E25)/((E26-E24)*(E26-E25)))*(B14+(Home!$B$5*(B9/B8))*(B23/100))"
+  },
+  {
+    "workbook": "2-new300",
+    "sheet": "1w s11",
+    "cell": "E29",
+    "formula": "=E20*(Home!$B$6-0.85)*(Home!$B$6-0.7)/((1-0.85)*(1-0.7))+F29*(Home!$B$6-1)*(Home!$B$6-0.7)/((0.85-1)*(0.85-0.7))+G29*(Home!$B$6-1)*(Home!$B$6-0.85)/((0.7-1)*(0.7-0.85))"
+  },
+  {
+    "workbook": "2-new300",
+    "sheet": "1w s11",
+    "cell": "E33",
+    "formula": "=IF($B$23>80,B22,IF($J$23>60,J22,IF($R$23>40,R22,IF($Z$23>20,Z22))))"
+  }
+]

@@ -22,3 +22,7 @@ Exact formulas, OCR, Clipboard, Ball Tilt, storage schemas and Native code are u
 See [deployment evidence](reports/v607-deployment/REPORT.md) and [rollback handoff](HANDOFF.md).
 
 V6.0.8 Smart Shot Fallback: [preparatory study only](studies/v608/README.md). No runtime changes or deployment. Actual gameplay evidence and further approval are required before implementation/release.
+
+## Unpublished V6.0.8 candidate — separately authorized Aim work
+
+Real Shot Calibration/Aim Yards is implemented on `feature/pangyaxlab-v6-0-8-real-shot-calibration`, using the unchanged c3d5175 numerical engine. It is **not pushed/deployed**. The old Smart Shot Fallback solver remains unimplemented. See [candidate report](reports/v608/REPORT.md). The real supplied observation/analysis are private files outside Git; no real-shot dataset is bundled publicly. New local records/settings use separate v608 keys and the switch defaults OFF. Live V6.0.7 remains unchanged pending approval.

@@ -24,3 +24,11 @@ Origin and `/v5/` route are unchanged. No Profile/History/Library schema migrati
 ## V6.0.8 boundary
 
 [Smart Shot Fallback study](studies/v608/README.md) categorizes existing synthetic diagnostics and outlines a joint Power/Spin feasibility investigation. It does not implement a new solver, UI or data system. Wait for actual gameplay evidence and further approval before V6.0.8 implementation/deployment. Preserve the live V6.0.7 Exact models, OCR, Clipboard, Ball Tilt, Profile, History and separate Native work.
+
+## Unpublished V6.0.8 Real Shot Calibration / Aim Yards
+
+The user separately authorized this Aim-only candidate after supplying a private real observation. It does not implement Smart Shot Fallback or change any Exact/Recovered/parametric/Spin equations. Do not deploy until approved. Candidate header/title are V6.0.8; the existing V6.0.7 marker is explicitly labelled as the unpublished build base.
+
+The real-case JSON and detailed reproduction stay outside Git. The user can import their private JSON in the new local Real Shot panel, explicitly load its conditions, then enable Experimental Calibration. Import itself does not change inputs or enable correction. Aim Yards is TOTAL distance from the pin; reported total yards are not added to a geometric baseline. All unverified degree conversions are labelled Estimated. Do not commit private exports, images or shot records.
+
+[Candidate evidence](reports/v608/REPORT.md) distinguishes actual supplied data from synthetic software tests and source parity from gameplay validation. The live `/v5/` remains V6.0.7 until a separate approved release.

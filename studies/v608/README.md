@@ -1,6 +1,6 @@
 # V6.0.8 Smart Shot Fallback — preparatory study only
 
-**Not implemented or deployed.** V6.0.7 remains the live calculator. No engine, UI, Profile, History, OCR, Clipboard, Ball Tilt or Native code is changed for V6.0.8. Development/release must wait for actual gameplay test evidence and subsequent approval. The following is a research plan using existing formulas, not new shot predictions.
+**Smart Shot Fallback is not implemented or deployed.** V6.0.7 remains the live calculator. This document concerns that earlier fallback proposal, not the subsequently authorized, unpublished Aim-only calibration candidate described in [its report](../../reports/v608/REPORT.md). Development/release must wait for actual gameplay test evidence and subsequent approval. The following is a research plan using existing formulas, not new shot predictions.
 
 ## Evidence and distinct causes
 
@@ -50,4 +50,4 @@ Use existing private Shot History/Library records or user-controlled test result
 
 An Aim-only success does not validate a new Power/Spin trade-off. A holed shot does not prove zero numerical error in every output. For any eventual model, separate unique fitting examples from independent validation conditions; do not count duplicate records or synthetic/Excel predictions as real shots. No new fixed5+3-shot unlock rule or recording system is proposed. Evidence requirements depend on the branch and observed variability, with weak-wind regressions retained.
 
-Future acceptance must separately report (a) original Excel parity, (b) recovered-formula/solver residuals, (c) estimated-model held-out error and (d) actual gameplay observations. Until that evidence is available, **V6.0.8 has no runtime changes and no deployment authorization**.
+Future acceptance must separately report (a) original Excel parity, (b) recovered-formula/solver residuals, (c) estimated-model held-out error and (d) actual gameplay observations. Until that evidence is available, **Smart Shot Fallback has no runtime implementation or deployment authorization**.

@@ -41,7 +41,7 @@ test('V6.0.2 real UI handlers: special shots, upload reset, history focus and pr
  const store=new Map([['pangyaxlab.v5.clubSet.v1',saved],['pangyaxlab.v5.smartInputHistory.v1',JSON.stringify({version:1,entries:[{field:'distance',value:224.42,count:1,time:1},{field:'height',value:-3.41,count:1,time:1}],pairs:[]})]]);
  const localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
  const context=vm.createContext({document,window:{},localStorage,URL,Event,fetch:async()=>({ok:true,json:async()=>[]}),...clubEngine,...shotSelection,profileFields:clubEngine.fields,createSmartHistory,createInputHistory,
-  aimPbPresentation:()=>null,createRealAnalyzer:()=>async()=>({status:'Failed'}),screenshotWind:()=>null,initWindCrop:()=>async()=>{},
+  createAimCalibrationUI:()=>({update:()=>null}),aimPbPresentation:()=>null,createRealAnalyzer:()=>async()=>({status:'Failed'}),screenshotWind:()=>null,initWindCrop:()=>async()=>{},
   inspectShotHud:async(file,mode,field)=>{await Promise.resolve();mode({mode:file.mode});for(const [key,value]of Object.entries({club:'1W',range:file.mode==='normal'?300:318,distance:225.42,elevation:-3.41,wind:4}))field(key,{value});}
  });
  const source=fs.readFileSync(new URL('../docs/wind-reader/v5/ui.mjs',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace('import.meta.url','"https://test.invalid/ui.mjs"');

@@ -1,0 +1,6 @@
+chromium: import/save/dedup/export, exact-context ON/OFF/reload, total yards, original outputs, version, storage preservation and 430x932 layout passed; private user case
+
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+webkit: import/save/dedup/export, exact-context ON/OFF/reload, total yards, original outputs, version, storage preservation and 430x932 layout passed; private user case
+
+chromium: import/save/dedup/export, exact-context ON/OFF/reload, total yards, original outputs, version, storage preservation and 430x932 layout passed; synthetic fixture only
