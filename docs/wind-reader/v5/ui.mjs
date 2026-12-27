@@ -1,3 +1,4 @@
+import {caliperConsistency} from './precision-engine.mjs';
 import {preferExcel} from './hybrid-selection.mjs';
 import {aimPbPresentation} from './units.mjs?v=5.5';
 import {createAimCalibrationUI} from './real-shot-ui.mjs?v=6.0.8';
@@ -60,6 +61,8 @@ function clearSimulation() {
   $('physics-alternatives').replaceChildren();
   $('physics-status').textContent = '';
   $('hybrid-status').textContent = '';
+  $('precision-output').textContent = '';
+  $('precision-native').textContent = '';
   document.body.dataset.hybrid = '';
 }
 
@@ -78,8 +81,34 @@ function showHybrid(selection) {
   if (selection.engine === 'physics') {
     $('result').textContent = 'Auto Hybrid · Physics Experimental · ' + selection.reason;
     showSimulation(selection.result);
+    showPrecision(selection.precision);
   }
 }
+
+function showPrecision(precision) {
+  if (!precision) return;
+  const lines=[];
+  if (precision.consistency) {
+    const c=precision.consistency;
+    lines.push('Caliper จาก Power เดิม ' + c.powerDerived.toFixed(6) + 'y · ใช้เปรียบเทียบเท่านั้น ยังไม่ชดเชย Spin');
+  }
+  for (const option of precision.options) {
+    const r=option.result;
+    if (r.status!=='Experimental') {
+      lines.push('Spin '+option.spin+' · '+r.status+' · '+r.reason);
+      continue;
+    }
+    const side=r.aimDegrees<0?'ซ้าย':'ขวา';
+    lines.push('Spin '+option.spin+' · Experimental · Caliper '+r.caliper.toFixed(3)+'y · Power '+r.percent.toFixed(5)+'% · Aim '+Math.abs(r.aimDegrees).toFixed(5)+'° '+side+
+      ' · Aim Yards '+(Number.isFinite(r.aimYards)?Math.abs(r.aimYards).toFixed(4):'ไม่ทราบ')+'y · ΔCaliper '+option.deltaCaliper.toFixed(4)+'y · ΔPower '+option.deltaPower.toFixed(5)+'%');
+  }
+  $('precision-output').textContent=lines.join('\n');
+}
+$('precision-compare').addEventListener('click',()=>{
+  $('engine-mode').value='physics';
+  $('engine-mode').dispatchEvent(new Event('change'));
+  startPhysics('shot');
+});
 
 $('physics-slope').addEventListener('input', () => {
   $('physics-slope-confirmed').checked = false;
@@ -96,6 +125,7 @@ $('physics-cancel').addEventListener('click', () => {
 });
 
 function showSimulation(sim) {
+  $('precision-native').textContent = '';
   $('physics-status').textContent = sim.status === 'Experimental'
     ? 'Simulated / Experimental · ความคลาดเคลื่อนในเกมยังไม่ทราบ'
     : sim.status + ' · ' + sim.reason;
@@ -157,7 +187,7 @@ function startPhysics(type) {
     }
     cancelPhysics();
     if (data.type === 'hybrid') showHybrid(data.selection);
-    else if (data.type === 'shot') showSimulation(data.result);
+    else if (data.type === 'shot') {showSimulation(data.result);showPrecision(data.precision);}
     else if (data.type === 'best') {
       $('physics-status').textContent = 'Auto Best Club · Experimental';
       showBestClubs(data.results);
@@ -283,6 +313,16 @@ function render() {
   simulationInput = {...input, course:$('cal-course').value.trim(), hole:$('cal-hole').value.trim(), club:choice.club, shot:choice.shot, ps, psBonus:ps === 0 ? 0 : row?.[ps === 1 ? 'ps1' : 'ps2'], range:choice.distance, angle:direction};
   simulationSeed = result.status === 'Unsupported' ? {} : result;
   simulationBaseline = result;
+  const consistency=caliperConsistency(result,choice.distance);
+  $('precision-status').textContent=consistency && !Number.isInteger(result.spin)
+    ? 'Excel Spin ทศนิยม · ยังไม่มีคำแนะนำ Spin จำนวนเต็มจากสูตรตรง · เปรียบเทียบทางเลือก Experimental ได้'
+    : result.status==='Unsupported' ? 'ยังไม่มีผล Excel ที่ใช้ได้ · ตรวจ Physics Experimental ได้' : 'Excel Raw อยู่ในรายละเอียด';
+  if (result.status!=='Unsupported' && Number.isInteger(result.spin) && result.spin>=0 && result.spin<=input.maxSpin) {
+    $('precision-native').textContent='สูตร Excel · Caliper '+result.caliper.toFixed(2)+'y · Power '+result.percent.toFixed(5)+'% · Actual Spin '+result.spin+
+      '\nAim '+(Number.isFinite(result.aimScreen)?result.aimScreen.toFixed(5):'ไม่ทราบ')+' หน่วย Excel · องศาเกม / ทิศเล็ง / Aim Yards ยังไม่ยืนยัน';
+  }
+
+
   $('physics-run').disabled = false;
   const longitudinal = wind.crosswind ? 'ลมขวาง' : wind.side === 'head' ? 'ลมต้าน' : 'ลมส่ง';
   const lateral = {left:'พัดไปซ้าย',right:'พัดไปขวา'}[wind.lateral];

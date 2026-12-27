@@ -1,0 +1,45 @@
+{
+  "provenance": "Synthetic elevation-focused model sweep; no game observations or calibration fit",
+  "cases": 2268,
+  "solved": 2213,
+  "noSolution": 55,
+  "maxResidual": 0.005213545897419181,
+  "heights": {
+    "0": {
+      "cases": 324,
+      "solved": 324,
+      "noSolution": 0
+    },
+    "10": {
+      "cases": 324,
+      "solved": 319,
+      "noSolution": 5
+    },
+    "20": {
+      "cases": 324,
+      "solved": 274,
+      "noSolution": 50
+    },
+    "-80": {
+      "cases": 324,
+      "solved": 324,
+      "noSolution": 0
+    },
+    "-79": {
+      "cases": 324,
+      "solved": 324,
+      "noSolution": 0
+    },
+    "-70": {
+      "cases": 324,
+      "solved": 324,
+      "noSolution": 0
+    },
+    "-60": {
+      "cases": 324,
+      "solved": 324,
+      "noSolution": 0
+    }
+  },
+  "maxFlightTime": 8.568448121484126
+}

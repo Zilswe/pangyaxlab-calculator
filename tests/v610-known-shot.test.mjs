@@ -34,6 +34,6 @@ test('known-case advisory does not generalize or silently return the known probl
  const excel={status:'Unverified',caliper:200,percent:62,spin:10.9,pbScreen:8,aimScreen:.6};
  const fail=resolveHybrid(input,excel,()=>({status:'No solution',reason:'bounded search'}));
  assert.equal(fail.engine,null);assert.equal(fail.status,'Unsupported');assert.match(fail.reason,/Physics/);
- const ordinary=resolveHybrid({...input,distance:225.49},excel,()=>{throw Error('do not replace ordinary Exact')});
+ const ordinary=resolveHybrid({...input,distance:225.49,height:0},excel,()=>{throw Error('do not replace ordinary Exact')});
  assert.equal(ordinary.engine,'excel');assert.strictEqual(ordinary.result,excel);
 });

@@ -1,3 +1,4 @@
+import {integerSpinOptions,caliperConsistency} from './precision-engine.mjs';
 import {resolveHybrid} from './hybrid-selection.mjs';
 import {solveRobustShot, clubAlternatives, rankAlternatives} from './advanced-solver.mjs';
 
@@ -13,7 +14,7 @@ self.onmessage = ({data}) => {
       });
       self.postMessage({type:'best', results:rankAlternatives(alternatives)});
     } else {
-      self.postMessage({type:'shot', result:solveRobustShot(data.input, data.excel)});
+      self.postMessage({type:'shot', result:solveRobustShot(data.input, data.excel),precision:{consistency:caliperConsistency(data.excel,data.input.range),options:integerSpinOptions(data.input,data.excel)}});
     }
   } catch (error) {
     self.postMessage({type:'error', reason:error.message});
