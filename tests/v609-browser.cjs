@@ -29,12 +29,16 @@ const engine = process.argv[2] === 'chromium' ? chromium : webkit;
     await page.selectOption('#wind','3');
     await page.fill('#angle','137.3');
     await page.fill('#slope','0');
-    await page.locator('#physics-panel > summary').tap();
+    await page.selectOption('#engine-mode','physics');
+    assert.ok(await page.locator('#physics-panel').isVisible());
     const exact = await page.locator('#technical').textContent();
     await page.locator('#physics-run').tap();
     assert.match(await page.locator('#physics-status').textContent(), /Simulated \/ Experimental/);
     assert.match(await page.locator('#physics-output').textContent(), /Actual Spin/);
     assert.equal(await page.locator('#technical').textContent(),exact);
+    await page.selectOption('#engine-mode','excel');
+    assert.ok(await page.locator('#physics-panel').isHidden());
+    await page.selectOption('#engine-mode','physics');
     await page.fill('#angle','137.4');
     assert.ok(await page.locator('#physics-output').isHidden());
     await page.evaluate(async () => {

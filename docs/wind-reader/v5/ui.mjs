@@ -49,6 +49,13 @@ function clearSimulation() {
   $('physics-status').textContent = '';
 }
 
+$('engine-mode').addEventListener('change', () => {
+  const physics = $('engine-mode').value === 'physics';
+  document.body.dataset.engine = physics ? 'physics' : 'excel';
+  $('physics-panel').hidden = !physics;
+  $('physics-panel').open = physics;
+});
+
 $('physics-slope').addEventListener('input', clearSimulation);
 $('physics-run').addEventListener('click', () => {
   if (!simulationInput) return;
