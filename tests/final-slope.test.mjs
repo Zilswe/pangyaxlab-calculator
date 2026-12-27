@@ -15,3 +15,8 @@ test('unknown special/iron blocked',()=>{assert.equal(calc({...base,shot:'spike'
 test('invalid numbers blocked',()=>{for(const p of [NaN,0,-1,101]) assert.equal(calc({...base,powerPercent:p}).status,'unsupported');assert.equal(calc({...base,tiltDegrees:NaN}).status,'unsupported')});
 test('other power marks approximation',()=>assert.ok(calc({...base,powerPercent:80}).notes.some(n=>n.includes('นอกจุด'))));
 test('PS marked experimental',()=>assert.ok(calc({...base,ps:1,fullRange:318}).notes.some(n=>n.includes('Power Shot'))));
+
+test('ten degree bounds preserve signed reference scale',()=>{
+  near(calc({...base,tiltDegrees:10}).correctionYards,-9.3);
+  near(calc({...base,tiltDegrees:-10,currentSideYards:-3}).finalSideYards,6.3);
+});

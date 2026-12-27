@@ -17,3 +17,16 @@ test('partial curved line excludes left label and blue marker',()=>{
   assert.notEqual(result.angle,null);
   assert.ok(result.angle>2 && result.angle<6);
 });
+
+test('occluded line selects same-direction fragments and avoids disconnected glyphs',()=>{
+  for (const angle of [-10,5,10]) {
+    const frame=image(angle,160);
+    for(let y=0;y<160;y++) for(let x=54;x<108;x++) frame.data[4*(y*160+x)+3]=0;
+    for(let y=62;y<81;y++) for(let x=72;x<87;x++) frame.data.set([30,150,230,255],4*(y*160+x));
+    for(let y=82;y<106;y++) for(let x=61;x<76;x++) frame.data.set([30,205,80,255],4*(y*160+x));
+    const reading=measureGreenLine(frame);
+    assert.ok(reading.angle!==null,reading.reason);
+    assert.ok(Math.abs(reading.angle-angle)<0.3, String(reading.angle));
+    assert.ok(reading.confidence>=75 && reading.line.x2>reading.line.x1);
+  }
+});

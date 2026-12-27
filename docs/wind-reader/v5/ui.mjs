@@ -2,7 +2,7 @@ import {createPrivateReferenceUI} from './private-reference.mjs';
 import {caliperConsistency} from './precision-engine.mjs';
 import {preferExcel,resolveHybrid} from './hybrid-selection.mjs';
 import {aimPbPresentation} from './units.mjs?v=5.5';
-import {createAimCalibrationUI} from './real-shot-ui.mjs?v=6.0.8';
+import {createAimCalibrationUI} from './real-shot-ui.mjs?v=6.1.4';
 import {createRealAnalyzer} from '../real-regression.mjs';
 import {initWindCrop} from '../v4/manual-wind-crop.mjs';
 import {screenshotWind} from '../v4/integration.mjs';
@@ -125,6 +125,13 @@ function cancelPhysics() {
   $('physics-cancel').disabled = true;
 }
 
+// Read-only handoff. Ball Tilt never supplies input to either main engine.
+function publishTiltContext(source = '', power = null, yards = null, physicsSlope = 0) {
+  const panel = $('final-slope-result');
+  panel.dataset.shotContext = JSON.stringify({source,power,yards,physicsSlope});
+  panel.dispatchEvent(new Event('tilt-context'));
+}
+
 function clearSimulation() {
   cancelPhysics();
   $('selected-shot').replaceChildren();
@@ -138,6 +145,7 @@ function clearSimulation() {
   $('precision-output').textContent = '';
   $('precision-native').textContent = '';
   document.body.dataset.hybrid = '';
+  publishTiltContext();
 }
 
 $('engine-mode').addEventListener('change', () => {
@@ -151,7 +159,10 @@ function showHybrid(selection) {
   $('hybrid-status').textContent = 'Auto Hybrid · ' + (selection.engine === 'excel' ? 'Excel / ' : selection.engine === 'physics' ? 'Physics / ' : '') + selection.status + ' · ' + selection.reason.replace('เปรียบเทียบ Experimental ได้โดยกดเลือกเอง','แสดงทางเลือก Experimental แยกจากผล Excel');
   document.body.dataset.hybrid = selection.engine ?? 'blocked';
   if (!selection.engine) $('result').textContent = 'Auto Hybrid · ' + selection.status + ' · ' + selection.reason;
-  if (selection.engine === 'excel') showSelectedShot(selection.result);
+  if (selection.engine === 'excel') {
+    showSelectedShot(selection.result);
+    publishTiltContext('Excel',selection.result.percent);
+  }
   if (selection.engine === 'physics') {
     $('result').textContent = 'Auto Hybrid · Physics Experimental · ' + selection.reason;
     showSimulation(selection.result);
@@ -220,13 +231,12 @@ function refreshComparison() {
   if (mode === 'hybrid' && preferExcel(simulationBaseline, simulationInput)) {
     showHybrid(resolveHybrid(simulationInput, simulationBaseline));
   }
-  if (mode === 'excel') showSelectedShot(simulationBaseline);
+  if (mode === 'excel') {
+    showSelectedShot(simulationBaseline);
+    publishTiltContext('Excel',simulationBaseline.percent);
+  }
   scheduleComparison();
 }
-$('final-slope-angle').addEventListener('input', () => {
-  $('physics-slope-confirmed').checked = false;
-  refreshComparison();
-});
 $('physics-cancel').addEventListener('click', () => {
   cancelPhysics();
   $('physics-status').textContent = $('shot-summary-status').textContent = 'ยกเลิกการคำนวณแล้ว';
@@ -239,6 +249,7 @@ function showSimulation(sim) {
     : sim.status + ' · ' + sim.reason;
   if (sim.status !== 'Experimental') return;
   showSelectedShot(sim, true);
+  publishTiltContext('Physics',sim.percent,sim.aimYards,$('physics-slope-confirmed').checked ? number('physics-slope') : 0);
   const f = value => value.toFixed(6);
   const direction = sim.aimDegrees < 0 ? 'ซ้าย' : sim.aimDegrees > 0 ? 'ขวา' : 'ตรง';
   $('physics-output').textContent = [
@@ -458,7 +469,10 @@ function render() {
   $('technical').textContent = JSON.stringify({...result,aimPb,aimCalibration,actualSpinLimit:input.maxSpin,formulaNotice,excelAngle:wind.angle,windSide:side},null,2);
   const mode = $('engine-mode').value;
   if (mode === 'hybrid' && preferExcel(result, simulationInput)) showHybrid(resolveHybrid(simulationInput, result));
-  if (mode === 'excel') showSelectedShot(result);
+  if (mode === 'excel') {
+    showSelectedShot(result);
+    publishTiltContext('Excel',result.percent);
+  }
   scheduleComparison();
   if (result.status === 'Unsupported') {
     $('result').textContent = 'Unsupported · ' + result.reason;
@@ -875,7 +889,10 @@ $('physics-panel').hidden = $('engine-mode').value === 'excel';
 if (rangeSource === 'profile' || rangeSource === 'unset') useSavedClubDistance();
 showClubProfile();
 refreshWindHistory();
-calibrationUI=createAimCalibrationUI($,{onChange:render,onUseContext:c=>{
+calibrationUI=createAimCalibrationUI($,{onChange:render,onTiltCalibration:aimCalibration=>{
+  const technical = $('technical');
+  if (technical.textContent) technical.textContent = JSON.stringify({...JSON.parse(technical.textContent),aimCalibration},null,2);
+},onUseContext:c=>{
   for(const [id,value]of [['club',c.club],['shot',c.shot],['ps',c.ps]]){
     if(![...$(id).options].some(o=>o.value===String(value)))throw Error('ตัวเลือกไม่รองรับ: '+id);
   }

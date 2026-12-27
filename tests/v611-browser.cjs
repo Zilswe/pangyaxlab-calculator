@@ -6,7 +6,8 @@ const {chromium,webkit}=require('playwright');const kind=process.argv[2]||'chrom
   const page=await browser.newPage({viewport:{width:430,height:932},isMobile:true,hasTouch:true});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(process.env.TEST_URL||'http://127.0.0.1:3523/v5/',{waitUntil:'domcontentloaded',timeout:120000});await page.locator('#inputs[data-v5-ready]').waitFor({timeout:120000});
-  assert.equal(await page.title(),'PangyaXlab V6.1.2');
+  const version = await page.locator('html').getAttribute('data-version');
+  assert.equal(await page.title(),'PangyaXlab V'+version);
   if (process.env.EXPECTED_BUILD) {
     await page.waitForFunction(build => document.querySelector('#build-id').textContent.includes(build),process.env.EXPECTED_BUILD);
   }

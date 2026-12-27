@@ -14,10 +14,13 @@ assert.ok(game && portrait && process.env.TEST_URL, 'Provide both original files
     await page.locator('#photo').setInputFiles(game);
     await page.waitForFunction(() => document.querySelector('#ball-tilt-status').textContent.includes('มุมเส้นในภาพ'));
     const angle = Number(await page.inputValue('#final-slope-angle'));
+    const status = await page.locator('#ball-tilt-status').textContent();
     // Visible green centres near (300,1070.5) and (395,1077.5).
     // A curved edge gives an approximate chord reference, not an in-game tilt truth.
     const reference = Math.atan2(7,95)*180/Math.PI;
     assert.ok(angle > 0 && Math.abs(angle-reference)<1, String(angle));
+    assert.equal(await page.locator('#ball-tilt-crop').isVisible(), false);
+    await page.locator('#ball-tilt-details > summary').click();
     assert.equal(await page.locator('#ball-tilt-crop').isVisible(), true);
     await page.fill('#distance','197.06');
     assert.equal(Number(await page.inputValue('#final-slope-angle')),angle);
@@ -28,7 +31,7 @@ assert.ok(game && portrait && process.env.TEST_URL, 'Provide both original files
     await page.locator('#photo').setInputFiles(portrait);
     await page.waitForFunction(() => document.querySelector('#ball-tilt-status').textContent.includes('BALL_HUD_LAYOUT'));
     assert.equal(await page.inputValue('#final-slope-angle'),'');
-    console.log(JSON.stringify({browser:engine.name(),angle,reference,portrait:'abstained',reload:'passed'}));
+    console.log(JSON.stringify({browser:engine.name(),angle,reference,status,portrait:'abstained',reload:'passed'}));
   } finally {
     await browser.close();
   }
