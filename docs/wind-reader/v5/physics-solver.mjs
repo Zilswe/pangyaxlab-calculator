@@ -42,8 +42,9 @@ export function flightInput(input) {
   };
 }
 
-export function solvePhysicsShot(input, excel = {}) {
-  const flight = flightInput(input);
+export function solvePhysicsShot(input, excel = {}, options = {}) {
+  const runFlight = options.simulate ?? simulate;
+  const flight = options.flight ?? flightInput(input);
   if (flight.status) return flight;
   const maxSpin = input.maxSpin ?? 21;
   if (!Number.isInteger(maxSpin) || maxSpin < 0 || maxSpin > 21 ||
@@ -57,7 +58,7 @@ export function solvePhysicsShot(input, excel = {}) {
     ? Array.from({length: maxSpin + 1}, (_, spin) => spin)
     : [input.spin];
   spins.sort((a, b) => Math.abs(a - seedSpin) - Math.abs(b - seedSpin) || a - b);
-  const powers = Array.from({length: POWER_GRID_STEPS + 1}, (_, i) => i / POWER_GRID_STEPS);
+  const powers = Array.from({length: (options.gridSteps ?? POWER_GRID_STEPS) + 1}, (_, i) => i / (options.gridSteps ?? POWER_GRID_STEPS));
   if (seedPower != null && !powers.includes(seedPower)) powers.push(seedPower);
   powers.sort((a, b) => a - b);
 
@@ -66,18 +67,22 @@ export function solvePhysicsShot(input, excel = {}) {
   let aligned = 0;
   let brackets = 0;
   let best = null;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
   const targetZ = flight.distance;
   const align = (spin, power, initialAim = 0) => {
     let aim = initialAim;
     for (let i = 0; i < MAX_AIM_ITERATIONS && evaluations < MAX_EVALUATIONS; i++) {
       evaluations++;
-      const shot = simulate({...flight, spin}, power, aim);
+      const shot = runFlight({...flight, spin}, power, aim);
       if (!shot) return null;
       crossings++;
       const xError = shot.x / SCALE;
       const zError = shot.z / SCALE - targetZ;
       if (Math.abs(xError) <= AIM_TOLERANCE && shot.z > 0) {
         aligned++;
+        minZ = Math.min(minZ, shot.z / SCALE);
+        maxZ = Math.max(maxZ, shot.z / SCALE);
         const miss = Math.hypot(xError, zError);
         if (!best || miss < best.miss) best = {spin, power, aim, xError, zError, miss};
         return {spin, power, aim, xError, zError, miss};
@@ -91,10 +96,10 @@ export function solvePhysicsShot(input, excel = {}) {
 
   const success = trial => {
     const {spin, power, aim} = trial;
-    const landing = simulate({...flight, spin}, power, aim, true);
+    const landing = runFlight({...flight, spin}, power, aim, true);
     const aimDegrees = -aim / RAD;
     return {
-      ...trial, status: 'Experimental', method: 'SuperSS-Dev Normal Dunk',
+      ...trial, status: 'Experimental', method: options.method ?? 'SuperSS-Dev Normal Dunk',
       landing: {x: landing.x / SCALE, y: landing.y / SCALE, z: landing.z / SCALE},
       path: landing.path.map(({x, y, z}) => ({x: x / SCALE, y: y / SCALE, z: z / SCALE})),
       time: landing.time, caliper: power * flight.range, percent: power * 100,
@@ -108,9 +113,23 @@ export function solvePhysicsShot(input, excel = {}) {
     const seeded = seedPower == null ? null : align(spin, seedPower);
     if (seeded?.miss <= PIN_TOLERANCE) return success(seeded);
     let previous = null;
+    let previousPower = 0;
     for (const power of powers) {
       const current = power === seedPower ? seeded : align(spin, power, previous?.aim);
       if (current?.miss <= PIN_TOLERANCE) return success(current);
+      // A null trajectory is not a lower-distance sample. Locate the first
+      // valid descending intersection before deciding that power is too low.
+      if (options.refineTransitions && !previous && current?.zError > 0 && power > previousPower) {
+        let invalidPower = previousPower;
+        let valid = current;
+        for (let i = 0; i < 16; i++) {
+          const trial = align(spin, (invalidPower + valid.power) / 2, valid.aim);
+          if (trial?.miss <= PIN_TOLERANCE) return success(trial);
+          if (trial) valid = trial;
+          else invalidPower = (invalidPower + valid.power) / 2;
+        }
+        previous = valid;
+      }
       if (previous && current && Math.sign(previous.zError) !== Math.sign(current.zError)) {
         brackets++;
         let low = previous;
@@ -124,6 +143,7 @@ export function solvePhysicsShot(input, excel = {}) {
         }
       }
       previous = current;
+      previousPower = power;
     }
   }
   if (best?.miss <= TARGET_YARDS) return success(best);
@@ -131,5 +151,5 @@ export function solvePhysicsShot(input, excel = {}) {
     : !crossings ? 'ไม่พบการตัดระนาบหลุมขาลงในช่วง Power ที่ทดสอบ'
     : !aligned ? 'ปรับมุมให้เข้ากับแนวหลุมไม่สำเร็จ'
     : brackets ? 'มีช่วงคำตอบแต่ไม่ลู่เข้าถึง 0.02y' : 'ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย';
-  return {status: 'No solution', reason, evaluations, best};
+  return {status: 'No solution', reason, evaluations, best, diagnostics:{budgetExhausted:evaluations>=MAX_EVALUATIONS,crossings,aligned,brackets,minZ:Number.isFinite(minZ)?minZ:null,maxZ:Number.isFinite(maxZ)?maxZ:null}};
 }
