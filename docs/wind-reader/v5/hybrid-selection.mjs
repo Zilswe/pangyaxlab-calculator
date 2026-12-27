@@ -12,10 +12,10 @@ export function usableExcel(result, input) {
 export function preferExcel(result, input) {
   // Native source status is Unverified because game units are not certified.
   // Preserve Exact, workbook-parameter and Recovered outputs without rounding.
-  return !knownShotIssue(input) && !precisionRisk(input,result) && usableExcel(result,input) && result.status !== 'Estimated';
+  return usableExcel(result,input) && result.status !== 'Estimated';
 }
 
-function precisionPhysics(input, excel) {
+export function precisionPhysics(input, excel) {
   if (!knownShotIssue(input) && precisionRisk(input,excel) && input.spin==null) {
     const options=integerSpinOptions(input,excel);
     const ranked=rankAlternatives(options.map(option=>({result:option.result})));
@@ -27,7 +27,7 @@ function precisionPhysics(input, excel) {
 export function resolveHybrid(input, excel, simulate = precisionPhysics) {
   const advisory = knownShotIssue(input) ?? precisionRisk(input,excel);
   if (preferExcel(excel,input)) {
-    return {engine:'excel',status:excel.status,reason:'ใช้สูตร Excel ตรงหรือสูตรต้นทางที่กู้คืนได้',result:excel};
+    return {engine:'excel',status:excel.status,reason:'ใช้สูตร Excel ตรงหรือสูตรต้นทางที่กู้คืนได้'+(advisory?' · '+advisory.source+' · เปรียบเทียบ Experimental ได้โดยกดเลือกเอง':''),advisory,result:excel};
   }
   const physics = simulate(input,excel?.status==='Unsupported' ? {} : excel);
   if (physics.status==='Experimental' && physics.miss<=0.02 &&

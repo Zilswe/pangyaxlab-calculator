@@ -1,6 +1,6 @@
 import {sourceQuantization,sourceIntegerPhase,relaxedSpinCaliper} from './source-quantization.mjs';
 import {integerSpinOptions,caliperConsistency} from './precision-engine.mjs';
-import {resolveHybrid} from './hybrid-selection.mjs';
+import {resolveHybrid,precisionPhysics} from './hybrid-selection.mjs';
 import {solveRobustShot, clubAlternatives, rankAlternatives} from './advanced-solver.mjs';
 
 self.onmessage = ({data}) => {
@@ -19,7 +19,7 @@ self.onmessage = ({data}) => {
     } else {
       const precision={consistency:caliperConsistency(data.excel,data.input.range),options:integerSpinOptions(data.input,data.excel)};
       attachSourcePhase(precision,data);
-      self.postMessage({type:'shot',result:solveRobustShot(data.input,data.excel),precision});
+      self.postMessage({type:'shot',result:precisionPhysics(data.input,data.excel),precision});
     }
   } catch (error) {
     self.postMessage({type:'error', reason:error.message});

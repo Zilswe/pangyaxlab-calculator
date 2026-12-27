@@ -15,7 +15,7 @@ test('integer neighbors jointly solve Power and Aim and do not compare unlike Ai
 });
 test('deep fractional risk generalizes across conditions but does not label ordinary Exact invalid',()=>{
  assert.ok(precisionRisk(input,synthetic));assert.equal(precisionRisk({...input,height:0},synthetic),null);assert.equal(precisionRisk(input,{...synthetic,spin:10}),null);
- const result=resolveHybrid(input,synthetic);assert.equal(result.engine,'physics');assert.equal(result.precision.options.length,2);assert.ok([10,11].includes(result.result.spin));
+ const result=resolveHybrid(input,synthetic,()=>{throw Error('do not automatically override Exact')});assert.equal(result.engine,'excel');assert.ok(result.advisory);
  assert.equal(resolveHybrid({...input,height:0},synthetic,()=>{throw Error('keep ordinary Exact')}).engine,'excel');
 });
 test('private confirmed observation is held out; geometry and source rounding can be checked without fitting', {skip:!process.env.PRECISION_PRIVATE_CASE}, async()=>{

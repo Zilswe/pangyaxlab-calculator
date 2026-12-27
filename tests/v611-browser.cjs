@@ -12,6 +12,10 @@ const {chromium,webkit}=require('playwright');const kind=process.argv[2]||'chrom
   const raw=await page.locator('#technical').textContent();assert.equal(await page.locator('#excel-raw').getAttribute('open'),null);
   await page.selectOption('#engine-mode','hybrid');
   await page.waitForFunction(()=>document.querySelector('#hybrid-status').textContent.includes('Precision risk'),null,{timeout:30000});
+  assert.match(await page.locator('#hybrid-status').textContent(),/Excel/);
+  assert.equal(await page.locator('#physics-output').isHidden(),true);
+  await page.locator('#precision-compare').tap();
+  await page.waitForFunction(()=>document.querySelector('#physics-status').textContent.includes('Simulated / Experimental'),null,{timeout:30000});
   assert.match(await page.locator('#precision-output').textContent(),/Spin \d+/);assert.match(await page.locator('#precision-output').textContent(),/ΔCaliper/);
   assert.match(await page.locator('#precision-output').textContent(),/สมการต้นทาง/);
   assert.match(await page.locator('#precision-output').textContent(),/ΔAim/);
@@ -21,7 +25,20 @@ const {chromium,webkit}=require('playwright');const kind=process.argv[2]||'chrom
   assert.equal(await page.locator('#technical').textContent(),raw);
   await page.locator('#excel-raw > summary').tap();assert.equal(await page.locator('#metrics').isVisible(),true);
   assert.equal(await page.locator('#technical').textContent(),raw);
-  await page.fill('#height','0');assert.match(await page.locator('#hybrid-status').textContent(),/Excel/);
+  await page.fill('#height','0');await page.selectOption('#engine-mode','hybrid');assert.match(await page.locator('#hybrid-status').textContent(),/Excel/);
+  await page.locator('#advanced > summary').tap();
+  await page.locator('#private-reference > summary').tap();
+  const privateFixture={environment:{club:'1W',shot:'dunk',ps:0,range:320,distance:210,height:0,wind:5,angle:130,lie:100,slope:0,course:'Synthetic QA',hole:'test'},actual:{caliper:190,spin:10,aimDegrees:-.23,sideYards:-.84,power:null},provenance:'SYNTHETIC SOFTWARE TEST, NOT GAMEPLAY'};
+  const beforePrivate=await page.locator('#technical').textContent();
+  const upload=()=>page.locator('#private-reference-import').setInputFiles({name:'synthetic-reference.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(privateFixture))});
+  await upload();await page.waitForFunction(()=>document.querySelector('#private-reference-status').textContent.includes('รวม 1'));
+  assert.equal(await page.locator('#technical').textContent(),beforePrivate);
+  assert.match(await page.locator('#private-reference-output').textContent(),/อ้างอิงส่วนตัว/);
+  await upload();await page.waitForFunction(()=>document.querySelector('#private-reference-status').textContent.includes('เพิ่ม 0'));
+  const pending=page.waitForEvent('download');await page.locator('#private-reference-export').tap();const download=await pending;
+  const exported=JSON.parse(fs.readFileSync(await download.path()));assert.equal(exported.references.length,1);assert.equal(exported.references[0].actual.power,null);assert.equal(exported.references[0].units.aim,'game-degrees');
+  await page.reload();await page.locator('#inputs[data-v5-ready]').waitFor({timeout:120000});
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('pangyaxlab.privateReferences.v1')).references.length),1);
   const files=['/workspace/xlab-test-fixtures/chronicle/IMG_1058.PNG','/workspace/xlab-test-fixtures/chronicle/IMG_1063.PNG',process.env.WIND_REFERENCE_IMAGE].filter(Boolean);
   const readings=await page.evaluate(async files=>{
    const {createRealAnalyzer}=await import('../real-regression.mjs');const {detectWindArrow}=await import('../vision.mjs');

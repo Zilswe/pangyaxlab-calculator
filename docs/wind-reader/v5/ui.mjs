@@ -1,5 +1,6 @@
+import {createPrivateReferenceUI} from './private-reference.mjs';
 import {caliperConsistency} from './precision-engine.mjs';
-import {preferExcel} from './hybrid-selection.mjs';
+import {preferExcel,resolveHybrid} from './hybrid-selection.mjs';
 import {aimPbPresentation} from './units.mjs?v=5.5';
 import {createAimCalibrationUI} from './real-shot-ui.mjs?v=6.0.8';
 import {createRealAnalyzer} from '../real-regression.mjs';
@@ -44,6 +45,7 @@ let calibrationUI;
 let simulationInput;
 let simulationSeed;
 let simulationBaseline;
+const privateReferences=createPrivateReferenceUI($,localStorage,render);
 let physicsWorker;
 let physicsTimer;
 
@@ -262,6 +264,7 @@ $('historyOrder').addEventListener('change', () => { refreshWindHistory(); saveD
 $('wind').addEventListener('focus', refreshWindHistory);
 
 function render() {
+  privateReferences.update({});
   $('physics-slope-confirmed').checked = false;
   simulationInput = null;
   simulationSeed = {};
@@ -327,10 +330,12 @@ function render() {
   simulationInput = {...input, course:$('cal-course').value.trim(), hole:$('cal-hole').value.trim(), club:choice.club, shot:choice.shot, ps, psBonus:ps === 0 ? 0 : row?.[ps === 1 ? 'ps1' : 'ps2'], range:choice.distance, angle:direction};
   simulationSeed = result.status === 'Unsupported' ? {} : result;
   simulationBaseline = result;
+  privateReferences.update(simulationInput);
   const consistency=caliperConsistency(result,choice.distance);
   $('precision-status').textContent=consistency && !Number.isInteger(result.spin)
     ? 'Excel Spin ทศนิยม · ยังไม่มีคำแนะนำ Spin จำนวนเต็มจากสูตรตรง · เปรียบเทียบทางเลือก Experimental ได้'
     : result.status==='Unsupported' ? 'ยังไม่มีผล Excel ที่ใช้ได้ · ตรวจ Physics Experimental ได้' : 'Excel Raw อยู่ในรายละเอียด';
+  if(consistency)$('precision-status').textContent='Raw Excel Caliper '+consistency.rawCaliper.toFixed(6)+'y · Continuous Power Caliper '+consistency.powerDerived.toFixed(6)+'y (เลขคณิตเท่านั้น) · '+$('precision-status').textContent;
   if (result.status!=='Unsupported' && Number.isInteger(result.spin) && result.spin>=0 && result.spin<=input.maxSpin) {
     $('precision-native').textContent='สูตร Excel · Caliper '+result.caliper.toFixed(2)+'y · Power '+result.percent.toFixed(5)+'% · Actual Spin '+result.spin+
       '\nAim '+(Number.isFinite(result.aimScreen)?result.aimScreen.toFixed(5):'ไม่ทราบ')+' หน่วย Excel · องศาเกม / ทิศเล็ง / Aim Yards ยังไม่ยืนยัน';
@@ -345,7 +350,7 @@ function render() {
   const aimCalibration=calibrationUI?.update({baseline:result,context:shotContext});
   $('technical').textContent = JSON.stringify({...result,aimPb,aimCalibration,actualSpinLimit:input.maxSpin,formulaNotice,excelAngle:wind.angle,windSide:side},null,2);
   if ($('engine-mode').value === 'hybrid') {
-    if (preferExcel(result,simulationInput)) showHybrid({engine:'excel',status:result.status,result,reason:'ใช้สูตร Excel ตรงหรือสูตรต้นทางที่กู้คืนได้'});
+    if (preferExcel(result,simulationInput)) showHybrid(resolveHybrid(simulationInput,result));
     else startPhysics('hybrid');
   }
   if (result.status === 'Unsupported') {
