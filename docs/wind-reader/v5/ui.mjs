@@ -191,6 +191,21 @@ function showPrecision(precision) {
       lines.push(option.status==='Source phase only'?'เฟส Spin '+option.requested+' เท่านั้น: Powerสมมูล (ไม่ใช่ Power ยิงใหม่) '+option.power.toFixed(6)+'% · ΔPower '+option.deltaPower.toFixed(6)+'% · Raw Caliper '+option.rawCaliper.toFixed(6)+'y · Continuous '+option.continuousCaliper.toFixed(6)+'y · ยังไม่ยืนยันระยะตก':'Source phase Spin '+option.requested+' · '+option.status+' · '+option.reason);
     }
   } else if(trace)lines.push('สมการ Quantization: Unsupported · '+trace.reason);
+  if (precision.quantized?.length) {
+    lines.push('Quantized Solver · Experimental · ทดสอบขั้นของค่าที่แสดงกับแบบจำลอง ยังไม่ยืนยันขั้นที่เกมรับ');
+    for (const row of precision.quantized) {
+      const {grid,best,baseline} = row;
+      const inputLabel = grid.control === 'caliper' ? 'กรอก Caliper ทีละ 0.1y' : 'กรอก Power ทีละ 0.01%';
+      const label = 'Spin '+row.spin+' · '+inputLabel+' · Aim ขั้น '+grid.aimStep+'°';
+      if (!best) { lines.push(label+' · ไม่พบจุดตัดระดับหลุม'); continue; }
+      const side = best.aimDegrees < 0 ? 'ซ้าย' : best.aimDegrees > 0 ? 'ขวา' : 'ตรง';
+      const control = grid.control === 'caliper'
+        ? best.caliper.toFixed(1)+'y (Power สมมูล '+best.percent.toFixed(4)+'%)'
+        : best.percent.toFixed(2)+'% (Caliper สมมูล '+best.caliper.toFixed(4)+'y)';
+      lines.push(label+' · '+row.status+' · '+control+' · Aim '+Math.abs(best.aimDegrees).toFixed(grid.aimStep===0.01?2:4)+'° '+side+
+        ' · คลาดในโมเดล '+(baseline?.miss.toFixed(4) ?? '—')+' → '+best.miss.toFixed(4)+'y');
+    }
+  }
   $('precision-output').textContent=lines.join('\n');
 }
 $('physics-slope').addEventListener('input', () => {

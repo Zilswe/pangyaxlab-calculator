@@ -45,6 +45,8 @@ const {chromium,webkit}=require('playwright');const kind=process.argv[2]||'chrom
   await page.waitForFunction(()=>document.querySelector('#physics-status').textContent.includes('Simulated / Experimental'),null,{timeout:30000});
   assert.match(await page.locator('#precision-output').textContent(),/Spin \d+/);assert.match(await page.locator('#precision-output').textContent(),/ΔCaliper/);
   assert.match(await page.locator('#precision-output').textContent(),/สมการต้นทาง/);
+  assert.match(await page.locator('#precision-output').textContent(),/Quantized Solver · Experimental/);
+  assert.match(await page.locator('#precision-output').textContent(),/กรอก Caliper ทีละ 0.1y/);
   assert.match(await page.locator('#precision-output').textContent(),/ΔAim/);
   assert.match(await page.locator('#precision-output').textContent(),/ยังไม่ยืนยัน|unverified/);
   const actualSpin=Number((await page.locator('#physics-output').textContent()).match(/Actual Spin (\d+)\n/)[1]);
