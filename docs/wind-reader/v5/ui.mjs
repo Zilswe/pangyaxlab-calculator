@@ -1,3 +1,4 @@
+import {solvePhysicsShot} from './physics-solver.mjs?v=6.0.9';
 import {aimPbPresentation} from './units.mjs?v=5.5';
 import {createAimCalibrationUI} from './real-shot-ui.mjs?v=6.0.8';
 import {createRealAnalyzer} from '../real-regression.mjs';
@@ -39,6 +40,44 @@ const selected = () => ({club:$('club').value, shot:$('shot').value, ps:number('
 let lastFormulaContext;
 let formulaNotice = '';
 let calibrationUI;
+let simulationInput;
+let simulationSeed;
+
+function clearSimulation() {
+  $('physics-output').hidden = true;
+  $('physics-output').textContent = '';
+  $('physics-status').textContent = '';
+}
+
+$('engine-mode').addEventListener('change', () => {
+  const physics = $('engine-mode').value === 'physics';
+  document.body.dataset.engine = physics ? 'physics' : 'excel';
+  $('physics-panel').hidden = !physics;
+  $('physics-panel').open = physics;
+});
+
+$('physics-slope').addEventListener('input', clearSimulation);
+$('physics-run').addEventListener('click', () => {
+  if (!simulationInput) return;
+  clearSimulation();
+  const physicsSlope = $('physics-slope').value === '' ? null : number('physics-slope');
+  const sim = solvePhysicsShot({...simulationInput, physicsSlope}, simulationSeed);
+  $('physics-status').textContent = sim.status === 'Experimental'
+    ? 'Simulated / Experimental · ความคลาดเคลื่อนในเกมยังไม่ทราบ'
+    : sim.status + ' · ' + sim.reason;
+  if (sim.status !== 'Experimental') return;
+  const f = value => value.toFixed(6);
+  const direction = sim.aimDegrees < 0 ? 'ซ้าย' : sim.aimDegrees > 0 ? 'ขวา' : 'ตรง';
+  $('physics-output').textContent = [
+    'Caliper (ระยะไม้ × สัดส่วน Power) ' + f(sim.caliper) + 'y',
+    'Power ' + f(sim.percent) + '% · Actual Spin ' + sim.spin,
+    'Aim Final ' + f(Math.abs(sim.aimDegrees)) + '° ' + direction,
+    'Aim Yards ' + f(Math.abs(sim.aimYards)) + 'y ' + direction + ' (บนแนวระนาบระยะพิน)',
+    'จุดตัด X / Y / Z ' + [sim.landing.x, sim.landing.y, sim.landing.z].map(f).join(' / ') + 'y',
+    'คลาด X / Z ' + f(sim.xError) + ' / ' + f(sim.zError) + 'y · รวม ' + f(sim.miss) + 'y',
+  ].join('\n');
+  $('physics-output').hidden = false;
+});
 function synchronizeFormulaControls() {
   const choice = selected();
   const context = JSON.stringify([choice.club,choice.shot,choice.ps]);
@@ -80,6 +119,10 @@ $('historyOrder').addEventListener('change', () => { refreshWindHistory(); saveD
 $('wind').addEventListener('focus', refreshWindHistory);
 
 function render() {
+  simulationInput = null;
+  simulationSeed = {};
+  $('physics-run').disabled = true;
+  clearSimulation();
   synchronizeFormulaControls();
   saveDraft();
   const customLie = $('lie').value === 'custom';
@@ -136,6 +179,9 @@ function render() {
   if ($('actualSpin').value !== '') input.spin = number('actualSpin');
   input.maxSpin = actualSpinLimit(clubSet[choice.club]);
   const result = evaluateClubShot(models,choice,direction,input,$('allow-estimates').checked);
+  simulationInput = {...input, club:choice.club, shot:choice.shot, ps, range:choice.distance, angle:direction};
+  simulationSeed = result.status === 'Unsupported' ? {} : result;
+  $('physics-run').disabled = false;
   const longitudinal = wind.crosswind ? 'ลมขวาง' : wind.side === 'head' ? 'ลมต้าน' : 'ลมส่ง';
   const lateral = {left:'พัดไปซ้าย',right:'พัดไปขวา'}[wind.lateral];
   const side = input.wind === 0 ? 'ลมสงบ' : [longitudinal,lateral].filter(Boolean).join(' · ');
@@ -487,6 +533,9 @@ $('photo').addEventListener('change', async () => {
   const file = $('photo').files[0];
   if (!file) return;
   $('photo').value = '';
+  $('lie').value = '100';
+  $('lieValue').value = '100';
+  $('physics-slope').value = '';
   const token = ++generation;
   rangeSource = 'pending';
   imageReading = null;
