@@ -6,6 +6,16 @@ const {chromium,webkit}=require('playwright');const kind=process.argv[2]||'chrom
   const page=await browser.newPage({viewport:{width:430,height:932},isMobile:true,hasTouch:true});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(process.env.TEST_URL||'http://127.0.0.1:3523/v5/',{waitUntil:'domcontentloaded',timeout:120000});await page.locator('#inputs[data-v5-ready]').waitFor({timeout:120000});
+  assert.equal(await page.title(),'PangyaXlab V6.1.2');
+  if (process.env.EXPECTED_BUILD) {
+    await page.waitForFunction(build => document.querySelector('#build-id').textContent.includes(build),process.env.EXPECTED_BUILD);
+  }
+  assert.equal(await page.locator('#engine-mode').inputValue(),'hybrid');
+  assert.equal(await page.locator('#actualSpin').inputValue(),'');
+  assert.equal(await page.locator('#inputs + #shot-summary').count(),1);
+  for(const id of ['excel-raw','spin-details','physics-panel','advanced']) {
+    assert.equal(await page.locator('#'+id).getAttribute('open'),null);
+  }
   await page.selectOption('#club','1W');await page.selectOption('#shot','dunk');await page.selectOption('#ps','0');
   for(const [id,v]of Object.entries({clubDistance:'320',distance:'210',height:'-70',angle:'130',slope:'0'}))await page.fill('#'+id,v);
   await page.selectOption('#wind','5');await page.selectOption('#lie','100');
@@ -14,7 +24,24 @@ const {chromium,webkit}=require('playwright');const kind=process.argv[2]||'chrom
   await page.waitForFunction(()=>document.querySelector('#hybrid-status').textContent.includes('Precision risk'),null,{timeout:30000});
   assert.match(await page.locator('#hybrid-status').textContent(),/Excel/);
   assert.equal(await page.locator('#physics-output').isHidden(),true);
-  await page.locator('#precision-compare').tap();
+  await page.locator('#spin-cards article').nth(1).waitFor({timeout:30000});
+  assert.equal(await page.locator('#engine-mode').inputValue(),'hybrid');
+  assert.equal(await page.locator('#physics-output').isHidden(),true);
+  assert.equal(await page.locator('#precision-output').isHidden(),true);
+  const cards=await page.locator('#spin-cards article').allTextContents();
+  assert.deepEqual(cards.map(card=>Number(card.match(/^Spin (\d+)/)[1])),[Math.floor(JSON.parse(raw).spin),Math.ceil(JSON.parse(raw).spin)]);
+  for(const card of cards) {
+    assert.match(card,/Experimental.*Caliper \d+\.\dy.*Power \d+\.\d{2}%.*Aim .*Aim Yards .*ΔCaliper เทียบ Raw Excel/s);
+  }
+  const boxes=await Promise.all([0,1].map(i=>page.locator('#spin-cards article').nth(i).boundingBox()));
+  assert.equal(boxes[0].y,boxes[1].y);
+  assert.ok(boxes[1].x>boxes[0].x && boxes[0].y < 932);
+  await page.fill('#angle','');
+  assert.equal(await page.locator('#spin-cards article').count(),0);
+  assert.match(await page.locator('#shot-summary-status').textContent(),/กรอกข้อมูลให้ครบ/);
+  await page.fill('#angle','130');
+  await page.locator('#spin-cards article').nth(1).waitFor({timeout:30000});
+  await page.selectOption('#engine-mode','physics');
   await page.waitForFunction(()=>document.querySelector('#physics-status').textContent.includes('Simulated / Experimental'),null,{timeout:30000});
   assert.match(await page.locator('#precision-output').textContent(),/Spin \d+/);assert.match(await page.locator('#precision-output').textContent(),/ΔCaliper/);
   assert.match(await page.locator('#precision-output').textContent(),/สมการต้นทาง/);

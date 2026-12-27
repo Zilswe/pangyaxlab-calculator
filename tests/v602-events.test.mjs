@@ -48,6 +48,9 @@ test('V6.0.2 real UI handlers: special shots, upload reset, history focus and pr
  const source=fs.readFileSync(new URL('../docs/wind-reader/v5/ui.mjs',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replaceAll('import.meta.url','"https://test.invalid/ui.mjs"');
  await vm.runInContext('(async()=>{'+source+'})()',context);
  const get=id=>elements.get(id),select=async(id,v)=>{get(id).value=v;await get(id).fire('change')};
+ assert.equal(get('engine-mode').value,'hybrid');
+ assert.equal(get('actualSpin').value,'');
+ await select('engine-mode','excel');
  for(const [club,base]of [['1W',300],['2W',280],['3W',260]]){
   await select('club',club);
   await select('shot','dunk');await select('ps','0');assert.equal(get('clubDistance').value,String(base));
