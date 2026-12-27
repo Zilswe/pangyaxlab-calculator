@@ -13,6 +13,9 @@ const {chromium,webkit}=require('playwright');const kind=process.argv[2]||'chrom
   await page.selectOption('#engine-mode','hybrid');
   await page.waitForFunction(()=>document.querySelector('#hybrid-status').textContent.includes('Precision risk'),null,{timeout:30000});
   assert.match(await page.locator('#precision-output').textContent(),/Spin \d+/);assert.match(await page.locator('#precision-output').textContent(),/ΔCaliper/);
+  assert.match(await page.locator('#precision-output').textContent(),/สมการต้นทาง/);
+  assert.match(await page.locator('#precision-output').textContent(),/ΔAim/);
+  assert.match(await page.locator('#precision-output').textContent(),/ยังไม่ยืนยัน|unverified/);
   const actualSpin=Number((await page.locator('#physics-output').textContent()).match(/Actual Spin (\d+)\n/)[1]);
   assert.ok([Math.floor(JSON.parse(raw).spin),Math.ceil(JSON.parse(raw).spin)].includes(actualSpin));assert.match(await page.locator('#physics-output').textContent(),/Aim Yards/);
   assert.equal(await page.locator('#technical').textContent(),raw);

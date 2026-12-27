@@ -88,6 +88,7 @@ function showHybrid(selection) {
 function showPrecision(precision) {
   if (!precision) return;
   const lines=[];
+  const signed=(value,digits)=>Math.abs(value)<0.5*10**(-digits)?(0).toFixed(digits):(value>0?'+':'')+value.toFixed(digits);
   if (precision.consistency) {
     const c=precision.consistency;
     lines.push('Caliper จาก Power เดิม ' + c.powerDerived.toFixed(6) + 'y · ใช้เปรียบเทียบเท่านั้น ยังไม่ชดเชย Spin');
@@ -98,10 +99,23 @@ function showPrecision(precision) {
       lines.push('Spin '+option.spin+' · '+r.status+' · '+r.reason);
       continue;
     }
-    const side=r.aimDegrees<0?'ซ้าย':'ขวา';
+    const side=r.aimDegrees<0?'ซ้าย':r.aimDegrees>0?'ขวา':'ตรง';
     lines.push('Spin '+option.spin+' · Experimental · Caliper '+r.caliper.toFixed(3)+'y · Power '+r.percent.toFixed(5)+'% · Aim '+Math.abs(r.aimDegrees).toFixed(5)+'° '+side+
-      ' · Aim Yards '+(Number.isFinite(r.aimYards)?Math.abs(r.aimYards).toFixed(4):'ไม่ทราบ')+'y · ΔCaliper '+option.deltaCaliper.toFixed(4)+'y · ΔPower '+option.deltaPower.toFixed(5)+'%');
+      ' · Aim Yards '+(Number.isFinite(r.aimYards)?Math.abs(r.aimYards).toFixed(4):'ไม่ทราบ')+'y · ΔCaliper จาก Raw '+signed(option.deltaCaliper,4)+'y · ΔPower จาก Raw '+signed(option.deltaPower,5)+'%');
+    if(Number.isFinite(option.deltaAimModel))lines.push('เทียบ Physics Spin '+option.referenceSpin+': ΔCaliper '+signed(option.deltaCaliperModel,4)+'y · ΔPower '+signed(option.deltaPowerModel,5)+'% · ΔAim '+signed(option.deltaAimModel,6)+'° ในโมเดลเท่านั้น (− ซ้าย / + ขวา)');
+    if(option.spin!==option.referenceSpin&&!option.deltaAimResolved)lines.push('ΔAim เล็กกว่าความละเอียดการจัดแนวของ Solver ประมาณ '+option.deltaAimResolution.toFixed(6)+'° · ยังแยกทิศชดเชยเล็กนี้ไม่ได้อย่างมั่นใจ');
+    lines.push(option.reliability);
   }
+  const trace=precision.sourceQuantization;
+  if(trace?.status==='Source equation verified') {
+    lines.push('สมการต้นทาง: Raw Caliper '+trace.rawCaliper.toFixed(6)+'y · Continuous Power Caliper '+trace.continuousCaliper.toFixed(6)+'y · RawCaliper/Range '+trace.rawCaliperEquivalentPercent.toFixed(6)+'% (ไม่ใช่ Power Raw) · 1 ช่องหน้าปัด '+trace.tickYards.toFixed(6)+'y');
+    for(const option of precision.relaxedSourceOptions??[]) {
+      lines.push(option.status==='Estimated'?'Source Estimated Spin '+option.requested+': Caliper '+option.caliper.toFixed(6)+'y · Powerควบคุมสมมติ '+option.controlPower.toFixed(6)+'% · ΔPower เทียบ Raw Power Excel '+signed(option.deltaPowerFromRawExcel,6)+'% · ΔCaliper '+signed(option.deltaCaliperFromRaw,6)+'y · Aim Unsupported · '+option.warning:'Source Estimated Spin '+option.requested+' · '+option.status+' · '+option.reason);
+    }
+    for(const option of precision.sourcePhaseOptions??[]) {
+      lines.push(option.status==='Source phase only'?'เฟส Spin '+option.requested+' เท่านั้น: Powerสมมูล (ไม่ใช่ Power ยิงใหม่) '+option.power.toFixed(6)+'% · ΔPower '+option.deltaPower.toFixed(6)+'% · Raw Caliper '+option.rawCaliper.toFixed(6)+'y · Continuous '+option.continuousCaliper.toFixed(6)+'y · ยังไม่ยืนยันระยะตก':'Source phase Spin '+option.requested+' · '+option.status+' · '+option.reason);
+    }
+  } else if(trace)lines.push('สมการ Quantization: Unsupported · '+trace.reason);
   $('precision-output').textContent=lines.join('\n');
 }
 $('precision-compare').addEventListener('click',()=>{
@@ -203,7 +217,7 @@ function startPhysics(type) {
     cancelPhysics();
     $('physics-status').textContent = 'หมดเวลาค้นหา · ยังไม่พบผลที่ยืนยันได้ในเวลาที่กำหนด';
   }, type === 'best' ? 60000 : 20000);
-  worker.postMessage({type, input, excel:simulationSeed, excelBaseline:simulationBaseline, profiles:clubSet});
+  worker.postMessage({type, input, excel:simulationSeed, excelBaseline:simulationBaseline, sourceModel:models.find(model=>model.id===simulationSeed?.model), profiles:clubSet});
 }
 $('physics-run').addEventListener('click', () => startPhysics($('engine-mode').value === 'hybrid' ? 'hybrid' : 'shot'));
 $('physics-best').addEventListener('click', () => startPhysics('best'));

@@ -1,3 +1,4 @@
+import {sourceQuantization,sourceIntegerPhase,relaxedSpinCaliper} from './source-quantization.mjs';
 import {integerSpinOptions,caliperConsistency} from './precision-engine.mjs';
 import {resolveHybrid} from './hybrid-selection.mjs';
 import {solveRobustShot, clubAlternatives, rankAlternatives} from './advanced-solver.mjs';
@@ -5,7 +6,9 @@ import {solveRobustShot, clubAlternatives, rankAlternatives} from './advanced-so
 self.onmessage = ({data}) => {
   try {
     if (data.type === 'hybrid') {
-      self.postMessage({type:'hybrid', selection:resolveHybrid(data.input,data.excelBaseline)});
+      const selection=resolveHybrid(data.input,data.excelBaseline);
+      if(selection.precision)attachSourcePhase(selection.precision,data);
+      self.postMessage({type:'hybrid', selection});
     } else if (data.type === 'best') {
       const alternatives = clubAlternatives(data.profiles, data.input);
       alternatives.forEach((alternative, index) => {
@@ -14,9 +17,17 @@ self.onmessage = ({data}) => {
       });
       self.postMessage({type:'best', results:rankAlternatives(alternatives)});
     } else {
-      self.postMessage({type:'shot', result:solveRobustShot(data.input, data.excel),precision:{consistency:caliperConsistency(data.excel,data.input.range),options:integerSpinOptions(data.input,data.excel)}});
+      const precision={consistency:caliperConsistency(data.excel,data.input.range),options:integerSpinOptions(data.input,data.excel)};
+      attachSourcePhase(precision,data);
+      self.postMessage({type:'shot',result:solveRobustShot(data.input,data.excel),precision});
     }
   } catch (error) {
     self.postMessage({type:'error', reason:error.message});
   }
 };
+
+function attachSourcePhase(precision,data) {
+  precision.sourceQuantization=sourceQuantization(data.sourceModel,data.input,data.excel);
+  precision.relaxedSourceOptions=(precision.options??[]).map(option=>({...relaxedSpinCaliper(precision.sourceQuantization,option.spin),requested:option.spin}));
+  precision.sourcePhaseOptions=(precision.options??[]).map(option=>({...sourceIntegerPhase(precision.sourceQuantization,option.spin),requested:option.spin}));
+}

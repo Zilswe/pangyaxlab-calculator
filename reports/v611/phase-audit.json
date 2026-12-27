@@ -1,0 +1,5054 @@
+{
+  "provenance": "Existing native formula dependency study; synthetic conditions, not gameplay data",
+  "rows": [
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "1-5-tail",
+      "range": 320,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "1-5-tail",
+        "powerCell": "1w s11!B119",
+        "caliperCell": "1w s11!B120",
+        "spinCell": "1w s11!B121",
+        "range": 320,
+        "power": 54.739729511917304,
+        "rawCaliper": 176,
+        "rawCaliperEquivalentPercent": 55.00000000000001,
+        "continuousCaliper": 175.16713443813535,
+        "tickYards": 0.8888888888888888,
+        "phase": 0.9369737570977179,
+        "quantizationResidual": 1.2656542480726785e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 11,
+        "gain": 2.0011455438677466,
+        "spinResidual": 0,
+        "dialTick": 198
+      },
+      "targets": [
+        9,
+        10
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 9,
+          "phase": 0.9994275559460145,
+          "power": 54.72238123445944,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 176,
+          "continuousCaliper": 175.1116199502702,
+          "deltaPower": -0.01734827745786305,
+          "spinResidual": -2.6645352591003757e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 10,
+          "phase": 0.49971377797300726,
+          "power": 54.86119061722972,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 176,
+          "continuousCaliper": 175.55580997513508,
+          "deltaPower": 0.12146110531241305,
+          "spinResidual": -4.085620730620576e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 9,
+          "caliper": 176.05551448786514,
+          "controlPower": 55.017348277457856,
+          "dialCoordinate": 198.06245379884834,
+          "sourceTargetPower": 54.739729511917304,
+          "deltaPowerFromRawExcel": 0.2776187655405522,
+          "deltaCaliperFromRaw": 0.05551448786513902,
+          "deltaControlPowerFromRaw": 0.017348277457848837,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 10,
+          "caliper": 175.61132446300024,
+          "controlPower": 54.87853889468758,
+          "dialCoordinate": 197.5627400208753,
+          "sourceTargetPower": 54.739729511917304,
+          "deltaPowerFromRawExcel": 0.1388093827702761,
+          "deltaCaliperFromRaw": -0.3886755369997559,
+          "deltaControlPowerFromRaw": -0.12146110531242726,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "1-5-head",
+      "range": 320,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "1-5-head",
+        "powerCell": "1w s11!B124",
+        "caliperCell": "1w s11!B125",
+        "spinCell": "1w s11!B126",
+        "range": 320,
+        "power": 56.48000812338721,
+        "rawCaliper": 181.33333333333334,
+        "rawCaliperEquivalentPercent": 56.666666666666664,
+        "continuousCaliper": 180.73602599483908,
+        "tickYards": 0.8888888888888888,
+        "phase": 0.6719707558060577,
+        "quantizationResidual": -1.2545520178264269e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 11,
+        "gain": 2.0011455438677466,
+        "spinResidual": 0,
+        "dialTick": 204
+      },
+      "targets": [
+        9,
+        10
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 9,
+          "phase": 0.9994275559460145,
+          "power": 56.389047901126105,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 181.33333333333334,
+          "continuousCaliper": 180.44495328360352,
+          "deltaPower": -0.09096022226110279,
+          "spinResidual": 3.019806626980426e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 10,
+          "phase": 0.49971377797300726,
+          "power": 56.52785728389639,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 181.33333333333334,
+          "continuousCaliper": 180.88914330846845,
+          "deltaPower": 0.04784916050918042,
+          "spinResidual": 1.5987211554602254e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 9,
+          "caliper": 181.62440604456887,
+          "controlPower": 56.75762688892777,
+          "dialCoordinate": 204.32745680013997,
+          "sourceTargetPower": 56.48000812338721,
+          "deltaPowerFromRawExcel": 0.2776187655405593,
+          "deltaCaliperFromRaw": 0.2910727112355289,
+          "deltaControlPowerFromRaw": 0.09096022226110279,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 10,
+          "caliper": 181.18021601970398,
+          "controlPower": 56.61881750615749,
+          "dialCoordinate": 203.82774302216694,
+          "sourceTargetPower": 56.48000812338721,
+          "deltaPowerFromRawExcel": 0.1388093827702832,
+          "deltaCaliperFromRaw": -0.15311731362936598,
+          "deltaControlPowerFromRaw": -0.047849160509173316,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "9-5-tail",
+      "range": 320,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "9-5-tail",
+        "powerCell": "1w s30!B23",
+        "caliperCell": "1w s30!B24",
+        "spinCell": "1w s30!B25",
+        "range": 320,
+        "power": 54.178901165092725,
+        "rawCaliper": 174.22222222222223,
+        "rawCaliperEquivalentPercent": 54.44444444444445,
+        "continuousCaliper": 173.37248372829671,
+        "tickYards": 0.8888888888888888,
+        "phase": 0.9559558056661785,
+        "quantizationResidual": 2.220446049250313e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 2.257942308925685,
+        "spinResidual": 0,
+        "dialTick": 196
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "9-5-head",
+      "range": 320,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "9-5-head",
+        "powerCell": "1w s30!B28",
+        "caliperCell": "1w s30!B29",
+        "spinCell": "1w s30!B30",
+        "range": 320,
+        "power": 56.03665152753365,
+        "rawCaliper": 179.55555555555554,
+        "rawCaliperEquivalentPercent": 56.111111111111114,
+        "continuousCaliper": 179.31728488810768,
+        "tickYards": 0.8888888888888888,
+        "phase": 0.26805450087883287,
+        "quantizationResidual": 1.2656542480726785e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 2.257942308925685,
+        "spinResidual": 3.552713678800501e-15,
+        "dialTick": 202
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "dunk300-s11-tail",
+      "range": 300,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "dunk300-s11-tail",
+        "powerCell": "1w s11!J23",
+        "caliperCell": "1w s11!J24",
+        "spinCell": "1w s11!J25",
+        "range": 300,
+        "power": 60.82622848903803,
+        "rawCaliper": 182.5,
+        "rawCaliperEquivalentPercent": 60.83333333333333,
+        "continuousCaliper": 182.47868546711408,
+        "tickYards": 0.8333333333333334,
+        "phase": 0.0255774394631203,
+        "quantizationResidual": -9.47505962578532e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 11,
+        "gain": 2.0112478900707202,
+        "spinResidual": 0,
+        "dialTick": 219
+      },
+      "targets": [
+        10,
+        11
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 10,
+          "phase": 0.4972037534193946,
+          "power": 60.695221179605724,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 182.5,
+          "continuousCaliper": 182.08566353881716,
+          "deltaPower": -0.13100730943230587,
+          "spinResidual": 4.973799150320701e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Unsupported",
+          "reason": "รากอยู่ใกล้ขอบ floating-point ของช่องหน้าปัด · ยังแทนค่าแล้วไม่คง Spin/Caliper เดิม",
+          "requested": 11
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 10,
+          "caliper": 182.89302192829692,
+          "controlPower": 60.964340642765634,
+          "dialCoordinate": 219.4716263139563,
+          "sourceTargetPower": 60.82622848903803,
+          "deltaPowerFromRawExcel": 0.13811215372760444,
+          "deltaCaliperFromRaw": 0.3930219282969176,
+          "deltaControlPowerFromRaw": 0.13100730943230587,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 11,
+          "caliper": 182.47868546711408,
+          "controlPower": 60.82622848903802,
+          "dialCoordinate": 218.9744225605369,
+          "sourceTargetPower": 60.82622848903803,
+          "deltaPowerFromRawExcel": -7.105427357601002e-15,
+          "deltaCaliperFromRaw": -0.02131453288592411,
+          "deltaControlPowerFromRaw": -0.007104844295305668,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "dunk300-s11-head",
+      "range": 300,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "dunk300-s11-head",
+        "powerCell": "1w s11!J28",
+        "caliperCell": "1w s11!J29",
+        "spinCell": "1w s11!J30",
+        "range": 300,
+        "power": 62.71332535574052,
+        "rawCaliper": 188.33333333333334,
+        "rawCaliperEquivalentPercent": 62.77777777777778,
+        "continuousCaliper": 188.13997606722157,
+        "tickYards": 0.8333333333333334,
+        "phase": 0.2320287193341244,
+        "quantizationResidual": 4.718447854656915e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 11,
+        "gain": 2.0112478900707202,
+        "spinResidual": 0,
+        "dialTick": 226
+      },
+      "targets": [
+        10,
+        11
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 10,
+          "phase": 0.4972037534193946,
+          "power": 62.639665624050174,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 188.33333333333334,
+          "continuousCaliper": 187.91899687215053,
+          "deltaPower": -0.07365973169034845,
+          "spinResidual": 4.973799150320701e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 11,
+          "phase": 0,
+          "power": 62.77777777777778,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 188.33333333333334,
+          "continuousCaliper": 188.33333333333331,
+          "deltaPower": 0.06445242203725599,
+          "spinResidual": 0,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 10,
+          "caliper": 188.5543125284044,
+          "controlPower": 62.851437509468134,
+          "dialCoordinate": 226.26517503408527,
+          "sourceTargetPower": 62.71332535574052,
+          "deltaPowerFromRawExcel": 0.13811215372761154,
+          "deltaCaliperFromRaw": 0.22097919507106667,
+          "deltaControlPowerFromRaw": 0.07365973169035556,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 11,
+          "caliper": 188.13997606722157,
+          "controlPower": 62.71332535574052,
+          "dialCoordinate": 225.76797128066588,
+          "sourceTargetPower": 62.71332535574052,
+          "deltaPowerFromRawExcel": 0,
+          "deltaCaliperFromRaw": -0.19335726611177506,
+          "deltaControlPowerFromRaw": -0.06445242203725599,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "dunk300-s30-tail",
+      "range": 300,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "dunk300-s30-tail",
+        "powerCell": "1w s30!R23",
+        "caliperCell": "1w s30!R24",
+        "spinCell": "1w s30!R25",
+        "range": 300,
+        "power": 58.21078803808312,
+        "rawCaliper": 175,
+        "rawCaliperEquivalentPercent": 58.333333333333336,
+        "continuousCaliper": 174.63236411424936,
+        "tickYards": 0.8333333333333334,
+        "phase": 0.4411630629007277,
+        "quantizationResidual": 3.785860513971784e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 2.44610997042205,
+        "spinResidual": 0,
+        "dialTick": 210
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "dunk300-s30-head",
+      "range": 300,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "dunk300-s30-head",
+        "powerCell": "1w s30!J28",
+        "caliperCell": "1w s30!J29",
+        "spinCell": "1w s30!J30",
+        "range": 300,
+        "power": 60.078168289160296,
+        "rawCaliper": 180.83333333333334,
+        "rawCaliperEquivalentPercent": 60.277777777777786,
+        "continuousCaliper": 180.2345048674809,
+        "tickYards": 0.8333333333333334,
+        "phase": 0.7185941590229277,
+        "quantizationResidual": 9.43689570931383e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 1.9839679683720917,
+        "spinResidual": 0,
+        "dialTick": 217
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 1,
+      "model": "17-5-tail",
+      "range": 338,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "17-5-tail",
+        "powerCell": "1ps s30!B23",
+        "caliperCell": "1ps s30!B24",
+        "spinCell": "1ps s30!B25",
+        "range": 338,
+        "power": 50.00551368742799,
+        "rawCaliper": 169.9388888888889,
+        "rawCaliperEquivalentPercent": 50.27777777777778,
+        "continuousCaliper": 169.01863626350664,
+        "tickYards": 0.9388888888888889,
+        "phase": 0.9801507252592216,
+        "quantizationResidual": -7.993605777301127e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 2.519888119421708,
+        "spinResidual": 3.552713678800501e-15,
+        "dialTick": 181
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 1,
+      "model": "17-5-head",
+      "range": 338,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "17-5-head",
+        "powerCell": "1ps s30!B28",
+        "caliperCell": "1ps s30!B29",
+        "spinCell": "1ps s30!B30",
+        "range": 338,
+        "power": 51.89631115010286,
+        "rawCaliper": 175.57222222222222,
+        "rawCaliperEquivalentPercent": 51.94444444444445,
+        "continuousCaliper": 175.40953168734765,
+        "tickYards": 0.9388888888888889,
+        "phase": 0.1732798596297016,
+        "quantizationResidual": 1.7680301667155618e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 2.519888119421708,
+        "spinResidual": 0,
+        "dialTick": 187
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 2,
+      "model": "25-5-tail",
+      "range": 348,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "25-5-tail",
+        "powerCell": "1w 2ps s30!B23",
+        "caliperCell": "1w 2ps s30!B24",
+        "spinCell": "1w 2ps s30!B25",
+        "range": 348,
+        "power": 77.79641422304843,
+        "rawCaliper": 271.6333333333333,
+        "rawCaliperEquivalentPercent": 78.05555555555556,
+        "continuousCaliper": 270.73152149620853,
+        "tickYards": 0.9666666666666667,
+        "phase": 0.9329087970256751,
+        "quantizationResidual": -2.275957200481571e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 2.7037548739712847,
+        "spinResidual": 0,
+        "dialTick": 281
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 2,
+      "model": "25-5-head",
+      "range": 348,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "25-5-head",
+        "powerCell": "1w 2ps s30!B28",
+        "caliperCell": "1w 2ps s30!B29",
+        "spinCell": "1w 2ps s30!B30",
+        "range": 348,
+        "power": 79.04122371755716,
+        "rawCaliper": 275.5,
+        "rawCaliperEquivalentPercent": 79.16666666666666,
+        "continuousCaliper": 275.06345853709894,
+        "tickYards": 0.9666666666666667,
+        "phase": 0.45159461679423885,
+        "quantizationResidual": -3.602673714908633e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 2.7037548739712847,
+        "spinResidual": 0,
+        "dialTick": 285
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "1-17-tail",
+      "range": 300,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "1-17-tail",
+        "powerCell": "2w s11!B71",
+        "caliperCell": "2w s11!B72",
+        "spinCell": "2w s11!B73",
+        "range": 300,
+        "power": 60.21331320550345,
+        "rawCaliper": 180.83333333333334,
+        "rawCaliperEquivalentPercent": 60.277777777777786,
+        "continuousCaliper": 180.63993961651033,
+        "tickYards": 0.8333333333333334,
+        "phase": 0.2320724601875952,
+        "quantizationResidual": 1.4210854715202004e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 11,
+        "gain": 2.0267732728899546,
+        "spinResidual": 1.7763568394002505e-15,
+        "dialTick": 217
+      },
+      "targets": [
+        10,
+        11
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 10,
+          "phase": 0.493395099183497,
+          "power": 60.140723583560145,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 180.83333333333334,
+          "continuousCaliper": 180.42217075068046,
+          "deltaPower": -0.0725896219433011,
+          "spinResidual": 1.9539925233402755e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 11,
+          "phase": 0,
+          "power": 60.27777777777778,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 180.83333333333334,
+          "continuousCaliper": 180.83333333333331,
+          "deltaPower": 0.064464572274332,
+          "spinResidual": 0,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 10,
+          "caliper": 181.05110219916324,
+          "controlPower": 60.35036739972108,
+          "dialCoordinate": 217.2613226389959,
+          "sourceTargetPower": 60.21331320550345,
+          "deltaPowerFromRawExcel": 0.1370541942176331,
+          "deltaCaliperFromRaw": 0.21776886582989619,
+          "deltaControlPowerFromRaw": 0.07258962194329399,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 11,
+          "caliper": 180.63993961651033,
+          "controlPower": 60.21331320550345,
+          "dialCoordinate": 216.7679275398124,
+          "sourceTargetPower": 60.21331320550345,
+          "deltaPowerFromRawExcel": 0,
+          "deltaCaliperFromRaw": -0.1933937168230102,
+          "deltaControlPowerFromRaw": -0.0644645722743391,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "1-17-head",
+      "range": 300,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "1-17-head",
+        "powerCell": "2w s11!B76",
+        "caliperCell": "2w s11!B77",
+        "spinCell": "2w s11!B78",
+        "range": 300,
+        "power": 62.30514643244361,
+        "rawCaliper": 187.5,
+        "rawCaliperEquivalentPercent": 62.5,
+        "continuousCaliper": 186.9154392973308,
+        "tickYards": 0.8333333333333334,
+        "phase": 0.7014728432030211,
+        "quantizationResidual": 9.43689570931383e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 11,
+        "gain": 2.0267732728899546,
+        "spinResidual": 1.7763568394002505e-15,
+        "dialTick": 225
+      },
+      "targets": [
+        9,
+        10
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 9,
+          "phase": 0.986790198366994,
+          "power": 62.22589161156472,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 187.5,
+          "continuousCaliper": 186.67767483469416,
+          "deltaPower": -0.07925482087888724,
+          "spinResidual": -1.9539925233402755e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 10,
+          "phase": 0.493395099183497,
+          "power": 62.36294580578237,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 187.5,
+          "continuousCaliper": 187.0888374173471,
+          "deltaPower": 0.05779937333876006,
+          "spinResidual": 1.9539925233402755e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 9,
+          "caliper": 187.73776446263665,
+          "controlPower": 62.57925482087888,
+          "dialCoordinate": 225.28531735516398,
+          "sourceTargetPower": 62.30514643244361,
+          "deltaPowerFromRawExcel": 0.2741083884352733,
+          "deltaCaliperFromRaw": 0.23776446263664752,
+          "deltaControlPowerFromRaw": 0.07925482087888014,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 10,
+          "caliper": 187.3266018799837,
+          "controlPower": 62.44220062666124,
+          "dialCoordinate": 224.79192225598047,
+          "sourceTargetPower": 62.30514643244361,
+          "deltaPowerFromRawExcel": 0.1370541942176331,
+          "deltaCaliperFromRaw": -0.1733981200162873,
+          "deltaControlPowerFromRaw": -0.05779937333876006,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "9-17-tail",
+      "range": 300,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "9-17-tail",
+        "powerCell": "2w s30!B23",
+        "caliperCell": "2w s30!B24",
+        "spinCell": "2w s30!B25",
+        "range": 300,
+        "power": 58.699956456358336,
+        "rawCaliper": 176.66666666666666,
+        "rawCaliperEquivalentPercent": 58.88888888888889,
+        "continuousCaliper": 176.099869369075,
+        "tickYards": 0.8333333333333334,
+        "phase": 0.6801567571099838,
+        "quantizationResidual": -4.773959005888173e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 2.0372475123679905,
+        "spinResidual": 0,
+        "dialTick": 212
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "9-17-head",
+      "range": 300,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "9-17-head",
+        "powerCell": "2w s30!B28",
+        "caliperCell": "2w s30!B29",
+        "spinCell": "2w s30!B30",
+        "range": 300,
+        "power": 60.81501103963279,
+        "rawCaliper": 182.5,
+        "rawCaliperEquivalentPercent": 60.83333333333333,
+        "continuousCaliper": 182.44503311889838,
+        "tickYards": 0.8333333333333334,
+        "phase": 0.06596025732193311,
+        "quantizationResidual": 9.471590178833367e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 2.0372475123679905,
+        "spinResidual": 0,
+        "dialTick": 219
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "1-21-tail",
+      "range": 280,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "1-21-tail",
+        "powerCell": "3w s11!B71",
+        "caliperCell": "3w s11!B72",
+        "spinCell": "3w s11!B73",
+        "range": 280,
+        "power": 66.16655305040643,
+        "rawCaliper": 185.88888888888889,
+        "rawCaliperEquivalentPercent": 66.38888888888889,
+        "continuousCaliper": 185.26634854113803,
+        "tickYards": 0.7777777777777778,
+        "phase": 0.8004090185368113,
+        "quantizationResidual": 3.1086244689504383e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 11,
+        "gain": 1.9740389970159882,
+        "spinResidual": 0,
+        "dialTick": 239
+      },
+      "targets": [
+        9,
+        10
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin ที่เลือกไม่มีคำตอบในเฟสของช่วงหน้าปัดนี้",
+          "requested": 9
+        },
+        {
+          "status": "Source phase only",
+          "requested": 10,
+          "phase": 0.506575605401731,
+          "power": 66.24817344294397,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 185.88888888888889,
+          "continuousCaliper": 185.49488564024313,
+          "deltaPower": 0.0816203925375305,
+          "spinResidual": 4.618527782440651e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin อยู่นอกเฟสที่ source group นี้ครอบคลุม",
+          "requested": 9
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 10,
+          "caliper": 185.66035178978382,
+          "controlPower": 66.30726849635137,
+          "dialCoordinate": 238.7061665868649,
+          "sourceTargetPower": 66.16655305040643,
+          "deltaPowerFromRawExcel": 0.14071544594493446,
+          "deltaCaliperFromRaw": -0.22853709910506836,
+          "deltaControlPowerFromRaw": -0.0816203925375163,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "1-21-head",
+      "range": 280,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "1-21-head",
+        "powerCell": "3w s11!B76",
+        "caliperCell": "3w s11!B77",
+        "spinCell": "3w s11!B78",
+        "range": 280,
+        "power": 68.66170069557548,
+        "rawCaliper": 192.88888888888889,
+        "rawCaliperEquivalentPercent": 68.88888888888889,
+        "continuousCaliper": 192.25276194761133,
+        "tickYards": 0.7777777777777778,
+        "phase": 0.8178774959282862,
+        "quantizationResidual": -3.219646771412954e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 11,
+        "gain": 1.9740389970159882,
+        "spinResidual": 1.7763568394002505e-15,
+        "dialTick": 248
+      },
+      "targets": [
+        9,
+        10
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin ที่เลือกไม่มีคำตอบในเฟสของช่วงหน้าปัดนี้",
+          "requested": 9
+        },
+        {
+          "status": "Source phase only",
+          "requested": 10,
+          "phase": 0.506575605401731,
+          "power": 68.74817344294397,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 192.88888888888889,
+          "continuousCaliper": 192.49488564024313,
+          "deltaPower": 0.08647274736848942,
+          "spinResidual": -8.881784197001252e-15,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin อยู่นอกเฟสที่ source group นี้ครอบคลุม",
+          "requested": 9
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 10,
+          "caliper": 192.64676519625712,
+          "controlPower": 68.8024161415204,
+          "dialCoordinate": 247.68869810947345,
+          "sourceTargetPower": 68.66170069557548,
+          "deltaPowerFromRawExcel": 0.14071544594492025,
+          "deltaCaliperFromRaw": -0.2421236926317647,
+          "deltaControlPowerFromRaw": -0.08647274736848942,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "9-21-tail",
+      "range": 280,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "9-21-tail",
+        "powerCell": "3w s30!B23",
+        "caliperCell": "3w s30!B24",
+        "spinCell": "3w s30!B25",
+        "range": 280,
+        "power": 63.894389666426775,
+        "rawCaliper": 179.66666666666666,
+        "rawCaliperEquivalentPercent": 64.16666666666666,
+        "continuousCaliper": 178.90429106599498,
+        "tickYards": 0.7777777777777778,
+        "phase": 0.9801972008636142,
+        "quantizationResidual": -2.531308496145357e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 1.868818881427373,
+        "spinResidual": 0,
+        "dialTick": 231
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "9-21-head",
+      "range": 280,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "9-21-head",
+        "powerCell": "3w s30!B28",
+        "caliperCell": "3w s30!B29",
+        "spinCell": "3w s30!B30",
+        "range": 280,
+        "power": 66.38809725282482,
+        "rawCaliper": 185.88888888888889,
+        "rawCaliperEquivalentPercent": 66.38888888888889,
+        "continuousCaliper": 185.8866723079095,
+        "tickYards": 0.7777777777777778,
+        "phase": 0.0028498898306565934,
+        "quantizationResidual": -6.316128176031555e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 1.868818881427373,
+        "spinResidual": 0,
+        "dialTick": 239
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "1-9-tail",
+      "range": 338,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "1-9-tail",
+        "powerCell": "1w toma s7!B23",
+        "caliperCell": "1w toma s7!B24",
+        "spinCell": "1w toma s7!B25",
+        "range": 338,
+        "power": 34.10250048682565,
+        "rawCaliper": 115.48333333333333,
+        "rawCaliperEquivalentPercent": 34.166666666666664,
+        "continuousCaliper": 115.2664516454707,
+        "tickYards": 0.9388888888888889,
+        "phase": 0.23099824742766373,
+        "quantizationResidual": -1.1102230246251565e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 3.6092794054101702,
+        "spinResidual": 0,
+        "dialTick": 123
+      },
+      "targets": [
+        6,
+        7
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 6,
+          "phase": 0.27706361510861105,
+          "power": 34.089704551358714,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 115.48333333333333,
+          "continuousCaliper": 115.22320138359245,
+          "deltaPower": -0.012795935466932917,
+          "spinResidual": -7.105427357601002e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 7,
+          "phase": 0,
+          "power": 34.166666666666664,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 115.48333333333333,
+          "continuousCaliper": 115.48333333333332,
+          "deltaPower": 0.06416617984101691,
+          "spinResidual": -5.1514348342607263e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 6,
+          "caliper": 115.52658359521156,
+          "controlPower": 34.1794626021336,
+          "dialCoordinate": 123.04606536768095,
+          "sourceTargetPower": 34.10250048682565,
+          "deltaPowerFromRawExcel": 0.07696211530794983,
+          "deltaCaliperFromRaw": 0.043250261878228,
+          "deltaControlPowerFromRaw": 0.012795935466932917,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 7,
+          "caliper": 115.2664516454707,
+          "controlPower": 34.10250048682565,
+          "dialCoordinate": 122.76900175257234,
+          "sourceTargetPower": 34.10250048682565,
+          "deltaPowerFromRawExcel": 0,
+          "deltaCaliperFromRaw": -0.21688168786263873,
+          "deltaControlPowerFromRaw": -0.06416617984101691,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "1-9-head",
+      "range": 338,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "17-9-tail",
+      "range": 338,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "17-9-tail",
+        "powerCell": "1w toma s30!B23",
+        "caliperCell": "1w toma s30!B24",
+        "spinCell": "1w toma s30!B25",
+        "range": 338,
+        "power": 33.27105793327473,
+        "rawCaliper": 112.66666666666667,
+        "rawCaliperEquivalentPercent": 33.333333333333336,
+        "continuousCaliper": 112.4561758144686,
+        "tickYards": 0.9388888888888889,
+        "phase": 0.2241914402109586,
+        "quantizationResidual": 1.0824674490095276e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 4.296915711231236,
+        "spinResidual": 0,
+        "dialTick": 120
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "17-9-head",
+      "range": 338,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "17-9-head",
+        "powerCell": "1w toma s30!B28",
+        "caliperCell": "1w toma s30!B29",
+        "spinCell": "1w toma s30!B30",
+        "range": 338,
+        "power": 35.53718402345339,
+        "rawCaliper": 120.17777777777778,
+        "rawCaliperEquivalentPercent": 35.55555555555556,
+        "continuousCaliper": 120.11568199927245,
+        "tickYards": 0.9388888888888889,
+        "phase": 0.06613751556777459,
+        "quantizationResidual": 2.4077961846558082e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 4.296915711231236,
+        "spinResidual": 0,
+        "dialTick": 128
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 2,
+      "model": "9-9-tail",
+      "range": 348,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "9-9-tail",
+        "powerCell": "1w 2ps toma s7!B23",
+        "caliperCell": "1w 2ps toma s7!B24",
+        "spinCell": "1w 2ps toma s7!B25",
+        "range": 348,
+        "power": 31.45638578629746,
+        "rawCaliper": 110.2,
+        "rawCaliperEquivalentPercent": 31.666666666666664,
+        "continuousCaliper": 109.46822253631515,
+        "tickYards": 0.9666666666666667,
+        "phase": 0.7570111693291466,
+        "quantizationResidual": 7.993605777301127e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 3.8518266358378366,
+        "spinResidual": 0,
+        "dialTick": 114
+      },
+      "targets": [
+        4,
+        5
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 4,
+          "phase": 0.7788512525687569,
+          "power": 31.450319096508682,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 110.2,
+          "continuousCaliper": 109.44711045585022,
+          "deltaPower": -0.006066689788777779,
+          "spinResidual": 5.595524044110789e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 5,
+          "phase": 0.5192341683791712,
+          "power": 31.522434953228007,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 110.2,
+          "continuousCaliper": 109.69807363723346,
+          "deltaPower": 0.06604916693054719,
+          "spinResidual": 8.881784197001252e-16,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 4,
+          "caliper": 110.22111208046495,
+          "controlPower": 31.672733356455446,
+          "dialCoordinate": 114.02184008323961,
+          "sourceTargetPower": 31.45638578629746,
+          "deltaPowerFromRawExcel": 0.21634757015798556,
+          "deltaCaliperFromRaw": 0.021112080464945393,
+          "deltaControlPowerFromRaw": 0.006066689788781332,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 5,
+          "caliper": 109.97014889908168,
+          "controlPower": 31.600617499736117,
+          "dialCoordinate": 113.76222299905002,
+          "sourceTargetPower": 31.45638578629746,
+          "deltaPowerFromRawExcel": 0.14423171343865704,
+          "deltaCaliperFromRaw": -0.2298511009183244,
+          "deltaControlPowerFromRaw": -0.06604916693054719,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 2,
+      "model": "9-9-head",
+      "range": 348,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "9-9-head",
+        "powerCell": "1w 2ps toma s7!B28",
+        "caliperCell": "1w 2ps toma s7!B29",
+        "spinCell": "1w 2ps toma s7!B30",
+        "range": 348,
+        "power": 33.42988987424292,
+        "rawCaliper": 116.96666666666667,
+        "rawCaliperEquivalentPercent": 33.611111111111114,
+        "continuousCaliper": 116.33601676236536,
+        "tickYards": 0.9666666666666667,
+        "phase": 0.6523964527254975,
+        "quantizationResidual": -6.661338147750939e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 3.8518266358378366,
+        "spinResidual": 0,
+        "dialTick": 121
+      },
+      "targets": [
+        4,
+        5
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 4,
+          "phase": 0.7788512525687569,
+          "power": 33.39476354095313,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 116.96666666666667,
+          "continuousCaliper": 116.21377712251689,
+          "deltaPower": -0.03512633328978865,
+          "spinResidual": 5.595524044110789e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 5,
+          "phase": 0.5192341683791712,
+          "power": 33.46687939767245,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 116.96666666666667,
+          "continuousCaliper": 116.46474030390013,
+          "deltaPower": 0.03698952342953277,
+          "spinResidual": -5.3290705182007514e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 4,
+          "caliper": 117.08890630651516,
+          "controlPower": 33.6462374444009,
+          "dialCoordinate": 121.12645479984326,
+          "sourceTargetPower": 33.42988987424292,
+          "deltaPowerFromRawExcel": 0.21634757015798556,
+          "deltaCaliperFromRaw": 0.12223963984848751,
+          "deltaControlPowerFromRaw": 0.03512633328978865,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 5,
+          "caliper": 116.83794312513189,
+          "controlPower": 33.574121587681574,
+          "dialCoordinate": 120.86683771565367,
+          "sourceTargetPower": 33.42988987424292,
+          "deltaPowerFromRawExcel": 0.14423171343865704,
+          "deltaCaliperFromRaw": -0.12872354153478227,
+          "deltaControlPowerFromRaw": -0.03698952342953987,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 2,
+      "model": "25-9-tail",
+      "range": 348,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "25-9-tail",
+        "powerCell": "1w 2ps toma s30!B23",
+        "caliperCell": "1w 2ps toma s30!B24",
+        "spinCell": "1w 2ps toma s30!B25",
+        "range": 348,
+        "power": 30.847612637163138,
+        "rawCaliper": 108.26666666666667,
+        "rawCaliperEquivalentPercent": 31.11111111111111,
+        "continuousCaliper": 107.34969197732771,
+        "tickYards": 0.9666666666666667,
+        "phase": 0.9485945062127144,
+        "quantizationResidual": 0,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 4.859072370406224,
+        "spinResidual": 0,
+        "dialTick": 112
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 2,
+      "model": "25-9-head",
+      "range": 348,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "25-9-head",
+        "powerCell": "1w 2ps toma s30!B28",
+        "caliperCell": "1w 2ps toma s30!B29",
+        "spinCell": "1w 2ps toma s30!B30",
+        "range": 348,
+        "power": 33.182786796728124,
+        "rawCaliper": 116,
+        "rawCaliperEquivalentPercent": 33.33333333333333,
+        "continuousCaliper": 115.47609805261386,
+        "tickYards": 0.9666666666666667,
+        "phase": 0.5419675317787522,
+        "quantizationResidual": 8.992806499463768e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 4.859072370406224,
+        "spinResidual": 3.552713678800501e-15,
+        "dialTick": 120
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "17-17-tail",
+      "range": 318,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "17-17-tail",
+        "powerCell": "2w toma s7!B23",
+        "caliperCell": "2w toma s7!B24",
+        "spinCell": "2w toma s7!B25",
+        "range": 318,
+        "power": 88.62478281558253,
+        "rawCaliper": 282.6666666666667,
+        "rawCaliperEquivalentPercent": 88.8888888888889,
+        "continuousCaliper": 281.82680935355245,
+        "tickYards": 0.8833333333333333,
+        "phase": 0.9507818639028756,
+        "quantizationResidual": 3.0309088572266774e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 3.159564514389645,
+        "spinResidual": 0,
+        "dialTick": 320
+      },
+      "targets": [
+        3,
+        4
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin ที่เลือกไม่มีคำตอบในเฟสของช่วงหน้าปัดนี้",
+          "requested": 3
+        },
+        {
+          "status": "Source phase only",
+          "requested": 4,
+          "phase": 0.9494979407247618,
+          "power": 88.62513946090979,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 282.6666666666667,
+          "continuousCaliper": 281.82794348569314,
+          "deltaPower": 0.0003566453272583203,
+          "spinResidual": 1.5898393712632242e-13,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin อยู่นอกเฟสที่ source group นี้ครอบคลุม",
+          "requested": 3
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 4,
+          "caliper": 282.665532534526,
+          "controlPower": 88.88853224356164,
+          "dialCoordinate": 319.9987160768219,
+          "sourceTargetPower": 88.62478281558253,
+          "deltaPowerFromRawExcel": 0.26374942797910705,
+          "deltaCaliperFromRaw": -0.0011341321406916904,
+          "deltaControlPowerFromRaw": -0.0003566453272583203,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "17-17-head",
+      "range": 318,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "17-21-tail",
+      "range": 298,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "17-21-tail",
+        "powerCell": "3w toma s7!B23",
+        "caliperCell": "3w toma s7!B24",
+        "spinCell": "3w toma s7!B25",
+        "range": 298,
+        "power": 42.16531813391771,
+        "rawCaliper": 125.82222222222222,
+        "rawCaliperEquivalentPercent": 42.22222222222222,
+        "continuousCaliper": 125.65264803907478,
+        "tickYards": 0.8277777777777777,
+        "phase": 0.20485471789626786,
+        "quantizationResidual": -1.9734214262712158e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 2.833005386984553,
+        "spinResidual": 0,
+        "dialTick": 152
+      },
+      "targets": [
+        6,
+        7
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 6,
+          "phase": 0.3529820326478089,
+          "power": 42.12417165759783,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 125.82222222222222,
+          "continuousCaliper": 125.53003153964153,
+          "deltaPower": -0.041146476319880776,
+          "spinResidual": -1.9539925233402755e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Unsupported",
+          "reason": "รากอยู่ใกล้ขอบ floating-point ของช่องหน้าปัด · ยังแทนค่าแล้วไม่คง Spin/Caliper เดิม",
+          "requested": 7
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 6,
+          "caliper": 125.94483872165546,
+          "controlPower": 42.263368698542095,
+          "dialCoordinate": 152.14812731475158,
+          "sourceTargetPower": 42.16531813391771,
+          "deltaPowerFromRawExcel": 0.098050564624387,
+          "deltaCaliperFromRaw": 0.12261649943323505,
+          "deltaControlPowerFromRaw": 0.04114647631987367,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 7,
+          "caliper": 125.65264803907478,
+          "controlPower": 42.165318133917715,
+          "dialCoordinate": 151.79514528210376,
+          "sourceTargetPower": 42.16531813391771,
+          "deltaPowerFromRawExcel": 7.105427357601002e-15,
+          "deltaCaliperFromRaw": -0.16957418314744643,
+          "deltaControlPowerFromRaw": -0.05690408830450622,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "17-21-head",
+      "range": 298,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "17-21-head",
+        "powerCell": "3w toma s7!B28",
+        "caliperCell": "3w toma s7!B29",
+        "spinCell": "3w toma s7!B30",
+        "range": 298,
+        "power": 44.538364684285966,
+        "rawCaliper": 133.2722222222222,
+        "rawCaliperEquivalentPercent": 44.72222222222222,
+        "continuousCaliper": 132.7243267591722,
+        "tickYards": 0.8277777777777777,
+        "phase": 0.6618871365705274,
+        "quantizationResidual": -2.220446049250313e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 2.833005386984553,
+        "spinResidual": -8.881784197001252e-16,
+        "dialTick": 161
+      },
+      "targets": [
+        5,
+        6
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 5,
+          "phase": 0.7059640652956178,
+          "power": 44.52612109297343,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 133.2722222222222,
+          "continuousCaliper": 132.68784085706085,
+          "deltaPower": -0.012243591312532942,
+          "spinResidual": -1.199040866595169e-13,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 6,
+          "phase": 0.3529820326478089,
+          "power": 44.62417165759783,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 133.2722222222222,
+          "continuousCaliper": 132.98003153964154,
+          "deltaPower": 0.08580697331186116,
+          "spinResidual": -1.9539925233402755e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 5,
+          "caliper": 133.30870812433355,
+          "controlPower": 44.73446581353475,
+          "dialCoordinate": 161.0440769287251,
+          "sourceTargetPower": 44.538364684285966,
+          "deltaPowerFromRawExcel": 0.1961011292487811,
+          "deltaCaliperFromRaw": 0.03648590211133751,
+          "deltaControlPowerFromRaw": 0.012243591312525837,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 6,
+          "caliper": 133.01651744175288,
+          "controlPower": 44.63641524891036,
+          "dialCoordinate": 160.6910948960773,
+          "sourceTargetPower": 44.538364684285966,
+          "deltaPowerFromRawExcel": 0.0980505646243941,
+          "deltaCaliperFromRaw": -0.25570478046932976,
+          "deltaControlPowerFromRaw": -0.08580697331186116,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "model": "1-13-tail",
+      "range": 338,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "1-13-tail",
+        "powerCell": "1w spike s7!B23",
+        "caliperCell": "1w spike s7!B24",
+        "spinCell": "1w spike s7!B25",
+        "range": 338,
+        "power": 37.32794822419555,
+        "rawCaliper": 126.75,
+        "rawCaliperEquivalentPercent": 37.5,
+        "continuousCaliper": 126.16846499778097,
+        "tickYards": 0.9388888888888889,
+        "phase": 0.6193863928960184,
+        "quantizationResidual": -1.2101430968414206e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 0.7972763321444774,
+        "spinResidual": 0,
+        "dialTick": 135
+      },
+      "targets": [
+        6,
+        7
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin ที่เลือกไม่มีคำตอบในเฟสของช่วงหน้าปัดนี้",
+          "requested": 6
+        },
+        {
+          "status": "Source phase only",
+          "requested": 7,
+          "phase": 0,
+          "power": 37.5,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 126.75,
+          "continuousCaliper": 126.75,
+          "deltaPower": 0.17205177580444797,
+          "spinResidual": 0,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin อยู่นอกเฟสที่ source group นี้ครอบคลุม",
+          "requested": 6
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 7,
+          "caliper": 126.16846499778097,
+          "controlPower": 37.32794822419556,
+          "dialCoordinate": 134.38061360710398,
+          "sourceTargetPower": 37.32794822419555,
+          "deltaPowerFromRawExcel": 7.105427357601002e-15,
+          "deltaCaliperFromRaw": -0.5815350022190273,
+          "deltaControlPowerFromRaw": -0.17205177580444087,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "model": "1-13-head",
+      "range": 338,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "1-13-head",
+        "powerCell": "1w spike s7!B28",
+        "caliperCell": "1w spike s7!B29",
+        "spinCell": "1w spike s7!B30",
+        "range": 338,
+        "power": 37.32635601952052,
+        "rawCaliper": 126.75,
+        "rawCaliperEquivalentPercent": 37.5,
+        "continuousCaliper": 126.16308334597936,
+        "tickYards": 0.9388888888888889,
+        "phase": 0.6251183297261491,
+        "quantizationResidual": -2.142730437526552e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 0.7972763321444774,
+        "spinResidual": 0,
+        "dialTick": 135
+      },
+      "targets": [
+        6,
+        7
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin ที่เลือกไม่มีคำตอบในเฟสของช่วงหน้าปัดนี้",
+          "requested": 6
+        },
+        {
+          "status": "Source phase only",
+          "requested": 7,
+          "phase": 0,
+          "power": 37.5,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 126.75,
+          "continuousCaliper": 126.75,
+          "deltaPower": 0.1736439804794827,
+          "spinResidual": 0,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin อยู่นอกเฟสที่ source group นี้ครอบคลุม",
+          "requested": 6
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 7,
+          "caliper": 126.16308334597936,
+          "controlPower": 37.32635601952052,
+          "dialCoordinate": 134.37488167027388,
+          "sourceTargetPower": 37.32635601952052,
+          "deltaPowerFromRawExcel": 0,
+          "deltaCaliperFromRaw": -0.5869166540206407,
+          "deltaControlPowerFromRaw": -0.1736439804794827,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "model": "17-13-tail",
+      "range": 338,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "17-13-tail",
+        "powerCell": "1w spike s30!B23",
+        "caliperCell": "1w spike s30!B24",
+        "spinCell": "1w spike s30!B25",
+        "range": 338,
+        "power": 38.52112383898839,
+        "rawCaliper": 130.50555555555556,
+        "rawCaliperEquivalentPercent": 38.611111111111114,
+        "continuousCaliper": 130.20139857578076,
+        "tickYards": 0.9388888888888889,
+        "phase": 0.3239541796418166,
+        "quantizationResidual": -1.4210854715202004e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 0.6384295670529525,
+        "spinResidual": 0,
+        "dialTick": 139
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "model": "17-13-head",
+      "range": 338,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "17-13-head",
+        "powerCell": "1w spike s30!B28",
+        "caliperCell": "1w spike s30!B29",
+        "spinCell": "1w spike s30!B30",
+        "range": 338,
+        "power": 37.99500037453981,
+        "rawCaliper": 128.62777777777777,
+        "rawCaliperEquivalentPercent": 38.05555555555556,
+        "continuousCaliper": 128.42310126594458,
+        "tickYards": 0.9388888888888889,
+        "phase": 0.21799865165667143,
+        "quantizationResidual": -2.3370194668359545e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 0.6384295670529525,
+        "spinResidual": 0,
+        "dialTick": 137
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 2,
+      "model": "9-13-tail",
+      "range": 348,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "9-13-tail",
+        "powerCell": "1w 2ps spike s7!B23",
+        "caliperCell": "1w 2ps spike s7!B24",
+        "spinCell": "1w 2ps spike s7!B25",
+        "range": 348,
+        "power": 38.48217627071199,
+        "rawCaliper": 134.36666666666667,
+        "rawCaliperEquivalentPercent": 38.611111111111114,
+        "continuousCaliper": 133.91797342207772,
+        "tickYards": 0.9666666666666667,
+        "phase": 0.46416542543684614,
+        "quantizationResidual": 9.43689570931383e-16,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 0.7923349901669905,
+        "spinResidual": 0,
+        "dialTick": 139
+      },
+      "targets": [
+        6,
+        7
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin ที่เลือกไม่มีคำตอบในเฟสของช่วงหน้าปัดนี้",
+          "requested": 6
+        },
+        {
+          "status": "Source phase only",
+          "requested": 7,
+          "phase": 0,
+          "power": 38.611111111111114,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 134.36666666666667,
+          "continuousCaliper": 134.36666666666667,
+          "deltaPower": 0.1289348403991255,
+          "spinResidual": 0,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin อยู่นอกเฟสที่ source group นี้ครอบคลุม",
+          "requested": 6
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 7,
+          "caliper": 133.91797342207772,
+          "controlPower": 38.48217627071199,
+          "dialCoordinate": 138.53583457456315,
+          "sourceTargetPower": 38.48217627071199,
+          "deltaPowerFromRawExcel": 0,
+          "deltaCaliperFromRaw": -0.4486932445889522,
+          "deltaControlPowerFromRaw": -0.1289348403991255,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 2,
+      "model": "9-13-head",
+      "range": 348,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "9-13-head",
+        "powerCell": "1w 2ps spike s7!B28",
+        "caliperCell": "1w 2ps spike s7!B29",
+        "spinCell": "1w 2ps spike s7!B30",
+        "range": 348,
+        "power": 38.610568180763494,
+        "rawCaliper": 134.36666666666667,
+        "rawCaliperEquivalentPercent": 38.611111111111114,
+        "continuousCaliper": 134.36477726905696,
+        "tickYards": 0.9666666666666667,
+        "phase": 0.001954549251422577,
+        "quantizationResidual": 7.57900686654267e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 0.7923349901669905,
+        "spinResidual": 0,
+        "dialTick": 139
+      },
+      "targets": [
+        6,
+        7
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin ที่เลือกไม่มีคำตอบในเฟสของช่วงหน้าปัดนี้",
+          "requested": 6
+        },
+        {
+          "status": "Source phase only",
+          "requested": 7,
+          "phase": 0,
+          "power": 38.611111111111114,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 134.36666666666667,
+          "continuousCaliper": 134.36666666666667,
+          "deltaPower": 0.0005429303476205405,
+          "spinResidual": 0,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin อยู่นอกเฟสที่ source group นี้ครอบคลุม",
+          "requested": 6
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 7,
+          "caliper": 134.36477726905696,
+          "controlPower": 38.610568180763494,
+          "dialCoordinate": 138.99804545074858,
+          "sourceTargetPower": 38.610568180763494,
+          "deltaPowerFromRawExcel": 0,
+          "deltaCaliperFromRaw": -0.0018893976097160703,
+          "deltaControlPowerFromRaw": -0.0005429303476205405,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 2,
+      "model": "25-13-tail",
+      "range": 348,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "25-13-tail",
+        "powerCell": "1w 2ps spike s30!B23",
+        "caliperCell": "1w 2ps spike s30!B24",
+        "spinCell": "1w 2ps spike s30!B25",
+        "range": 348,
+        "power": 36.738693548298215,
+        "rawCaliper": 128.56666666666666,
+        "rawCaliperEquivalentPercent": 36.94444444444444,
+        "continuousCaliper": 127.85065354807779,
+        "tickYards": 0.9666666666666667,
+        "phase": 0.7407032261264135,
+        "quantizationResidual": 9.43689570931383e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 0.6403721806381952,
+        "spinResidual": 0,
+        "dialTick": 133
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 2,
+      "model": "25-13-head",
+      "range": 348,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "320-8 / Index",
+        "model": "25-13-head",
+        "powerCell": "1w 2ps spike s30!B28",
+        "caliperCell": "1w 2ps spike s30!B29",
+        "spinCell": "1w 2ps spike s30!B30",
+        "range": 348,
+        "power": 36.59624667205162,
+        "rawCaliper": 127.6,
+        "rawCaliperEquivalentPercent": 36.666666666666664,
+        "continuousCaliper": 127.35493841873964,
+        "tickYards": 0.9666666666666667,
+        "phase": 0.2535119806141779,
+        "quantizationResidual": -1.326716514427062e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 0.6403721806381952,
+        "spinResidual": 0,
+        "dialTick": 132
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "double-tomahawk",
+      "ps": 2,
+      "model": "double-toma-tail",
+      "range": 328,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "double-toma-tail",
+        "powerCell": "1w D.toma s7!B23",
+        "caliperCell": "1w D.toma s7!B24",
+        "spinCell": "1w D.toma s7!B25",
+        "range": 328,
+        "power": 36.006263549980986,
+        "rawCaliper": 118.44444444444444,
+        "rawCaliperEquivalentPercent": 36.11111111111111,
+        "continuousCaliper": 118.10054444393764,
+        "tickYards": 0.9111111111111111,
+        "phase": 0.3774512200684512,
+        "quantizationResidual": -4.440892098500626e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 3.059372188488034,
+        "spinResidual": 0,
+        "dialTick": 130
+      },
+      "targets": [
+        5,
+        6
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 5,
+          "phase": 0.653728894943121,
+          "power": 35.92951975140469,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 118.44444444444444,
+          "continuousCaliper": 117.84882478460739,
+          "deltaPower": -0.07674379857629532,
+          "spinResidual": 6.394884621840902e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 6,
+          "phase": 0.3268644474715605,
+          "power": 36.0203154312579,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 118.44444444444444,
+          "continuousCaliper": 118.14663461452591,
+          "deltaPower": 0.014051881276913036,
+          "spinResidual": -1.1546319456101628e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 5,
+          "caliper": 118.6961641037747,
+          "controlPower": 36.18785490968741,
+          "dialCoordinate": 130.27627767487468,
+          "sourceTargetPower": 36.006263549980986,
+          "deltaPowerFromRawExcel": 0.18159135970642382,
+          "deltaCaliperFromRaw": 0.25171965933026286,
+          "deltaControlPowerFromRaw": 0.07674379857630242,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 6,
+          "caliper": 118.39835427385617,
+          "controlPower": 36.0970592298342,
+          "dialCoordinate": 129.9494132274031,
+          "sourceTargetPower": 36.006263549980986,
+          "deltaPowerFromRawExcel": 0.09079567985321546,
+          "deltaCaliperFromRaw": -0.04609017058827192,
+          "deltaControlPowerFromRaw": -0.014051881276905931,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "double-tomahawk",
+      "ps": 2,
+      "model": "double-toma-head",
+      "range": 328,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "double-toma-head",
+        "powerCell": "1w D.toma s7!B28",
+        "caliperCell": "1w D.toma s7!B29",
+        "spinCell": "1w D.toma s7!B30",
+        "range": 328,
+        "power": 37.87473699055545,
+        "rawCaliper": 124.82222222222222,
+        "rawCaliperEquivalentPercent": 38.05555555555556,
+        "continuousCaliper": 124.22913732902187,
+        "tickYards": 0.9111111111111111,
+        "phase": 0.6509468340003934,
+        "quantizationResidual": -2.7755575615628914e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 3.059372188488034,
+        "spinResidual": 8.881784197001252e-16,
+        "dialTick": 137
+      },
+      "targets": [
+        5,
+        6
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 5,
+          "phase": 0.653728894943121,
+          "power": 37.87396419584913,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 124.82222222222222,
+          "continuousCaliper": 124.22660256238515,
+          "deltaPower": -0.000772794706314528,
+          "spinResidual": 6.394884621840902e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 6,
+          "phase": 0.3268644474715605,
+          "power": 37.96475987570234,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 124.82222222222222,
+          "continuousCaliper": 124.52441239230367,
+          "deltaPower": 0.09002288514689383,
+          "spinResidual": -1.1546319456101628e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 5,
+          "caliper": 124.82475698885894,
+          "controlPower": 38.05632835026187,
+          "dialCoordinate": 137.00278206094274,
+          "sourceTargetPower": 37.87473699055545,
+          "deltaPowerFromRawExcel": 0.18159135970642382,
+          "deltaCaliperFromRaw": 0.0025347666367139254,
+          "deltaControlPowerFromRaw": 0.000772794706314528,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 6,
+          "caliper": 124.5269471589404,
+          "controlPower": 37.965532670408656,
+          "dialCoordinate": 136.67591761347117,
+          "sourceTargetPower": 37.87473699055545,
+          "deltaPowerFromRawExcel": 0.09079567985320836,
+          "deltaCaliperFromRaw": -0.29527506328182085,
+          "deltaControlPowerFromRaw": -0.09002288514690093,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 2,
+      "model": "double-toma-tail",
+      "range": 328,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "double-toma-tail",
+        "powerCell": "1w D.toma s7!B23",
+        "caliperCell": "1w D.toma s7!B24",
+        "spinCell": "1w D.toma s7!B25",
+        "range": 328,
+        "power": 36.006263549980986,
+        "rawCaliper": 118.44444444444444,
+        "rawCaliperEquivalentPercent": 36.11111111111111,
+        "continuousCaliper": 118.10054444393764,
+        "tickYards": 0.9111111111111111,
+        "phase": 0.3774512200684512,
+        "quantizationResidual": -4.440892098500626e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 3.059372188488034,
+        "spinResidual": 0,
+        "dialTick": 130
+      },
+      "targets": [
+        5,
+        6
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 5,
+          "phase": 0.653728894943121,
+          "power": 35.92951975140469,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 118.44444444444444,
+          "continuousCaliper": 117.84882478460739,
+          "deltaPower": -0.07674379857629532,
+          "spinResidual": 6.394884621840902e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 6,
+          "phase": 0.3268644474715605,
+          "power": 36.0203154312579,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 118.44444444444444,
+          "continuousCaliper": 118.14663461452591,
+          "deltaPower": 0.014051881276913036,
+          "spinResidual": -1.1546319456101628e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 5,
+          "caliper": 118.6961641037747,
+          "controlPower": 36.18785490968741,
+          "dialCoordinate": 130.27627767487468,
+          "sourceTargetPower": 36.006263549980986,
+          "deltaPowerFromRawExcel": 0.18159135970642382,
+          "deltaCaliperFromRaw": 0.25171965933026286,
+          "deltaControlPowerFromRaw": 0.07674379857630242,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 6,
+          "caliper": 118.39835427385617,
+          "controlPower": 36.0970592298342,
+          "dialCoordinate": 129.9494132274031,
+          "sourceTargetPower": 36.006263549980986,
+          "deltaPowerFromRawExcel": 0.09079567985321546,
+          "deltaCaliperFromRaw": -0.04609017058827192,
+          "deltaControlPowerFromRaw": -0.014051881276905931,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 2,
+      "model": "double-toma-head",
+      "range": 328,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "double-toma-head",
+        "powerCell": "1w D.toma s7!B28",
+        "caliperCell": "1w D.toma s7!B29",
+        "spinCell": "1w D.toma s7!B30",
+        "range": 328,
+        "power": 37.87473699055545,
+        "rawCaliper": 124.82222222222222,
+        "rawCaliperEquivalentPercent": 38.05555555555556,
+        "continuousCaliper": 124.22913732902187,
+        "tickYards": 0.9111111111111111,
+        "phase": 0.6509468340003934,
+        "quantizationResidual": -2.7755575615628914e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 3.059372188488034,
+        "spinResidual": 8.881784197001252e-16,
+        "dialTick": 137
+      },
+      "targets": [
+        5,
+        6
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 5,
+          "phase": 0.653728894943121,
+          "power": 37.87396419584913,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 124.82222222222222,
+          "continuousCaliper": 124.22660256238515,
+          "deltaPower": -0.000772794706314528,
+          "spinResidual": 6.394884621840902e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 6,
+          "phase": 0.3268644474715605,
+          "power": 37.96475987570234,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 124.82222222222222,
+          "continuousCaliper": 124.52441239230367,
+          "deltaPower": 0.09002288514689383,
+          "spinResidual": -1.1546319456101628e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 5,
+          "caliper": 124.82475698885894,
+          "controlPower": 38.05632835026187,
+          "dialCoordinate": 137.00278206094274,
+          "sourceTargetPower": 37.87473699055545,
+          "deltaPowerFromRawExcel": 0.18159135970642382,
+          "deltaCaliperFromRaw": 0.0025347666367139254,
+          "deltaControlPowerFromRaw": 0.000772794706314528,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 6,
+          "caliper": 124.5269471589404,
+          "controlPower": 37.965532670408656,
+          "dialCoordinate": 136.67591761347117,
+          "sourceTargetPower": 37.87473699055545,
+          "deltaPowerFromRawExcel": 0.09079567985320836,
+          "deltaCaliperFromRaw": -0.29527506328182085,
+          "deltaControlPowerFromRaw": -0.09002288514690093,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 2,
+      "model": "toma328-s30-tail",
+      "range": 328,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 2,
+      "model": "toma328-s30-head",
+      "range": 328,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "6I",
+      "shot": "iron",
+      "ps": 0,
+      "model": "6i-tail",
+      "range": 158,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "6I",
+      "shot": "iron",
+      "ps": 0,
+      "model": "6i-head",
+      "range": 158,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "6I",
+      "shot": "iron",
+      "ps": 0,
+      "model": "6i-tail",
+      "range": 160,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "6I",
+      "shot": "iron",
+      "ps": 0,
+      "model": "6i-head",
+      "range": 160,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "dunk280-s11-tail",
+      "range": 280,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "dunk280-s11-tail",
+        "powerCell": "2w s11!J23",
+        "caliperCell": "2w s11!J24",
+        "spinCell": "2w s11!J25",
+        "range": 280,
+        "power": 66.90021984059621,
+        "rawCaliper": 187.44444444444446,
+        "rawCaliperEquivalentPercent": 66.94444444444446,
+        "continuousCaliper": 187.32061555366937,
+        "tickYards": 0.7777777777777778,
+        "phase": 0.15920857385364684,
+        "quantizationResidual": 2.842170943040401e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 11,
+        "gain": 1.8312050544574774,
+        "spinResidual": 0,
+        "dialTick": 241
+      },
+      "targets": [
+        10,
+        11
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 10,
+          "phase": 0.5460884883240262,
+          "power": 66.79275319768777,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 187.44444444444446,
+          "continuousCaliper": 187.01970895352576,
+          "deltaPower": -0.10746664290843455,
+          "spinResidual": 1.7763568394002505e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 11,
+          "phase": 0,
+          "power": 66.94444444444444,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 187.44444444444446,
+          "continuousCaliper": 187.44444444444446,
+          "deltaPower": 0.04422460384823523,
+          "spinResidual": -5.1514348342607263e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 10,
+          "caliper": 187.74535104458806,
+          "controlPower": 67.05191108735288,
+          "dialCoordinate": 241.38687991447037,
+          "sourceTargetPower": 66.90021984059621,
+          "deltaPowerFromRawExcel": 0.15169124675666978,
+          "deltaCaliperFromRaw": 0.3009066001436054,
+          "deltaControlPowerFromRaw": 0.10746664290842034,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 11,
+          "caliper": 187.32061555366937,
+          "controlPower": 66.90021984059621,
+          "dialCoordinate": 240.84079142614635,
+          "sourceTargetPower": 66.90021984059621,
+          "deltaPowerFromRawExcel": 0,
+          "deltaCaliperFromRaw": -0.12382889077508707,
+          "deltaControlPowerFromRaw": -0.044224603848249444,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "dunk280-s11-head",
+      "range": 280,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "dunk280-s11-head",
+        "powerCell": "2w s11!J28",
+        "caliperCell": "2w s11!J29",
+        "spinCell": "2w s11!J30",
+        "range": 280,
+        "power": 69.17004328275455,
+        "rawCaliper": 194.44444444444446,
+        "rawCaliperEquivalentPercent": 69.44444444444446,
+        "continuousCaliper": 193.67612119171272,
+        "tickYards": 0.7777777777777778,
+        "phase": 0.9878441820836485,
+        "quantizationResidual": 6.328271240363392e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 11,
+        "gain": 1.8312050544574774,
+        "spinResidual": 0,
+        "dialTick": 250
+      },
+      "targets": [
+        9,
+        10
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin ที่เลือกไม่มีคำตอบในเฟสของช่วงหน้าปัดนี้",
+          "requested": 9
+        },
+        {
+          "status": "Source phase only",
+          "requested": 10,
+          "phase": 0.5460884883240262,
+          "power": 69.29275319768777,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 194.44444444444446,
+          "continuousCaliper": 194.01970895352576,
+          "deltaPower": 0.1227099149332247,
+          "spinResidual": 1.7763568394002505e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin อยู่นอกเฟสที่ source group นี้ครอบคลุม",
+          "requested": 9
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 10,
+          "caliper": 194.10085668263142,
+          "controlPower": 69.32173452951122,
+          "dialCoordinate": 249.5582443062404,
+          "sourceTargetPower": 69.17004328275455,
+          "deltaPowerFromRawExcel": 0.15169124675666978,
+          "deltaCaliperFromRaw": -0.3435877618130405,
+          "deltaControlPowerFromRaw": -0.1227099149332389,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "dunk280-s30-tail",
+      "range": 280,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "dunk280-s30-tail",
+        "powerCell": "2w s30!J23",
+        "caliperCell": "2w s30!J24",
+        "spinCell": "2w s30!J25",
+        "range": 280,
+        "power": 64.11035356390427,
+        "rawCaliper": 179.66666666666666,
+        "rawCaliperEquivalentPercent": 64.16666666666666,
+        "continuousCaliper": 179.50898997893196,
+        "tickYards": 0.7777777777777778,
+        "phase": 0.20272716994463735,
+        "quantizationResidual": -2.525757381022231e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 11,
+        "gain": 1.8259024295650264,
+        "spinResidual": 1.7763568394002505e-15,
+        "dialTick": 231
+      },
+      "targets": [
+        10,
+        11
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 10,
+          "phase": 0.5476743903770498,
+          "power": 64.01453489156194,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 179.66666666666666,
+          "continuousCaliper": 179.24069769637342,
+          "deltaPower": -0.09581867234233243,
+          "spinResidual": 1.7763568394002505e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Unsupported",
+          "reason": "รากอยู่ใกล้ขอบ floating-point ของช่องหน้าปัด · ยังแทนค่าแล้วไม่คง Spin/Caliper เดิม",
+          "requested": 11
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 10,
+          "caliper": 179.93495894922523,
+          "controlPower": 64.26248533900902,
+          "dialCoordinate": 231.3449472204324,
+          "sourceTargetPower": 64.11035356390427,
+          "deltaPowerFromRawExcel": 0.15213177510474907,
+          "deltaCaliperFromRaw": 0.2682922825585763,
+          "deltaControlPowerFromRaw": 0.09581867234236086,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 11,
+          "caliper": 179.50898997893196,
+          "controlPower": 64.11035356390428,
+          "dialCoordinate": 230.79727283005536,
+          "sourceTargetPower": 64.11035356390427,
+          "deltaPowerFromRawExcel": 1.4210854715202004e-14,
+          "deltaCaliperFromRaw": -0.15767668773469268,
+          "deltaControlPowerFromRaw": -0.056313102762374,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "dunk280-s30-head",
+      "range": 280,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "dunk280-s30-head",
+        "powerCell": "2w s30!J28",
+        "caliperCell": "2w s30!J29",
+        "spinCell": "2w s30!J30",
+        "range": 280,
+        "power": 66.39065372619895,
+        "rawCaliper": 186.66666666666666,
+        "rawCaliperEquivalentPercent": 66.66666666666666,
+        "continuousCaliper": 185.89383043335707,
+        "tickYards": 0.7777777777777778,
+        "phase": 0.9936465856837913,
+        "quantizationResidual": -2.531308496145357e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 1.8259024295650264,
+        "spinResidual": 0,
+        "dialTick": 240
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "dunk260-s11-tail",
+      "range": 260,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "dunk260-s11-tail",
+        "powerCell": "3w s11!J23",
+        "caliperCell": "3w s11!J24",
+        "spinCell": "3w s11!J25",
+        "range": 260,
+        "power": 73.53545819458846,
+        "rawCaliper": 191.38888888888889,
+        "rawCaliperEquivalentPercent": 73.6111111111111,
+        "continuousCaliper": 191.19219130592998,
+        "tickYards": 0.7222222222222222,
+        "phase": 0.2723504994815471,
+        "quantizationResidual": 9.46465128492946e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 11,
+        "gain": 1.7322284030071096,
+        "spinResidual": 1.7763568394002505e-15,
+        "dialTick": 265
+      },
+      "targets": [
+        10,
+        11
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 10,
+          "phase": 0.5772910767794954,
+          "power": 73.45075247867237,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 191.38888888888889,
+          "continuousCaliper": 190.97195644454817,
+          "deltaPower": -0.08470571591608689,
+          "spinResidual": 1.2434497875801753e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Unsupported",
+          "reason": "รากอยู่ใกล้ขอบ floating-point ของช่องหน้าปัด · ยังแทนค่าแล้วไม่คง Spin/Caliper เดิม",
+          "requested": 11
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 10,
+          "caliper": 191.60912375027073,
+          "controlPower": 73.6958168270272,
+          "dialCoordinate": 265.30494057729794,
+          "sourceTargetPower": 73.53545819458846,
+          "deltaPowerFromRawExcel": 0.1603586324387436,
+          "deltaCaliperFromRaw": 0.22023486138184012,
+          "deltaControlPowerFromRaw": 0.0847057159161011,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 11,
+          "caliper": 191.19219130592998,
+          "controlPower": 73.53545819458846,
+          "dialCoordinate": 264.72764950051845,
+          "sourceTargetPower": 73.53545819458846,
+          "deltaPowerFromRawExcel": 0,
+          "deltaCaliperFromRaw": -0.1966975829589046,
+          "deltaControlPowerFromRaw": -0.0756529165226425,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "dunk260-s11-head",
+      "range": 260,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "dunk260-s11-head",
+        "powerCell": "3w s11!J28",
+        "caliperCell": "3w s11!J29",
+        "spinCell": "3w s11!J30",
+        "range": 260,
+        "power": 76.28971577107863,
+        "rawCaliper": 198.61111111111111,
+        "rawCaliperEquivalentPercent": 76.3888888888889,
+        "continuousCaliper": 198.35326100480444,
+        "tickYards": 0.7222222222222222,
+        "phase": 0.3570232241169151,
+        "quantizationResidual": 1.582067810090848e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 11,
+        "gain": 1.7322284030071096,
+        "spinResidual": 1.7763568394002505e-15,
+        "dialTick": 275
+      },
+      "targets": [
+        10,
+        11
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 10,
+          "phase": 0.5772910767794954,
+          "power": 76.22853025645014,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 198.61111111111111,
+          "continuousCaliper": 198.1941786667704,
+          "deltaPower": -0.06118551462849098,
+          "spinResidual": 1.2434497875801753e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 11,
+          "phase": 0,
+          "power": 76.38888888888889,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 198.61111111111111,
+          "continuousCaliper": 198.6111111111111,
+          "deltaPower": 0.09917311781025262,
+          "spinResidual": 0,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 10,
+          "caliper": 198.77019344914518,
+          "controlPower": 76.45007440351738,
+          "dialCoordinate": 275.2202678526626,
+          "sourceTargetPower": 76.28971577107863,
+          "deltaPowerFromRawExcel": 0.1603586324387436,
+          "deltaCaliperFromRaw": 0.15908233803406802,
+          "deltaControlPowerFromRaw": 0.06118551462847677,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 11,
+          "caliper": 198.35326100480444,
+          "controlPower": 76.28971577107862,
+          "dialCoordinate": 274.6429767758831,
+          "sourceTargetPower": 76.28971577107863,
+          "deltaPowerFromRawExcel": -1.4210854715202004e-14,
+          "deltaCaliperFromRaw": -0.2578501063066767,
+          "deltaControlPowerFromRaw": -0.09917311781028104,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "dunk260-s30-tail",
+      "range": 260,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "dunk260-s30-tail",
+        "powerCell": "3w s30!J23",
+        "caliperCell": "3w s30!J24",
+        "spinCell": "3w s30!J25",
+        "range": 260,
+        "power": 70.55152256262953,
+        "rawCaliper": 183.44444444444446,
+        "rawCaliperEquivalentPercent": 70.55555555555556,
+        "continuousCaliper": 183.43395866283677,
+        "tickYards": 0.7222222222222222,
+        "phase": 0.014518774533684109,
+        "quantizationResidual": 2.3684179617511347e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 1.6069821715626915,
+        "spinResidual": 0,
+        "dialTick": 254
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "dunk260-s30-head",
+      "range": 260,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "dunk260-s30-head",
+        "powerCell": "3w s30!J28",
+        "caliperCell": "3w s30!J29",
+        "spinCell": "3w s30!J30",
+        "range": 260,
+        "power": 73.30394914491055,
+        "rawCaliper": 190.66666666666666,
+        "rawCaliperEquivalentPercent": 73.33333333333333,
+        "continuousCaliper": 190.59026777676743,
+        "tickYards": 0.7222222222222222,
+        "phase": 0.10578307832201972,
+        "quantizationResidual": -1.2628786905111156e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 1.6069821715626915,
+        "spinResidual": 0,
+        "dialTick": 264
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 1,
+      "model": "dunk318-s30-tail",
+      "range": 318,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "dunk318-s30-tail",
+        "powerCell": "1ps s30!B23",
+        "caliperCell": "1ps s30!B24",
+        "spinCell": "1ps s30!B25",
+        "range": 318,
+        "power": 54.552826057722996,
+        "rawCaliper": 174.01666666666668,
+        "rawCaliperEquivalentPercent": 54.72222222222223,
+        "continuousCaliper": 173.47798686355912,
+        "tickYards": 0.8833333333333333,
+        "phase": 0.6098261921972323,
+        "quantizationResidual": 4.440892098500626e-16,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 2.137707097681755,
+        "spinResidual": 0,
+        "dialTick": 197
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 1,
+      "model": "dunk318-s30-head",
+      "range": 318,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "dunk318-s30-head",
+        "powerCell": "1ps s30!B28",
+        "caliperCell": "1ps s30!B29",
+        "spinCell": "1ps s30!B30",
+        "range": 318,
+        "power": 56.398227778791124,
+        "rawCaliper": 180.2,
+        "rawCaliperEquivalentPercent": 56.666666666666664,
+        "continuousCaliper": 179.34636433655578,
+        "tickYards": 0.8833333333333333,
+        "phase": 0.966379996351975,
+        "quantizationResidual": -3.597122599785507e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 2.137707097681755,
+        "spinResidual": 0,
+        "dialTick": 204
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 2,
+      "model": "dunk328-s30-tail",
+      "range": 328,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "dunk328-s30-tail",
+        "powerCell": "1w 2ps s30!B23",
+        "caliperCell": "1w 2ps s30!B24",
+        "spinCell": "1w 2ps s30!B25",
+        "range": 328,
+        "power": 52.01431767916381,
+        "rawCaliper": 171.2888888888889,
+        "rawCaliperEquivalentPercent": 52.22222222222223,
+        "continuousCaliper": 170.60696198765731,
+        "tickYards": 0.9111111111111111,
+        "phase": 0.7484563550102621,
+        "quantizationResidual": 5.10702591327572e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 2.330428056451879,
+        "spinResidual": 3.552713678800501e-15,
+        "dialTick": 188
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 2,
+      "model": "dunk328-s30-head",
+      "range": 328,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "dunk328-s30-head",
+        "powerCell": "1w 2ps s30!B28",
+        "caliperCell": "1w 2ps s30!B29",
+        "spinCell": "1w 2ps s30!B30",
+        "range": 328,
+        "power": 53.88279044607043,
+        "rawCaliper": 176.75555555555556,
+        "rawCaliperEquivalentPercent": 53.888888888888886,
+        "continuousCaliper": 176.735552663111,
+        "tickYards": 0.9111111111111111,
+        "phase": 0.021954394146462164,
+        "quantizationResidual": -2.525757381022231e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 2.330428056451879,
+        "spinResidual": 0,
+        "dialTick": 194
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "toma318-s7-tail",
+      "range": 318,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "toma318-s7-tail",
+        "powerCell": "1w toma s7!B23",
+        "caliperCell": "1w toma s7!B24",
+        "spinCell": "1w toma s7!B25",
+        "range": 318,
+        "power": 38.87341480898931,
+        "rawCaliper": 123.66666666666667,
+        "rawCaliperEquivalentPercent": 38.88888888888889,
+        "continuousCaliper": 123.61745909258599,
+        "tickYards": 0.8833333333333333,
+        "phase": 0.05570668763849085,
+        "quantizationResidual": 1.5633327965502986e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 2.810487797649321,
+        "spinResidual": 0,
+        "dialTick": 140
+      },
+      "targets": [
+        6,
+        7
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 6,
+          "phase": 0.3558101198078125,
+          "power": 38.79005274449783,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 123.66666666666667,
+          "continuousCaliper": 123.3523677275031,
+          "deltaPower": -0.08336206449148165,
+          "spinResidual": -2.6645352591003757e-15,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 7,
+          "phase": 0,
+          "power": 38.888888888888886,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 123.66666666666667,
+          "continuousCaliper": 123.66666666666666,
+          "deltaPower": 0.015474079899576054,
+          "spinResidual": -7.993605777301127e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 6,
+          "caliper": 123.93175803174955,
+          "controlPower": 38.97225095338036,
+          "dialCoordinate": 140.30010343216932,
+          "sourceTargetPower": 38.87341480898931,
+          "deltaPowerFromRawExcel": 0.0988361443910506,
+          "deltaCaliperFromRaw": 0.2650913650828812,
+          "deltaControlPowerFromRaw": 0.08336206449146744,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 7,
+          "caliper": 123.61745909258599,
+          "controlPower": 38.8734148089893,
+          "dialCoordinate": 139.9442933123615,
+          "sourceTargetPower": 38.87341480898931,
+          "deltaPowerFromRawExcel": -7.105427357601002e-15,
+          "deltaCaliperFromRaw": -0.04920757408068255,
+          "deltaControlPowerFromRaw": -0.015474079899590265,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "toma318-s7-head",
+      "range": 318,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "toma318-s7-head",
+        "powerCell": "1w toma s7!B28",
+        "caliperCell": "1w toma s7!B29",
+        "spinCell": "1w toma s7!B30",
+        "range": 318,
+        "power": 40.62732003715837,
+        "rawCaliper": 129.85,
+        "rawCaliperEquivalentPercent": 40.833333333333336,
+        "continuousCaliper": 129.19487771816364,
+        "tickYards": 0.8833333333333333,
+        "phase": 0.7416478662298687,
+        "quantizationResidual": -2.842170943040401e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 2.810487797649321,
+        "spinResidual": 0,
+        "dialTick": 147
+      },
+      "targets": [
+        4,
+        5
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin ที่เลือกไม่มีคำตอบในเฟสของช่วงหน้าปัดนี้",
+          "requested": 4
+        },
+        {
+          "status": "Source phase only",
+          "requested": 5,
+          "phase": 0.711620239615625,
+          "power": 40.63566104455121,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 129.85,
+          "continuousCaliper": 129.22140212167287,
+          "deltaPower": 0.00834100739284338,
+          "spinResidual": -5.329070518200751e-15,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin อยู่นอกเฟสที่ source group นี้ครอบคลุม",
+          "requested": 4
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 5,
+          "caliper": 129.82347559649077,
+          "controlPower": 40.82499232594049,
+          "dialCoordinate": 146.96997237338576,
+          "sourceTargetPower": 40.62732003715837,
+          "deltaPowerFromRawExcel": 0.1976722887821225,
+          "deltaCaliperFromRaw": -0.026524403509228023,
+          "deltaControlPowerFromRaw": -0.00834100739284338,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "toma318-s30-tail",
+      "range": 318,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "toma318-s30-tail",
+        "powerCell": "1w toma s30!B23",
+        "caliperCell": "1w toma s30!B24",
+        "spinCell": "1w toma s30!B25",
+        "range": 318,
+        "power": 37.155249985122964,
+        "rawCaliper": 118.36666666666666,
+        "rawCaliperEquivalentPercent": 37.222222222222214,
+        "continuousCaliper": 118.15369495269103,
+        "tickYards": 0.8833333333333333,
+        "phase": 0.24110005355734643,
+        "quantizationResidual": -2.225997164373439e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 2.0484062799263256,
+        "spinResidual": 0,
+        "dialTick": 134
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "toma318-s30-head",
+      "range": 318,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "toma318-s30-head",
+        "powerCell": "1w toma s30!B28",
+        "caliperCell": "1w toma s30!B29",
+        "spinCell": "1w toma s30!B30",
+        "range": 318,
+        "power": 39.202827520601886,
+        "rawCaliper": 125.43333333333334,
+        "rawCaliperEquivalentPercent": 39.44444444444444,
+        "continuousCaliper": 124.66499151551399,
+        "tickYards": 0.8833333333333333,
+        "phase": 0.8698209258332099,
+        "quantizationResidual": 1.2323475573339238e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 30,
+        "gain": 2.0484062799263256,
+        "spinResidual": -3.552713678800501e-15,
+        "dialTick": 142
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "toma298-s7-tail",
+      "range": 298,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "toma298-s7-tail",
+        "powerCell": "2w toma s7!B23",
+        "caliperCell": "2w toma s7!B24",
+        "spinCell": "2w toma s7!B25",
+        "range": 298,
+        "power": 43.617524998138265,
+        "rawCaliper": 130.7888888888889,
+        "rawCaliperEquivalentPercent": 43.888888888888886,
+        "continuousCaliper": 129.98022449445205,
+        "tickYards": 0.8277777777777777,
+        "phase": 0.9769100067022407,
+        "quantizationResidual": -8.659739592076221e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 2.7547659699801734,
+        "spinResidual": 0,
+        "dialTick": 158
+      },
+      "targets": [
+        4,
+        5
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin ที่เลือกไม่มีคำตอบในเฟสของช่วงหน้าปัดนี้",
+          "requested": 4
+        },
+        {
+          "status": "Source phase only",
+          "requested": 5,
+          "phase": 0.7260144860924046,
+          "power": 43.68721819830767,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 130.7888888888889,
+          "continuousCaliper": 130.18791023095685,
+          "deltaPower": 0.06969320016940372,
+          "spinResidual": 2.398081733190338e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "Spin อยู่นอกเฟสที่ source group นี้ครอบคลุม",
+          "requested": 4
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 5,
+          "caliper": 130.5812031523841,
+          "controlPower": 43.81919568871949,
+          "dialCoordinate": 157.74910447939016,
+          "sourceTargetPower": 43.617524998138265,
+          "deltaPowerFromRawExcel": 0.20167069058122422,
+          "deltaCaliperFromRaw": -0.20768573650479993,
+          "deltaControlPowerFromRaw": -0.06969320016939662,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "toma298-s7-head",
+      "range": 298,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "toma298-s7-head",
+        "powerCell": "2w toma s7!B28",
+        "caliperCell": "2w toma s7!B29",
+        "spinCell": "2w toma s7!B30",
+        "range": 298,
+        "power": 45.24216505504785,
+        "rawCaliper": 134.92777777777778,
+        "rawCaliperEquivalentPercent": 45.27777777777778,
+        "continuousCaliper": 134.8216518640426,
+        "tickYards": 0.8277777777777777,
+        "phase": 0.12820580182773256,
+        "quantizationResidual": 5.370703881624195e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 2.7547659699801734,
+        "spinResidual": 0,
+        "dialTick": 163
+      },
+      "targets": [
+        6,
+        7
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 6,
+          "phase": 0.3630072430462023,
+          "power": 45.17694243248717,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 134.92777777777778,
+          "continuousCaliper": 134.62728844881175,
+          "deltaPower": -0.06522262256068245,
+          "spinResidual": -2.6645352591003757e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 7,
+          "phase": 0,
+          "power": 45.27777777777778,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 134.92777777777778,
+          "continuousCaliper": 134.92777777777778,
+          "deltaPower": 0.03561272272992966,
+          "spinResidual": 0,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 6,
+          "caliper": 135.12214119300862,
+          "controlPower": 45.34300040033846,
+          "dialCoordinate": 163.23480144121848,
+          "sourceTargetPower": 45.24216505504785,
+          "deltaPowerFromRawExcel": 0.10083534529061211,
+          "deltaCaliperFromRaw": 0.1943634152308391,
+          "deltaControlPowerFromRaw": 0.06522262256068245,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 7,
+          "caliper": 134.8216518640426,
+          "controlPower": 45.24216505504785,
+          "dialCoordinate": 162.87179419817227,
+          "sourceTargetPower": 45.24216505504785,
+          "deltaPowerFromRawExcel": 0,
+          "deltaCaliperFromRaw": -0.10612591373518399,
+          "deltaControlPowerFromRaw": -0.03561272272992966,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "toma278-s7-tail",
+      "range": 278,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "toma278-s7-tail",
+        "powerCell": "3w toma s7!B23",
+        "caliperCell": "3w toma s7!B24",
+        "spinCell": "3w toma s7!B25",
+        "range": 278,
+        "power": 48.52598960111186,
+        "rawCaliper": 135.13888888888889,
+        "rawCaliperEquivalentPercent": 48.61111111111111,
+        "continuousCaliper": 134.90225109109096,
+        "tickYards": 0.7722222222222223,
+        "phase": 0.3064374359973101,
+        "quantizationResidual": 2.6645352591003757e-15,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 2.7191261682240153,
+        "spinResidual": 0,
+        "dialTick": 175
+      },
+      "targets": [
+        6,
+        7
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 6,
+          "phase": 0.36776520769286164,
+          "power": 48.5089541089742,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 135.13888888888889,
+          "continuousCaliper": 134.8548924229483,
+          "deltaPower": -0.017035492137658537,
+          "spinResidual": -6.039613253960852e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Unsupported",
+          "reason": "รากอยู่ใกล้ขอบ floating-point ของช่องหน้าปัด · ยังแทนค่าแล้วไม่คง Spin/Caliper เดิม",
+          "requested": 7
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 6,
+          "caliper": 135.18624755703155,
+          "controlPower": 48.62814660324876,
+          "dialCoordinate": 175.06132777169555,
+          "sourceTargetPower": 48.52598960111186,
+          "deltaPowerFromRawExcel": 0.10215700213689871,
+          "deltaCaliperFromRaw": 0.04735866814266387,
+          "deltaControlPowerFromRaw": 0.01703549213765143,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 7,
+          "caliper": 134.90225109109096,
+          "controlPower": 48.52598960111186,
+          "dialCoordinate": 174.6935625640027,
+          "sourceTargetPower": 48.52598960111186,
+          "deltaPowerFromRawExcel": 0,
+          "deltaCaliperFromRaw": -0.2366377977979255,
+          "deltaControlPowerFromRaw": -0.08512150999924728,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "toma278-s7-head",
+      "range": 278,
+      "trace": {
+        "status": "Source equation verified",
+        "source": "2-new300.xlsx / Home",
+        "model": "toma278-s7-head",
+        "powerCell": "3w toma s7!B28",
+        "caliperCell": "3w toma s7!B29",
+        "spinCell": "3w toma s7!B30",
+        "range": 278,
+        "power": 50.82774716015433,
+        "rawCaliper": 141.31666666666666,
+        "rawCaliperEquivalentPercent": 50.83333333333333,
+        "continuousCaliper": 141.30113710522903,
+        "tickYards": 0.7722222222222223,
+        "phase": 0.02011022344439084,
+        "quantizationResidual": 1.847307029567702e-14,
+        "landingVerified": false,
+        "spinPhaseStatus": "Source equation verified",
+        "baseSpin": 7,
+        "gain": 2.7191261682240153,
+        "spinResidual": 0,
+        "dialTick": 183
+      },
+      "targets": [
+        6,
+        7
+      ],
+      "phaseOptions": [
+        {
+          "status": "Source phase only",
+          "requested": 6,
+          "phase": 0.36776520769286164,
+          "power": 50.73117633119643,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 141.31666666666666,
+          "continuousCaliper": 141.03267020072607,
+          "deltaPower": -0.09657082895790126,
+          "spinResidual": 1.7763568394002505e-14,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        },
+        {
+          "status": "Source phase only",
+          "requested": 7,
+          "phase": 0,
+          "power": 50.833333333333336,
+          "powerMeaning": "equivalent-source-phase-power-not-new-control-power",
+          "rawCaliper": 141.31666666666666,
+          "continuousCaliper": 141.3166666666667,
+          "deltaPower": 0.005586173179004561,
+          "spinResidual": 0,
+          "landingVerified": false,
+          "warning": "แก้สมการเฟสแล้ว แต่เปลี่ยน Power ออกจากคำตอบระยะเดิม จึงยังไม่ใช่คำตอบยิงถึงหลุม"
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 6,
+          "caliper": 141.58513357116962,
+          "controlPower": 50.92990416229123,
+          "dialCoordinate": 183.34765498424846,
+          "sourceTargetPower": 50.82774716015433,
+          "deltaPowerFromRawExcel": 0.10215700213689871,
+          "deltaCaliperFromRaw": 0.26846690450295796,
+          "deltaControlPowerFromRaw": 0.09657082895790126,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        },
+        {
+          "status": "Estimated",
+          "method": "local-source-phase-relaxation",
+          "requested": 7,
+          "caliper": 141.30113710522903,
+          "controlPower": 50.827747160154324,
+          "dialCoordinate": 182.9798897765556,
+          "sourceTargetPower": 50.82774716015433,
+          "deltaPowerFromRawExcel": -7.105427357601002e-15,
+          "deltaCaliperFromRaw": -0.0155295614376314,
+          "deltaControlPowerFromRaw": -0.005586173179004561,
+          "landingVerified": false,
+          "aim": null,
+          "aimStatus": "Unsupported",
+          "warning": "ผ่อนข้อจำกัดช่องหน้าปัดเป็นทศนิยม · ยังไม่ยืนยันว่าเกมรับสเกลนี้หรือว่าระยะตกคงเดิม · ยังไม่มี Aim ที่ยืนยันสำหรับค่านี้"
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "model": "spike318-s7-tail",
+      "range": 318,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "model": "spike318-s7-head",
+      "range": 318,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "model": "spike318-s30-tail",
+      "range": 318,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "model": "spike318-s30-head",
+      "range": 318,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 2,
+      "model": "spike328-s7-tail",
+      "range": 328,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 2,
+      "model": "spike328-s7-head",
+      "range": 328,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 2,
+      "model": "spike328-s30-tail",
+      "range": 328,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 2,
+      "model": "spike328-s30-head",
+      "range": 328,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-1w-tail",
+      "range": 276,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-1w-head",
+      "range": 276,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-2w-tail",
+      "range": 256,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-2w-head",
+      "range": 256,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-3w-tail",
+      "range": 236,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-3w-head",
+      "range": 236,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "double-tomahawk",
+      "ps": 2,
+      "model": "legacy-double-toma-tail",
+      "range": 286,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "double-tomahawk",
+      "ps": 2,
+      "model": "legacy-double-toma-head",
+      "range": 286,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "model": "legacy-spike-tail",
+      "range": 276,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "model": "legacy-spike-head",
+      "range": 276,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-1w-tail",
+      "range": 292,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-1w-head",
+      "range": 292,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-2w-tail",
+      "range": 272,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-2w-head",
+      "range": 272,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-3w-tail",
+      "range": 252,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-3w-head",
+      "range": 252,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "double-tomahawk",
+      "ps": 2,
+      "model": "legacy-double-toma-tail",
+      "range": 302,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "double-tomahawk",
+      "ps": 2,
+      "model": "legacy-double-toma-head",
+      "range": 302,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "model": "legacy-spike-tail",
+      "range": 292,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "model": "legacy-spike-head",
+      "range": 292,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-1w-tail",
+      "range": 296,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-1w-head",
+      "range": 296,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-2w-tail",
+      "range": 276,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-2w-head",
+      "range": 276,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-3w-tail",
+      "range": 256,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-3w-head",
+      "range": 256,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "double-tomahawk",
+      "ps": 2,
+      "model": "legacy-double-toma-tail",
+      "range": 306,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "double-tomahawk",
+      "ps": 2,
+      "model": "legacy-double-toma-head",
+      "range": 306,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "model": "legacy-spike-tail",
+      "range": 296,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "model": "legacy-spike-head",
+      "range": 296,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-1w-tail",
+      "range": 302,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-1w-head",
+      "range": 302,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-2w-tail",
+      "range": 282,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-2w-head",
+      "range": 282,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-3w-tail",
+      "range": 262,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "model": "legacy-toma-3w-head",
+      "range": 262,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "double-tomahawk",
+      "ps": 2,
+      "model": "legacy-double-toma-tail",
+      "range": 312,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "double-tomahawk",
+      "ps": 2,
+      "model": "legacy-double-toma-head",
+      "range": 312,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "model": "legacy-spike-tail",
+      "range": 302,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "model": "legacy-spike-head",
+      "range": 302,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ไม่มี dependency ที่คำนวณได้สำหรับสาขานี้"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "legacy-dunk-s11-tail",
+      "range": 266,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ผล Raw ไม่ตรงกับสาขา native นี้ เช่นผล Interpolation"
+      },
+      "targets": [
+        11
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "ไม่มีสมการเฟสที่รองรับ Actual Spin นี้",
+          "requested": 11
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "ไม่มี source phase ที่รองรับ Spin นี้",
+          "requested": 11
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "legacy-dunk-s11-head",
+      "range": 266,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ผล Raw ไม่ตรงกับสาขา native นี้ เช่นผล Interpolation"
+      },
+      "targets": [
+        11
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "ไม่มีสมการเฟสที่รองรับ Actual Spin นี้",
+          "requested": 11
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "ไม่มี source phase ที่รองรับ Spin นี้",
+          "requested": 11
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "legacy-dunk-s30-tail",
+      "range": 266,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ผล Raw ไม่ตรงกับสาขา native นี้ เช่นผล Interpolation"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "legacy-dunk-s30-head",
+      "range": 266,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ผล Raw ไม่ตรงกับสาขา native นี้ เช่นผล Interpolation"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "legacy-dunk-s11-tail",
+      "range": 276,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ผล Raw ไม่ตรงกับสาขา native นี้ เช่นผล Interpolation"
+      },
+      "targets": [
+        11
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "ไม่มีสมการเฟสที่รองรับ Actual Spin นี้",
+          "requested": 11
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "ไม่มี source phase ที่รองรับ Spin นี้",
+          "requested": 11
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "legacy-dunk-s11-head",
+      "range": 276,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ผล Raw ไม่ตรงกับสาขา native นี้ เช่นผล Interpolation"
+      },
+      "targets": [
+        11
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "ไม่มีสมการเฟสที่รองรับ Actual Spin นี้",
+          "requested": 11
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "ไม่มี source phase ที่รองรับ Spin นี้",
+          "requested": 11
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "legacy-dunk-s30-tail",
+      "range": 276,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ผล Raw ไม่ตรงกับสาขา native นี้ เช่นผล Interpolation"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "legacy-dunk-s30-head",
+      "range": 276,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ผล Raw ไม่ตรงกับสาขา native นี้ เช่นผล Interpolation"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "legacy-dunk-s11-tail",
+      "range": 280,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "Caliper ไม่ใช่รูปแบบ 360 ช่องที่ตรวจยืนยัน"
+      },
+      "targets": [
+        11
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "ไม่มีสมการเฟสที่รองรับ Actual Spin นี้",
+          "requested": 11
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "ไม่มี source phase ที่รองรับ Spin นี้",
+          "requested": 11
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "legacy-dunk-s11-head",
+      "range": 280,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "Caliper ไม่ใช่รูปแบบ 360 ช่องที่ตรวจยืนยัน"
+      },
+      "targets": [
+        11
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "ไม่มีสมการเฟสที่รองรับ Actual Spin นี้",
+          "requested": 11
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "ไม่มี source phase ที่รองรับ Spin นี้",
+          "requested": 11
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "legacy-dunk-s30-tail",
+      "range": 280,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "Caliper ไม่ใช่รูปแบบ 360 ช่องที่ตรวจยืนยัน"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "legacy-dunk-s30-head",
+      "range": 280,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "Caliper ไม่ใช่รูปแบบ 360 ช่องที่ตรวจยืนยัน"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "legacy-dunk-s11-tail",
+      "range": 286,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ผล Raw ไม่ตรงกับสาขา native นี้ เช่นผล Interpolation"
+      },
+      "targets": [
+        11
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "ไม่มีสมการเฟสที่รองรับ Actual Spin นี้",
+          "requested": 11
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "ไม่มี source phase ที่รองรับ Spin นี้",
+          "requested": 11
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "legacy-dunk-s11-head",
+      "range": 286,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ผล Raw ไม่ตรงกับสาขา native นี้ เช่นผล Interpolation"
+      },
+      "targets": [
+        11
+      ],
+      "phaseOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "ไม่มีสมการเฟสที่รองรับ Actual Spin นี้",
+          "requested": 11
+        }
+      ],
+      "relaxedOptions": [
+        {
+          "status": "Unsupported",
+          "reason": "ไม่มี source phase ที่รองรับ Spin นี้",
+          "requested": 11
+        }
+      ]
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "legacy-dunk-s30-tail",
+      "range": 286,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ผล Raw ไม่ตรงกับสาขา native นี้ เช่นผล Interpolation"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "model": "legacy-dunk-s30-head",
+      "range": 286,
+      "trace": {
+        "status": "Unsupported",
+        "reason": "ผล Raw ไม่ตรงกับสาขา native นี้ เช่นผล Interpolation"
+      },
+      "targets": [],
+      "phaseOptions": [],
+      "relaxedOptions": []
+    }
+  ],
+  "clubs": {
+    "1W": {
+      "mappings": 90,
+      "quantizerVerified": 39,
+      "spinPhaseVerified": 39,
+      "unsupported": 51
+    },
+    "2W": {
+      "mappings": 20,
+      "quantizerVerified": 11,
+      "spinPhaseVerified": 11,
+      "unsupported": 9
+    },
+    "3W": {
+      "mappings": 20,
+      "quantizerVerified": 12,
+      "spinPhaseVerified": 12,
+      "unsupported": 8
+    },
+    "1I": {
+      "mappings": 0,
+      "quantizerVerified": 0,
+      "spinPhaseVerified": 0,
+      "unsupported": 0,
+      "reason": "No registered native formula in available map; no 1W coefficients borrowed"
+    },
+    "2I": {
+      "mappings": 0,
+      "quantizerVerified": 0,
+      "spinPhaseVerified": 0,
+      "unsupported": 0,
+      "reason": "No registered native formula in available map; no 1W coefficients borrowed"
+    },
+    "3I": {
+      "mappings": 0,
+      "quantizerVerified": 0,
+      "spinPhaseVerified": 0,
+      "unsupported": 0,
+      "reason": "No registered native formula in available map; no 1W coefficients borrowed"
+    },
+    "4I": {
+      "mappings": 0,
+      "quantizerVerified": 0,
+      "spinPhaseVerified": 0,
+      "unsupported": 0,
+      "reason": "No registered native formula in available map; no 1W coefficients borrowed"
+    },
+    "5I": {
+      "mappings": 0,
+      "quantizerVerified": 0,
+      "spinPhaseVerified": 0,
+      "unsupported": 0,
+      "reason": "No registered native formula in available map; no 1W coefficients borrowed"
+    },
+    "6I": {
+      "mappings": 4,
+      "quantizerVerified": 0,
+      "spinPhaseVerified": 0,
+      "unsupported": 4
+    },
+    "7I": {
+      "mappings": 0,
+      "quantizerVerified": 0,
+      "spinPhaseVerified": 0,
+      "unsupported": 0,
+      "reason": "No registered native formula in available map; no 1W coefficients borrowed"
+    },
+    "8I": {
+      "mappings": 0,
+      "quantizerVerified": 0,
+      "spinPhaseVerified": 0,
+      "unsupported": 0,
+      "reason": "No registered native formula in available map; no 1W coefficients borrowed"
+    },
+    "9I": {
+      "mappings": 0,
+      "quantizerVerified": 0,
+      "spinPhaseVerified": 0,
+      "unsupported": 0,
+      "reason": "No registered native formula in available map; no 1W coefficients borrowed"
+    },
+    "PW": {
+      "mappings": 0,
+      "quantizerVerified": 0,
+      "spinPhaseVerified": 0,
+      "unsupported": 0,
+      "reason": "No registered native formula in available map; no 1W coefficients borrowed"
+    },
+    "SW": {
+      "mappings": 0,
+      "quantizerVerified": 0,
+      "spinPhaseVerified": 0,
+      "unsupported": 0,
+      "reason": "No registered native formula in available map; no 1W coefficients borrowed"
+    }
+  }
+}
