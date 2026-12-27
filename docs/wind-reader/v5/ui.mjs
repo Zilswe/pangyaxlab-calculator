@@ -1,4 +1,6 @@
-import {preferExcel} from './hybrid-selection.mjs';
+import {createPrivateReferenceUI} from './private-reference.mjs';
+import {caliperConsistency} from './precision-engine.mjs';
+import {preferExcel,resolveHybrid} from './hybrid-selection.mjs';
 import {aimPbPresentation} from './units.mjs?v=5.5';
 import {createAimCalibrationUI} from './real-shot-ui.mjs?v=6.0.8';
 import {createRealAnalyzer} from '../real-regression.mjs';
@@ -43,6 +45,7 @@ let calibrationUI;
 let simulationInput;
 let simulationSeed;
 let simulationBaseline;
+const privateReferences=createPrivateReferenceUI($,localStorage,render);
 let physicsWorker;
 let physicsTimer;
 
@@ -60,6 +63,8 @@ function clearSimulation() {
   $('physics-alternatives').replaceChildren();
   $('physics-status').textContent = '';
   $('hybrid-status').textContent = '';
+  $('precision-output').textContent = '';
+  $('precision-native').textContent = '';
   document.body.dataset.hybrid = '';
 }
 
@@ -78,8 +83,48 @@ function showHybrid(selection) {
   if (selection.engine === 'physics') {
     $('result').textContent = 'Auto Hybrid · Physics Experimental · ' + selection.reason;
     showSimulation(selection.result);
+    showPrecision(selection.precision);
   }
 }
+
+function showPrecision(precision) {
+  if (!precision) return;
+  const lines=[];
+  const signed=(value,digits)=>Math.abs(value)<0.5*10**(-digits)?(0).toFixed(digits):(value>0?'+':'')+value.toFixed(digits);
+  if (precision.consistency) {
+    const c=precision.consistency;
+    lines.push('Caliper จาก Power เดิม ' + c.powerDerived.toFixed(6) + 'y · ใช้เปรียบเทียบเท่านั้น ยังไม่ชดเชย Spin');
+  }
+  for (const option of precision.options) {
+    const r=option.result;
+    if (r.status!=='Experimental') {
+      lines.push('Spin '+option.spin+' · '+r.status+' · '+r.reason);
+      continue;
+    }
+    const side=r.aimDegrees<0?'ซ้าย':r.aimDegrees>0?'ขวา':'ตรง';
+    lines.push('Spin '+option.spin+' · Experimental · Caliper '+r.caliper.toFixed(3)+'y · Power '+r.percent.toFixed(5)+'% · Aim '+Math.abs(r.aimDegrees).toFixed(5)+'° '+side+
+      ' · Aim Yards '+(Number.isFinite(r.aimYards)?Math.abs(r.aimYards).toFixed(4):'ไม่ทราบ')+'y · ΔCaliper จาก Raw '+signed(option.deltaCaliper,4)+'y · ΔPower จาก Raw '+signed(option.deltaPower,5)+'%');
+    if(Number.isFinite(option.deltaAimModel))lines.push('เทียบ Physics Spin '+option.referenceSpin+': ΔCaliper '+signed(option.deltaCaliperModel,4)+'y · ΔPower '+signed(option.deltaPowerModel,5)+'% · ΔAim '+signed(option.deltaAimModel,6)+'° ในโมเดลเท่านั้น (− ซ้าย / + ขวา)');
+    if(option.spin!==option.referenceSpin&&!option.deltaAimResolved)lines.push('ΔAim เล็กกว่าความละเอียดการจัดแนวของ Solver ประมาณ '+option.deltaAimResolution.toFixed(6)+'° · ยังแยกทิศชดเชยเล็กนี้ไม่ได้อย่างมั่นใจ');
+    lines.push(option.reliability);
+  }
+  const trace=precision.sourceQuantization;
+  if(trace?.status==='Source equation verified') {
+    lines.push('สมการต้นทาง: Raw Caliper '+trace.rawCaliper.toFixed(6)+'y · Continuous Power Caliper '+trace.continuousCaliper.toFixed(6)+'y · RawCaliper/Range '+trace.rawCaliperEquivalentPercent.toFixed(6)+'% (ไม่ใช่ Power Raw) · 1 ช่องหน้าปัด '+trace.tickYards.toFixed(6)+'y');
+    for(const option of precision.relaxedSourceOptions??[]) {
+      lines.push(option.status==='Estimated'?'Source Estimated Spin '+option.requested+': Caliper '+option.caliper.toFixed(6)+'y · Powerควบคุมสมมติ '+option.controlPower.toFixed(6)+'% · ΔPower เทียบ Raw Power Excel '+signed(option.deltaPowerFromRawExcel,6)+'% · ΔCaliper '+signed(option.deltaCaliperFromRaw,6)+'y · Aim Unsupported · '+option.warning:'Source Estimated Spin '+option.requested+' · '+option.status+' · '+option.reason);
+    }
+    for(const option of precision.sourcePhaseOptions??[]) {
+      lines.push(option.status==='Source phase only'?'เฟส Spin '+option.requested+' เท่านั้น: Powerสมมูล (ไม่ใช่ Power ยิงใหม่) '+option.power.toFixed(6)+'% · ΔPower '+option.deltaPower.toFixed(6)+'% · Raw Caliper '+option.rawCaliper.toFixed(6)+'y · Continuous '+option.continuousCaliper.toFixed(6)+'y · ยังไม่ยืนยันระยะตก':'Source phase Spin '+option.requested+' · '+option.status+' · '+option.reason);
+    }
+  } else if(trace)lines.push('สมการ Quantization: Unsupported · '+trace.reason);
+  $('precision-output').textContent=lines.join('\n');
+}
+$('precision-compare').addEventListener('click',()=>{
+  $('engine-mode').value='physics';
+  $('engine-mode').dispatchEvent(new Event('change'));
+  startPhysics('shot');
+});
 
 $('physics-slope').addEventListener('input', () => {
   $('physics-slope-confirmed').checked = false;
@@ -96,6 +141,7 @@ $('physics-cancel').addEventListener('click', () => {
 });
 
 function showSimulation(sim) {
+  $('precision-native').textContent = '';
   $('physics-status').textContent = sim.status === 'Experimental'
     ? 'Simulated / Experimental · ความคลาดเคลื่อนในเกมยังไม่ทราบ'
     : sim.status + ' · ' + sim.reason;
@@ -157,7 +203,7 @@ function startPhysics(type) {
     }
     cancelPhysics();
     if (data.type === 'hybrid') showHybrid(data.selection);
-    else if (data.type === 'shot') showSimulation(data.result);
+    else if (data.type === 'shot') {showSimulation(data.result);showPrecision(data.precision);}
     else if (data.type === 'best') {
       $('physics-status').textContent = 'Auto Best Club · Experimental';
       showBestClubs(data.results);
@@ -173,7 +219,7 @@ function startPhysics(type) {
     cancelPhysics();
     $('physics-status').textContent = 'หมดเวลาค้นหา · ยังไม่พบผลที่ยืนยันได้ในเวลาที่กำหนด';
   }, type === 'best' ? 60000 : 20000);
-  worker.postMessage({type, input, excel:simulationSeed, excelBaseline:simulationBaseline, profiles:clubSet});
+  worker.postMessage({type, input, excel:simulationSeed, excelBaseline:simulationBaseline, sourceModel:models.find(model=>model.id===simulationSeed?.model), profiles:clubSet});
 }
 $('physics-run').addEventListener('click', () => startPhysics($('engine-mode').value === 'hybrid' ? 'hybrid' : 'shot'));
 $('physics-best').addEventListener('click', () => startPhysics('best'));
@@ -218,6 +264,7 @@ $('historyOrder').addEventListener('change', () => { refreshWindHistory(); saveD
 $('wind').addEventListener('focus', refreshWindHistory);
 
 function render() {
+  privateReferences.update({});
   $('physics-slope-confirmed').checked = false;
   simulationInput = null;
   simulationSeed = {};
@@ -283,6 +330,18 @@ function render() {
   simulationInput = {...input, course:$('cal-course').value.trim(), hole:$('cal-hole').value.trim(), club:choice.club, shot:choice.shot, ps, psBonus:ps === 0 ? 0 : row?.[ps === 1 ? 'ps1' : 'ps2'], range:choice.distance, angle:direction};
   simulationSeed = result.status === 'Unsupported' ? {} : result;
   simulationBaseline = result;
+  privateReferences.update(simulationInput);
+  const consistency=caliperConsistency(result,choice.distance);
+  $('precision-status').textContent=consistency && !Number.isInteger(result.spin)
+    ? 'Excel Spin ทศนิยม · ยังไม่มีคำแนะนำ Spin จำนวนเต็มจากสูตรตรง · เปรียบเทียบทางเลือก Experimental ได้'
+    : result.status==='Unsupported' ? 'ยังไม่มีผล Excel ที่ใช้ได้ · ตรวจ Physics Experimental ได้' : 'Excel Raw อยู่ในรายละเอียด';
+  if(consistency)$('precision-status').textContent='Raw Excel Caliper '+consistency.rawCaliper.toFixed(6)+'y · Continuous Power Caliper '+consistency.powerDerived.toFixed(6)+'y (เลขคณิตเท่านั้น) · '+$('precision-status').textContent;
+  if (result.status!=='Unsupported' && Number.isInteger(result.spin) && result.spin>=0 && result.spin<=input.maxSpin) {
+    $('precision-native').textContent='สูตร Excel · Caliper '+result.caliper.toFixed(2)+'y · Power '+result.percent.toFixed(5)+'% · Actual Spin '+result.spin+
+      '\nAim '+(Number.isFinite(result.aimScreen)?result.aimScreen.toFixed(5):'ไม่ทราบ')+' หน่วย Excel · องศาเกม / ทิศเล็ง / Aim Yards ยังไม่ยืนยัน';
+  }
+
+
   $('physics-run').disabled = false;
   const longitudinal = wind.crosswind ? 'ลมขวาง' : wind.side === 'head' ? 'ลมต้าน' : 'ลมส่ง';
   const lateral = {left:'พัดไปซ้าย',right:'พัดไปขวา'}[wind.lateral];
@@ -291,7 +350,7 @@ function render() {
   const aimCalibration=calibrationUI?.update({baseline:result,context:shotContext});
   $('technical').textContent = JSON.stringify({...result,aimPb,aimCalibration,actualSpinLimit:input.maxSpin,formulaNotice,excelAngle:wind.angle,windSide:side},null,2);
   if ($('engine-mode').value === 'hybrid') {
-    if (preferExcel(result,simulationInput)) showHybrid({engine:'excel',status:result.status,result,reason:'ใช้สูตร Excel ตรงหรือสูตรต้นทางที่กู้คืนได้'});
+    if (preferExcel(result,simulationInput)) showHybrid(resolveHybrid(simulationInput,result));
     else startPhysics('hybrid');
   }
   if (result.status === 'Unsupported') {
