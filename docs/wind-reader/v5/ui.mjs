@@ -2,7 +2,7 @@ import {createPrivateReferenceUI} from './private-reference.mjs';
 import {caliperConsistency} from './precision-engine.mjs';
 import {preferExcel,resolveHybrid} from './hybrid-selection.mjs';
 import {aimPbPresentation} from './units.mjs?v=5.5';
-import {createAimCalibrationUI} from './real-shot-ui.mjs?v=6.1.4';
+import {createAimCalibrationUI} from './real-shot-ui.mjs?v=6.1.5';
 import {createRealAnalyzer} from '../real-regression.mjs';
 import {initWindCrop} from '../v4/manual-wind-crop.mjs';
 import {screenshotWind} from '../v4/integration.mjs';
@@ -78,10 +78,6 @@ function shotCard(result, spin, simulated) {
     const direction = angle < 0 ? 'ซ้าย' : angle > 0 ? 'ขวา' : 'ตรง';
     line('Aim ' + (Number.isFinite(angle) ? format(Math.abs(angle), 4, '°') + ' ' + direction : '—'));
     line('Aim Yards ' + format(Math.abs(result.aimYards ?? NaN), 3, 'y'));
-    const raw = simulationBaseline;
-    const hasRaw = raw && raw.status !== 'Estimated' && raw.status !== 'Unsupported' && Number.isFinite(raw.caliper);
-    const delta = hasRaw ? result.caliper - raw.caliper : NaN;
-    line('ΔCaliper เทียบ Raw Excel ' + (delta >= 0 ? '+' : '') + format(delta, 2, 'y'), 'shot-basis');
   } else {
     line('Aim ' + format(result.aimScreen, 3, '') + ' · Excel');
     line('ทิศเล็ง / Aim Yards ยังไม่ยืนยัน', 'shot-basis');
@@ -670,12 +666,29 @@ function restoreDraft() {
   }
 }
 
-$('inputs').addEventListener('input',e=>{
-  manual.add(e.target.id);
-  if (e.target.id === 'clubDistance') rangeSource = 'manual';
+function editShotInput({target}) {
+  manual.add(target.id);
+  if (target.id === 'clubDistance') rangeSource = 'manual';
   render();
-});
-$('inputs').addEventListener('change',e=>{if(keys.includes(e.target.id)&&Number.isFinite(number(e.target.id)))smart.record(e.target.id==='clubDistance'?'normal':e.target.id,e.target.value);if(Number.isFinite(number('distance'))&&Number.isFinite(number('height')))smart.pair($('distance').value,$('height').value);if(e.target.id==='distance')history.record('distance',e.target.value);if(e.target.id==='height'&&Number.isFinite(number('height')))history.record('elevation',e.target.value);render();});
+}
+
+function recordShotInput({target}) {
+  const id = target.id;
+  if (keys.includes(id) && Number.isFinite(number(id))) {
+    smart.record(id === 'clubDistance' ? 'normal' : id,target.value);
+  }
+  if (Number.isFinite(number('distance')) && Number.isFinite(number('height'))) {
+    smart.pair($('distance').value,$('height').value);
+  }
+  if (id === 'distance') history.record('distance',target.value);
+  if (id === 'height' && Number.isFinite(number('height'))) history.record('elevation',target.value);
+  render();
+}
+
+for (const id of ['inputs','advanced-shot-inputs']) {
+  $(id).addEventListener('input',editShotInput);
+  $(id).addEventListener('change',recordShotInput);
+}
 $('height').addEventListener('input',() => { $('height-status').textContent = ''; });
 $('height-sign').addEventListener('click',() => {
   const input = $('height');

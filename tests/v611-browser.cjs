@@ -17,6 +17,7 @@ const {chromium,webkit}=require('playwright');const kind=process.argv[2]||'chrom
   for(const id of ['excel-raw','spin-details','physics-panel','advanced']) {
     assert.equal(await page.locator('#'+id).getAttribute('open'),null);
   }
+  await page.locator('#calculation-settings > summary').click();
   await page.selectOption('#club','1W');await page.selectOption('#shot','dunk');await page.selectOption('#ps','0');
   for(const [id,v]of Object.entries({clubDistance:'320',distance:'210',height:'-70',angle:'130',slope:'0'}))await page.fill('#'+id,v);
   await page.selectOption('#wind','5');await page.selectOption('#lie','100');
@@ -32,7 +33,7 @@ const {chromium,webkit}=require('playwright');const kind=process.argv[2]||'chrom
   const cards=await page.locator('#spin-cards article').allTextContents();
   assert.deepEqual(cards.map(card=>Number(card.match(/^Spin (\d+)/)[1])),[Math.floor(JSON.parse(raw).spin),Math.ceil(JSON.parse(raw).spin)]);
   for(const card of cards) {
-    assert.match(card,/Experimental.*Caliper \d+\.\dy.*Power \d+\.\d{2}%.*Aim .*Aim Yards .*ΔCaliper เทียบ Raw Excel/s);
+    assert.match(card,/Experimental.*Caliper \d+\.\dy.*Power \d+\.\d{2}%.*Aim .*Aim Yards /s);
   }
   const boxes=await Promise.all([0,1].map(i=>page.locator('#spin-cards article').nth(i).boundingBox()));
   assert.equal(boxes[0].y,boxes[1].y);

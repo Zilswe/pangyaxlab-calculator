@@ -39,7 +39,9 @@ export function createAimCalibrationUI($,{onChange,onUseContext,onTiltCalibratio
  $('aim-calibration-toggle').addEventListener('change',()=>{try{store.setEnabled($('aim-calibration-toggle').checked);onChange();}catch(e){$('aim-calibration-toggle').checked=store.enabled();$('cal-storage-status').textContent=e.message;onChange();}});
  for(const id of ['cal-course','cal-hole'])$(id).addEventListener('input',()=>{$('cal-confirmed').checked=false;saveContext();onChange();});
  // A confirmation belongs to one observation, not every later input state.
- for(const event of ['input','change'])$('inputs').addEventListener(event,()=>{$('cal-confirmed').checked=false;},true);
+ for (const id of ['inputs','advanced-shot-inputs']) {
+  for (const event of ['input','change']) $(id).addEventListener(event,()=>{$('cal-confirmed').checked=false;},true);
+ }
  function refreshTiltCalibration(){
   if (snapshot) onTiltCalibration?.(update(snapshot));
  }

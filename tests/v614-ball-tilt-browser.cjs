@@ -12,6 +12,7 @@ const kind = process.argv[2] || 'chromium';
     await page.goto(process.env.TEST_URL ?? 'http://127.0.0.1:3534/v5/',{waitUntil:'domcontentloaded',timeout:120000});
     const ready = async () => page.locator('#inputs[data-v5-ready]').waitFor({timeout:120000});
     await ready();
+    await page.locator('#calculation-settings > summary').click();
     const field = id => page.locator('#'+id);
     const tilt = field('final-slope-angle');
     const text = id => field(id).textContent();
