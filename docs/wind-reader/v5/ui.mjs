@@ -581,10 +581,19 @@ for (const id of ['club','shot','ps','spin']) {
       if ($('club').value === '6I') $('shot').value = 'iron';
       else if ($('shot').value === 'iron') $('shot').value = 'dunk';
     }
-    if (id === 'shot' && $('engine-mode').value === 'excel') {
-      const supported = supportedPowerShots(selected());
-      if (supported.length && !supported.includes(number('ps'))) {
-        $('ps').value = String(supported[0]);
+    if (id === 'shot') {
+      const shot = $('shot').value;
+      // Apply the preset only when a shot is chosen. Rendering, restoring a
+      // draft and switching clubs must respect a subsequent manual PS choice.
+      let defaultPS;
+      if (shot === 'tomahawk' || shot === 'spike') defaultPS = '1';
+      else if (shot === 'dunk') defaultPS = '0';
+      else if ($('engine-mode').value === 'excel') {
+        const supported = supportedPowerShots(selected());
+        if (supported.length && !supported.includes(number('ps'))) defaultPS = String(supported[0]);
+      }
+      if (defaultPS !== undefined && defaultPS !== $('ps').value) {
+        $('ps').value = defaultPS;
         manual.add('ps');
         useSavedClubDistance();
       }

@@ -50,17 +50,38 @@ test('V6.0.2 real UI handlers: special shots, upload reset, history focus and pr
  const get=id=>elements.get(id),select=async(id,v)=>{get(id).value=v;await get(id).fire('change')};
  assert.equal(get('engine-mode').value,'hybrid');
  assert.equal(get('actualSpin').value,'');
- await select('engine-mode','excel');
- for(const [club,base]of [['1W',300],['2W',280],['3W',260]]){
-  await select('club',club);
-  await select('shot','dunk');await select('ps','0');assert.equal(get('clubDistance').value,String(base));
-  for(const shot of ['tomahawk','spike','double-tomahawk','double-spike','cobra']){
-   await select('ps','2');await select('shot',shot);
-   const expected=shot==='tomahawk'&&club!=='1W'?1:2;
-   assert.equal(get('ps').value,String(expected));assert.equal(get('clubDistance').value,String(base+(expected===1?18:28)));
-   assert.equal(get('spin').value,'');
+ for(const engine of ['hybrid','excel','physics']){
+  await select('engine-mode',engine);
+  for(const [club,base]of [['1W',300],['2W',280],['3W',260]]){
+   await select('club',club);
+   for(const [shot,defaultPS] of [['dunk','0'],['tomahawk','1'],['spike','1']]){
+    await select('ps','2');
+    await select('shot',shot);
+    assert.equal(get('ps').value,defaultPS,engine+' '+club+' '+shot);
+    assert.equal(get('clubDistance').value,String(base+(defaultPS==='1'?18:0)));
+    assert.equal(get('spin').value,'');
+    for(const [ps,bonus] of [['0',0],['1',18],['2',28]]){
+     await select('ps',ps);
+     await get('slope').fire('input');
+     assert.equal(get('ps').value,ps);
+     assert.equal(get('clubDistance').value,String(base+bonus));
+    }
+   }
+   const otherShots = get('shot').options.map(option=>option.value)
+    .filter(shot=>!['dunk','tomahawk','spike'].includes(shot));
+   for(const shot of otherShots){
+    await select('ps','2');await select('shot',shot);
+    assert.equal(get('ps').value,'2');
+    for(const [ps,bonus] of [['0',0],['1',18],['2',28]]){
+     await select('ps',ps);
+     assert.equal(get('ps').value,ps);
+     assert.equal(get('clubDistance').value,String(base+bonus));
+    }
+   }
+   await select('shot','dunk');
+   assert.equal(get('ps').value,'0');
+   assert.equal(get('clubDistance').value,String(base));
   }
-  await select('ps','2');assert.equal(get('clubDistance').value,String(base+28));
  }
  for(const [id,expected]of [['distance','224.42'],['height','-3.41']]){
   await get(id).focus();assert.equal(get(id+'Menu').hidden,false);assert.equal(document.activeElement,get(id));
