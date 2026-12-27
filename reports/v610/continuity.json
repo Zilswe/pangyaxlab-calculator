@@ -1,0 +1,30 @@
+{
+  "provenance": "Synthetic forward-flight continuity probes; no game validation",
+  "axes": {
+    "angle": {
+      "samples": 81,
+      "missingIntersection": 0,
+      "maxDeltaYards": 0.00002696485564667514
+    },
+    "range": {
+      "samples": 81,
+      "missingIntersection": 0,
+      "maxDeltaYards": 0.00008045578711371279
+    },
+    "height": {
+      "samples": 81,
+      "missingIntersection": 0,
+      "maxDeltaYards": 0.00011459856222449919
+    },
+    "lie": {
+      "samples": 81,
+      "missingIntersection": 0,
+      "maxDeltaYards": 0.00008759622746126593
+    },
+    "power": {
+      "samples": 81,
+      "missingIntersection": 0,
+      "maxDeltaYards": 0.0003472181516659166
+    }
+  }
+}

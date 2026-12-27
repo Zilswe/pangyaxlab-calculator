@@ -1,0 +1,2477 @@
+{
+  "provenance": "Synthetic stratified model exercise; no real-game accuracy inference",
+  "cases": 10044,
+  "solved": 7235,
+  "noSolution": 2809,
+  "unsupported": 0,
+  "maxResidual": 0.006237954426661018,
+  "maxEvaluations": 464,
+  "maxMilliseconds": 538.4980089999954,
+  "families": {
+    "1W/dunk/PS0": {
+      "cases": 372,
+      "solved": 237,
+      "noSolution": 135
+    },
+    "1W/dunk/PS1": {
+      "cases": 372,
+      "solved": 246,
+      "noSolution": 126
+    },
+    "1W/dunk/PS2": {
+      "cases": 372,
+      "solved": 250,
+      "noSolution": 122
+    },
+    "1W/tomahawk/PS0": {
+      "cases": 372,
+      "solved": 271,
+      "noSolution": 101
+    },
+    "1W/tomahawk/PS1": {
+      "cases": 372,
+      "solved": 283,
+      "noSolution": 89
+    },
+    "1W/tomahawk/PS2": {
+      "cases": 372,
+      "solved": 286,
+      "noSolution": 86
+    },
+    "1W/spike/PS0": {
+      "cases": 372,
+      "solved": 305,
+      "noSolution": 67
+    },
+    "1W/spike/PS1": {
+      "cases": 372,
+      "solved": 305,
+      "noSolution": 67
+    },
+    "1W/spike/PS2": {
+      "cases": 372,
+      "solved": 305,
+      "noSolution": 67
+    },
+    "2W/dunk/PS0": {
+      "cases": 372,
+      "solved": 233,
+      "noSolution": 139
+    },
+    "2W/dunk/PS1": {
+      "cases": 372,
+      "solved": 246,
+      "noSolution": 126
+    },
+    "2W/dunk/PS2": {
+      "cases": 372,
+      "solved": 247,
+      "noSolution": 125
+    },
+    "2W/tomahawk/PS0": {
+      "cases": 372,
+      "solved": 268,
+      "noSolution": 104
+    },
+    "2W/tomahawk/PS1": {
+      "cases": 372,
+      "solved": 282,
+      "noSolution": 90
+    },
+    "2W/tomahawk/PS2": {
+      "cases": 372,
+      "solved": 284,
+      "noSolution": 88
+    },
+    "2W/spike/PS0": {
+      "cases": 372,
+      "solved": 292,
+      "noSolution": 80
+    },
+    "2W/spike/PS1": {
+      "cases": 372,
+      "solved": 292,
+      "noSolution": 80
+    },
+    "2W/spike/PS2": {
+      "cases": 372,
+      "solved": 292,
+      "noSolution": 80
+    },
+    "3W/dunk/PS0": {
+      "cases": 372,
+      "solved": 218,
+      "noSolution": 154
+    },
+    "3W/dunk/PS1": {
+      "cases": 372,
+      "solved": 227,
+      "noSolution": 145
+    },
+    "3W/dunk/PS2": {
+      "cases": 372,
+      "solved": 235,
+      "noSolution": 137
+    },
+    "3W/tomahawk/PS0": {
+      "cases": 372,
+      "solved": 252,
+      "noSolution": 120
+    },
+    "3W/tomahawk/PS1": {
+      "cases": 372,
+      "solved": 263,
+      "noSolution": 109
+    },
+    "3W/tomahawk/PS2": {
+      "cases": 372,
+      "solved": 270,
+      "noSolution": 102
+    },
+    "3W/spike/PS0": {
+      "cases": 372,
+      "solved": 282,
+      "noSolution": 90
+    },
+    "3W/spike/PS1": {
+      "cases": 372,
+      "solved": 282,
+      "noSolution": 90
+    },
+    "3W/spike/PS2": {
+      "cases": 372,
+      "solved": 282,
+      "noSolution": 90
+    }
+  },
+  "failures": {
+    "power-upper-bound": 2379,
+    "power-lower-bound": 363,
+    "height-intersection": 67
+  },
+  "continuity": {
+    "samples": 236,
+    "maxDeltaYards": 0.000009092917232673802
+  },
+  "baseline86": {
+    "rows": [
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": -80,
+          "lie": 75,
+          "spin": 0,
+          "wind": 0,
+          "angle": 0,
+          "distance": 60
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": -80,
+          "lie": 100,
+          "spin": 0,
+          "wind": 0,
+          "angle": 0,
+          "distance": 60
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": -80,
+          "lie": 100,
+          "spin": 1,
+          "wind": 1,
+          "angle": 17.142857142857142,
+          "distance": 70
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 0,
+          "wind": 0,
+          "angle": 0,
+          "distance": 60
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 10,
+          "aligned": 10,
+          "brackets": 0,
+          "minZ": 141.62003709303187,
+          "maxZ": 241.8946163983715
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 1,
+          "wind": 1,
+          "angle": 17.142857142857142,
+          "distance": 70
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 14,
+          "aligned": 9,
+          "brackets": 0,
+          "minZ": 142.29482976417188,
+          "maxZ": 243.4984945356881
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 2,
+          "wind": 2,
+          "angle": 34.285714285714285,
+          "distance": 80
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 20,
+          "aligned": 8,
+          "brackets": 0,
+          "minZ": 142.42172078008903,
+          "maxZ": 244.87614372509148
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 3,
+          "wind": 3,
+          "angle": 51.42857142857143,
+          "distance": 90
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 23,
+          "aligned": 10,
+          "brackets": 0,
+          "minZ": 142.43028542376365,
+          "maxZ": 245.80394734968797
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 4,
+          "wind": 4,
+          "angle": 68.57142857142857,
+          "distance": 100
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 20,
+          "aligned": 8,
+          "brackets": 0,
+          "minZ": 142.27756412032136,
+          "maxZ": 246.12589195597246
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 5,
+          "wind": 5,
+          "angle": 85.71428571428571,
+          "distance": 110
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 30,
+          "aligned": 13,
+          "brackets": 0,
+          "minZ": 142.02154565454808,
+          "maxZ": 245.76992516752955
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 6,
+          "wind": 6,
+          "angle": 102.85714285714286,
+          "distance": 120
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 28,
+          "aligned": 13,
+          "brackets": 0,
+          "minZ": 142.26014940494053,
+          "maxZ": 244.77805337055472
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 7,
+          "wind": 7,
+          "angle": 120,
+          "distance": 130
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 33,
+          "aligned": 14,
+          "brackets": 0,
+          "minZ": 141.64471524628922,
+          "maxZ": 243.29994969916584
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 8,
+          "wind": 8,
+          "angle": 137.14285714285714,
+          "distance": 140
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 65,
+          "aligned": 25,
+          "brackets": 0,
+          "minZ": 140.9621706733458,
+          "maxZ": 241.58293285125797
+        },
+        "autoSpin": {
+          "status": "Experimental",
+          "spin": 0,
+          "miss": 0.009230593046980168
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 9,
+          "wind": 9,
+          "angle": 154.28571428571428,
+          "distance": 150
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 10,
+          "wind": 0,
+          "angle": 171.42857142857142,
+          "distance": 160
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 20,
+          "wind": 0,
+          "angle": 342.85714285714283,
+          "distance": 260
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 4,
+          "aligned": 4,
+          "brackets": 0,
+          "minZ": 175.21069561627561,
+          "maxZ": 257.06923810100477
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 21,
+          "wind": 1,
+          "angle": 360,
+          "distance": 270
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 4,
+          "aligned": 4,
+          "brackets": 0,
+          "minZ": 176.47423351986933,
+          "maxZ": 259.06009988516666
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 0,
+          "wind": 0,
+          "angle": 0,
+          "distance": 60
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 13,
+          "aligned": 13,
+          "brackets": 0,
+          "minZ": 148.50453768893786,
+          "maxZ": 263.71188162876336
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 1,
+          "wind": 1,
+          "angle": 17.142857142857142,
+          "distance": 70
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 25,
+          "aligned": 14,
+          "brackets": 0,
+          "minZ": 148.98396615975858,
+          "maxZ": 265.3212236756978
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 2,
+          "wind": 2,
+          "angle": 34.285714285714285,
+          "distance": 80
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 24,
+          "aligned": 11,
+          "brackets": 0,
+          "minZ": 149.6223852931454,
+          "maxZ": 266.70004400036606
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 3,
+          "wind": 3,
+          "angle": 51.42857142857143,
+          "distance": 90
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 29,
+          "aligned": 14,
+          "brackets": 0,
+          "minZ": 149.62560416070565,
+          "maxZ": 267.6299370757583
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 4,
+          "wind": 4,
+          "angle": 68.57142857142857,
+          "distance": 100
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 24,
+          "aligned": 10,
+          "brackets": 0,
+          "minZ": 149.47058276813465,
+          "maxZ": 267.9489399975787
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 5,
+          "wind": 5,
+          "angle": 85.71428571428571,
+          "distance": 110
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 34,
+          "aligned": 15,
+          "brackets": 0,
+          "minZ": 149.17271537238508,
+          "maxZ": 267.59141249067255
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 6,
+          "wind": 6,
+          "angle": 102.85714285714286,
+          "distance": 120
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 29,
+          "aligned": 12,
+          "brackets": 0,
+          "minZ": 148.75042528611849,
+          "maxZ": 266.5945054700208
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 7,
+          "wind": 7,
+          "angle": 120,
+          "distance": 130
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 32,
+          "aligned": 13,
+          "brackets": 0,
+          "minZ": 149.04033047395518,
+          "maxZ": 265.11107644990074
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 8,
+          "wind": 8,
+          "angle": 137.14285714285714,
+          "distance": 140
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 43,
+          "aligned": 18,
+          "brackets": 0,
+          "minZ": 148.44070397282977,
+          "maxZ": 263.3898698566095
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 9,
+          "wind": 9,
+          "angle": 154.28571428571428,
+          "distance": 150
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 10,
+          "wind": 0,
+          "angle": 171.42857142857142,
+          "distance": 160
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 11,
+          "wind": 1,
+          "angle": 188.57142857142858,
+          "distance": 170
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 12,
+          "wind": 2,
+          "angle": 205.71428571428572,
+          "distance": 180
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "1W",
+          "range": 320,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 13,
+          "wind": 3,
+          "angle": 222.85714285714286,
+          "distance": 190
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": -80,
+          "lie": 100,
+          "spin": 0,
+          "wind": 0,
+          "angle": 0,
+          "distance": 60
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 0,
+          "lie": 75,
+          "spin": 20,
+          "wind": 0,
+          "angle": 342.85714285714283,
+          "distance": 260
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 21,
+          "aligned": 20,
+          "brackets": 0,
+          "minZ": 14.1186927943083,
+          "maxZ": 254.5805544656985
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 0,
+          "lie": 75,
+          "spin": 21,
+          "wind": 1,
+          "angle": 360,
+          "distance": 270
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 21,
+          "aligned": 20,
+          "brackets": 0,
+          "minZ": 14.164246567273318,
+          "maxZ": 256.7324656952989
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 0,
+          "wind": 0,
+          "angle": 0,
+          "distance": 60
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 14,
+          "aligned": 14,
+          "brackets": 0,
+          "minZ": 122.04822145089587,
+          "maxZ": 227.65958500119345
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 1,
+          "wind": 1,
+          "angle": 17.142857142857142,
+          "distance": 70
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 21,
+          "aligned": 12,
+          "brackets": 0,
+          "minZ": 122.24665805139453,
+          "maxZ": 229.2413401900392
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 2,
+          "wind": 2,
+          "angle": 34.285714285714285,
+          "distance": 80
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 28,
+          "aligned": 13,
+          "brackets": 0,
+          "minZ": 122.35739980175545,
+          "maxZ": 230.57654828048223
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 3,
+          "wind": 3,
+          "angle": 51.42857142857143,
+          "distance": 90
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 29,
+          "aligned": 13,
+          "brackets": 0,
+          "minZ": 122.415100914262,
+          "maxZ": 231.4314874994394
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 4,
+          "wind": 4,
+          "angle": 68.57142857142857,
+          "distance": 100
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 34,
+          "aligned": 15,
+          "brackets": 0,
+          "minZ": 123.01555735442906,
+          "maxZ": 231.63874542037314
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 5,
+          "wind": 5,
+          "angle": 85.71428571428571,
+          "distance": 110
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 26,
+          "aligned": 11,
+          "brackets": 0,
+          "minZ": 122.7087212234665,
+          "maxZ": 231.12519418374788
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 6,
+          "wind": 6,
+          "angle": 102.85714285714286,
+          "distance": 120
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 35,
+          "aligned": 16,
+          "brackets": 0,
+          "minZ": 122.24868315905876,
+          "maxZ": 229.9379966445096
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 19,
+          "wind": 9,
+          "angle": 325.7142857142857,
+          "distance": 250
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 63,
+          "aligned": 21,
+          "brackets": 0,
+          "minZ": 141.8878272269711,
+          "maxZ": 249.01401258489778
+        },
+        "autoSpin": {
+          "status": "Experimental",
+          "spin": 21,
+          "miss": 0.0016266628466906211
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 20,
+          "wind": 0,
+          "angle": 342.85714285714283,
+          "distance": 260
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 5,
+          "aligned": 5,
+          "brackets": 0,
+          "minZ": 141.21231936258624,
+          "maxZ": 241.08723298206772
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 21,
+          "wind": 1,
+          "angle": 360,
+          "distance": 270
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 5,
+          "aligned": 5,
+          "brackets": 0,
+          "minZ": 142.30475589418043,
+          "maxZ": 243.03894675870012
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 0,
+          "wind": 0,
+          "angle": 0,
+          "distance": 60
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 13,
+          "aligned": 13,
+          "brackets": 0,
+          "minZ": 126.50183260610471,
+          "maxZ": 249.6832195420075
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 1,
+          "wind": 1,
+          "angle": 17.142857142857142,
+          "distance": 70
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 27,
+          "aligned": 15,
+          "brackets": 0,
+          "minZ": 126.7235251925052,
+          "maxZ": 251.2804619075782
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 2,
+          "wind": 2,
+          "angle": 34.285714285714285,
+          "distance": 80
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 28,
+          "aligned": 13,
+          "brackets": 0,
+          "minZ": 127.61996322792048,
+          "maxZ": 252.62816539864193
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 3,
+          "wind": 3,
+          "angle": 51.42857142857143,
+          "distance": 90
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 35,
+          "aligned": 16,
+          "brackets": 0,
+          "minZ": 127.63043896890247,
+          "maxZ": 253.4878160775437
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 4,
+          "wind": 4,
+          "angle": 68.57142857142857,
+          "distance": 100
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 35,
+          "aligned": 16,
+          "brackets": 0,
+          "minZ": 127.491902331145,
+          "maxZ": 253.6880259632591
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 5,
+          "wind": 5,
+          "angle": 85.71428571428571,
+          "distance": 110
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 32,
+          "aligned": 15,
+          "brackets": 0,
+          "minZ": 127.21689413427835,
+          "maxZ": 253.15985947694375
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 6,
+          "wind": 6,
+          "angle": 102.85714285714286,
+          "distance": 120
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 37,
+          "aligned": 16,
+          "brackets": 0,
+          "minZ": 126.81472578130897,
+          "maxZ": 251.9463446153099
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 7,
+          "wind": 7,
+          "angle": 120,
+          "distance": 130
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 8,
+          "wind": 8,
+          "angle": 137.14285714285714,
+          "distance": 140
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 9,
+          "wind": 9,
+          "angle": 154.28571428571428,
+          "distance": 150
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 10,
+          "wind": 0,
+          "angle": 171.42857142857142,
+          "distance": 160
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "2W",
+          "range": 300,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 21,
+          "wind": 1,
+          "angle": 360,
+          "distance": 270
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 6,
+          "aligned": 6,
+          "brackets": 0,
+          "minZ": 140.53739374365244,
+          "maxZ": 265.08768035983593
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": -80,
+          "lie": 75,
+          "spin": 21,
+          "wind": 1,
+          "angle": 360,
+          "distance": 270
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 21,
+          "aligned": 21,
+          "brackets": 0,
+          "minZ": 0.7676064474954105,
+          "maxZ": 266.5025492780803
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": -80,
+          "lie": 100,
+          "spin": 0,
+          "wind": 0,
+          "angle": 0,
+          "distance": 60
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 0,
+          "lie": 75,
+          "spin": 19,
+          "wind": 9,
+          "angle": 325.7142857142857,
+          "distance": 250
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 237,
+          "aligned": 100,
+          "brackets": 0,
+          "minZ": 3.022971443304513,
+          "maxZ": 248.10634349686012
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 0,
+          "lie": 75,
+          "spin": 20,
+          "wind": 0,
+          "angle": 342.85714285714283,
+          "distance": 260
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 21,
+          "aligned": 20,
+          "brackets": 0,
+          "minZ": 13.822621304111985,
+          "maxZ": 237.67988139983814
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 0,
+          "lie": 75,
+          "spin": 21,
+          "wind": 1,
+          "angle": 360,
+          "distance": 270
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 21,
+          "aligned": 20,
+          "brackets": 0,
+          "minZ": 13.875886156684373,
+          "maxZ": 239.8070446910979
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 0,
+          "lie": 100,
+          "spin": 20,
+          "wind": 0,
+          "angle": 342.85714285714283,
+          "distance": 260
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 101,
+          "aligned": 100,
+          "brackets": 0,
+          "minZ": 3.914515576356015,
+          "maxZ": 259.1363724200111
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 0,
+          "lie": 100,
+          "spin": 21,
+          "wind": 1,
+          "angle": 360,
+          "distance": 270
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 21,
+          "aligned": 20,
+          "brackets": 0,
+          "minZ": 18.01401133683417,
+          "maxZ": 261.28087061942387
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 0,
+          "wind": 0,
+          "angle": 0,
+          "distance": 60
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 11,
+          "aligned": 11,
+          "brackets": 0,
+          "minZ": 106.22729309595589,
+          "maxZ": 212.41924934763708
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 1,
+          "wind": 1,
+          "angle": 17.142857142857142,
+          "distance": 70
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 19,
+          "aligned": 12,
+          "brackets": 0,
+          "minZ": 106.40593477907923,
+          "maxZ": 213.9680188968829
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 2,
+          "wind": 2,
+          "angle": 34.285714285714285,
+          "distance": 80
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 28,
+          "aligned": 13,
+          "brackets": 0,
+          "minZ": 106.53600335180457,
+          "maxZ": 215.25875534509518
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 3,
+          "wind": 3,
+          "angle": 51.42857142857143,
+          "distance": 90
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 36,
+          "aligned": 16,
+          "brackets": 0,
+          "minZ": 106.57607880954666,
+          "maxZ": 216.04641490002555
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 4,
+          "wind": 4,
+          "angle": 68.57142857142857,
+          "distance": 100
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 32,
+          "aligned": 13,
+          "brackets": 0,
+          "minZ": 106.49708571871864,
+          "maxZ": 216.1588197326794
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 5,
+          "wind": 5,
+          "angle": 85.71428571428571,
+          "distance": 110
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 6,
+          "wind": 6,
+          "angle": 102.85714285714286,
+          "distance": 120
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 7,
+          "wind": 7,
+          "angle": 120,
+          "distance": 130
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 17,
+          "wind": 7,
+          "angle": 291.42857142857144,
+          "distance": 230
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 15,
+          "aligned": 5,
+          "brackets": 0,
+          "minZ": 141.08937909159067,
+          "maxZ": 225.27047860149898
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 18,
+          "wind": 8,
+          "angle": 308.57142857142856,
+          "distance": 240
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 18,
+          "aligned": 5,
+          "brackets": 0,
+          "minZ": 142.47553728963717,
+          "maxZ": 228.85014627934729
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 19,
+          "wind": 9,
+          "angle": 325.7142857142857,
+          "distance": 250
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 19,
+          "aligned": 5,
+          "brackets": 0,
+          "minZ": 143.8830816475889,
+          "maxZ": 232.52278911543485
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 20,
+          "wind": 0,
+          "angle": 342.85714285714283,
+          "distance": 260
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 5,
+          "aligned": 5,
+          "brackets": 0,
+          "minZ": 141.7467643470682,
+          "maxZ": 224.308836543997
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 75,
+          "spin": 21,
+          "wind": 1,
+          "angle": 360,
+          "distance": 270
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 5,
+          "aligned": 5,
+          "brackets": 0,
+          "minZ": 142.63584087330025,
+          "maxZ": 226.2061263673681
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 0,
+          "wind": 0,
+          "angle": 0,
+          "distance": 60
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 14,
+          "aligned": 14,
+          "brackets": 0,
+          "minZ": 109.18995856052653,
+          "maxZ": 234.54832618968092
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 1,
+          "wind": 1,
+          "angle": 17.142857142857142,
+          "distance": 70
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 28,
+          "aligned": 16,
+          "brackets": 0,
+          "minZ": 109.39183041151128,
+          "maxZ": 236.12794590303952
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 2,
+          "wind": 2,
+          "angle": 34.285714285714285,
+          "distance": 80
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 31,
+          "aligned": 15,
+          "brackets": 0,
+          "minZ": 110.24555334218111,
+          "maxZ": 237.4415303681566
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 3,
+          "wind": 3,
+          "angle": 51.42857142857143,
+          "distance": 90
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 37,
+          "aligned": 16,
+          "brackets": 0,
+          "minZ": 110.25353922958502,
+          "maxZ": 238.2388339912425
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 4,
+          "wind": 4,
+          "angle": 68.57142857142857,
+          "distance": 100
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-lower-bound",
+        "diagnostics": {
+          "crossings": 28,
+          "aligned": 12,
+          "brackets": 0,
+          "minZ": 110.13637905795017,
+          "maxZ": 238.3409109613581
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-lower-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 5,
+          "wind": 5,
+          "angle": 85.71428571428571,
+          "distance": 110
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 6,
+          "wind": 6,
+          "angle": 102.85714285714286,
+          "distance": 120
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 7,
+          "wind": 7,
+          "angle": 120,
+          "distance": 130
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 8,
+          "wind": 8,
+          "angle": 137.14285714285714,
+          "distance": 140
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "Experimental"
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 20,
+          "wind": 0,
+          "angle": 342.85714285714283,
+          "distance": 260
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 6,
+          "aligned": 6,
+          "brackets": 0,
+          "minZ": 147.73182763361547,
+          "maxZ": 246.47570154349987
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      },
+      {
+        "input": {
+          "slope": 0,
+          "maxSpin": 21,
+          "club": "3W",
+          "range": 280,
+          "shot": "dunk",
+          "ps": 0,
+          "height": 20,
+          "lie": 100,
+          "spin": 21,
+          "wind": 1,
+          "angle": 360,
+          "distance": 270
+        },
+        "previousReason": "ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย",
+        "status": "No solution",
+        "category": "power-upper-bound",
+        "diagnostics": {
+          "crossings": 6,
+          "aligned": 6,
+          "brackets": 0,
+          "minZ": 148.5220860676872,
+          "maxZ": 248.40279283146657
+        },
+        "autoSpin": {
+          "status": "No solution",
+          "category": "power-upper-bound"
+        }
+      }
+    ],
+    "recovered": 23,
+    "remaining": {
+      "power-lower-bound": 42,
+      "power-upper-bound": 21
+    },
+    "autoSpinRecovered": 2,
+    "afterAutoSpin": {
+      "power-lower-bound": 41,
+      "power-upper-bound": 20
+    }
+  },
+  "elapsedSeconds": 74.60508051
+}

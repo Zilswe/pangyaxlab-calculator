@@ -1,0 +1,1656 @@
+{
+  "provenance": "Environment from user request; outputs are robust-model predictions, not real shot history",
+  "seed": {
+    "spin": 10.311,
+    "percent": 65
+  },
+  "rows": [
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 0,
+      "range": 320,
+      "result": {
+        "status": "Experimental",
+        "caliper": 203.23437499999997,
+        "percent": 63.51074218749999,
+        "spin": 1,
+        "aimDegrees": -0.6451832654437916,
+        "aimYards": -2.539141155709592,
+        "miss": 0.004356194405681467,
+        "evaluations": 45,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 992,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.20558031306515068
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.19718434714957872
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.03961340889535541
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.04053886398176255
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.2689043224193022
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.2626342983585078
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.2689043224193022,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 1,
+      "range": 338,
+      "result": {
+        "status": "Experimental",
+        "caliper": 197.20517578124995,
+        "percent": 58.344726562499986,
+        "spin": 1,
+        "aimDegrees": -0.6085360026214456,
+        "aimYards": -2.394903406211639,
+        "miss": 0.0012815870007253387,
+        "evaluations": 45,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 983,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.20452318015600204
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.20253047805675042
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.0391609522728663
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.040496045153717894
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.25124869717770726
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.2506109667832324
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.25124869717770726,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "1W",
+      "shot": "dunk",
+      "ps": 2,
+      "range": 348,
+      "result": {
+        "status": "Experimental",
+        "caliper": 193.5240234375,
+        "percent": 55.61035156250001,
+        "spin": 2,
+        "aimDegrees": -0.5920811891141092,
+        "aimYards": -2.3301405436147107,
+        "miss": 0.00215478296010424,
+        "evaluations": 45,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 942,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.20674830461786053
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.2026226847529499
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.03923758357608852
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.0404710016926931
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.24614445413545666
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.24304514767017424
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.24614445413545666,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 0,
+      "range": 320,
+      "result": {
+        "status": "Experimental",
+        "caliper": 145.21875,
+        "percent": 45.38085937500001,
+        "spin": 1,
+        "aimDegrees": -0.5333563324111473,
+        "aimYards": -2.099014284944554,
+        "miss": 0.000545901673468986,
+        "evaluations": 40,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 850,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.21729823475771645
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.21556313224169438
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.039580547360103586
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.03993822775557394
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.21932764437938354
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.218352051774473
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.21932764437938354,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "range": 338,
+      "result": {
+        "status": "Experimental",
+        "caliper": 137.59306640625002,
+        "percent": 40.7080078125,
+        "spin": 1,
+        "aimDegrees": -0.5154556511883284,
+        "aimYards": -2.028562607602498,
+        "miss": 0.0011784315219621666,
+        "evaluations": 39,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 817,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.229970477569435
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.22757772703402707
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.039482710799011535
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.040034886446372736
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.21171973102999506
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.2102347670633519
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.229970477569435,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "1W",
+      "shot": "tomahawk",
+      "ps": 2,
+      "range": 348,
+      "result": {
+        "status": "Experimental",
+        "caliper": 133.28671875,
+        "percent": 38.30078125,
+        "spin": 2,
+        "aimDegrees": -0.5082535175156231,
+        "aimYards": -2.000217296185518,
+        "miss": 0.0018069616960192472,
+        "evaluations": 35,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 786,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.23452678690986048
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.23784043480020436
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.03935917502156889
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.04019261820907203
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.20591705152605722
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.20995519784301434
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.23784043480020436,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 0,
+      "range": 320,
+      "result": {
+        "status": "Experimental",
+        "caliper": 144.453125,
+        "percent": 45.1416015625,
+        "spin": 1,
+        "aimDegrees": -1.2188334686377866,
+        "aimYards": -4.797282367566887,
+        "miss": 0.004518119371200038,
+        "evaluations": 51,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 1068,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.3166540406097809
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.32544772613157824
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.040402612854561815
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.04067874794467297
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.5241587417248892
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.5396658323897546
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.5396658323897546,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 1,
+      "range": 338,
+      "result": {
+        "status": "Experimental",
+        "caliper": 147.89150390625,
+        "percent": 43.7548828125,
+        "spin": 1,
+        "aimDegrees": -1.243844148244343,
+        "aimYards": -4.895754080346535,
+        "miss": 0.0006117801751986233,
+        "evaluations": 48,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 1064,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.24549911028643043
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.33674017446399024
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.04061716405108124
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.040005120074281295
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.5419278607004081
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.547341306015558
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.547341306015558,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "1W",
+      "shot": "spike",
+      "ps": 2,
+      "range": 348,
+      "result": {
+        "status": "Experimental",
+        "caliper": 149.10644531250003,
+        "percent": 42.84667968750001,
+        "spin": 2,
+        "aimDegrees": -1.267366286642017,
+        "aimYards": -4.988366831235182,
+        "miss": 0.002656892710866665,
+        "evaluations": 49,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 1037,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.3499244668125441
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.34439740523306983
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.04005860275747911
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.0407649379918685
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.5551537111925293
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.5563220771249309
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.5563220771249309,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "ps": 0,
+      "range": 300,
+      "result": {
+        "status": "Experimental",
+        "caliper": 209.4873046875,
+        "percent": 69.8291015625,
+        "spin": 1,
+        "aimDegrees": -0.7575233195208301,
+        "aimYards": -2.981307046909737,
+        "miss": 0.0021536266818145897,
+        "evaluations": 50,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 1067,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.1976129757339195
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.19298802459139439
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.039802281924376355
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.04016931905680889
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.27858790580676324
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.27561026108192155
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.27858790580676324,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "ps": 1,
+      "range": 318,
+      "result": {
+        "status": "Experimental",
+        "caliper": 203.5634765625,
+        "percent": 64.013671875,
+        "spin": 2,
+        "aimDegrees": -0.7095468648744286,
+        "aimYards": -2.7924710626588825,
+        "miss": 0.002061476221752393,
+        "evaluations": 45,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 1016,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.19859631540834646
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.19475931616831527
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.03963625696688377
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.040250132762382464
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.2618658693857204
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.26015153096249094
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.2618658693857204,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "2W",
+      "shot": "dunk",
+      "ps": 2,
+      "range": 328,
+      "result": {
+        "status": "Experimental",
+        "caliper": 200.13125,
+        "percent": 61.01562499999999,
+        "spin": 3,
+        "aimDegrees": -0.6874753454221622,
+        "aimYards": -2.70559859038541,
+        "miss": 0.0025078335205120485,
+        "evaluations": 43,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 1016,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.20027645845298003
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.1952436878058165
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.03902297451932613
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.04086143626260858
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.2553859067058426
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.2515816367733352
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.2553859067058426,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 0,
+      "range": 300,
+      "result": {
+        "status": "Experimental",
+        "caliper": 152.3583984375,
+        "percent": 50.78613281249999,
+        "spin": 1,
+        "aimDegrees": -0.6137801062384473,
+        "aimYards": -2.4155432341613836,
+        "miss": 0.0020991594565413526,
+        "evaluations": 44,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 921,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.2063202707655181
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.20229147085583982
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.03936298781430436
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.040376052243573796
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.22575197359059532
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.2237481395145549
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.22575197359059532,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "range": 318,
+      "result": {
+        "status": "Experimental",
+        "caliper": 144.652734375,
+        "percent": 45.48828125,
+        "spin": 1,
+        "aimDegrees": -0.5890639343564591,
+        "aimYards": -2.318265272969382,
+        "miss": 0.0002857711923338895,
+        "evaluations": 39,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 840,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.21448929940644293
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.21425355913022556
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.03956050110533996
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.04003757907202179
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.21493178297929935
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.2155023020147616
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.2155023020147616,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "2W",
+      "shot": "tomahawk",
+      "ps": 2,
+      "range": 328,
+      "result": {
+        "status": "Experimental",
+        "caliper": 139.62421875000004,
+        "percent": 42.56835937500001,
+        "spin": 4,
+        "aimDegrees": -0.5814645179247364,
+        "aimYards": -2.288355648943351,
+        "miss": 0.0003945011663883267,
+        "evaluations": 38,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 854,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.22163535236439938
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.222342008313421
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.039762487620956764
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.03982733422334623
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.21206163013986631
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.21456504205546056
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.222342008313421,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "2W",
+      "shot": "spike",
+      "ps": 0,
+      "range": 300,
+      "result": {
+        "status": "Experimental",
+        "caliper": 135.3955078125,
+        "percent": 45.1318359375,
+        "spin": 1,
+        "aimDegrees": -1.1575913764960781,
+        "aimYards": -4.556168468698063,
+        "miss": 0.003211367887445964,
+        "evaluations": 49,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 1044,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.3184670544745377
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.3118342606558021
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.0400387081712737
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.040693319470359465
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.5123282193407787
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.5122031849491933
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.5123282193407787,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "2W",
+      "shot": "spike",
+      "ps": 1,
+      "range": 318,
+      "result": {
+        "status": "Experimental",
+        "caliper": 138.89985351562498,
+        "percent": 43.67919921875,
+        "spin": 1,
+        "aimDegrees": -1.1824544181768608,
+        "aimYards": -4.654054512231323,
+        "miss": 0.0016314936578755656,
+        "evaluations": 48,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 1041,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.3306760364729364
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.3336882587128227
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.0402881816658384
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.04029665989238037
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.5207185451407184
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.5302157536927784
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.5302157536927784,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "2W",
+      "shot": "spike",
+      "ps": 2,
+      "range": 328,
+      "result": {
+        "status": "Experimental",
+        "caliper": 140.793359375,
+        "percent": 42.9248046875,
+        "spin": 1,
+        "aimDegrees": -1.196049740567396,
+        "aimYards": -4.707580171540579,
+        "miss": 0.0027819794958120134,
+        "evaluations": 47,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 1047,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.338652527424509
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.3439523682877258
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.04024041721330351
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.04049138287181447
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.526634253850143
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.5383702574118356
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.5383702574118356,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "ps": 0,
+      "range": 280,
+      "result": {
+        "status": "Experimental",
+        "caliper": 214.8671875,
+        "percent": 76.73828125,
+        "spin": 1,
+        "aimDegrees": -0.8926605473492132,
+        "aimYards": -3.5132323704646686,
+        "miss": 0.001729733429108454,
+        "evaluations": 55,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 1208,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.18703609787480718
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.1905583688280718
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.03942692476070896
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.04070399996350108
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.28451335124182797
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.2898543103467538
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.2898543103467538,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "ps": 1,
+      "range": 298,
+      "result": {
+        "status": "Experimental",
+        "caliper": 210.01142578124995,
+        "percent": 70.47363281249999,
+        "spin": 1,
+        "aimDegrees": -0.8258101716127869,
+        "aimYards": -3.2500923102314165,
+        "miss": 0.0009559695398271542,
+        "evaluations": 54,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 1101,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.18842768497924223
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.1898813453299552
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.039574271463289484
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.040406788321021216
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.2659798582408521
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.26900565091999384
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.26900565091999384,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "3W",
+      "shot": "dunk",
+      "ps": 2,
+      "range": 308,
+      "result": {
+        "status": "Experimental",
+        "caliper": 207.3134765625,
+        "percent": 67.3095703125,
+        "spin": 1,
+        "aimDegrees": -0.7942135357902668,
+        "aimYards": -3.125723049549852,
+        "miss": 0.002239330201409655,
+        "evaluations": 50,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 1078,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.18706820434646457
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.1914499387792422
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.039943016186850935
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.04009619424420193
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.254910217879195
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.26071385897167415
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.26071385897167415,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 0,
+      "range": 280,
+      "result": {
+        "status": "Experimental",
+        "caliper": 158.67578125,
+        "percent": 56.66992187499999,
+        "spin": 2,
+        "aimDegrees": -0.7095123797684469,
+        "aimYards": -2.792335330248544,
+        "miss": 0.0006252874224134151,
+        "evaluations": 45,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 997,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.1938999718445838
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.19290755831448564
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.03931998096968888
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.040464074259668595
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.23095193738646239
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.23097054031374903
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.23097054031374903,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 1,
+      "range": 298,
+      "result": {
+        "status": "Experimental",
+        "caliper": 151.34267578125,
+        "percent": 50.78613281249999,
+        "spin": 1,
+        "aimDegrees": -0.6741721785279005,
+        "aimYards": -2.653238334828636,
+        "miss": 0.0006442558025881575,
+        "evaluations": 45,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 939,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.20181415187872986
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.20104289101008235
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.039357635461073306
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.04037430100123642
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.21845449680348
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.21866387759775502
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.21866387759775502,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "3W",
+      "shot": "tomahawk",
+      "ps": 2,
+      "range": 308,
+      "result": {
+        "status": "Experimental",
+        "caliper": 146.269921875,
+        "percent": 47.49023437499999,
+        "spin": 4,
+        "aimDegrees": -0.6627982230524566,
+        "aimYards": -2.608471536140031,
+        "miss": 0.0006577067949788769,
+        "evaluations": 41,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 927,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.20828665145626124
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.20695593381039765
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.03987486700546107
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.039846645588868135
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.21551806573824847
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.2161715912007077
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.2161715912007077,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "3W",
+      "shot": "spike",
+      "ps": 0,
+      "range": 280,
+      "result": {
+        "status": "Experimental",
+        "caliper": 125.8564453125,
+        "percent": 44.94873046875,
+        "spin": 1,
+        "aimDegrees": -1.0941748424623456,
+        "aimYards": -4.306504627259427,
+        "miss": 0.0001840094481212623,
+        "evaluations": 47,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 1032,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.3144479793340255
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.3143928913920593
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.0400314831622452
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.04034851998752174
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.4922070677943083
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.49806390190207495
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.49806390190207495,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "3W",
+      "shot": "spike",
+      "ps": 1,
+      "range": 298,
+      "result": {
+        "status": "Experimental",
+        "caliper": 129.34916992187502,
+        "percent": 43.40576171875,
+        "spin": 1,
+        "aimDegrees": -1.119298652134673,
+        "aimYards": -4.405412975109042,
+        "miss": 0.0019033599283272927,
+        "evaluations": 48,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 1038,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.3341360671732192
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.33009431901339414
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.040062919667105366
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.040444919683840716
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.5090682326712609
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.5103219861530317
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.5103219861530317,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    },
+    {
+      "club": "3W",
+      "shot": "spike",
+      "ps": 2,
+      "range": 308,
+      "result": {
+        "status": "Experimental",
+        "caliper": 131.23837890625,
+        "percent": 42.60986328125001,
+        "spin": 1,
+        "aimDegrees": -1.1328936106495142,
+        "aimYards": -4.458934817382881,
+        "miss": 0.0006583931078767977,
+        "evaluations": 48,
+        "integerCandidates": 22,
+        "totalCandidateEvaluations": 1024,
+        "sensitivity": {
+          "samples": [
+            {
+              "axis": "power",
+              "delta": -0.001,
+              "supported": true,
+              "miss": 0.341605122986521
+            },
+            {
+              "axis": "power",
+              "delta": 0.001,
+              "supported": true,
+              "miss": 0.3423477710589381
+            },
+            {
+              "axis": "aim",
+              "delta": -0.00017453292519943296,
+              "supported": true,
+              "miss": 0.04024189635616892
+            },
+            {
+              "axis": "aim",
+              "delta": 0.00017453292519943296,
+              "supported": true,
+              "miss": 0.04020936930378814
+            },
+            {
+              "axis": "spin",
+              "delta": -1,
+              "supported": true,
+              "miss": 0.5136685802517145
+            },
+            {
+              "axis": "spin",
+              "delta": 1,
+              "supported": true,
+              "miss": 0.5195950357928301
+            }
+          ],
+          "complete": true,
+          "worstMiss": 0.5195950357928301,
+          "perturbationMeaning": "Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error"
+        }
+      }
+    }
+  ]
+}
