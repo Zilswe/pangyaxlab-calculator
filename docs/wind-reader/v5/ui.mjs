@@ -48,16 +48,88 @@ let simulationBaseline;
 const privateReferences=createPrivateReferenceUI($,localStorage,render);
 let physicsWorker;
 let physicsTimer;
+let comparisonTimer;
+
+function shotCard(result, spin, simulated) {
+  const card = document.createElement('article');
+  card.className = 'shot-card';
+  const heading = document.createElement('h3');
+  heading.textContent = 'Spin ' + (spin ?? '—');
+  card.append(heading);
+  const line = (text, className = '') => {
+    const paragraph = document.createElement('p');
+    paragraph.className = className;
+    paragraph.textContent = text;
+    card.append(paragraph);
+  };
+  const status = {Experimental:'Experimental · Physics', Estimated:'Estimated · Excel',
+    Recovered:'Recovered · Excel', Unverified:'Exact · Excel'}[result.status];
+  if (!status) {
+    line('Unsupported');
+    line(result.reason ?? 'ยังไม่มีคำตอบ Spin จำนวนเต็ม', 'shot-basis');
+    return card;
+  }
+  const format = (value, digits, unit) => Number.isFinite(value) ? value.toFixed(digits) + unit : '—';
+  line(status, 'shot-basis');
+  line('Caliper ' + format(result.caliper, 1, 'y'));
+  line('Power ' + format(result.percent, 2, '%'));
+  if (simulated) {
+    const angle = result.aimDegrees;
+    const direction = angle < 0 ? 'ซ้าย' : angle > 0 ? 'ขวา' : 'ตรง';
+    line('Aim ' + (Number.isFinite(angle) ? format(Math.abs(angle), 4, '°') + ' ' + direction : '—'));
+    line('Aim Yards ' + format(Math.abs(result.aimYards ?? NaN), 3, 'y'));
+    const raw = simulationBaseline;
+    const hasRaw = raw && raw.status !== 'Estimated' && raw.status !== 'Unsupported' && Number.isFinite(raw.caliper);
+    const delta = hasRaw ? result.caliper - raw.caliper : NaN;
+    line('ΔCaliper เทียบ Raw Excel ' + (delta >= 0 ? '+' : '') + format(delta, 2, 'y'), 'shot-basis');
+  } else {
+    line('Aim ' + format(result.aimScreen, 3, '') + ' · Excel');
+    line('ทิศเล็ง / Aim Yards ยังไม่ยืนยัน', 'shot-basis');
+  }
+  return card;
+}
+
+function showSelectedShot(result, simulated = false) {
+  const spin = Number.isInteger(result.spin) ? result.spin : null;
+  $('selected-shot').replaceChildren();
+  if (result.status !== 'Unsupported' && (simulated || spin !== null)) {
+    $('selected-shot').append(shotCard(result, spin, simulated));
+  }
+}
+
+function showSpinCards(precision) {
+  const options = $('actualSpin').value === '' ? precision?.options ?? [] : [];
+  $('spin-cards').replaceChildren(...options.map(({spin, result}) => shotCard(result, spin, true)));
+  $('shot-summary-status').textContent = options.length
+    ? 'ทางเลือก Spin จำนวนเต็ม · แบบจำลอง Physics'
+    : $('selected-shot').childElementCount ? 'ผลที่เลือก' : 'Unsupported · ยังไม่มีผล Spin จำนวนเต็ม';
+}
+
+function scheduleComparison() {
+  const mode = $('engine-mode').value;
+  const type = mode === 'physics' ? 'shot'
+    : mode === 'hybrid' && !preferExcel(simulationBaseline, simulationInput) ? 'hybrid' : 'comparison';
+  if (type === 'comparison' && ($('actualSpin').value !== '' || !Number.isFinite(simulationSeed.spin))) {
+    showSpinCards();
+    return;
+  }
+  $('shot-summary-status').textContent = 'กำลังคำนวณทางเลือก Spin…';
+  comparisonTimer = setTimeout(() => startPhysics(type), 180);
+}
 
 function cancelPhysics() {
   physicsWorker?.terminate();
   physicsWorker = null;
   clearTimeout(physicsTimer);
+  clearTimeout(comparisonTimer);
   $('physics-cancel').disabled = true;
 }
 
 function clearSimulation() {
   cancelPhysics();
+  $('selected-shot').replaceChildren();
+  $('spin-cards').replaceChildren();
+  $('shot-summary-status').textContent = 'กรอกข้อมูลให้ครบ';
   $('physics-output').hidden = true;
   $('physics-output').textContent = '';
   $('physics-alternatives').replaceChildren();
@@ -72,19 +144,20 @@ $('engine-mode').addEventListener('change', () => {
   const mode = $('engine-mode').value;
   document.body.dataset.engine = mode;
   $('physics-panel').hidden = mode === 'excel';
-  $('physics-panel').open = mode !== 'excel';
   render();
 });
 
 function showHybrid(selection) {
-  $('hybrid-status').textContent = 'Auto Hybrid · ' + (selection.engine === 'excel' ? 'Excel / ' : selection.engine === 'physics' ? 'Physics / ' : '') + selection.status + ' · ' + selection.reason;
+  $('hybrid-status').textContent = 'Auto Hybrid · ' + (selection.engine === 'excel' ? 'Excel / ' : selection.engine === 'physics' ? 'Physics / ' : '') + selection.status + ' · ' + selection.reason.replace('เปรียบเทียบ Experimental ได้โดยกดเลือกเอง','แสดงทางเลือก Experimental แยกจากผล Excel');
   document.body.dataset.hybrid = selection.engine ?? 'blocked';
   if (!selection.engine) $('result').textContent = 'Auto Hybrid · ' + selection.status + ' · ' + selection.reason;
+  if (selection.engine === 'excel') showSelectedShot(selection.result);
   if (selection.engine === 'physics') {
     $('result').textContent = 'Auto Hybrid · Physics Experimental · ' + selection.reason;
     showSimulation(selection.result);
     showPrecision(selection.precision);
   }
+  showSpinCards(selection.precision);
 }
 
 function showPrecision(precision) {
@@ -120,24 +193,28 @@ function showPrecision(precision) {
   } else if(trace)lines.push('สมการ Quantization: Unsupported · '+trace.reason);
   $('precision-output').textContent=lines.join('\n');
 }
-$('precision-compare').addEventListener('click',()=>{
-  $('engine-mode').value='physics';
-  $('engine-mode').dispatchEvent(new Event('change'));
-  startPhysics('shot');
-});
-
 $('physics-slope').addEventListener('input', () => {
   $('physics-slope-confirmed').checked = false;
-  clearSimulation();
+  refreshComparison();
 });
-$('physics-slope-confirmed').addEventListener('change', clearSimulation);
+$('physics-slope-confirmed').addEventListener('change', refreshComparison);
+function refreshComparison() {
+  clearSimulation();
+  if (!simulationInput) return;
+  const mode = $('engine-mode').value;
+  if (mode === 'hybrid' && preferExcel(simulationBaseline, simulationInput)) {
+    showHybrid(resolveHybrid(simulationInput, simulationBaseline));
+  }
+  if (mode === 'excel') showSelectedShot(simulationBaseline);
+  scheduleComparison();
+}
 $('final-slope-angle').addEventListener('input', () => {
   $('physics-slope-confirmed').checked = false;
-  clearSimulation();
+  refreshComparison();
 });
 $('physics-cancel').addEventListener('click', () => {
   cancelPhysics();
-  $('physics-status').textContent = 'ยกเลิกการคำนวณแล้ว';
+  $('physics-status').textContent = $('shot-summary-status').textContent = 'ยกเลิกการคำนวณแล้ว';
 });
 
 function showSimulation(sim) {
@@ -146,6 +223,7 @@ function showSimulation(sim) {
     ? 'Simulated / Experimental · ความคลาดเคลื่อนในเกมยังไม่ทราบ'
     : sim.status + ' · ' + sim.reason;
   if (sim.status !== 'Experimental') return;
+  showSelectedShot(sim, true);
   const f = value => value.toFixed(6);
   const direction = sim.aimDegrees < 0 ? 'ซ้าย' : sim.aimDegrees > 0 ? 'ขวา' : 'ตรง';
   $('physics-output').textContent = [
@@ -187,7 +265,7 @@ function showBestClubs(results) {
 
 function startPhysics(type) {
   if (!simulationInput) return;
-  clearSimulation();
+  cancelPhysics();
   const input = {...simulationInput,
     physicsSlope:$('physics-slope').value === '' ? null : number('physics-slope'),
     physicsSlopeConfirmed:$('physics-slope-confirmed').checked};
@@ -203,25 +281,39 @@ function startPhysics(type) {
     }
     cancelPhysics();
     if (data.type === 'hybrid') showHybrid(data.selection);
-    else if (data.type === 'shot') {showSimulation(data.result);showPrecision(data.precision);}
+    else if (data.type === 'shot' || data.type === 'comparison') {
+      if (data.result) showSimulation(data.result);
+      showPrecision(data.precision);
+      showSpinCards(data.precision);
+    }
     else if (data.type === 'best') {
       $('physics-status').textContent = 'Auto Best Club · Experimental';
+      $('physics-alternatives').replaceChildren();
       showBestClubs(data.results);
-    } else $('physics-status').textContent = 'Unsupported · ' + data.reason;
+    } else {
+      $('physics-status').textContent = 'Unsupported · ' + data.reason;
+      if (type !== 'best') showSpinCards();
+    }
   };
   worker.onerror = () => {
     if (physicsWorker !== worker) return;
     cancelPhysics();
     $('physics-status').textContent = 'Simulator ทำงานไม่สำเร็จ · ลองใหม่ได้';
+    if (type !== 'best') showSpinCards();
   };
   physicsTimer = setTimeout(() => {
     if (physicsWorker !== worker) return;
     cancelPhysics();
     $('physics-status').textContent = 'หมดเวลาค้นหา · ยังไม่พบผลที่ยืนยันได้ในเวลาที่กำหนด';
+    if (type !== 'best') showSpinCards();
   }, type === 'best' ? 60000 : 20000);
   worker.postMessage({type, input, excel:simulationSeed, excelBaseline:simulationBaseline, sourceModel:models.find(model=>model.id===simulationSeed?.model), profiles:clubSet});
 }
-$('physics-run').addEventListener('click', () => startPhysics($('engine-mode').value === 'hybrid' ? 'hybrid' : 'shot'));
+$('physics-run').addEventListener('click', () => {
+  $('engine-mode').value = 'physics';
+  document.body.dataset.engine = 'physics';
+  refreshComparison();
+});
 $('physics-best').addEventListener('click', () => startPhysics('best'));
 function synchronizeFormulaControls() {
   const choice = selected();
@@ -319,7 +411,7 @@ function render() {
   }
 
   if (direction < 0 || direction > 360) {
-    $('result').textContent = 'Unsupported · มุมหน้าปัดต้องอยู่ระหว่าง 0° ถึง 360°';
+    $('result').textContent = $('shot-summary-status').textContent = 'Unsupported · มุมหน้าปัดต้องอยู่ระหว่าง 0° ถึง 360°';
     return;
   }
   $('wind-slider').value = (direction + 360) % 360;
@@ -333,7 +425,7 @@ function render() {
   privateReferences.update(simulationInput);
   const consistency=caliperConsistency(result,choice.distance);
   $('precision-status').textContent=consistency && !Number.isInteger(result.spin)
-    ? 'Excel Spin ทศนิยม · ยังไม่มีคำแนะนำ Spin จำนวนเต็มจากสูตรตรง · เปรียบเทียบทางเลือก Experimental ได้'
+    ? 'Excel Spin ทศนิยม · ยังไม่มีคำแนะนำ Spin จำนวนเต็มจากสูตรตรง · ดูทางเลือก Experimental ด้านบน'
     : result.status==='Unsupported' ? 'ยังไม่มีผล Excel ที่ใช้ได้ · ตรวจ Physics Experimental ได้' : 'Excel Raw อยู่ในรายละเอียด';
   if(consistency)$('precision-status').textContent='Raw Excel Caliper '+consistency.rawCaliper.toFixed(6)+'y · Continuous Power Caliper '+consistency.powerDerived.toFixed(6)+'y (เลขคณิตเท่านั้น) · '+$('precision-status').textContent;
   if (result.status!=='Unsupported' && Number.isInteger(result.spin) && result.spin>=0 && result.spin<=input.maxSpin) {
@@ -349,10 +441,10 @@ function render() {
   const aimPb = aimPbPresentation(result,input.screenMultiplier);
   const aimCalibration=calibrationUI?.update({baseline:result,context:shotContext});
   $('technical').textContent = JSON.stringify({...result,aimPb,aimCalibration,actualSpinLimit:input.maxSpin,formulaNotice,excelAngle:wind.angle,windSide:side},null,2);
-  if ($('engine-mode').value === 'hybrid') {
-    if (preferExcel(result,simulationInput)) showHybrid(resolveHybrid(simulationInput,result));
-    else startPhysics('hybrid');
-  }
+  const mode = $('engine-mode').value;
+  if (mode === 'hybrid' && preferExcel(result, simulationInput)) showHybrid(resolveHybrid(simulationInput, result));
+  if (mode === 'excel') showSelectedShot(result);
+  scheduleComparison();
   if (result.status === 'Unsupported') {
     $('result').textContent = 'Unsupported · ' + result.reason;
     return;
@@ -754,6 +846,8 @@ $('photo').addEventListener('change', async () => {
 });
 
 restoreDraft();
+document.body.dataset.engine = $('engine-mode').value;
+$('physics-panel').hidden = $('engine-mode').value === 'excel';
 if (rangeSource === 'profile' || rangeSource === 'unset') useSavedClubDistance();
 showClubProfile();
 refreshWindHistory();

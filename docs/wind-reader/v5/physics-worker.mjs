@@ -19,7 +19,8 @@ self.onmessage = ({data}) => {
     } else {
       const precision={consistency:caliperConsistency(data.excel,data.input.range),options:integerSpinOptions(data.input,data.excel)};
       attachSourcePhase(precision,data);
-      self.postMessage({type:'shot',result:precisionPhysics(data.input,data.excel),precision});
+      const result = data.type === 'comparison' ? null : precisionPhysics(data.input,data.excel);
+      self.postMessage({type:data.type, result, precision});
     }
   } catch (error) {
     self.postMessage({type:'error', reason:error.message});
