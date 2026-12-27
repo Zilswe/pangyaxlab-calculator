@@ -1,7 +1,7 @@
 import {aimWithRealShots,nullableNumber,realShotEligibility} from './aim-calibration.mjs';
 import {createRealShotStore} from './real-shot-store.mjs';
 
-export function createAimCalibrationUI($,{onChange,onUseContext}){
+export function createAimCalibrationUI($,{onChange,onUseContext,onTiltCalibration}){
  const store=createRealShotStore(localStorage),contextKey='pangyaxlab.v608.aimContext.v1';
  let snapshot=null,shots=[],readError=null;
  function load(){try{shots=store.load();readError=null;}catch(e){shots=[];readError=e.message;}}
@@ -40,9 +40,15 @@ export function createAimCalibrationUI($,{onChange,onUseContext}){
  for(const id of ['cal-course','cal-hole'])$(id).addEventListener('input',()=>{$('cal-confirmed').checked=false;saveContext();onChange();});
  // A confirmation belongs to one observation, not every later input state.
  for(const event of ['input','change'])$('inputs').addEventListener(event,()=>{$('cal-confirmed').checked=false;},true);
- $('cal-tilt-confirmed').addEventListener('change',onChange);
- $('final-slope-angle').addEventListener('input',onChange);
- if(typeof MutationObserver!=='undefined')new MutationObserver(onChange).observe($('ball-tilt-status'),{childList:true,characterData:true,subtree:true});
+ function refreshTiltCalibration(){
+  if (snapshot) onTiltCalibration?.(update(snapshot));
+ }
+ $('cal-tilt-confirmed').addEventListener('change',refreshTiltCalibration);
+ $('final-slope-angle').addEventListener('tilt-reading',()=>{
+  $('cal-tilt-confirmed').checked=false;
+  $('cal-confirmed').checked=false;
+  refreshTiltCalibration();
+ });
  // Capture before the existing importer clears input.value for same-file reuse.
  $('photo').addEventListener('change',()=>{if(!$('photo').files?.[0])return;$('cal-tilt-confirmed').checked=false;$('cal-confirmed').checked=false;$('cal-result').value='unconfirmed';
   for(const id of ['cal-course','cal-hole','cal-actual-aim','cal-actual-yards','cal-actual-spin','cal-actual-caliper','cal-actual-power','cal-note'])$(id).value='';
