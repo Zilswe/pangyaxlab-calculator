@@ -1,3 +1,4 @@
+import {preferExcel} from './hybrid-selection.mjs';
 import {aimPbPresentation} from './units.mjs?v=5.5';
 import {createAimCalibrationUI} from './real-shot-ui.mjs?v=6.0.8';
 import {createRealAnalyzer} from '../real-regression.mjs';
@@ -41,6 +42,7 @@ let formulaNotice = '';
 let calibrationUI;
 let simulationInput;
 let simulationSeed;
+let simulationBaseline;
 let physicsWorker;
 let physicsTimer;
 
@@ -57,15 +59,26 @@ function clearSimulation() {
   $('physics-output').textContent = '';
   $('physics-alternatives').replaceChildren();
   $('physics-status').textContent = '';
+  $('hybrid-status').textContent = '';
+  document.body.dataset.hybrid = '';
 }
 
 $('engine-mode').addEventListener('change', () => {
-  const physics = $('engine-mode').value === 'physics';
-  document.body.dataset.engine = physics ? 'physics' : 'excel';
-  $('physics-panel').hidden = !physics;
-  $('physics-panel').open = physics;
-  if (!physics) cancelPhysics();
+  const mode = $('engine-mode').value;
+  document.body.dataset.engine = mode;
+  $('physics-panel').hidden = mode === 'excel';
+  $('physics-panel').open = mode !== 'excel';
+  render();
 });
+
+function showHybrid(selection) {
+  $('hybrid-status').textContent = 'Auto Hybrid · ' + (selection.engine === 'excel' ? 'Excel / ' : selection.engine === 'physics' ? 'Physics / ' : '') + selection.status + ' · ' + selection.reason;
+  document.body.dataset.hybrid = selection.engine ?? '';
+  if (selection.engine === 'physics') {
+    $('result').textContent = 'Auto Hybrid · Physics Experimental · ' + selection.reason;
+    showSimulation(selection.result);
+  }
+}
 
 $('physics-slope').addEventListener('input', () => {
   $('physics-slope-confirmed').checked = false;
@@ -92,7 +105,7 @@ function showSimulation(sim) {
     'Caliper (ระยะไม้ × สัดส่วน Power) ' + f(sim.caliper) + 'y',
     'Power ' + f(sim.percent) + '% · Actual Spin ' + sim.spin,
     'Aim Final ' + f(Math.abs(sim.aimDegrees)) + '° ' + direction,
-    'Aim Yards ' + f(Math.abs(sim.aimYards)) + 'y ' + direction + ' (บนแนวระนาบระยะพิน)',
+    Number.isFinite(sim.aimYards) ? 'Aim Yards ' + f(Math.abs(sim.aimYards)) + 'y ' + direction + ' (บนแนวระนาบระยะพิน)' : 'Aim Yards ไม่ทราบ · แนวเล็งไม่ตัดระนาบพินด้านหน้า',
     'จุดตัด X / Y / Z ' + [sim.landing.x, sim.landing.y, sim.landing.z].map(f).join(' / ') + 'y',
     'คลาด X / Y / Z ' + [sim.xError, sim.yError, sim.zError].map(f).join(' / ') + 'y · รวม ' + f(sim.miss) + 'y',
     'ความไวสูงสุดจาก Power ±0.1%, Aim ±0.01°, Spin ±1: ' + (sim.sensitivity.worstMiss?.toFixed(3) ?? 'ไม่ทราบ') + 'y',
@@ -116,7 +129,7 @@ function showBestClubs(results) {
     if (r?.status === 'Experimental') {
       const side = r.aimDegrees < 0 ? 'ซ้าย' : r.aimDegrees > 0 ? 'ขวา' : 'ตรง';
       detail.textContent = 'Caliper ' + r.caliper.toFixed(2) + 'y · Power ' + r.percent.toFixed(3) + '% · Spin ' + r.spin +
-        ' · Aim ' + Math.abs(r.aimDegrees).toFixed(4) + '° ' + side + ' · Aim Yards ' + Math.abs(r.aimYards).toFixed(3) +
+        ' · Aim ' + Math.abs(r.aimDegrees).toFixed(4) + '° ' + side + ' · Aim Yards ' + (Number.isFinite(r.aimYards) ? Math.abs(r.aimYards).toFixed(3) : 'ไม่ทราบ') +
         'y · residual ' + r.miss.toFixed(6) + 'y · sensitivity ' + (r.sensitivity.worstMiss?.toFixed(3) ?? 'ไม่ทราบ') + 'y · ' + r.reliability;
     } else detail.textContent = r?.reason ?? row.reason;
     entry.append(detail);
@@ -141,7 +154,8 @@ function startPhysics(type) {
       return;
     }
     cancelPhysics();
-    if (data.type === 'shot') showSimulation(data.result);
+    if (data.type === 'hybrid') showHybrid(data.selection);
+    else if (data.type === 'shot') showSimulation(data.result);
     else if (data.type === 'best') {
       $('physics-status').textContent = 'Auto Best Club · Experimental';
       showBestClubs(data.results);
@@ -157,9 +171,9 @@ function startPhysics(type) {
     cancelPhysics();
     $('physics-status').textContent = 'หมดเวลาค้นหา · ยังไม่พบผลที่ยืนยันได้ในเวลาที่กำหนด';
   }, type === 'best' ? 60000 : 20000);
-  worker.postMessage({type, input, excel:simulationSeed, profiles:clubSet});
+  worker.postMessage({type, input, excel:simulationSeed, excelBaseline:simulationBaseline, profiles:clubSet});
 }
-$('physics-run').addEventListener('click', () => startPhysics('shot'));
+$('physics-run').addEventListener('click', () => startPhysics($('engine-mode').value === 'hybrid' ? 'hybrid' : 'shot'));
 $('physics-best').addEventListener('click', () => startPhysics('best'));
 function synchronizeFormulaControls() {
   const choice = selected();
@@ -205,6 +219,7 @@ function render() {
   $('physics-slope-confirmed').checked = false;
   simulationInput = null;
   simulationSeed = {};
+  simulationBaseline = null;
   $('physics-run').disabled = true;
   clearSimulation();
   synchronizeFormulaControls();
@@ -265,6 +280,7 @@ function render() {
   const result = evaluateClubShot(models,choice,direction,input,$('allow-estimates').checked);
   simulationInput = {...input, club:choice.club, shot:choice.shot, ps, psBonus:ps === 0 ? 0 : row?.[ps === 1 ? 'ps1' : 'ps2'], range:choice.distance, angle:direction};
   simulationSeed = result.status === 'Unsupported' ? {} : result;
+  simulationBaseline = result;
   $('physics-run').disabled = false;
   const longitudinal = wind.crosswind ? 'ลมขวาง' : wind.side === 'head' ? 'ลมต้าน' : 'ลมส่ง';
   const lateral = {left:'พัดไปซ้าย',right:'พัดไปขวา'}[wind.lateral];
@@ -272,6 +288,10 @@ function render() {
   const aimPb = aimPbPresentation(result,input.screenMultiplier);
   const aimCalibration=calibrationUI?.update({baseline:result,context:shotContext});
   $('technical').textContent = JSON.stringify({...result,aimPb,aimCalibration,actualSpinLimit:input.maxSpin,formulaNotice,excelAngle:wind.angle,windSide:side},null,2);
+  if ($('engine-mode').value === 'hybrid') {
+    if (preferExcel(result,simulationInput)) showHybrid({engine:'excel',status:result.status,result,reason:'ใช้สูตร Excel ตรงหรือสูตรต้นทางที่กู้คืนได้'});
+    else startPhysics('hybrid');
+  }
   if (result.status === 'Unsupported') {
     $('result').textContent = 'Unsupported · ' + result.reason;
     return;
@@ -393,7 +413,7 @@ for (const id of ['club','shot','ps','spin']) {
       if ($('club').value === '6I') $('shot').value = 'iron';
       else if ($('shot').value === 'iron') $('shot').value = 'dunk';
     }
-    if (id === 'shot' && $('engine-mode').value !== 'physics') {
+    if (id === 'shot' && $('engine-mode').value === 'excel') {
       const supported = supportedPowerShots(selected());
       if (supported.length && !supported.includes(number('ps'))) {
         $('ps').value = String(supported[0]);

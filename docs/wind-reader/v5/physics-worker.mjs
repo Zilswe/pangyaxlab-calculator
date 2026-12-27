@@ -1,8 +1,11 @@
+import {resolveHybrid} from './hybrid-selection.mjs';
 import {solveRobustShot, clubAlternatives, rankAlternatives} from './advanced-solver.mjs';
 
 self.onmessage = ({data}) => {
   try {
-    if (data.type === 'best') {
+    if (data.type === 'hybrid') {
+      self.postMessage({type:'hybrid', selection:resolveHybrid(data.input,data.excelBaseline)});
+    } else if (data.type === 'best') {
       const alternatives = clubAlternatives(data.profiles, data.input);
       alternatives.forEach((alternative, index) => {
         if (alternative.input) alternative.result = solveRobustShot(alternative.input);

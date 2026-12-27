@@ -151,5 +151,5 @@ export function solvePhysicsShot(input, excel = {}, options = {}) {
     : !crossings ? 'ไม่พบการตัดระนาบหลุมขาลงในช่วง Power ที่ทดสอบ'
     : !aligned ? 'ปรับมุมให้เข้ากับแนวหลุมไม่สำเร็จ'
     : brackets ? 'มีช่วงคำตอบแต่ไม่ลู่เข้าถึง 0.02y' : 'ไม่พบช่วง Power ที่คร่อมระยะเป้าหมาย';
-  return {status: 'No solution', reason, evaluations, best, diagnostics:{crossings,aligned,brackets,minZ:Number.isFinite(minZ)?minZ:null,maxZ:Number.isFinite(maxZ)?maxZ:null}};
+  return {status: 'No solution', reason, evaluations, best, diagnostics:{budgetExhausted:evaluations>=MAX_EVALUATIONS,crossings,aligned,brackets,minZ:Number.isFinite(minZ)?minZ:null,maxZ:Number.isFinite(maxZ)?maxZ:null}};
 }

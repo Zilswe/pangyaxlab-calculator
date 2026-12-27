@@ -1,0 +1,6 @@
+{
+  "reference": "Original pinned SuperSS-Dev VM, independent of candidate integrator",
+  "checks": 158,
+  "maxResidual": 0.017618406317579473,
+  "conclusion": "Implementation/root verification only; underlying game physics remains unvalidated"
+}

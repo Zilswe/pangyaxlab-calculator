@@ -1,3 +1,4 @@
+import {coupledSearch} from './coupled-search.mjs';
 import {flightInput, solvePhysicsShot, TARGET_YARDS} from './physics-solver.mjs';
 import {simulateAdvanced, SHOTS, WOODS} from './advanced-flight.mjs';
 import {effectiveDistance} from './club-engine.mjs';
@@ -42,7 +43,7 @@ function sensitivity(flight, result) {
     perturbationMeaning:'Power ±0.1 percentage point, Aim ±0.01 geometric degree, Spin ±1; diagnostic choices, not measured player error'};
 }
 
-export function solveAdvanced(input, excel = {}) {
+export function solveAdvanced(input, excel = {}, searchOptions = {}) {
   const flight = advancedInput(input);
   if (flight.status) return flight;
   const options = {flight, simulate:simulateAdvanced, refineTransitions:true, method:'SuperSS-Dev ' + input.shot + ' PS' + input.ps};
@@ -53,9 +54,37 @@ export function solveAdvanced(input, excel = {}) {
     refined.evaluations += result.evaluations;
     result = refined;
   }
+  if (result.status === 'No solution' && (searchOptions.forceCoupled || input.distance<58 ||
+      result.best?.miss<2 || result.diagnostics?.brackets ||
+      (!result.diagnostics?.aligned && result.diagnostics?.crossings))) {
+    const spins = input.spin == null ? Array.from({length:(input.maxSpin ?? 21)+1},(_,spin)=>spin) : [input.spin];
+    let extraEvaluations = 0;
+    let recovered = null;
+    for (const spin of spins) {
+      const search = coupledSearch(flight, spin, result.best?.spin===spin ? result.best : null);
+      extraEvaluations += search.evaluations;
+      if (search.solution) {
+        recovered = search.solution;
+        break;
+      }
+    }
+    if (recovered) {
+      const landing = simulateAdvanced({...flight,spin:recovered.spin},recovered.power,recovered.aim,true);
+      const aimDegrees = -recovered.aim * 180 / Math.PI;
+      result = {...recovered,status:'Experimental',method:options.method+' / coupled Newton',
+        landing:Object.fromEntries(['x','y','z'].map(axis=>[axis,landing[axis]/3.2])),
+        path:landing.path.map(p=>Object.fromEntries(['x','y','z'].map(axis=>[axis,p[axis]/3.2]))),
+        time:landing.time,caliper:input.range*recovered.power,percent:100*recovered.power,
+        aimDegrees,aimYards:Math.cos(recovered.aim)>1e-8 ? input.distance*Math.tan(aimDegrees*Math.PI/180) : null,
+        evaluations:result.evaluations+extraEvaluations+1,numericalRecovery:'coupled-power-yaw'};
+    } else {
+      result.evaluations += extraEvaluations;
+      result.coupledEvaluations = extraEvaluations;
+    }
+  }
   if (result.status === 'No solution') {
     const d = result.diagnostics;
-    result.failureCategory = result.evaluations >= 22000 ? 'iteration-limit'
+    result.failureCategory = d?.budgetExhausted ? 'iteration-limit'
       : !d?.crossings ? 'height-intersection'
       : !d?.aligned ? 'aim-convergence'
       : d.maxZ < input.distance ? 'power-upper-bound'

@@ -35,7 +35,7 @@ test('V6.0.2 real UI handlers: special shots, upload reset, history focus and pr
   if(!e.children.some(o=>o.value===e.value))e.value=e.children[0]?.value??'';
  }
  const buttons=['clubDistance','distance','height'].map(id=>{let b=new Element('','button');b.dataset.historyField=id;return b});
- document={getElementById:id=>elements.get(id),createElement:tag=>new Element('',tag),querySelectorAll:()=>buttons,addEventListener(){},activeElement:null};
+ document={body:new Element('body'),getElementById:id=>elements.get(id),createElement:tag=>new Element('',tag),querySelectorAll:()=>buttons,addEventListener(){},activeElement:null};
  const profiles=Object.fromEntries([['1W',300],['2W',280],['3W',260]].map(([club,base])=>[club,{base,card:8,ps1:10,ps2:20}]));
  const saved=JSON.stringify(profiles);
  const store=new Map([['pangyaxlab.v5.clubSet.v1',saved],['pangyaxlab.v5.smartInputHistory.v1',JSON.stringify({version:1,entries:[{field:'distance',value:224.42,count:1,time:1},{field:'height',value:-3.41,count:1,time:1}],pairs:[]})]]);
