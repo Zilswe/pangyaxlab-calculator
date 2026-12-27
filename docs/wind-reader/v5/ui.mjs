@@ -73,7 +73,8 @@ $('engine-mode').addEventListener('change', () => {
 
 function showHybrid(selection) {
   $('hybrid-status').textContent = 'Auto Hybrid · ' + (selection.engine === 'excel' ? 'Excel / ' : selection.engine === 'physics' ? 'Physics / ' : '') + selection.status + ' · ' + selection.reason;
-  document.body.dataset.hybrid = selection.engine ?? '';
+  document.body.dataset.hybrid = selection.engine ?? 'blocked';
+  if (!selection.engine) $('result').textContent = 'Auto Hybrid · ' + selection.status + ' · ' + selection.reason;
   if (selection.engine === 'physics') {
     $('result').textContent = 'Auto Hybrid · Physics Experimental · ' + selection.reason;
     showSimulation(selection.result);
@@ -110,6 +111,7 @@ function showSimulation(sim) {
     'คลาด X / Y / Z ' + [sim.xError, sim.yError, sim.zError].map(f).join(' / ') + 'y · รวม ' + f(sim.miss) + 'y',
     'ความไวสูงสุดจาก Power ±0.1%, Aim ±0.01°, Spin ±1: ' + (sim.sensitivity.worstMiss?.toFixed(3) ?? 'ไม่ทราบ') + 'y',
     sim.sensitivity.complete ? 'ทดสอบความไวครบสองด้าน' : 'บางทิศของการเปลี่ยนค่าอยู่นอกช่วงที่ยิงได้',
+    'แหล่งแบบจำลอง ' + sim.method + ' · ' + sim.reliability,
   ].join('\n');
   $('physics-output').hidden = false;
 }
@@ -278,7 +280,7 @@ function render() {
   if ($('actualSpin').value !== '') input.spin = number('actualSpin');
   input.maxSpin = actualSpinLimit(clubSet[choice.club]);
   const result = evaluateClubShot(models,choice,direction,input,$('allow-estimates').checked);
-  simulationInput = {...input, club:choice.club, shot:choice.shot, ps, psBonus:ps === 0 ? 0 : row?.[ps === 1 ? 'ps1' : 'ps2'], range:choice.distance, angle:direction};
+  simulationInput = {...input, course:$('cal-course').value.trim(), hole:$('cal-hole').value.trim(), club:choice.club, shot:choice.shot, ps, psBonus:ps === 0 ? 0 : row?.[ps === 1 ? 'ps1' : 'ps2'], range:choice.distance, angle:direction};
   simulationSeed = result.status === 'Unsupported' ? {} : result;
   simulationBaseline = result;
   $('physics-run').disabled = false;

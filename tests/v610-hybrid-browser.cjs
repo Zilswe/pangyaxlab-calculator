@@ -22,6 +22,25 @@ const kind=process.argv[2]||'chromium';
   assert.equal(await page.locator('#technical').textContent(),original);
   assert.equal(await page.locator('#physics-output').isHidden(),true);
   assert.equal(await page.locator('#metrics').isVisible(),true);
+  for(const [club,range]of [['1W',320],['2W',300],['3W',280]]){
+   await page.selectOption('#club',club);
+   await page.fill('#distance','225.48');await page.fill('#height','-79.53');await page.fill('#angle','137.3');
+   assert.equal(await page.locator('#clubDistance').inputValue(),String(range));
+   const caseExcel=await page.locator('#technical').textContent();
+   await page.waitForFunction(()=>document.querySelector('#hybrid-status').textContent.includes('Chronicle 1 Chaos'),null,{timeout:30000});
+   assert.match(await page.locator('#hybrid-status').textContent(),/Physics \/ Experimental/);
+   assert.match(await page.locator('#hybrid-status').textContent(),/ผู้ใช้รายงาน/);
+   assert.match(await page.locator('#physics-output').textContent(),/Aim Yards/);
+   assert.match(await page.locator('#physics-output').textContent(),/แหล่งแบบจำลอง SuperSS-Dev/);
+   const spin=Number((await page.locator('#physics-output').textContent()).match(/Actual Spin (\d+)(?:\n|$)/m)[1]);
+   assert.ok(spin>=0&&spin<=21);
+   assert.equal(await page.locator('#technical').textContent(),caseExcel);
+   await page.selectOption('#engine-mode','excel');
+   assert.equal(await page.locator('#technical').textContent(),caseExcel);
+   assert.equal(await page.locator('#metrics').isVisible(),true);
+   await page.selectOption('#engine-mode','hybrid');
+  }
+  await page.selectOption('#club','1W');await page.fill('#distance','220');await page.fill('#height','0');await page.fill('#angle','60');
   await page.selectOption('#shot','tomahawk');
   assert.equal(await page.locator('#ps').inputValue(),'0');
   await page.waitForFunction(()=>document.querySelector('#hybrid-status').textContent.includes('Physics'),null,{timeout:30000});
