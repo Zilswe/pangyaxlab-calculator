@@ -18,7 +18,7 @@ export function createRealAnalyzer(options) {
   const thumbnail = document.createElement('canvas');
   return async file => {
     try {
-      const { image, dispose } = await loadScreenshot(file, () => {});
+      const { image, dispose } = await (options?.loadImage ?? loadScreenshot)(file, () => {});
       try {
         const { naturalWidth: width, naturalHeight: height } = image;
         const scale = Math.min(1, 360 / Math.max(width, height));

@@ -192,7 +192,7 @@ function textCrop(image, roi, ink, field, options = {}) {
   return cropped;
 }
 
-async function recognizeField(worker, image, layout, field, { whitelist, ink }, getCompass, onAttempt, pinRegions, elevationPunctuation) {
+async function recognizeField(worker, image, layout, field, { whitelist, ink }, getCompass, onAttempt, pinRegions, elevationPunctuation, includeImages = true) {
   let windFingerprintRecorded = false;
   const run = async ({ roi = layout[field], psm = '7', chars = whitelist, ...options } = {}) => {
     const crop = textCrop(image, roi, ink, field, options);
@@ -205,7 +205,7 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     }
     const bounds = pixelBounds(roi, image.naturalWidth, image.naturalHeight);
     let originalCrop, pixelSha256;
-    if (onAttempt) {
+    if (onAttempt && includeImages) {
       const original = Object.assign(document.createElement('canvas'), { width: bounds.width, height: bounds.height });
       const ctx = original.getContext('2d');
       ctx.drawImage(image, bounds.x, bounds.y, bounds.width, bounds.height, 0, 0, bounds.width, bounds.height);
@@ -219,7 +219,7 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
       field, layout: layout.name, roi, psm, chars, options,
       pixels: bounds, originalCrop, maskEmpty: !crop, pixelSha256,
       parsed: parseHudOcr(field, reading.text, reading.confidence),
-      crop: crop?.toDataURL('image/png') ?? null,
+      crop: includeImages ? crop?.toDataURL('image/png') ?? null : null,
     });
     return reading;
   };
@@ -529,8 +529,8 @@ function strongestFailure(attempts, result) {
   }
   return strongest;
 }
-export async function inspectShotHud(file, onMode, onField, stillCurrent = () => true, onAttempt, { elevationPunctuation = false, mainPowerBar = false } = {}) {
-  const loaded = await loadScreenshot(file, () => {});
+export async function inspectShotHud(file, onMode, onField, stillCurrent = () => true, onAttempt, { elevationPunctuation = false, mainPowerBar = false, loadImage = loadScreenshot, fastCapture = false } = {}) {
+  const loaded = await loadImage(file, () => {});
   try {
     const image = loaded.image;
     const canvas = document.createElement('canvas');
@@ -570,14 +570,16 @@ export async function inspectShotHud(file, onMode, onField, stillCurrent = () =>
         for (const field of Object.keys(ocrFields)) onField(field, { value: null, reason: 'OCR_WORKER_INIT' });
         return;
       }
-      for (const [field, { whitelist, ink }] of Object.entries(ocrFields)) {
+      const fields=fastCapture ? ['club','distance','elevation','wind','range'] : Object.keys(ocrFields);
+      for (const field of fields) {
+        const {whitelist,ink}=ocrFields[field];
         if (!stillCurrent()) break;
         try {
           const attempts = [];
           const result = await recognizeField(worker, image, layout, field, { whitelist, ink }, getCompass, attempt => {
             attempts.push(attempt);
             if (stillCurrent()) onAttempt?.(attempt);
-          }, pinRegions, elevationPunctuation);
+          }, pinRegions, elevationPunctuation, !fastCapture || Boolean(onAttempt));
           if (stillCurrent()) {
             const outcome = field === 'wind' ? summarizeWindFailure(result, attempts) :
               { ...result, candidate: reviewCandidate(field, result, attempts) };

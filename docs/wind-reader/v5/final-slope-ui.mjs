@@ -1,5 +1,7 @@
 import {finalSlopeCorrection} from './final-slope.mjs?v=6.1.7';
-import {readBallTilt,sideToAimDegrees} from './ball-tilt.mjs?v=6.1.7';
+import {readBallTilt,sideToAimDegrees} from './ball-tilt.mjs?v=6.1.8';
+
+import {captureFrame} from './capture-frame.mjs?v=6.1.8';
 
 const $ = id => document.getElementById(id);
 const parse = id => $(id).value.trim() === '' ? NaN : Number($(id).dataset.preciseAngle ?? $(id).value);
@@ -45,6 +47,7 @@ function restoreReading() {
         stored.toFixed(2)===field.value ? stored : Number(field.value);
       field.dataset.preciseAngle=String(value);
       field.value=value.toFixed(2);
+      $('ball-tilt-status').dataset.readState='restored';
       $('ball-tilt-status').textContent = 'คืนค่าจากภาพเดิมหรือค่าที่บันทึกไว้ · ตรวจแนวเล็งก่อนใช้';
     }
   } catch { /* A damaged draft must not block manual entry. */ }
@@ -58,30 +61,43 @@ function directional(value,digits,unit) {
 }
 
 function renderCardTilts(tilt) {
+  const capture=$('ball-tilt-status').dataset;
   const scope=JSON.parse($('final-slope-result').dataset.shotContext ?? '{}');
-  for (const panel of $('shot-summary').querySelectorAll('[data-card-tilt]')) {
+  const ready=Number.isFinite(tilt)&&capture.stage!=='main'&&capture.readState!=='review'&&capture.readState!=='restored';
+  for(const panel of $('shot-summary').querySelectorAll('[data-card-tilt]')) {
     const info=JSON.parse(panel.dataset.cardTilt);
-    const ready=Number.isFinite(tilt) && $('shot').value==='tomahawk' &&
-      parse('ps')===1 && ['1W','2W','3W'].includes($('club').value);
-    panel.hidden=!ready;
-    if (!ready) continue;
-    const distance=parse('distance');
-    const result=finalSlopeCorrection({
-      club:$('club').value,shot:'tomahawk',ps:1,fullRange:parse('clubDistance'),
-      powerPercent:info.power,tiltDegrees:tilt,
-      legacySlope:tilt===0 ? 0 : scope.physicsSlope || ($('physics-slope-confirmed').checked ? parse('physics-slope') : 0) || parse('slope'),
-      currentSideYards:info.yards,
-    });
-    const angleLabel=Math.abs(tilt).toFixed(2)+'° '+(tilt>0?'ขวาต่ำ':tilt<0?'ซ้ายต่ำ':'พื้นราบ');
-    if (result.status==='unsupported') {
-      panel.textContent='Ball Tilt '+angleLabel+' · Unsupported · '+result.reason;
+    const select=panel.parentElement.querySelector('[data-tilt-spin]');
+    panel.hidden=false;
+    panel.replaceChildren();
+    select.hidden=true;
+    const line=(text,large=false)=>{
+      const node=document.createElement('p');
+      node.textContent=text;
+      if(large)node.className='quick-final';
+      panel.append(node);
+    };
+    if(!ready) {
+      line('รอชดเชยลูกเอียง · ใช้ Wind Aim เป็นฐาน');
       continue;
     }
-    panel.textContent=[
-      'Ball Tilt '+angleLabel+(tilt===0?'':' · Experimental'),
-      'Tilt '+directional(result.correctionYards,2,'y')+' / '+directional(sideToAimDegrees(result.correctionYards,distance),4,'°'),
-      'Final '+directional(result.finalSideYards,2,'y')+' / '+directional(sideToAimDegrees(result.finalSideYards,distance),4,'°'),
-    ].join(' · ');
+    const distance=parse('distance');
+    const result=finalSlopeCorrection({
+      club:$('club').value,shot:$('shot').value,ps:parse('ps'),fullRange:parse('clubDistance'),
+      powerPercent:info.power,tiltDegrees:tilt,
+      legacySlope:tilt===0?0:scope.physicsSlope || ($('physics-slope-confirmed').checked?parse('physics-slope'):0) || parse('slope'),
+      currentSideYards:info.yards,
+      measuredCorrectionYards:measuredScope?.spin===Number(select.dataset.tiltSpin)&&Number.isFinite(parse(measuredId))?parse(measuredId):null,
+    });
+    if(result.status==='unsupported') {
+      line('Unsupported · ใช้ Wind Aim เป็นฐาน');
+      select.hidden=false;
+      continue;
+    }
+    const status=tilt===0?'พื้นราบ':({estimated:'Estimated',experimental:'Experimental',manual:'Manual'}[result.status]);
+    line(status+' · Ball Tilt Yards '+directional(result.correctionYards,2,'y'));
+    line('Ball Tilt Aim '+directional(sideToAimDegrees(result.correctionYards,distance),4,'°'));
+    line('Final Aim Yards '+directional(result.finalSideYards,2,'y'));
+    line('Final Aim '+directional(sideToAimDegrees(result.finalSideYards,distance),4,'°'),true);
   }
 }
 
@@ -102,7 +118,6 @@ function update() {
   let message;
 
   if ($(fields[0]).value.trim() === '') {
-    finalYards = base;
     message = $('ball-tilt-status').dataset.readState === 'failed'
       ? 'อ่านมุมจากภาพไม่ได้ · กรอกองศาเองหลังเผื่อลม'
       : 'กรอกองศาหลังเผื่อลมเพื่อเพิ่มค่าชดเชย';
@@ -127,9 +142,15 @@ function update() {
     }
   }
 
+  const reading=$('ball-tilt-status').dataset;
+  if (reading.stage==='main'||reading.readState==='review'||reading.readState==='restored') {
+    correction=finalYards=null;
+    message='รอยืนยันมุมหลังเผื่อลม · อ่านภาพแยกหรือกรอกมุมเอง';
+  }
   if (Number.isFinite(finalYards) && !Number.isFinite(parse(fields[1])) && context.source === 'Physics') {
-    message += ' · ฐาน Aim Yards จาก Physics Experimental' +
-      (Number.isInteger(context.spin) ? ' · Spin '+context.spin : '');
+    message += $('spin-cards').childElementCount && !measuredScope
+      ? ' · ค่ารวมแยกตามการ์ด Spin'
+      : ' · ฐาน Aim Yards จาก Physics Experimental'+(Number.isInteger(context.spin)?' · Spin '+context.spin:'');
   }
   if (base === null) {
     message += context.source === 'Excel'
@@ -156,6 +177,7 @@ function notifyReading() {
 function recordAngleEdit() {
   generation++;
   $('ball-tilt-status').dataset.readState = 'manual';
+  $('ball-tilt-status').dataset.stage = 'manual';
   $('ball-tilt-status').textContent = 'มุมที่แก้ไขเอง';
   notifyReading();
   saveReading();
@@ -232,6 +254,7 @@ function clearReading(newImage = false) {
   const status = $('ball-tilt-status');
   status.textContent = '';
   delete status.dataset.readState;
+  delete status.dataset.stage;
   $('ball-tilt-crop').hidden = true;
   $('ball-tilt-crop').removeAttribute('src');
   notifyReading();
@@ -250,7 +273,8 @@ async function readTiltCapture(input, replacesShot) {
   const status = $('ball-tilt-status');
   status.textContent = 'กำลังอ่านเส้นลูกเอียง';
   try {
-    const reading = await readBallTilt(file);
+    const start=performance.now();
+    const reading = await readBallTilt(file,captureFrame);
     if (token !== generation) return;
     if (reading.crop) {
       $('ball-tilt-crop').src = reading.crop;
@@ -260,10 +284,13 @@ async function readTiltCapture(input, replacesShot) {
     angleField.value = reading.angle === null ? '' : reading.angle.toFixed(2);
     if (reading.angle!==null) angleField.dataset.preciseAngle=String(reading.angle);
     else delete angleField.dataset.preciseAngle;
+    status.dataset.elapsed=String(performance.now()-start);
+    status.dataset.stage=replacesShot?'main':'post-wind';
     status.dataset.readState = reading.angle === null ? 'failed' : 'image';
+    if(!replacesShot)$('quick-capture').open=false;
     status.textContent = reading.angle === null
       ? 'อ่านไม่ได้ [' + reading.reason + '] · ' + reading.confidence + '/100'
-      : (replacesShot ? 'มุมเส้นในภาพหลัก ' : 'มุมเส้นหลังเผื่อลม ') + reading.angle.toFixed(2) + '° · ' + reading.confidence + '/100 · Experimental';
+      : (replacesShot ? 'มุมเส้นในภาพหลัก ' : 'มุมเส้นหลังเผื่อลม ') + reading.angle.toFixed(2) + '°'+(reading.angle===0?' · พื้นราบ':'')+' · ' + reading.confidence + '/100 · Experimental';
   } catch {
     if (token !== generation) return;
     status.dataset.readState = 'failed';
