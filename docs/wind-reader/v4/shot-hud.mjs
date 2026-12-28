@@ -81,15 +81,16 @@ export function resolveHudLayout(image, compass, mainPowerBar = false) {
 }
 
 // Find the red distance line in the upper HUD, above the shot controls.
-export function pinLabelRegions(image, layout) {
-  const { data, width, height } = image;
+export function pinLabelRegions(image, layout, frame = image) {
+  const {data,width:stride}=image;
+  const {width,height,x:offsetX=0,y:offsetY=0}=frame;
   const [, top, , bottom] = layout.distance;
   const search = pixelBounds([.423, top - .008, .590, bottom], width, height);
   let left = width, right = 0, first = height, last = 0;
   for (let y = search.y; y < search.y + search.height; y++) {
     let count = 0, rowLeft = width, rowRight = 0;
     for (let x = search.x; x < search.x + search.width; x++) {
-      const i = (y * width + x) * 4;
+      const i = ((y-offsetY)*stride+x-offsetX)*4;
       const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
       if (r < 150 || r - g < 70 || r - b < 65) continue;
       count++;

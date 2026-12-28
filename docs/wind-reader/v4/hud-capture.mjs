@@ -1,8 +1,9 @@
+import {cropKey,recognitionKey,readCachedPass,rememberPass,setRecognitionMode,probeNumericTemplates} from './hud-session-ocr.mjs?v=6.1.9';
 import { agreeOnClub, locateClubBadge } from './club-badge.mjs';
 import { loadScreenshot } from '../image-loader.mjs';
 import { locateScreenshot } from '../screenshot-analysis.mjs';
-import { corroborateRangeDigits, corroborateWindDigit, detectShotMode, detectMainPowerBar, resolveHudLayout, ocrFields, normalizeElevationOcr, parseHudOcr, pinLabelRegions, pixelBounds, resolveRangeEvidence, resolveWindLabels,
-  reviewCandidate, summarizeWindFailure, validateCriticalPasses } from './shot-hud.mjs?v=6.1.6';
+import { corroborateRangeDigits, corroborateWindDigit, detectShotMode, detectMainPowerBar, resolveHudLayout, hudLayout, ocrFields, normalizeElevationOcr, parseHudOcr, pinLabelRegions, pixelBounds, resolveRangeEvidence, resolveWindLabels,
+  reviewCandidate, summarizeWindFailure, validateCriticalPasses } from './shot-hud.mjs?v=6.1.9';
 import { sha256 } from './ocr-fingerprint.mjs';
 
 const assets = new URL('./ocr-assets/', import.meta.url);
@@ -26,6 +27,9 @@ function ocrWorker() {
     });
   })().catch(error => { workerPromise = null; throw error; });
 }
+
+// Warm the same resident worker used by the fallback queue.
+export function warmHudOcr() { return ocrWorker(); }
 
 function removeEdgeInk(data, width, height, pad) {
   const stack = [];
@@ -192,16 +196,37 @@ function textCrop(image, roi, ink, field, options = {}) {
   return cropped;
 }
 
-async function recognizeField(worker, image, layout, field, { whitelist, ink }, getCompass, onAttempt, pinRegions, elevationPunctuation, includeImages = true) {
+async function recognizeField(worker, image, layout, field, { whitelist, ink }, getCompass, onAttempt, pinRegions, elevationPunctuation, includeImages = true, session) {
   let windFingerprintRecorded = false;
   const run = async ({ roi = layout[field], psm = '7', chars = whitelist, ...options } = {}) => {
-    const crop = textCrop(image, roi, ink, field, options);
-    let reading = { text: '', confidence: 0 };
-    if (crop) {
-      await worker.setParameters({ tessedit_char_whitelist: chars, tessedit_pageseg_mode: psm });
-      const { data } = await worker.recognize(crop);
-      reading = field === 'elevation' && elevationPunctuation
-        ? {...data,text:normalizeElevationOcr(data.text)} : data;
+    const current=()=>{ if(session&&!session.current())throw Error('OCR_SUPERSEDED'); };
+    current();
+    const key=session ? await cropKey(image,roi,{field,ink,psm,chars,options,elevationPunctuation}) : null;
+    current();
+    let reading=readCachedPass(key), crop;
+    const sourceHit=Boolean(reading);
+    if(reading) session.hits++;
+    else {
+      crop=textCrop(image,roi,ink,field,options);
+      reading={text:'',confidence:0};
+      if(crop) {
+        const prepared=session ? await recognitionKey(crop,{field,psm,chars,elevationPunctuation}) : null;
+        current();
+        const cached=readCachedPass(prepared);
+        if(cached) {
+          reading=cached;
+          session.hits++;
+        } else {
+          await setRecognitionMode(worker,chars,psm,Boolean(session));
+          current();
+          const {data}=await worker.recognize(crop);
+          if(session)session.recognitions++;
+          reading=field==='elevation'&&elevationPunctuation
+            ? {...data,text:normalizeElevationOcr(data.text)} : data;
+          rememberPass(prepared,reading);
+        }
+        rememberPass(key,reading);
+      }
     }
     const bounds = pixelBounds(roi, image.naturalWidth, image.naturalHeight);
     let originalCrop, pixelSha256;
@@ -217,7 +242,7 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     }
     onAttempt?.({
       field, layout: layout.name, roi, psm, chars, options,
-      pixels: bounds, originalCrop, maskEmpty: !crop, pixelSha256,
+      pixels: bounds, originalCrop, maskEmpty: !crop && !sourceHit, pixelSha256,
       parsed: parseHudOcr(field, reading.text, reading.confidence),
       crop: includeImages ? crop?.toDataURL('image/png') ?? null : null,
     });
@@ -529,16 +554,27 @@ function strongestFailure(attempts, result) {
   }
   return strongest;
 }
-export async function inspectShotHud(file, onMode, onField, stillCurrent = () => true, onAttempt, { elevationPunctuation = false, mainPowerBar = false, loadImage = loadScreenshot, fastCapture = false } = {}) {
+export async function inspectShotHud(file, onMode, onField, stillCurrent = () => true, onAttempt, { elevationPunctuation = false, mainPowerBar = false, loadImage = loadScreenshot, fastCapture = false, sessionOcr = false, onStats, omitMode = false } = {}) {
   const loaded = await loadImage(file, () => {});
   try {
     const image = loaded.image;
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.min(960, image.naturalWidth);
-    canvas.height = Math.max(1, Math.round(canvas.width * image.naturalHeight / image.naturalWidth));
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const w=image.naturalWidth,h=image.naturalHeight;
+    const width=Math.min(960,w), height=Math.max(1,Math.round(width*h/w));
+    const commonLayout=sessionOcr&&omitMode ? hudLayout(width,height) : null;
+    let pixels,frame;
+    // Known V5 capture geometry only needs the small red pin-label search.
+    // Other callers keep the legacy full probe used for mode/layout fallback.
+    if(!commonLayout||commonLayout.distance[0]<.46){
+      frame=commonLayout?{width,height}:null;
+      const box=commonLayout
+        ? pixelBounds([.423,commonLayout.distance[1]-.008,.590,commonLayout.distance[3]],width,height)
+        : {x:0,y:0,width,height};
+      if(frame)Object.assign(frame,{x:box.x,y:box.y});
+      const canvas=Object.assign(document.createElement('canvas'),{width:box.width,height:box.height});
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      ctx.drawImage(image,-box.x,-box.y,width,height);
+      pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+    }
     let compass;
     const getCompass = () => {
       if (compass) return compass;
@@ -546,7 +582,7 @@ export async function inspectShotHud(file, onMode, onField, stillCurrent = () =>
       const hud = locateScreenshot(image, frame, { adaptive: true, gameHud: true });
       return compass = { frame, hud };
     };
-    let layout = resolveHudLayout(pixels, undefined, mainPowerBar);
+    let layout = commonLayout ?? resolveHudLayout(pixels, undefined, mainPowerBar);
     if (!layout && image.naturalWidth > image.naturalHeight) {
       const { frame, hud } = getCompass();
       if (hud.selected) layout = resolveHudLayout(pixels, {
@@ -558,8 +594,9 @@ export async function inspectShotHud(file, onMode, onField, stillCurrent = () =>
       for (const field of Object.keys(ocrFields)) onField(field, { value: null, reason: 'OCR_UNSUPPORTED_LAYOUT' });
       return;
     }
-    onMode((mainPowerBar ? detectMainPowerBar : detectShotMode)(pixels, layout));
-    const pinRegions = layout.distance[0] < .46 ? pinLabelRegions(pixels, layout) : null;
+    if(!omitMode)onMode((mainPowerBar ? detectMainPowerBar : detectShotMode)(pixels, layout));
+    const pinRegions=layout.distance[0]<.46?pinLabelRegions(pixels,layout,frame??pixels):null;
+    const session=sessionOcr&&!onAttempt?{hits:0,recognitions:0,current:stillCurrent,templates:{}}:null;
     const read = queue.then(async () => {
       if (!stillCurrent()) return;
       let worker;
@@ -575,12 +612,17 @@ export async function inspectShotHud(file, onMode, onField, stillCurrent = () =>
         const {whitelist,ink}=ocrFields[field];
         if (!stillCurrent()) break;
         try {
-          const attempts = [];
+          const attempts=[];
+          const probe=session?probeNumericTemplates(image,layout[field],field,layout.name):null;
           const result = await recognizeField(worker, image, layout, field, { whitelist, ink }, getCompass, attempt => {
             attempts.push(attempt);
             if (stillCurrent()) onAttempt?.(attempt);
-          }, pinRegions, elevationPunctuation, !fastCapture || Boolean(onAttempt));
+          }, pinRegions, elevationPunctuation, !fastCapture || Boolean(onAttempt),session);
           if (stillCurrent()) {
+            if(probe){
+              session.templates[field]={proposal:probe.proposal,accepted:result.value};
+              probe.learn(result);
+            }
             const outcome = field === 'wind' ? summarizeWindFailure(result, attempts) :
               { ...result, candidate: reviewCandidate(field, result, attempts) };
             const reason = outcome.value === null && attempts.length && attempts.every(attempt => attempt.maskEmpty)
@@ -588,6 +630,7 @@ export async function inspectShotHud(file, onMode, onField, stillCurrent = () =>
             onField(field, { ...outcome, reason });
           }
         } catch (error) {
+          if(error.message==='OCR_SUPERSEDED') break;
           console.warn('OCR_FIELD_FAILED', field, error);
           if (stillCurrent()) onField(field, { value: null,
             reason: error.message === 'OCR_CROP_OUT_OF_BOUNDS' ? error.message : 'OCR_FIELD_FAILED',
@@ -597,6 +640,7 @@ export async function inspectShotHud(file, onMode, onField, stillCurrent = () =>
     });
     queue = read.catch(() => {});
     await read;
+    if(session&&stillCurrent())onStats?.({hits:session.hits,recognitions:session.recognitions,templates:session.templates});
   } finally {
     loaded.dispose();
   }
