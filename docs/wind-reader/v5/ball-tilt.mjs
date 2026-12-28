@@ -77,7 +77,7 @@ export async function readBallTilt(file,loadImage=loadScreenshot) {
   try {
     const image=loaded.image,w=image.naturalWidth,h=image.naturalHeight;
     if (w<=h) return {angle:null,confidence:0,reason:'BALL_HUD_LAYOUT'};
-    const layout=hudLayout(w,h);
+    const layout=loaded.layout??hudLayout(w,h);
     const priors=layout ? [layout.name] : ['phone-landscape','desktop'];
     const size=Math.max(32,Math.round(w*.057));
     const crop=document.createElement('canvas');
@@ -91,7 +91,8 @@ export async function readBallTilt(file,loadImage=loadScreenshot) {
     const candidates=[];
     for (const prior of priors) {
       const phone=prior==='phone-landscape';
-      const cx=w*(phone?.117:.040), cy=h*(phone?.839:.862);
+      const [priorX,priorY]=layout?.ballCentre??(phone?[.117,.839]:[.040,.862]);
+      const cx=w*priorX, cy=h*priorY;
       const nominal=draw(cx,cy);
       const marker=markerCentre(nominal);
       const consider=(pixels,source,requiresRim,minimum=82)=>{
