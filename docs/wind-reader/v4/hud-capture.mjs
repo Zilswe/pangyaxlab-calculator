@@ -1,8 +1,8 @@
 import { agreeOnClub, locateClubBadge } from './club-badge.mjs';
 import { loadScreenshot } from '../image-loader.mjs';
 import { locateScreenshot } from '../screenshot-analysis.mjs';
-import { corroborateRangeDigits, corroborateWindDigit, detectShotMode, resolveHudLayout, ocrFields, normalizeElevationOcr, parseHudOcr, pinLabelRegions, pixelBounds, resolveRangeEvidence, resolveWindLabels,
-  reviewCandidate, summarizeWindFailure, validateCriticalPasses } from './shot-hud.mjs?v=6.0';
+import { corroborateRangeDigits, corroborateWindDigit, detectShotMode, detectMainPowerBar, resolveHudLayout, ocrFields, normalizeElevationOcr, parseHudOcr, pinLabelRegions, pixelBounds, resolveRangeEvidence, resolveWindLabels,
+  reviewCandidate, summarizeWindFailure, validateCriticalPasses } from './shot-hud.mjs?v=6.1.6';
 import { sha256 } from './ocr-fingerprint.mjs';
 
 const assets = new URL('./ocr-assets/', import.meta.url);
@@ -529,7 +529,7 @@ function strongestFailure(attempts, result) {
   }
   return strongest;
 }
-export async function inspectShotHud(file, onMode, onField, stillCurrent = () => true, onAttempt, { elevationPunctuation = false } = {}) {
+export async function inspectShotHud(file, onMode, onField, stillCurrent = () => true, onAttempt, { elevationPunctuation = false, mainPowerBar = false } = {}) {
   const loaded = await loadScreenshot(file, () => {});
   try {
     const image = loaded.image;
@@ -546,19 +546,19 @@ export async function inspectShotHud(file, onMode, onField, stillCurrent = () =>
       const hud = locateScreenshot(image, frame, { adaptive: true, gameHud: true });
       return compass = { frame, hud };
     };
-    let layout = resolveHudLayout(pixels);
+    let layout = resolveHudLayout(pixels, undefined, mainPowerBar);
     if (!layout && image.naturalWidth > image.naturalHeight) {
       const { frame, hud } = getCompass();
       if (hud.selected) layout = resolveHudLayout(pixels, {
         x: hud.selected.x / frame.width, y: hud.selected.y / frame.height,
-      });
+      }, mainPowerBar);
     }
     if (!layout) {
       onMode({ mode: null, reason: 'Unsupported HUD layout' });
       for (const field of Object.keys(ocrFields)) onField(field, { value: null, reason: 'OCR_UNSUPPORTED_LAYOUT' });
       return;
     }
-    onMode(detectShotMode(pixels, layout));
+    onMode((mainPowerBar ? detectMainPowerBar : detectShotMode)(pixels, layout));
     const pinRegions = layout.distance[0] < .46 ? pinLabelRegions(pixels, layout) : null;
     const read = queue.then(async () => {
       if (!stillCurrent()) return;

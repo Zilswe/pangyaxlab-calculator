@@ -2,13 +2,13 @@ import {createPrivateReferenceUI} from './private-reference.mjs';
 import {caliperConsistency} from './precision-engine.mjs';
 import {preferExcel,resolveHybrid} from './hybrid-selection.mjs';
 import {aimPbPresentation} from './units.mjs?v=5.5';
-import {createAimCalibrationUI} from './real-shot-ui.mjs?v=6.1.5';
+import {createAimCalibrationUI} from './real-shot-ui.mjs?v=6.1.6';
 import {createRealAnalyzer} from '../real-regression.mjs';
 import {initWindCrop} from '../v4/manual-wind-crop.mjs';
 import {screenshotWind} from '../v4/integration.mjs';
 import {candidates, excelWind, selectShot, resolveSpinGroup, supportedPowerShots, actualSpinLimit} from './shot-selection.mjs?v=6.0.7-recovery';
 import {clubs, fields as profileFields, loadClubSet, saveClubSet, withRelatedWoods, evaluateClubShot, effectiveDistance, recommendClubs} from './club-engine.mjs?v=6.0.7-recovery';
-import {inspectShotHud} from '../v4/hud-capture.mjs?v=6.0';
+import {inspectShotHud} from '../v4/hud-capture.mjs?v=6.1.6';
 import {createSmartHistory} from './smart-history.mjs';
 import {createInputHistory} from '../v4/input-history.mjs';
 const readWind = createRealAnalyzer({adaptive:true,gameHud:true,recoverRingArrow:true});
@@ -78,6 +78,15 @@ function shotCard(result, spin, simulated) {
     const direction = angle < 0 ? 'ซ้าย' : angle > 0 ? 'ขวา' : 'ตรง';
     line('Aim ' + (Number.isFinite(angle) ? format(Math.abs(angle), 4, '°') + ' ' + direction : '—'));
     line('Aim Yards ' + format(Math.abs(result.aimYards ?? NaN), 3, 'y'));
+    if (Number.isFinite(result.aimYards)) {
+      const select = document.createElement('button');
+      select.type = 'button';
+      select.textContent = 'ใช้ Spin '+spin+' กับลูกเอียง';
+      select.setAttribute('aria-pressed','false');
+      select.dataset.tiltSpin = String(spin);
+      select.addEventListener('click',()=>usePhysicsTilt(result));
+      card.append(select);
+    }
   } else {
     line('Aim ' + format(result.aimScreen, 3, '') + ' · Excel');
     line('ทิศเล็ง / Aim Yards ยังไม่ยืนยัน', 'shot-basis');
@@ -96,6 +105,7 @@ function showSelectedShot(result, simulated = false) {
 function showSpinCards(precision) {
   const options = $('actualSpin').value === '' ? precision?.options ?? [] : [];
   $('spin-cards').replaceChildren(...options.map(({spin, result}) => shotCard(result, spin, true)));
+  updateTiltSelection(JSON.parse($('final-slope-result').dataset.shotContext ?? '{}').spin ?? null);
   $('shot-summary-status').textContent = options.length
     ? 'ทางเลือก Spin จำนวนเต็ม · แบบจำลอง Physics'
     : $('selected-shot').childElementCount ? 'ผลที่เลือก' : 'Unsupported · ยังไม่มีผล Spin จำนวนเต็ม';
@@ -122,10 +132,22 @@ function cancelPhysics() {
 }
 
 // Read-only handoff. Ball Tilt never supplies input to either main engine.
-function publishTiltContext(source = '', power = null, yards = null, physicsSlope = 0) {
+function publishTiltContext(source = '', power = null, yards = null, physicsSlope = 0, spin = null) {
   const panel = $('final-slope-result');
-  panel.dataset.shotContext = JSON.stringify({source,power,yards,physicsSlope});
+  panel.dataset.shotContext = JSON.stringify({source,power,yards,physicsSlope,spin});
   panel.dispatchEvent(new Event('tilt-context'));
+  updateTiltSelection(spin);
+}
+
+function updateTiltSelection(spin) {
+  for (const button of $('shot-summary').querySelectorAll('[data-tilt-spin]')) {
+    button.setAttribute('aria-pressed',String(spin!==null && Number(button.dataset.tiltSpin)===spin));
+  }
+}
+
+function usePhysicsTilt(result) {
+  publishTiltContext('Physics',result.percent,result.aimYards,
+    $('physics-slope-confirmed').checked ? number('physics-slope') : 0,result.spin);
 }
 
 function clearSimulation() {
@@ -245,7 +267,7 @@ function showSimulation(sim) {
     : sim.status + ' · ' + sim.reason;
   if (sim.status !== 'Experimental') return;
   showSelectedShot(sim, true);
-  publishTiltContext('Physics',sim.percent,sim.aimYards,$('physics-slope-confirmed').checked ? number('physics-slope') : 0);
+  usePhysicsTilt(sim);
   const f = value => value.toFixed(6);
   const direction = sim.aimDegrees < 0 ? 'ซ้าย' : sim.aimDegrees > 0 ? 'ขวา' : 'ตรง';
   $('physics-output').textContent = [
@@ -834,7 +856,8 @@ function applyOcrField(field, value) {
   }
   $(id).value = value;
   if (field === 'range') rangeSource = 'ocr';
-  else if (field === 'club' && rangeSource === 'profile') useSavedClubDistance();
+  else if (field === 'club' && !manual.has('clubDistance') &&
+    (rangeSource === 'profile' || effectiveDistance(clubSet[value] ?? {},number('ps'))!==null)) useSavedClubDistance();
 }
 
 $('photo').addEventListener('change', async () => {
@@ -860,6 +883,7 @@ $('photo').addEventListener('change', async () => {
   $('wind-slider').value = '0';
   closeDropdowns();
   $('ocr').textContent = 'กำลังอ่านภาพ';
+  $('photo-shot-mode').textContent = 'กำลังอ่านแถบ Power';
   $('height-status').textContent = '';
   render();
 
@@ -868,7 +892,19 @@ $('photo').addEventListener('change', async () => {
   const current = () => token === generation;
   let detectedMode = null;
   const ocr = inspectShotHud(file, detection => {
-    if (current()) detectedMode = detection.mode;
+    if (!current()) return;
+    detectedMode = detection.mode;
+    if (manual.has('shot') || manual.has('ps')) {
+      $('photo-shot-mode').textContent = 'คงท่าและ PS ที่เลือกเอง';
+      return;
+    }
+    $('shot').value = detectedMode === 'power' ? 'tomahawk' : 'dunk';
+    $('ps').value = detectedMode === 'power' ? '1' : '0';
+    if (detectedMode === 'power') rangeSource = manual.has('clubDistance') ? 'manual' : 'profile';
+    if (!manual.has('clubDistance') && $('club').value && rangeSource === 'profile') useSavedClubDistance();
+    $('photo-shot-mode').textContent = detectedMode === 'power' ? 'แถบแดง · Tomahawk PS1'
+      : detectedMode === 'normal' ? 'แถบน้ำเงิน · Dunk Normal' : 'อ่านสีแถบไม่ได้ · Dunk Normal';
+    render();
   }, (field,result) => {
     if (!current()) return;
     // A boosted or unconfirmed HUD range must not be used as a Normal range.
@@ -879,9 +915,13 @@ $('photo').addEventListener('change', async () => {
     status.push(field + ': ' + (result.value ?? result.reason) + ' (' + (result.confidence ?? 0) + '/100)');
     $('ocr').textContent = status.join(' · ');
     render();
-  },current,undefined,{elevationPunctuation:true}).catch(() => {
+  },current,undefined,{elevationPunctuation:true,mainPowerBar:true}).catch(() => {
     if (!current()) return;
     $('ocr').textContent = 'อ่านตัวเลขจากภาพไม่ได้';
+    if ($('photo-shot-mode').textContent==='กำลังอ่านแถบ Power') {
+      $('photo-shot-mode').textContent = manual.has('shot') || manual.has('ps')
+        ? 'คงท่าและ PS ที่เลือกเอง' : 'อ่านสีแถบไม่ได้ · Dunk Normal';
+    }
     if (!manual.has('height')) $('height-status').textContent = 'อ่านความสูงไม่ได้ · กรอกเองได้';
   });
 

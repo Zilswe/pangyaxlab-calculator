@@ -51,7 +51,7 @@ function stripScores(image, [left, top, right, bottom]) {
   });
 }
 
-export function resolveHudLayout(image, compass) {
+export function resolveHudLayout(image, compass, mainPowerBar = false) {
   const known = hudLayout(image.width, image.height);
   if (known) return known;
   const ratio = image.width / image.height;
@@ -64,7 +64,7 @@ export function resolveHudLayout(image, compass) {
   }
   const candidates = blend === 0 || blend === 1 ? [interpolated] : [interpolated, desktop, phone];
   const supported = candidates.filter(candidate => {
-    const result = detectShotMode(image, candidate);
+    const result = (mainPowerBar ? detectMainPowerBar : detectShotMode)(image, candidate);
     return result.mode && result.evidence.frame >= .55 && Math.max(result.evidence.red, result.evidence.blue) >= .55;
   });
   if (supported.length === 1) return supported[0];
@@ -115,18 +115,35 @@ export function pinLabelRegions(image, layout) {
   };
 }
 
-export function detectShotMode(image, layout = hudLayout(image.width, image.height)) {
-  if (!layout) return { mode: null, reason: 'Unsupported HUD layout' };
+function mainGaugeEvidence(image, layout) {
   const [left, top, right, bottom] = layout.gauge;
   const middle = (left + right) / 2;
   const lanes = [[left, top, middle, bottom], [middle, top, right, bottom]];
-  const red = Math.min(...lanes.map(region => coverage(image, region, 'red')));
-  const blue = Math.min(...lanes.map(region => coverage(image, region, 'blue')));
-  const frame = coverage(image, layout.rim, 'silver');
+  return {
+    layout:layout.name,
+    red:Math.min(...lanes.map(region=>coverage(image,region,'red'))),
+    blue:Math.min(...lanes.map(region=>coverage(image,region,'blue'))),
+    frame:coverage(image,layout.rim,'silver'),
+  };
+}
+
+export function detectMainPowerBar(image, layout = hudLayout(image.width,image.height)) {
+  if (!layout) return {mode:null,reason:'Unsupported HUD layout'};
+  const evidence = mainGaugeEvidence(image,layout);
+  const {red,blue,frame} = evidence;
+  if (frame>=.4 && red>=.50 && blue<.22) return {mode:'power',evidence};
+  if (frame>=.4 && blue>=.40 && red<.15) return {mode:'normal',evidence};
+  return {mode:null,reason:'Main gauge colour unconfirmed',evidence};
+}
+
+export function detectShotMode(image, layout = hudLayout(image.width, image.height)) {
+  if (!layout) return { mode: null, reason: 'Unsupported HUD layout' };
+  const gauge = mainGaugeEvidence(image,layout);
+  const {red,blue,frame} = gauge;
   const strip = stripScores(image, layout.strip);
   const activeStrip = strip.every(value => value >= .38);
   const partialStrip = strip.filter(value => value >= .38).length >= 2;
-  const evidence = { layout: layout.name, red, blue, frame, strip };
+  const evidence = {...gauge,strip};
   if (frame >= .4 && red >= .50 && activeStrip) return { mode: 'power', evidence };
   if (frame >= .4 && blue >= .40 && red < .15 && !partialStrip) return { mode: 'normal', evidence };
   return { mode: null, reason: 'Gauge and active-control evidence is incomplete or conflicts', evidence };
