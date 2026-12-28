@@ -1,6 +1,6 @@
 import {hudLayout} from '../v4/shot-hud.mjs';
 import {loadScreenshot} from '../image-loader.mjs';
-import {measureGreenLine} from './tilt-line.mjs?v=6.1.7';
+import {measureGreenLine} from './tilt-line.mjs?v=6.1.8';
 export {measureGreenLine};
 
 function components({data,width,height}, matches) {
@@ -72,8 +72,8 @@ function rimSupport({data,width,height}) {
   return strongest;
 }
 
-export async function readBallTilt(file) {
-  const loaded = await loadScreenshot(file,()=>{});
+export async function readBallTilt(file,loadImage=loadScreenshot) {
+  const loaded = await loadImage(file,()=>{});
   try {
     const image=loaded.image,w=image.naturalWidth,h=image.naturalHeight;
     if (w<=h) return {angle:null,confidence:0,reason:'BALL_HUD_LAYOUT'};

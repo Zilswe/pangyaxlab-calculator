@@ -7,7 +7,7 @@ function bindClipboard({button,input,status,pasteTarget,preview}) {
   input.addEventListener('change', () => {
     generation++;
     if (!handingOff && previewUrl) {
-      if (preview) preview.hidden = true;
+      if (preview) { preview.hidden = true; preview.parentElement.hidden=true; preview.parentElement.open=false; }
       preview?.removeAttribute('src');
       URL.revokeObjectURL(previewUrl);
       previewUrl = undefined;
@@ -33,6 +33,7 @@ function bindClipboard({button,input,status,pasteTarget,preview}) {
       if (preview) {
         preview.src = url;
         preview.hidden = false;
+        preview.parentElement.hidden=false;
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         previewUrl = url;
       }

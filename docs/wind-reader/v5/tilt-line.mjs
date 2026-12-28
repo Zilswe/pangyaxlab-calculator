@@ -50,12 +50,18 @@ function linearFit(points, previous=null, cutoff=1) {
 function pairSeeds(points,width) {
   // Deterministic sampling keeps UI and diagnostics repeatable.
   const seeds=[];
+  const seen=new Set();
   const stride=Math.max(1,Math.floor(points.length/58));
   for (let i=0;i<points.length;i+=stride) for (let j=i+stride;j<points.length;j+=stride) {
     const a=points[i],b=points[j],dx=b.x-a.x;
     if (dx<width*.32) continue;
     const slope=(b.y-a.y)/dx;
-    if (Math.abs(slope)<=.5774) seeds.push({slope,intercept:a.y-slope*a.x});
+    if (Math.abs(slope)>.5774) continue;
+    const intercept=a.y-slope*a.x;
+    const key=slope+':'+intercept;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    seeds.push({slope,intercept});
   }
   return seeds;
 }
@@ -77,11 +83,15 @@ function houghSeeds(points,width,height) {
   return seeds;
 }
 
-function follow(points,seed,width,tolerance) {
-  const columns=new Array(width);
+function follow(points,seed,columns,errors,tolerance) {
+  columns.fill(null);
+  errors.fill(Infinity);
   for (const p of points) {
     const error=Math.abs(p.y-seed.intercept-seed.slope*p.x);
-    if (error<=tolerance && (!columns[p.x] || error<columns[p.x].error)) columns[p.x]={...p,error};
+    if (error<=tolerance && error<errors[p.x]) {
+      columns[p.x]=p;
+      errors[p.x]=error;
+    }
   }
   return columns.filter(Boolean);
 }
@@ -94,8 +104,9 @@ export function measureGreenLine(image, method='robust') {
   const seeds=method==='hough' ? houghSeeds(points,width,height) : pairSeeds(points,width);
   const tolerance=Math.max(1.15,height*.019);
   const candidates=[];
+  const columns=new Array(width), errors=new Float64Array(width);
   for (const seed of seeds) {
-    const inliers=follow(points,seed,width,tolerance);
+    const inliers=follow(points,seed,columns,errors,tolerance);
     if (inliers.length<width*.33) continue;
     const left=inliers[0],right=inliers.at(-1);
     if (right.x-left.x<width*.50 || left.x>width*.39 || right.x<width*.61) continue;

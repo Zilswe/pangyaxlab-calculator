@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import * as clubEngine from '../docs/wind-reader/v5/club-engine.mjs';
+import {conflictingWoodRange} from '../docs/wind-reader/v5/capture-frame.mjs';
 import * as shotSelection from '../docs/wind-reader/v5/shot-selection.mjs';
 import {createSmartHistory} from '../docs/wind-reader/v5/smart-history.mjs';
 import {createInputHistory} from '../docs/wind-reader/v4/input-history.mjs';
@@ -15,6 +16,7 @@ test('V6.0.2 real UI handlers: special shots, upload reset, history focus and pr
   constructor(id='',tag='div'){this.id=id;this.tagName=tag.toUpperCase();this._value='';this.children=[];this.dataset={};this.listeners={};this.hidden=id.endsWith('Menu');this.style={setProperty(){}};}
   get value(){return String(this._value??'')} set value(v){this._value=v}
   get options(){return this.children}
+  get selectedOptions(){return this.children.filter(option=>option.value===this.value)}
   get childElementCount(){return this.children.length}
   addEventListener(type,fn){(this.listeners[type]??=[]).push(fn)}
   async fire(type){const e={target:this,preventDefault(){}};for(const fn of this.listeners[type]??[])await fn(e);}
@@ -41,8 +43,10 @@ test('V6.0.2 real UI handlers: special shots, upload reset, history focus and pr
  const saved=JSON.stringify(profiles);
  const store=new Map([['pangyaxlab.v5.clubSet.v1',saved],['pangyaxlab.v5.smartInputHistory.v1',JSON.stringify({version:1,entries:[{field:'distance',value:224.42,count:1,time:1},{field:'height',value:-3.41,count:1,time:1}],pairs:[]})]]);
  const localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
- const context=vm.createContext({document,window:{},localStorage,URL,Event,clearTimeout,setTimeout,fetch:async()=>({ok:true,json:async()=>[]}),...clubEngine,...shotSelection,profileFields:clubEngine.fields,createSmartHistory,createInputHistory,
+ const context=vm.createContext({document,window:{},localStorage,URL,Event,performance,conflictingWoodRange,clearTimeout,setTimeout,fetch:async()=>({ok:true,json:async()=>[]}),...clubEngine,...shotSelection,profileFields:clubEngine.fields,createSmartHistory,createInputHistory,
   createPrivateReferenceUI,createAimCalibrationUI:()=>({update:()=>null}),aimPbPresentation:()=>null,createRealAnalyzer:()=>async()=>({status:'Failed'}),screenshotWind:()=>null,initWindCrop:()=>async()=>{},
+  captureFrame:async file=>{await file.gate;return {image:file}},
+  readMainPower:file=>({mode:file.mode}),
   inspectShotHud:async(file,mode,field)=>{await Promise.resolve();if(file.gate)await file.gate;mode({mode:file.mode});for(const [key,value]of Object.entries({club:'1W',range:file.mode==='normal'?300:318,distance:225.42,elevation:-3.41,wind:4}))field(key,{value});}
  });
  const source=fs.readFileSync(new URL('../docs/wind-reader/v5/ui.mjs',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replaceAll('import.meta.url','"https://test.invalid/ui.mjs"');
@@ -68,7 +72,7 @@ test('V6.0.2 real UI handlers: special shots, upload reset, history focus and pr
     }
    }
    const otherShots = get('shot').options.map(option=>option.value)
-    .filter(shot=>!['dunk','tomahawk','spike'].includes(shot));
+    .filter(shot=>shot&&!['dunk','tomahawk','spike'].includes(shot));
    for(const shot of otherShots){
     await select('ps','2');await select('shot',shot);
     assert.equal(get('ps').value,'2');
@@ -90,8 +94,8 @@ test('V6.0.2 real UI handlers: special shots, upload reset, history focus and pr
  }
  for(const mode of ['normal','power',null]){
   await select('club','1W');await select('shot','spike');await select('ps','2');get('lie').value='custom';get('lieValue').value='93';get('photo').files=[{mode}];
-  const upload=get('photo').fire('change');assert.equal(get('lie').value,'100');assert.equal(get('lieValue').value,'100');assert.equal(get('shot').value,'dunk');assert.equal(get('ps').value,'0');
-  await upload;assert.equal(get('shot').value,mode==='power'?'tomahawk':'dunk');assert.equal(get('ps').value,mode==='power'?'1':'0');assert.equal(get('clubDistance').value,mode==='power'?'318':'300');
+  const upload=get('photo').fire('change');assert.equal(get('lie').value,'100');assert.equal(get('lieValue').value,'100');assert.equal(get('shot').value,'');assert.equal(get('ps').value,'');
+  await upload;assert.equal(get('shot').value,mode==='power'?'tomahawk':mode==='normal'?'dunk':'');assert.equal(get('ps').value,mode==='power'?'1':mode==='normal'?'0':'');assert.equal(get('clubDistance').value,mode==='power'?'318':mode==='normal'?'300':'');
  }
  let finishMode;
  const gate=new Promise(resolve=>{finishMode=resolve});

@@ -54,16 +54,17 @@ export function initWindCrop(byId, onReading) {
     onReading(reading);
   });
 
-  return async function show(file) {
+  return async function show(file, keepOpen = false) {
     const current = ++revision;
     loaded?.dispose();
     loaded = center = bounds = null;
     panel.hidden = false;
-    panel.open = false;
+    panel.open = keepOpen;
     guide.hidden = source.hidden = result.hidden = radius.disabled = read.disabled = true;
     source.removeAttribute('src');
     result.removeAttribute('src');
     radius.value = '4.5';
+    if(!file){status.textContent='เปิดเมนูเพื่อโหลดภาพ';return;}
     status.textContent = 'กำลังเปิดภาพ';
     try {
       const decoded = await loadScreenshot(file, () => {});
