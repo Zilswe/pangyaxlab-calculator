@@ -1,9 +1,9 @@
 {
-  "version": "6.1.8",
-  "commit": "d17c2c22e987622999b937b34df0ef4b3be6de33",
-  "buildId": "v6.1.8-d17c2c22e987",
-  "previousDeploymentCommit": "67170aa14d2f75f4e1f86a292c9532e90c8dcae6",
-  "rollbackRef": "restore/v6.1.7-before-v6.1.8",
-  "candidate": "6.1.9",
+  "version": "6.1.9",
+  "commit": "17645591d867e976e141a14a1e29e1f01aee95cb",
+  "buildId": "v6.1.9-17645591d867",
+  "previousDeploymentCommit": "66393da1099c1109d7675cfc1a47483b27d85034",
+  "rollbackRef": "restore/v6.1.8-before-v6.1.9",
+  "candidate": "6.1.10",
   "candidateStatus": "local-not-deployed"
 }

@@ -6,12 +6,15 @@ function bindClipboard({button,input,status,pasteTarget,preview}) {
 
   input.addEventListener('change', () => {
     generation++;
+    if (!handingOff) {
+      pasteTarget.hidden = true;
+      status.textContent = '';
+    }
     if (!handingOff && previewUrl) {
       if (preview) { preview.hidden = true; preview.parentElement.hidden=true; preview.parentElement.open=false; }
       preview?.removeAttribute('src');
       URL.revokeObjectURL(previewUrl);
       previewUrl = undefined;
-      status.textContent = '';
     }
   });
 
@@ -37,8 +40,8 @@ function bindClipboard({button,input,status,pasteTarget,preview}) {
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         previewUrl = url;
       }
-      status.textContent = 'รับภาพจากคลิปบอร์ดแล้ว · ' + image.naturalWidth + ' × ' + image.naturalHeight;
-      pasteTarget.hidden = Boolean(preview);
+      status.textContent = '';
+      pasteTarget.hidden = true;
       pasteTarget.textContent = preview ? '' : 'วางภาพลูกเอียงที่นี่';
       handingOff = true;
       try {
