@@ -77,7 +77,7 @@ function renderCardTilts(tilt) {
       panel.append(node);
     };
     if(!ready) {
-      line('รอชดเชยลูกเอียง · ใช้ Wind Aim เป็นฐาน');
+      line('รอยืนยันลูกเอียง');
       continue;
     }
     const distance=parse('distance');
@@ -89,19 +89,19 @@ function renderCardTilts(tilt) {
       measuredCorrectionYards:measuredScope?.spin===Number(select.dataset.tiltSpin)&&Number.isFinite(parse(measuredId))?parse(measuredId):null,
     });
     if(result.status==='unsupported') {
-      line('Unsupported · ใช้ Wind Aim เป็นฐาน');
+      line('Unsupported · ใช้ Wind Aim');
       select.hidden=false;
       continue;
     }
     const status=tilt===0?'พื้นราบ':({estimated:'Estimated',experimental:'Experimental',manual:'Manual'}[result.status]);
-    line(status+' · Ball Tilt Yards '+directional(result.correctionYards,2,'y'));
-    line('Ball Tilt Aim '+directional(sideToAimDegrees(result.correctionYards,distance),4,'°'));
+    line(status+' · Tilt '+directional(result.correctionYards,2,'y')+' / '+directional(sideToAimDegrees(result.correctionYards,distance),4,'°'));
     line('Final Aim Yards '+directional(result.finalSideYards,2,'y'));
     line('Final Aim '+directional(sideToAimDegrees(result.finalSideYards,distance),4,'°'),true);
   }
 }
 
 function update() {
+  $('final-slope-confirm').disabled = !Number.isFinite(parse(fields[0]));
   const out = $('final-slope-result');
   const context = JSON.parse(out.dataset.shotContext ?? '{}');
   if (measuredScope && (measuredScope.key!==measuredKey() ||
@@ -174,15 +174,25 @@ function notifyReading() {
   $(fields[0]).dispatchEvent(new Event('tilt-reading'));
 }
 
-function recordAngleEdit() {
+function recordAngleEdit(label = 'มุมที่แก้ไขเอง') {
   generation++;
   $('ball-tilt-status').dataset.readState = 'manual';
   $('ball-tilt-status').dataset.stage = 'manual';
-  $('ball-tilt-status').textContent = 'มุมที่แก้ไขเอง';
+  $('ball-tilt-status').textContent = label;
   notifyReading();
   saveReading();
   update();
 }
+
+$('final-slope-confirm').addEventListener('click', () => {
+  if (Number.isFinite(parse(fields[0]))) recordAngleEdit('ยืนยันมุมเดิมแล้ว');
+});
+$('final-slope-flat').addEventListener('click', () => {
+  clearMeasured();
+  $(fields[0]).value = '0.00';
+  $(fields[0]).dataset.preciseAngle = '0';
+  recordAngleEdit('ยืนยันพื้นราบ 0°');
+});
 
 for (const id of fields) $(id).addEventListener('input', () => {
   if (id === fields[0]) {

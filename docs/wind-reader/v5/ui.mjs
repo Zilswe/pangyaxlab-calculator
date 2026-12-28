@@ -77,8 +77,8 @@ function shotCard(result, spin, simulated) {
   if (simulated) {
     const angle = result.aimDegrees;
     const direction = angle < 0 ? 'ซ้าย' : angle > 0 ? 'ขวา' : 'ตรง';
-    line('Wind Aim ' + (Number.isFinite(angle) ? format(Math.abs(angle), 4, '°') + ' ' + direction : '—'));
-    line('Wind Aim Yards ' + format(Math.abs(result.aimYards ?? NaN), 3, 'y') + ' ' + direction);
+    line('Wind Aim ' + (Number.isFinite(angle) ? format(Math.abs(angle), 4, '°') + ' ' + direction : '—') +
+      ' · ' + format(Math.abs(result.aimYards ?? NaN), 3, 'y'));
     if (Number.isFinite(result.aimYards)) {
       const select = document.createElement('button');
       select.type = 'button';
@@ -117,7 +117,7 @@ function showSpinCards(precision) {
   $('shot-summary').dispatchEvent(new Event('tilt-cards'));
   updateTiltSelection(JSON.parse($('final-slope-result').dataset.shotContext ?? '{}').spin ?? null);
   $('shot-summary-status').textContent = options.length
-    ? 'ทางเลือก Spin จำนวนเต็ม · แบบจำลอง Physics'
+    ? ''
     : $('selected-shot').childElementCount ? 'ผลที่เลือก' : 'Unsupported · ยังไม่มีผล Spin จำนวนเต็ม';
 }
 
@@ -410,6 +410,30 @@ function refreshWindHistory() {
 $('historyOrder').addEventListener('change', () => { refreshWindHistory(); saveDraft(); });
 $('wind').addEventListener('focus', refreshWindHistory);
 
+const quickFields = ['club','shot','ps','clubDistance','distance','height','wind','angle'];
+const needsQuickInput = id => {
+  if (id === 'club' || id === 'shot') return !$(id).value;
+  const value = number(id);
+  return !Number.isFinite(value) || (id === 'angle' && (value < 0 || value > 360));
+};
+let reviewCaptureInputs = false;
+
+function updateQuickInputReview() {
+  const missing = reviewCaptureInputs ? quickFields.filter(needsQuickInput) : [];
+  for (const id of quickFields) {
+    if (missing.includes(id)) $(id).setAttribute('aria-invalid','true');
+    else $(id).removeAttribute('aria-invalid');
+  }
+  $('quick-input-review').textContent = missing.length ? 'ตรวจช่องที่ไฮไลต์ก่อนดูผลยิง' : '';
+  return missing.length;
+}
+
+$('fold-shot-inputs').addEventListener('click',()=>{
+  const drawer = $('shot-input-details');
+  drawer.open = false;
+  drawer.querySelector('summary')?.focus();
+});
+
 function render() {
   privateReferences.update({});
   $('physics-slope-confirmed').checked = false;
@@ -428,9 +452,12 @@ function render() {
   const choice = selected();
   const row = clubSet[choice.club];
   const shotLabel=({dunk:'Dunk',tomahawk:'Tomahawk',spike:'Spike'})[choice.shot]??$('shot').selectedOptions[0]?.textContent;
+  const withUnit = (id,unit) => Number.isFinite(number(id)) ? $(id).value.trim()+unit : '—';
   $('quick-shot').textContent=[choice.club||'เลือกไม้',choice.shot ? shotLabel : 'ยืนยันท่าตี',
     Number.isInteger(choice.ps) ? (choice.ps ? 'PS'+choice.ps:'Normal') : 'ยืนยัน PS',
-    Number.isFinite(choice.distance) ? choice.distance+'y' : '—'].join(' · ');
+    withUnit('clubDistance','y'), 'หลุม '+withUnit('distance','y'),
+    'สูง '+withUnit('height','m'), 'ลม '+withUnit('wind','m'), withUnit('angle','°')].join(' · ');
+  updateQuickInputReview();
   $('club-distance-status').textContent = rangeSource === 'pending' ? 'กำลังอ่านระยะไม้จากภาพ'
     : rangeSource === 'ocr' ? 'ระยะรวมจากภาพ'
     : rangeSource === 'manual' && Number.isFinite(choice.distance) ? 'ระยะรวมที่กรอกเอง'
@@ -905,6 +932,8 @@ $('photo').addEventListener('change', async () => {
   $('photo').value = '';
   const start=performance.now();
   const token = ++generation;
+  reviewCaptureInputs = false;
+  $('shot-input-details').open = false;
   const timing={};
   const current = () => token === generation;
   const mark=label=>{
@@ -988,12 +1017,14 @@ $('photo').addEventListener('change', async () => {
   }
   await Promise.all([ocr,detected]);
   if(current()) {
-    mark('ocrDone');
     if(rangeSource==='pending'&&!manual.has('clubDistance')&&$('club').value) {
       const before=$('clubDistance').value;
       useSavedClubDistance();
       if($('clubDistance').value!==before)render();
     }
+    reviewCaptureInputs = true;
+    if (updateQuickInputReview()) $('shot-input-details').open = true;
+    mark('ocrDone');
   }
 });
 
