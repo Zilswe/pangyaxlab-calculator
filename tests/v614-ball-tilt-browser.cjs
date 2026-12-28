@@ -63,12 +63,31 @@ const kind = process.argv[2] || 'chromium';
     await set({slope:'0'});
     await page.selectOption('#shot','tomahawk');
     assert.equal(await field('ps').inputValue(),'1');
-    assert.match(await text('final-slope-result'),/ท่าพิเศษ/);
+    assert.match(await text('final-slope-result'),/ไม่มีสูตรองศาลูกเอียง/);
     await page.selectOption('#ps','2');
     await page.selectOption('#club','2W');
     assert.equal(await field('ps').inputValue(),'2');
+    await page.selectOption('#shot','spike');
+    await page.selectOption('#ps','2');
+    assert.match(await text('final-slope-result'),/^Unsupported/);
+    await set({'final-slope-measured':'0.45'});
+    assert.match(await text('final-slope-result'),/^Manual/);
+    assert.equal(await text('tilt-yards'),'0.45y ← ซ้าย');
+    assert.equal(await text('tilt-final-yards'),'2.45y ← ซ้าย');
     await page.selectOption('#shot','dunk');
     assert.equal(await field('ps').inputValue(),'0');
+    assert.equal(await field('final-slope-measured').inputValue(),'');
+    await page.selectOption('#club','SW');
+    await set({'final-slope-angle':'-5','final-slope-measured':'0.45'});
+    assert.equal(await text('tilt-yards'),'0.45y ขวา →');
+    assert.equal(await text('tilt-final-yards'),'1.55y ← ซ้าย');
+    assert.equal(await text('tilt-final-aim'),angle(1.55)+' ← ซ้าย');
+    await field('final-slope-sign').click();
+    assert.equal(await text('tilt-yards'),'0.45y ← ซ้าย');
+    await set({slope:'1'});
+    assert.equal(await field('final-slope-measured').inputValue(),'');
+    assert.match(await text('final-slope-result'),/ชดเชยซ้ำ/);
+    await set({slope:'0','final-slope-angle':'5'});
 
     await page.selectOption('#club','1W');
     await set({'final-slope-power':'','final-slope-current':'',clubDistance:'320',distance:'210',height:'-70',angle:'130'});
@@ -99,6 +118,7 @@ const kind = process.argv[2] || 'chromium';
       await page.selectOption('#ps','2');
       await page.selectOption('#lie','custom');
       await set({lieValue:'93','final-slope-angle':'12','final-slope-current':'4'});
+      await set({'final-slope-measured':'0.5'});
       if (ingress === 'file') await field('photo').setInputFiles(synthetic);
       if (ingress === 'clipboard') {
         await page.evaluate(async url=>{
@@ -119,6 +139,7 @@ const kind = process.argv[2] || 'chromium';
         const value=id=>document.getElementById(id).value;
         return value('shot')==='dunk' && value('ps')==='0' && value('lie')==='100' && value('lieValue')==='100' &&
           value('final-slope-angle')==='' && value('final-slope-current')==='' &&
+          value('final-slope-measured')==='' &&
           document.getElementById('ball-tilt-status').dataset.readState==='failed';
       },null,{timeout:15000});
     }

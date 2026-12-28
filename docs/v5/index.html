@@ -100,6 +100,8 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
   <button id="final-slope-reset" type="button">ล้างค่าลูกเอียง</button>
   <details id="ball-tilt-details"><summary>รายละเอียดลูกเอียงและภาพครอป</summary>
     <label>Power ที่ใช้ (%) · กรอกเองได้เมื่อไม่มีผลคำนวณ<input id="final-slope-power" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="ใช้ Power จาก Engine"></label>
+    <label>ระยะชดเชยที่วัดเองสำหรับช็อตนี้ (y)<input id="final-slope-measured" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" placeholder="เว้นว่างเพื่อใช้สูตรที่รองรับ"></label>
+    <p class="metric-note">ใส่เฉพาะขนาดระยะที่ทราบ ระบบเลือกด้านสูงจากเครื่องหมายของลูกเอียง</p>
     <p id="ball-tilt-status" role="status"></p>
     <img id="ball-tilt-crop" alt="ภาพครอปลูกกอล์ฟและแนวเส้นที่ตรวจพบ" width="160" hidden>
     <p id="ball-tilt-notes" class="metric-note"></p>

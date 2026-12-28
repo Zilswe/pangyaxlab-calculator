@@ -5,7 +5,20 @@ const $ = id => document.getElementById(id);
 const parse = id => $(id).value.trim() === '' ? NaN : Number($(id).dataset.preciseAngle ?? $(id).value);
 const storageKey = 'pangyaxlab.finalSlope.v1';
 const fields = ['final-slope-angle','final-slope-current','final-slope-power'];
+const measuredId = 'final-slope-measured';
+const scopeFields = ['club','shot','ps','clubDistance','distance','height','wind','angle','slope','lie','lieValue',
+  'actualSpin','spin','resolution','screenMultiplier','engine-mode','physics-slope','final-slope-power'];
+let measuredScope;
 let generation = 0;
+
+function measuredKey() {
+  return JSON.stringify([...scopeFields.map(id=>$(id).value),Math.abs(parse(fields[0])),$('physics-slope-confirmed').checked]);
+}
+
+function clearMeasured() {
+  $(measuredId).value = '';
+  measuredScope = undefined;
+}
 
 function saveReading() {
   try {
@@ -47,6 +60,9 @@ function directional(value,digits,unit) {
 function update() {
   const out = $('final-slope-result');
   const context = JSON.parse(out.dataset.shotContext ?? '{}');
+  if (measuredScope && (measuredScope.key!==measuredKey() ||
+      (context.source==='Physics' && Number.isInteger(context.spin) && context.spin!==measuredScope.spin))) clearMeasured();
+  const measuredCorrectionYards = $(measuredId).value.trim() === '' ? null : parse(measuredId);
   const tilt = parse(fields[0]);
   const base = $(fields[1]).value.trim() === '' ? context.yards ?? null : parse(fields[1]);
   const distance = parse('distance');
@@ -66,20 +82,20 @@ function update() {
   } else {
     const result = finalSlopeCorrection({
       club:$('club').value,shot:$('shot').value,ps:parse('ps'),fullRange:parse('clubDistance'),
-      powerPercent:power,tiltDegrees:tilt,
+      powerPercent:power,tiltDegrees:tilt,measuredCorrectionYards,
       legacySlope:tilt === 0 ? 0 : context.physicsSlope || parse('slope'),currentSideYards:base,
     });
     if (result.status === 'unsupported') {
-      message = result.reason + (!Number.isFinite(power) && Number.isFinite(tilt)
+      message = 'Unsupported · ' + result.reason + (!Number.isFinite(power) && Number.isFinite(tilt) && result.reason.startsWith('ต้องมีระยะไม้')
         ? ' · กรอก Power เองได้ในรายละเอียด' : '');
       notes.textContent = '';
     } else {
       correction = result.correctionYards;
       finalYards = result.finalSideYards;
       message = tilt === 0 ? 'พื้นราบ · ใช้แนวเล็งเดิม'
-        : (result.status==='experimental'?'Experimental':'Estimated')+' · ชดเชยไปด้านสูง';
+        : ({experimental:'Experimental',estimated:'Estimated',manual:'Manual · ระยะที่วัดเอง'}[result.status])+' · ชดเชยไปด้านสูง';
       notes.textContent = result.notes.join(' · ') +
-        (tilt === 0 || !Number.isFinite(power) ? '' : ' · Power ' + power.toFixed(2) + '% จาก ' + (manualPower ? 'ค่าที่กรอกเอง' : context.source));
+        (tilt === 0 || result.status==='manual' || !Number.isFinite(power) ? '' : ' · Power ' + power.toFixed(2) + '% จาก ' + (manualPower ? 'ค่าที่กรอกเอง' : context.source));
     }
   }
 
@@ -174,6 +190,7 @@ for (const [button,delta] of [['final-slope-less',-0.1],['final-slope-more',0.1]
 
 function clearReading(newImage = false) {
   generation++;
+  clearMeasured();
   $(fields[0]).value = '';
   delete $(fields[0]).dataset.preciseAngle;
   if (newImage) {
@@ -233,6 +250,11 @@ function reviewDirection() {
 }
 for (const id of ['angle','wind-slider','image-axis']) $(id).addEventListener('input',reviewDirection);
 for (const id of ['angle-minus','angle-plus']) $(id).addEventListener('click',reviewDirection);
+$(measuredId).addEventListener('input', () => {
+  const context = JSON.parse($('final-slope-result').dataset.shotContext ?? '{}');
+  measuredScope = $(measuredId).value ? {key:measuredKey(),spin:context.spin ?? null} : undefined;
+  update();
+});
 $('final-slope-result').addEventListener('tilt-context',update);
 restoreReading();
 update();

@@ -20,3 +20,31 @@ test('ten degree bounds preserve signed reference scale',()=>{
   near(calc({...base,tiltDegrees:10}).correctionYards,-9.3);
   near(calc({...base,tiltDegrees:-10,currentSideYards:-3}).finalSideYards,6.3);
 });
+
+test('neutral and measured correction cover all clubs, shots and PS modes with either sign',()=>{
+  const clubs=['1W','2W','3W',...Array.from({length:9},(_,i)=>`${i+1}I`),'PW','SW'];
+  const shots=['dunk','normal','tomahawk','spike','double-tomahawk','double-spike','backspin','cobra','iron'];
+  for (const club of clubs) for (const shot of shots) for (const ps of [0,1,2]) {
+    const input={club,shot,ps,currentSideYards:-1};
+    assert.equal(calc({...input,tiltDegrees:0}).finalSideYards,-1);
+    for (const tiltDegrees of [-5,5]) {
+      const result=calc({...input,tiltDegrees,measuredCorrectionYards:0.45});
+      assert.equal(result.status,'manual');
+      near(result.correctionYards,-Math.sign(tiltDegrees)*0.45);
+      near(result.finalSideYards,-1+result.correctionYards);
+    }
+  }
+});
+
+test('missing models stay unsupported and a manual value cannot bypass the Slope guard',()=>{
+  for (const club of ['1W','2W','3W','6I','PW']) for (const ps of [0,1,2]) {
+    const input={...base,club,ps,shot:'spike'};
+    assert.equal(calc(input).status,'unsupported');
+    assert.equal(calc({...input,measuredCorrectionYards:0.4,legacySlope:0.1}).status,'unsupported');
+    assert.equal(calc({...input,measuredCorrectionYards:-1}).status,'unsupported');
+    const result=calc({...input,measuredCorrectionYards:0});
+    assert.equal(result.status,'manual');
+    assert.equal(result.correctionYards,0);
+    assert.equal(result.finalSideYards,null);
+  }
+});
