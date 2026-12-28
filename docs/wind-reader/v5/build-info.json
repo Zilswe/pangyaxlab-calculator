@@ -1,7 +1,7 @@
 {
   "version": "6.1.12",
-  "commit": "fb9a52dd28971199b1e30ad568fddfa35f7b7edd",
-  "buildId": "v6.1.12-fb9a52dd2897",
-  "previousDeploymentCommit": "eef6f823b378b92ee5787cff5c0c27c8bd36dd08",
-  "rollbackRef": "restore/v6.1.11-before-v6.1.12"
+  "commit": "de676bc",
+  "buildId": "v6.1.12-de676bc",
+  "previousDeploymentCommit": "09729285a5569a6f25d1b4b195fdc3e6cc16a57e",
+  "rollbackRef": "restore/v6.1.12-before-36b9a22"
 }
