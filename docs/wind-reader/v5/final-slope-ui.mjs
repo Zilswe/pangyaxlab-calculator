@@ -1,7 +1,7 @@
 import {finalSlopeCorrection} from './final-slope.mjs?v=6.1.7';
-import {readBallTilt,sideToAimDegrees} from './ball-tilt.mjs?v=6.1.8';
+import {readBallTilt,sideToAimDegrees} from './ball-tilt.mjs?v=ocr1810';
 
-import {captureFrame} from './capture-frame.mjs?v=6.1.8';
+import {captureFrame} from './capture-frame.mjs?v=ocr1810';
 
 const $ = id => document.getElementById(id);
 const parse = id => $(id).value.trim() === '' ? NaN : Number($(id).dataset.preciseAngle ?? $(id).value);

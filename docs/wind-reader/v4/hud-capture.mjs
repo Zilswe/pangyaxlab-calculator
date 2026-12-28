@@ -360,7 +360,7 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
   const parsed = parseHudOcr(field, first.text, first.confidence);
   const result = field === 'wind' && parsed.value !== null && !/^\d\s*m$/i.test(parsed.raw)
     ? { ...parsed, value: null, reason: 'OCR_WIND_NO_CONSENSUS' } : parsed;
-  if (result.value !== null) return result;
+  if (result.value !== null && !(field === 'wind' && layout.whiteWindLabel)) return result;
   if (field === 'club') {
     const hint = pixelBounds(layout.club, image.naturalWidth, image.naturalHeight);
     const extraX = Math.round(hint.width * 1.15), extraY = Math.round(hint.height * 1.4);
@@ -429,6 +429,42 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
 
   const label = first.text.trim().toLowerCase().replace(/[^\S\r\n]+/g, '');
   const attempts = [first];
+  if (layout.whiteWindLabel) {
+    // The white label crosses the light rim. Remove ink touching the crop
+    // boundary and require agreement on a complete digit-plus-unit label.
+    const clean = {trim:true,removeEdgeInk:true,scale:3};
+    const white = [await run({...clean,threshold:218,smooth:false}),
+      await run({...clean,threshold:235,smooth:true,psm:'8'})];
+    const verified = resolveWindLabels(result.value === null ? '' : label,white);
+    if (verified.value !== null || verified.reason === 'OCR_WIND_CONFLICT') return verified;
+    const split = {removeEdgeInk:true,threshold:235,smooth:true};
+    const unit = await run({...split,windPart:'unit',chars:'mM',psm:'8',scale:2});
+    if (unit.confidence >= 70 && /^m$/i.test(unit.text.trim())) {
+      const labels = [];
+      const supportingGlyphs = [];
+      let strongDigit;
+      for (const [scale,psm] of [[3,'8'],[4,'10'],[2,'10']]) {
+        const digit = await run({...split,windPart:'number',chars:'0123456789',psm,scale});
+        if (!/^\d$/.test(digit.text.trim())) continue;
+        if (digit.confidence >= 60 && digit.confidence < 70) supportingGlyphs.push(digit.text.trim()+'m');
+        if (digit.confidence < 70) continue;
+        const combined = {text:digit.text.trim()+'m',confidence:Math.min(digit.confidence,unit.confidence)};
+        if (digit.confidence >= 90) strongDigit = combined;
+        labels.push(combined);
+      }
+      const checked = resolveWindLabels(result.value === null ? '' : label,[...white,...labels]);
+      if (checked.consensus || checked.reason === 'OCR_WIND_CONFLICT') return checked;
+      // Corroborate a strong digit and unit with a weaker matching reading
+      // of the full label or a second crop of the digit.
+      if (strongDigit && unit.confidence >= 85 &&
+          (supportingGlyphs.includes(strongDigit.text) || white.some(reading =>
+            reading.confidence >= 50 && reading.text.trim().toLowerCase() === strongDigit.text))) {
+        return {...parseHudOcr(field,strongDigit.text,strongDigit.confidence),
+          consensus:true,evidence:'white-wind-label-and-glyphs'};
+      }
+    }
+    attempts.push(...white);
+  }
   // Read the coloured original as well as the binary mask. Use the existing
   // two-pass consensus rules: a single isolated digit must not autofill wind.
   const rawLabel = await run({ rawColor: true, psm: '7', scale: 5, smooth: false });
@@ -572,13 +608,13 @@ export async function inspectShotHud(file, onMode, onField, stillCurrent = () =>
     const image = loaded.image;
     const w=image.naturalWidth,h=image.naturalHeight;
     const width=Math.min(960,w), height=Math.max(1,Math.round(width*h/w));
-    const commonLayout=sessionOcr&&omitMode ? hudLayout(width,height) : null;
+    const commonLayout=loaded.layout ?? (sessionOcr&&omitMode ? hudLayout(width,height) : null);
     let pixels,frame;
     // Known V5 capture geometry only needs the small red pin-label search.
     // Other callers keep the legacy full probe used for mode/layout fallback.
-    if(!commonLayout||commonLayout.distance[0]<.46){
-      frame=commonLayout?{width,height}:null;
-      const box=commonLayout
+    if(!commonLayout||!omitMode||commonLayout.distance[0]<.46){
+      frame=commonLayout&&omitMode?{width,height}:null;
+      const box=frame
         ? pixelBounds([.423,commonLayout.distance[1]-.008,.590,commonLayout.distance[3]],width,height)
         : {x:0,y:0,width,height};
       if(frame)Object.assign(frame,{x:box.x,y:box.y});

@@ -22,6 +22,22 @@ export function gameColumns({data,width,height}, originalAspect) {
 }
 
 const frames=new WeakMap();
+const powerReadings=new WeakMap();
+
+// Some landscape captures place the lower HUD higher despite using the
+// standard phone aspect ratio. Require the actual gauge and silver rim before
+// using the alternate text and ball-marker crops.
+const raisedPhoneHud={
+  name:'phone-raised-hud',
+  gauge:[.30,.787,.71,.811],rim:[.30,.766,.71,.779],
+  club:[.081,.658,.111,.705],range:[.074,.551,.128,.604],
+  rangeGauge:[.735,.830,.776,.865],wind:[.881,.831,.923,.882],
+  ballCentre:[.141,.787],whiteWindLabel:true,
+};
+
+function decodedFrame(image) {
+  return {image,layout:readMainPower(image).layout,dispose(){}};
+}
 export function captureFrame(file) {
   if (!frames.has(file)) frames.set(file,decodeFrame(file));
   return frames.get(file);
@@ -32,18 +48,18 @@ async function decodeFrame(file) {
   try {
     const original=loaded.image;
     const w=original.naturalWidth, h=original.naturalHeight;
-    if (w<=h) return {image:original,dispose(){}};
+    if (w<=h) return decodedFrame(original);
     const probe=Object.assign(document.createElement('canvas'),{width:240,height:64});
     const ctx=probe.getContext('2d',{willReadFrequently:true});
     ctx.drawImage(original,0,0,probe.width,probe.height);
     const {left,right}=gameColumns(ctx.getImageData(0,0,probe.width,probe.height),w/h);
-    if (!left && right===probe.width) return {image:original,dispose(){}};
+    if (!left && right===probe.width) return decodedFrame(original);
     // Round inward past the dark probe bins. Copy at native scale only when
     // an actual sidebar was found, so all existing ROIs use game coordinates.
     const x=Math.round(left*w/probe.width), width=Math.round(right*w/probe.width)-x;
     const image=Object.assign(document.createElement('canvas'),{width,height:h,naturalWidth:width,naturalHeight:h});
     image.getContext('2d').drawImage(original,x,0,width,h,0,0,width,h);
-    return {image,dispose(){}};
+    return decodedFrame(image);
   } finally {
     loaded.dispose();
   }
@@ -87,18 +103,29 @@ export function powerFromStrip({data,width,height}, gauge, rim, tolerance) {
 }
 
 export function readMainPower(image) {
+  if (powerReadings.has(image)) return powerReadings.get(image);
+  const primary=hudLayout(image.naturalWidth,image.naturalHeight);
+  if (!primary) return {mode:null,reason:'POWER_LAYOUT'};
+  const primaryMode=readPowerLayout(image,primary);
+  const alternate=primary.name==='phone-landscape'&&!primaryMode
+    ? {...primary,...raisedPhoneHud} : null;
+  const alternateMode=alternate&&readPowerLayout(image,alternate);
+  const mode=primaryMode||alternateMode;
+  const result={mode,reason:mode?null:'POWER_UNCONFIRMED',layout:alternateMode?alternate:undefined};
+  powerReadings.set(image,result);
+  return result;
+}
+
+function readPowerLayout(image,layout) {
   const w=image.naturalWidth,h=image.naturalHeight;
-  const layout=hudLayout(w,h);
-  if (!layout) return {mode:null,reason:'POWER_LAYOUT'};
   const gauge=pixelBounds(layout.gauge,w,h), rim=pixelBounds(layout.rim,w,h);
   const tolerance=Math.max(1,Math.round(h*.006));
   const y=rim.y-tolerance, height=gauge.y+gauge.height+tolerance-y;
   const canvas=Object.assign(document.createElement('canvas'),{width:gauge.width,height});
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
   ctx.drawImage(image,gauge.x,y,gauge.width,height,0,0,gauge.width,height);
-  const mode=powerFromStrip(ctx.getImageData(0,0,gauge.width,height),
+  return powerFromStrip(ctx.getImageData(0,0,gauge.width,height),
     [gauge.y-y,gauge.y+gauge.height-y],[rim.y-y,rim.y+rim.height-y],tolerance);
-  return {mode,reason:mode?null:'POWER_UNCONFIRMED'};
 }
 
 // A number matching one other saved wood is a conflict, not a reason to
