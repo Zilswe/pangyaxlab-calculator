@@ -8,7 +8,7 @@ import {initWindCrop} from '../v4/manual-wind-crop.mjs';
 import {screenshotWind} from '../v4/integration.mjs';
 import {candidates, excelWind, selectShot, resolveSpinGroup, supportedPowerShots, actualSpinLimit} from './shot-selection.mjs?v=6.0.7-recovery';
 import {clubs, fields as profileFields, loadClubSet, saveClubSet, withRelatedWoods, evaluateClubShot, effectiveDistance, recommendClubs} from './club-engine.mjs?v=6.0.7-recovery';
-import {inspectShotHud,warmHudOcr} from '../v4/hud-capture.mjs?v=6.1.9';
+import {inspectShotHud,warmHudOcr} from '../v4/hud-capture.mjs?v=6.1.11';
 import {createSmartHistory} from './smart-history.mjs';
 import {createInputHistory} from '../v4/input-history.mjs';
 import {captureFrame,readMainPower,conflictingWoodRange} from './capture-frame.mjs?v=6.1.8';
