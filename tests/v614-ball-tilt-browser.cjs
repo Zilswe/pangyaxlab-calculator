@@ -45,13 +45,13 @@ const kind = process.argv[2] || 'chromium';
       if (correction) assert.match(await text('tilt-yards'),correction<0?/ซ้าย/:/ขวา/);
     }
     await field('final-slope-sign').click();
-    assert.equal(await tilt.inputValue(),'10');
+    assert.equal(Number(await tilt.inputValue()),10);
     await field('final-slope-left').click();
     await field('final-slope-more').click();
-    assert.equal(await tilt.inputValue(),'-10.1');
+    assert.equal(Number(await tilt.inputValue()),-10.1);
     await field('final-slope-less').click();
     await field('final-slope-right').click();
-    assert.equal(await tilt.inputValue(),'10');
+    assert.equal(Number(await tilt.inputValue()),10);
     await field('final-slope-current-sign').click();
     assert.equal(await field('final-slope-current').inputValue(),'-2');
     await field('final-slope-reset').click();

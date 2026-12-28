@@ -10,7 +10,7 @@ export function createAimCalibrationUI($,{onChange,onUseContext,onTiltCalibratio
  $('aim-calibration-toggle').checked=store.enabled();load();
  const number=id=>nullableNumber($(id).value);
  function current(){return {...snapshot?.context,course:$('cal-course').value,hole:$('cal-hole').value,
-  ballTiltReading:number('final-slope-angle'),ballTiltConfirmed:$('cal-tilt-confirmed').checked};}
+  ballTiltReading:nullableNumber($('final-slope-angle').dataset.preciseAngle ?? $('final-slope-angle').value),ballTiltConfirmed:$('cal-tilt-confirmed').checked};}
  function download(data,name){const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  function update(next){
   snapshot=next;const result=aimWithRealShots(next?.baseline??null,current(),shots,$('aim-calibration-toggle').checked);

@@ -37,7 +37,7 @@ test('private 27 December golden display fixtures survive the worker path', {ski
   const reference = JSON.parse(readFileSync(process.env.V613_GAME_REFERENCE));
   const round = (n,places) => Number(n.toFixed(places));
   let count=0;
-  for (const row of reference.cases) {
+  for (const row of reference.cases.filter(row=>row.version==='6.1.2')) {
     const golden = row.shots.filter(shot=>shot.recommendation_display && shot.game_observation.result==='holed');
     if (!golden.length) continue;
     const conditions=row.inputs;

@@ -9,6 +9,16 @@ export function finalSlopeCorrection({club,shot,ps,fullRange,powerPercent,tiltDe
   if (!Number.isFinite(tiltDegrees)||Math.abs(tiltDegrees)>=90) return fail('กรอกองศาเอียงจริงระหว่าง −90° ถึง +90° (ไม่รวมปลายช่วง)');
   if (currentSideYards!==null&&!Number.isFinite(currentSideYards)) return fail('ระยะด้านข้างเดิมต้องเป็นตัวเลข');
   if (tiltDegrees===0) return {status:'estimated',correctionYards:0,driftYards:0,finalSideYards:currentSideYards,notes:['พื้นราบ: ไม่เพิ่มค่าชดเชย']};
+  // Two reported integer Spins shared one 1W Tomahawk PS1 setup.
+  // This is a separate lateral estimate, not the Dunk power curve.
+  if (club==='1W' && shot==='tomahawk' && ps===1 && fullRange===338) {
+    const driftYards=tiltDegrees*0.93;
+    const correctionYards=-driftYards;
+    return {status:'experimental',driftYards,correctionYards,
+      finalSideYards:currentSideYards===null?null:currentSideYards+correctionYards,
+      notes:['Experimental · 0.93y/° เฉพาะ 1W 338y Tomahawk PS1',
+        'ผลยิงอ้างอิงจากชุดเดียว · ยังไม่ยืนยันผลของ Power หรือ Spin นอกชุดทดสอบ']};
+  }
   if (!Object.hasOwn(K,club)||!['normal','dunk'].includes(shot)) return fail('ยังไม่มีตัวคูณที่ยืนยันสำหรับไม้หรือท่าพิเศษนี้');
   if (![0,1,2].includes(ps)||!Number.isFinite(fullRange)||fullRange<=0||!Number.isFinite(powerPercent)||powerPercent<=0||powerPercent>100) return fail('ต้องมีระยะไม้เต็มหลอดและแรงตี 0–100% จากผลคำนวณ');
   const powerFactor=(powerPercent/100)**EXP;

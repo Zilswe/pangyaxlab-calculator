@@ -1,8 +1,8 @@
-import {finalSlopeCorrection} from './final-slope.mjs';
+import {finalSlopeCorrection} from './final-slope.mjs?v=6.1.6';
 import {readBallTilt,sideToAimDegrees} from './ball-tilt.mjs?v=6.1.4';
 
 const $ = id => document.getElementById(id);
-const parse = id => $(id).value.trim() === '' ? NaN : Number($(id).value);
+const parse = id => $(id).value.trim() === '' ? NaN : Number($(id).dataset.preciseAngle ?? $(id).value);
 const storageKey = 'pangyaxlab.finalSlope.v1';
 const fields = ['final-slope-angle','final-slope-current','final-slope-power'];
 let generation = 0;
@@ -10,7 +10,7 @@ let generation = 0;
 function saveReading() {
   try {
     localStorage.setItem(storageKey,JSON.stringify({
-      version:1,angle:$(fields[0]).value,current:$(fields[1]).value,power:$(fields[2]).value,
+      version:1,angle:$(fields[0]).value,preciseAngle:$(fields[0]).dataset.preciseAngle,current:$(fields[1]).value,power:$(fields[2]).value,
       status:$('ball-tilt-status').textContent,
     }));
   } catch {
@@ -25,7 +25,13 @@ function restoreReading() {
     [saved.angle,saved.current,saved.power].forEach((value,i) => {
       if (typeof value === 'string' && (value === '' || Number.isFinite(Number(value)))) $(fields[i]).value = value;
     });
-    if ($(fields[0]).value) {
+    const field=$(fields[0]);
+    if (field.value) {
+      const stored=Number(saved.preciseAngle);
+      const value=typeof saved.preciseAngle==='string' && Number.isFinite(stored) &&
+        stored.toFixed(2)===field.value ? stored : Number(field.value);
+      field.dataset.preciseAngle=String(value);
+      field.value=value.toFixed(2);
       $('ball-tilt-status').textContent = 'คืนค่าจากภาพเดิมหรือค่าที่บันทึกไว้ · ตรวจแนวเล็งก่อนใช้';
     }
   } catch { /* A damaged draft must not block manual entry. */ }
@@ -70,19 +76,21 @@ function update() {
     } else {
       correction = result.correctionYards;
       finalYards = result.finalSideYards;
-      message = tilt === 0 ? 'พื้นราบ · ใช้แนวเล็งเดิม' : 'Estimated · ชดเชยไปด้านสูง';
+      message = tilt === 0 ? 'พื้นราบ · ใช้แนวเล็งเดิม'
+        : (result.status==='experimental'?'Experimental':'Estimated')+' · ชดเชยไปด้านสูง';
       notes.textContent = result.notes.join(' · ') +
-        (tilt === 0 ? '' : ' · Power ' + power.toFixed(2) + '% จาก ' + (manualPower ? 'ค่าที่กรอกเอง' : context.source));
+        (tilt === 0 || !Number.isFinite(power) ? '' : ' · Power ' + power.toFixed(2) + '% จาก ' + (manualPower ? 'ค่าที่กรอกเอง' : context.source));
     }
   }
 
   if (Number.isFinite(finalYards) && !Number.isFinite(parse(fields[1])) && context.source === 'Physics') {
-    message += ' · ฐาน Aim Yards จาก Physics Experimental';
+    message += ' · ฐาน Aim Yards จาก Physics Experimental' +
+      (Number.isInteger(context.spin) ? ' · Spin '+context.spin : '');
   }
   if (base === null) {
     message += context.source === 'Excel'
-      ? ' · Aim Excel ยังไม่ยืนยันหน่วย · กรอกระยะด้านข้างเดิมเป็นหลาเพื่อรวม'
-      : ' · กรอกระยะด้านข้างเดิมเป็นหลาเพื่อรวม';
+      ? ' · Aim Excel ยังไม่ยืนยันหน่วย · เลือกการ์ด Physics หรือกรอกระยะด้านข้างเดิมเป็นหลา'
+      : ' · เลือกการ์ด Physics หรือกรอกระยะด้านข้างเดิมเป็นหลา';
   }
   if (!Number.isFinite(distance) || distance <= 0) message += ' · กรอกระยะถึงหลุมเพื่อแสดงองศา';
   if ($('ball-tilt-status').dataset.readState === 'review') message += ' · ยืนยันมุมลูกเอียงอีกครั้งหลังเปลี่ยนแนวเล็ง';
@@ -108,13 +116,33 @@ function recordAngleEdit() {
 }
 
 for (const id of fields) $(id).addEventListener('input', () => {
-  if (id === fields[0]) recordAngleEdit();
+  if (id === fields[0]) {
+    delete $(id).dataset.preciseAngle;
+    recordAngleEdit();
+  }
   else { saveReading(); update(); }
+});
+
+// Keep free typing intact; format committed numbers without rounding the input used by the model.
+$(fields[0]).addEventListener('change', () => {
+  const field=$(fields[0]);
+  const value=parse(fields[0]);
+  if (!Number.isFinite(value)) return;
+  field.dataset.preciseAngle=String(value);
+  field.value=value.toFixed(2);
+  saveReading();
+  update();
 });
 
 function changeSign(id, sign) {
   const value = parse(id);
-  $(id).value = Number.isFinite(value) ? String(sign * Math.abs(value)) : sign < 0 ? '-' : '';
+  if ($(id).dataset.preciseAngle !== undefined && Number.isFinite(value)) {
+    const next = sign * Math.abs(value);
+    $(id).dataset.preciseAngle = String(next);
+    $(id).value = next.toFixed(2);
+  } else {
+    $(id).value = Number.isFinite(value) ? String(sign * Math.abs(value)) : sign < 0 ? '-' : '';
+  }
 }
 for (const [button,sign] of [['final-slope-left',-1],['final-slope-right',1]]) {
   $(button).addEventListener('click', () => { changeSign(fields[0],sign); recordAngleEdit(); });
@@ -132,7 +160,14 @@ for (const [button,delta] of [['final-slope-less',-0.1],['final-slope-more',0.1]
   $(button).addEventListener('click', () => {
     const sign = $(fields[0]).value.trim().startsWith('-') ? -1 : 1;
     const amount = Math.abs(parse(fields[0])) || 0;
-    $(fields[0]).value = String(sign * Number(Math.max(0,Math.min(89.9,amount+delta)).toFixed(10)));
+    const next=sign*Math.max(0,Math.min(89.9,amount+delta));
+    const field=$(fields[0]);
+    if (field.dataset.preciseAngle!==undefined) {
+      field.dataset.preciseAngle=String(next);
+      field.value=next.toFixed(2);
+    } else {
+      field.value=String(Number(next.toFixed(10)));
+    }
     recordAngleEdit();
   });
 }
@@ -140,6 +175,7 @@ for (const [button,delta] of [['final-slope-less',-0.1],['final-slope-more',0.1]
 function clearReading(newImage = false) {
   generation++;
   $(fields[0]).value = '';
+  delete $(fields[0]).dataset.preciseAngle;
   if (newImage) {
     $(fields[1]).value = '';
     $(fields[2]).value = '';
@@ -170,7 +206,10 @@ $('photo').addEventListener('change', async () => {
       $('ball-tilt-crop').src = reading.crop;
       $('ball-tilt-crop').hidden = false;
     }
-    $(fields[0]).value = reading.angle === null ? '' : String(reading.angle);
+    const angleField=$(fields[0]);
+    angleField.value = reading.angle === null ? '' : reading.angle.toFixed(2);
+    if (reading.angle!==null) angleField.dataset.preciseAngle=String(reading.angle);
+    else delete angleField.dataset.preciseAngle;
     status.dataset.readState = reading.angle === null ? 'failed' : 'image';
     status.textContent = reading.angle === null
       ? 'อ่านไม่ได้ [' + reading.reason + '] · ' + reading.confidence + '/100'
