@@ -8,7 +8,7 @@ import {initWindCrop} from '../v4/manual-wind-crop.mjs';
 import {screenshotWind} from '../v4/integration.mjs';
 import {candidates, excelWind, selectShot, resolveSpinGroup, supportedPowerShots, actualSpinLimit} from './shot-selection.mjs?v=6.0.7-recovery';
 import {clubs, fields as profileFields, loadClubSet, saveClubSet, withRelatedWoods, evaluateClubShot, effectiveDistance, recommendClubs} from './club-engine.mjs?v=6.0.7-recovery';
-import {inspectShotHud} from '../v4/hud-capture.mjs?v=6.1.8';
+import {inspectShotHud,warmHudOcr} from '../v4/hud-capture.mjs?v=6.1.9';
 import {createSmartHistory} from './smart-history.mjs';
 import {createInputHistory} from '../v4/input-history.mjs';
 import {captureFrame,readMainPower,conflictingWoodRange} from './capture-frame.mjs?v=6.1.8';
@@ -913,6 +913,7 @@ $('photo').addEventListener('change', async () => {
     $('photo-shot-mode').dataset.timing=JSON.stringify(timing);
   };
   $('photo-shot-mode').dataset.timing='{}';
+  delete $('photo-shot-mode').dataset.ocrStats;
   $('lie').value = '100';
   $('lieValue').value = '100';
   $('physics-slope').value = '';
@@ -974,7 +975,9 @@ $('photo').addEventListener('change', async () => {
     status.push(field+'：'+(result.value??result.reason)+' ('+(result.confidence??0)+'/100)');
     $('ocr').textContent=status.join(' · ');
     if(changed) render();
-  },current,undefined,{elevationPunctuation:true,mainPowerBar:true,loadImage:captureFrame,fastCapture:true}).catch(()=>{
+  },current,undefined,{elevationPunctuation:true,mainPowerBar:true,loadImage:captureFrame,fastCapture:true,sessionOcr:true,omitMode:true,
+    onStats:stats=>{$('photo-shot-mode').dataset.ocrStats=JSON.stringify(stats);}
+  }).catch(()=>{
     if(current()) $('ocr').textContent='อ่านตัวเลขจากภาพไม่ได้';
   });
 
@@ -1027,4 +1030,9 @@ $('exportHistory').onclick=()=>{const a=document.createElement('a'),url=URL.crea
 $('importHistory').onchange=async()=>{const file=$('importHistory').files[0];if(!file)return;try{smart.merge(await file.text());$('historyStatus').textContent='Merge สำเร็จ';}catch(e){$('historyStatus').textContent=e.message;}};
 
 $('inputs').dataset.v5Ready = 'true';
+if(typeof navigator!=='undefined'&&!navigator.connection?.saveData) {
+  const prewarm=()=>void warmHudOcr().catch(()=>{});
+  for(const id of ['photo','clipboard-image'])$(id).addEventListener('pointerdown',prewarm,{once:true});
+  document.getElementById('clipboard-paste').addEventListener('paste',prewarm,{once:true});
+}
 
