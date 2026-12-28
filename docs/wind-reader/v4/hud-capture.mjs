@@ -391,6 +391,18 @@ async function recognizeField(worker, image, layout, field, { whitelist, ink }, 
     samples.push(...badgeSamples);
     if (supported.value !== null) return supported;
     if (supported.reason === 'OCR_CLUB_CONFLICT') {
+      if (badge) {
+        // Recheck the localized badge with the original color and trimmed mask.
+        // A low-confidence vote cannot veto agreement across these crops.
+        const raw = { roi: badge, rawColor: true, psm: '7', padding: 35, scale: 5 };
+        const color = [await run({ ...raw, smooth: false }), await run({ ...raw, smooth: true })];
+        const trimmed = await run({ roi: badge, threshold: 180, trim: true, scale: 5, psm: '7' });
+        const verified = agreeOnClub([...badgeSamples, trimmed, ...color].filter(sample => sample.confidence >= 70));
+        const all = agreeOnClub([...samples, trimmed, ...color].filter(sample => sample.confidence >= 70));
+        if (verified.value !== null && all.value === verified.value) {
+          return { ...verified, evidence: 'club-badge-recheck' };
+        }
+      }
       return { ...strongestFailure(samples, result), reason: supported.reason };
     }
     // Once the rim localizes the badge, accept an exact reading at the same
