@@ -1,5 +1,5 @@
-import {finalSlopeCorrection} from './final-slope.mjs?v=6.1.6';
-import {readBallTilt,sideToAimDegrees} from './ball-tilt.mjs?v=6.1.4';
+import {finalSlopeCorrection} from './final-slope.mjs?v=6.1.7';
+import {readBallTilt,sideToAimDegrees} from './ball-tilt.mjs?v=6.1.7';
 
 const $ = id => document.getElementById(id);
 const parse = id => $(id).value.trim() === '' ? NaN : Number($(id).dataset.preciseAngle ?? $(id).value);
@@ -55,6 +55,34 @@ function directional(value,digits,unit) {
   const magnitude = Math.abs(value).toFixed(digits);
   const direction = Number(magnitude) === 0 ? 'ตรง' : value < 0 ? '← ซ้าย' : 'ขวา →';
   return magnitude + unit + ' ' + direction;
+}
+
+function renderCardTilts(tilt) {
+  const scope=JSON.parse($('final-slope-result').dataset.shotContext ?? '{}');
+  for (const panel of $('shot-summary').querySelectorAll('[data-card-tilt]')) {
+    const info=JSON.parse(panel.dataset.cardTilt);
+    const ready=Number.isFinite(tilt) && $('shot').value==='tomahawk' &&
+      parse('ps')===1 && ['1W','2W','3W'].includes($('club').value);
+    panel.hidden=!ready;
+    if (!ready) continue;
+    const distance=parse('distance');
+    const result=finalSlopeCorrection({
+      club:$('club').value,shot:'tomahawk',ps:1,fullRange:parse('clubDistance'),
+      powerPercent:info.power,tiltDegrees:tilt,
+      legacySlope:tilt===0 ? 0 : scope.physicsSlope || ($('physics-slope-confirmed').checked ? parse('physics-slope') : 0) || parse('slope'),
+      currentSideYards:info.yards,
+    });
+    const angleLabel=Math.abs(tilt).toFixed(2)+'° '+(tilt>0?'ขวาต่ำ':tilt<0?'ซ้ายต่ำ':'พื้นราบ');
+    if (result.status==='unsupported') {
+      panel.textContent='Ball Tilt '+angleLabel+' · Unsupported · '+result.reason;
+      continue;
+    }
+    panel.textContent=[
+      'Ball Tilt '+angleLabel+(tilt===0?'':' · Experimental'),
+      'Tilt '+directional(result.correctionYards,2,'y')+' / '+directional(sideToAimDegrees(result.correctionYards,distance),4,'°'),
+      'Final '+directional(result.finalSideYards,2,'y')+' / '+directional(sideToAimDegrees(result.finalSideYards,distance),4,'°'),
+    ].join(' · ');
+  }
 }
 
 function update() {
@@ -116,6 +144,9 @@ function update() {
   $('tilt-final-yards').textContent = directional(finalYards,2,'y');
   $('tilt-final-aim').textContent = directional(sideToAimDegrees(finalYards,distance),4,'°');
   out.textContent = message;
+  $('tilt-image-warning').textContent = $('ball-tilt-status').dataset.readState === 'failed'
+    ? 'อ่านเส้นเขียวไม่ได้ · กรอกมุมเองหรือใช้ภาพหลังเผื่อลมใหม่' : '';
+  renderCardTilts(tilt);
 }
 
 function notifyReading() {
@@ -209,10 +240,12 @@ function clearReading(newImage = false) {
 }
 
 $('final-slope-reset').addEventListener('click', () => clearReading());
-$('photo').addEventListener('change', async () => {
-  const file = $('photo').files[0];
+async function readTiltCapture(input, replacesShot) {
+  const file = input.files[0];
   if (!file) return;
-  clearReading(true);
+  clearReading(replacesShot);
+  if (!replacesShot) input.value='';
+
   const token = generation;
   const status = $('ball-tilt-status');
   status.textContent = 'กำลังอ่านเส้นลูกเอียง';
@@ -230,7 +263,7 @@ $('photo').addEventListener('change', async () => {
     status.dataset.readState = reading.angle === null ? 'failed' : 'image';
     status.textContent = reading.angle === null
       ? 'อ่านไม่ได้ [' + reading.reason + '] · ' + reading.confidence + '/100'
-      : 'มุมเส้นในภาพ ' + reading.angle.toFixed(2) + '° · ' + reading.confidence + '/100 · Experimental';
+      : (replacesShot ? 'มุมเส้นในภาพหลัก ' : 'มุมเส้นหลังเผื่อลม ') + reading.angle.toFixed(2) + '° · ' + reading.confidence + '/100 · Experimental';
   } catch {
     if (token !== generation) return;
     status.dataset.readState = 'failed';
@@ -239,7 +272,11 @@ $('photo').addEventListener('change', async () => {
   notifyReading();
   saveReading();
   update();
-},true);
+}
+$('tilt-photo').addEventListener('capture-pending',()=>clearReading());
+for (const [id,replacesShot] of [['photo',true],['tilt-photo',false]]) {
+  $(id).addEventListener('change',()=>readTiltCapture($(id),replacesShot),true);
+}
 
 function reviewDirection() {
   if ($(fields[0]).value.trim() === '') return;
@@ -256,5 +293,6 @@ $(measuredId).addEventListener('input', () => {
   update();
 });
 $('final-slope-result').addEventListener('tilt-context',update);
+$('shot-summary').addEventListener('tilt-cards',update);
 restoreReading();
 update();
