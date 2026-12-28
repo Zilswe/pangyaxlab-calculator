@@ -76,9 +76,10 @@ function shotCard(result, spin, simulated) {
   line('Power ' + format(result.percent, 2, '%'));
   if (simulated) {
     const angle = result.aimDegrees;
-    const direction = angle < 0 ? 'ซ้าย' : angle > 0 ? 'ขวา' : 'ตรง';
-    line('Wind Aim ' + (Number.isFinite(angle) ? format(Math.abs(angle), 4, '°') + ' ' + direction : '—') +
-      ' · ' + format(Math.abs(result.aimYards ?? NaN), 3, 'y'));
+    const direction = angle < 0 ? '← ซ้าย' : angle > 0 ? 'ขวา →' : 'ตรง';
+    line('Wind Aim');
+    line(Number.isFinite(angle) ? format(Math.abs(angle), 4, '°') + ' ' + direction : '—', 'quick-wind');
+    line('Aim Yards ' + format(Math.abs(result.aimYards ?? NaN), 3, 'y'));
     if (Number.isFinite(result.aimYards)) {
       const select = document.createElement('button');
       select.type = 'button';

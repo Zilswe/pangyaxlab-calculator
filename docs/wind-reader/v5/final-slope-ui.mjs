@@ -95,8 +95,9 @@ function renderCardTilts(tilt) {
     }
     const status=tilt===0?'พื้นราบ':({estimated:'Estimated',experimental:'Experimental',manual:'Manual'}[result.status]);
     line(status+' · Tilt '+directional(result.correctionYards,2,'y')+' / '+directional(sideToAimDegrees(result.correctionYards,distance),4,'°'));
-    line('Final Aim Yards '+directional(result.finalSideYards,2,'y'));
-    line('Final Aim '+directional(sideToAimDegrees(result.finalSideYards,distance),4,'°'),true);
+    line('Final Aim');
+    line(directional(sideToAimDegrees(result.finalSideYards,distance),4,'°'),true);
+    line('Aim Yards '+directional(result.finalSideYards,2,'y'));
   }
 }
 
