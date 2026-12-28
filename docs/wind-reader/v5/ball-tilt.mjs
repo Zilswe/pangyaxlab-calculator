@@ -1,5 +1,7 @@
 import {hudLayout} from '../v4/shot-hud.mjs';
 import {loadScreenshot} from '../image-loader.mjs';
+import {measureGreenLine} from './tilt-line.mjs?v=6.1.7';
+export {measureGreenLine};
 
 function components({data,width,height}, matches) {
   const mask = new Uint8Array(width*height);
@@ -26,86 +28,6 @@ function components({data,width,height}, matches) {
   return found;
 }
 
-function fit(points) {
-  const mx=points.reduce((s,p)=>s+p.x,0)/points.length;
-  const my=points.reduce((s,p)=>s+p.y,0)/points.length;
-  const xx=points.reduce((s,p)=>s+(p.x-mx)**2,0);
-  const slope=points.reduce((s,p)=>s+(p.x-mx)*(p.y-my),0)/xx;
-  return {slope,intercept:my-slope*mx};
-}
-
-// Fit the visible HUD line in image coordinates. Positive means right-low.
-export function measureGreenLine(image) {
-  const {width,height} = image;
-  const fail = (reason,confidence=0)=>({angle:null,confidence,reason});
-  const green = components(image,(r,g,b,a)=>a>200 && g>100 && g>r*1.35 && g>b*1.12);
-  const fragments = [];
-  for (const pixels of green) {
-    const columns = new Map();
-    let top = height, bottom = 0;
-    for (const {x,y} of pixels) {
-      const column = columns.get(x) ?? [];
-      column.push(y);
-      columns.set(x,column);
-      top = Math.min(top,y);
-      bottom = Math.max(bottom,y);
-    }
-    if (columns.size<Math.max(4,width*.04) || columns.size<(bottom-top)*1.4) continue;
-    fragments.push([...columns].map(([x,ys])=>({x,y:ys.reduce((s,y)=>s+y,0)/ys.length})));
-  }
-  if (!fragments.length) return fail('GREEN_LINE_INCOMPLETE');
-  const points = fragments.flat();
-  const tolerance = Math.max(1.5,height*.028);
-  const seeds = fragments.map(fit);
-  const anchors = fragments
-    .sort((a,b)=>b.length-a.length).slice(0,12)
-    .flatMap(fragment=>{
-      const sorted = [...fragment].sort((a,b)=>a.x-b.x);
-      return [sorted[0],sorted[Math.floor(sorted.length/2)],sorted.at(-1)];
-    });
-  for (const a of anchors) for (const b of anchors) {
-    if (b.x-a.x<width*.29) continue;
-    const slope = (b.y-a.y)/(b.x-a.x);
-    seeds.push({slope,intercept:a.y-slope*a.x});
-  }
-
-  const candidates = [];
-  for (const seed of seeds) {
-    if (!Number.isFinite(seed.slope) || Math.abs(seed.slope)>.6) continue;
-    const columns = new Map();
-    for (const point of points) {
-      const error = Math.abs(point.y-seed.intercept-seed.slope*point.x);
-      if (error<=tolerance && (!columns.has(point.x) || error<columns.get(point.x).error)) {
-        columns.set(point.x,{...point,error});
-      }
-    }
-    const inliers = [...columns.values()].sort((a,b)=>a.x-b.x);
-    if (inliers.length<width*.34) continue;
-    const left = inliers[0], right = inliers.at(-1);
-    if (right.x-left.x<width*.52 || left.x>width*.38 || right.x<width*.62) continue;
-    // Both sides must be supported. A single green texture edge does not
-    // become a tilt just because its projected line crosses the centre.
-    if (inliers.filter(p=>p.x<width*.45).length<width*.07 ||
-        inliers.filter(p=>p.x>width*.55).length<width*.07) continue;
-    const line = fit(inliers);
-    const angle = Math.atan(line.slope)*180/Math.PI;
-    if (Math.abs(angle)>30 || Math.abs(line.intercept+line.slope*width/2-height/2)>height*.15) continue;
-    const rms = Math.sqrt(inliers.reduce((s,p)=>s+(p.y-line.intercept-line.slope*p.x)**2,0)/inliers.length);
-    if (rms>Math.max(1,height*.018)) continue;
-    const confidence = Math.round(100*Math.min(1,inliers.length/(width*.48))*
-      Math.max(0,1-rms/(height*.065)));
-    candidates.push({angle,confidence,rms,support:inliers.length,
-      line:{x1:left.x,y1:line.intercept+line.slope*left.x,x2:right.x,y2:line.intercept+line.slope*right.x}});
-  }
-  candidates.sort((a,b)=>b.confidence-a.confidence || b.support-a.support || a.rms-b.rms);
-  const best = candidates[0];
-  if (!best) return fail('GREEN_LINE_AMBIGUOUS');
-  if (best.confidence<75) return fail('GREEN_LINE_LOW_CONFIDENCE',best.confidence);
-  if (candidates.some(other=>other.confidence>=best.confidence-3 && other.support>=best.support*.9 &&
-      Math.abs(other.angle-best.angle)>4)) return fail('GREEN_LINE_MULTIPLE',best.confidence);
-  return {...best,reason:null};
-}
-
 function markerCentre(image) {
   const {width,height} = image;
   const blue = components(image,(r,g,b,a)=>a>220 && b>125 && b>r*1.5 && b>g*1.08);
@@ -124,39 +46,87 @@ function markerCentre(image) {
   return candidates[0] ?? null;
 }
 
+// Measure a dark circular rim across sectors, allowing the gauge and text
+// to occlude part of the circle. Coordinates are in native pixels.
+function rimSupport({data,width,height}) {
+  const centre=(width-1)/2;
+  let strongest=0;
+  for (const scale of [.43,.46,.49]) {
+    let sectors=0;
+    for (let i=0;i<24;i++) {
+      const angle=i*Math.PI/12;
+      for (const offset of [-.025,0,.025]) {
+        const radius=(scale+offset)*width;
+        const x=Math.round(centre+radius*Math.cos(angle));
+        const y=Math.round(centre+radius*Math.sin(angle));
+        if (x<0||x>=width||y<0||y>=height) continue;
+        const index=(y*width+x)*4;
+        if (data[index+3]>180 && Math.max(data[index],data[index+1],data[index+2])<66) {
+          sectors++;
+          break;
+        }
+      }
+    }
+    strongest=Math.max(strongest,sectors/24);
+  }
+  return strongest;
+}
+
 export async function readBallTilt(file) {
   const loaded = await loadScreenshot(file,()=>{});
   try {
     const image=loaded.image,w=image.naturalWidth,h=image.naturalHeight;
+    if (w<=h) return {angle:null,confidence:0,reason:'BALL_HUD_LAYOUT'};
     const layout=hudLayout(w,h);
-    if (!layout) return {angle:null,confidence:0,reason:'BALL_HUD_LAYOUT'};
-    const phone=layout.name==='phone-landscape';
-    const cx=w*(phone?.117:.040), cy=h*(phone?.839:.862), size=Math.max(32,Math.round(w*.057));
+    const priors=layout ? [layout.name] : ['phone-landscape','desktop'];
+    const size=Math.max(32,Math.round(w*.057));
     const crop=document.createElement('canvas');
-    crop.width=crop.height=Math.min(size,192);
+    crop.width=crop.height=size;
     const ctx=crop.getContext('2d',{willReadFrequently:true});
     const draw=(x,y)=> {
-      ctx.clearRect(0,0,crop.width,crop.height);
-      ctx.drawImage(image,Math.round(x-size/2),Math.round(y-size/2),size,size,0,0,crop.width,crop.height);
-      return ctx.getImageData(0,0,crop.width,crop.height);
+      ctx.clearRect(0,0,size,size);
+      ctx.drawImage(image,Math.round(x-size/2),Math.round(y-size/2),size,size,0,0,size,size);
+      return ctx.getImageData(0,0,size,size);
     };
-    const nominal=draw(cx,cy);
-    const marker=markerCentre(nominal);
-    const original=measureGreenLine(nominal);
-    let reading=original;
-    let source='HUD layout';
-    if (marker) {
-      const x=cx+(marker.x/crop.width-.5)*size;
-      const y=cy+(marker.y/crop.height-.5)*size;
-      const centred=measureGreenLine(draw(x,y));
-      if (centred.angle!==null && (reading.angle===null ||
-          (centred.confidence>reading.confidence && Math.abs(centred.angle-reading.angle)<3))) {
-        reading=centred;
-        source='HUD spin marker';
-      } else {
-        ctx.putImageData(nominal,0,0);
+    const candidates=[];
+    for (const prior of priors) {
+      const phone=prior==='phone-landscape';
+      const cx=w*(phone?.117:.040), cy=h*(phone?.839:.862);
+      const nominal=draw(cx,cy);
+      const marker=markerCentre(nominal);
+      const consider=(pixels,source,requiresRim,minimum=82)=>{
+        const rim=rimSupport(pixels);
+        if (requiresRim && rim<.5) return;
+        const fit=measureGreenLine(pixels);
+        const reading=fit.angle!==null && fit.confidence<minimum
+          ? {angle:null,confidence:fit.confidence,reason:'GREEN_LINE_LOW_CONFIDENCE'} : fit;
+        candidates.push({pixels,reading,source,rim});
+        return reading;
+      };
+      const nominalReading=(layout || marker) && consider(nominal,'HUD layout',!layout);
+      if (marker) {
+        const centred=draw(cx+marker.x-size/2,cy+marker.y-size/2);
+        // Moving the crop must not settle competing directions by clipping
+        // an alternative out of view, especially beside the green lie text.
+        if (nominalReading?.reason!=='GREEN_LINE_MULTIPLE') {
+          // A shifted crop without agreement needs stronger evidence. A text
+          // edge can otherwise look continuous after the crop removes context.
+          const minimum=Number.isFinite(nominalReading?.angle) ? 82 : 88;
+          consider(centred,'HUD spin marker',!layout,minimum);
+        }
       }
     }
+    const usable=candidates.filter(item=>item.reading.angle!==null);
+    usable.sort((a,b)=>b.reading.score-a.reading.score || b.rim-a.rim);
+    const best=usable[0]??candidates[0];
+    if (!best) return {angle:null,confidence:0,reason:'BALL_HUD_LAYOUT'};
+    const {pixels,source}=best;
+    let {reading}=best;
+    if (usable.some(item=>item.reading.score>=reading.score*.90 &&
+        Math.abs(item.reading.angle-reading.angle)>3)) {
+      reading={angle:null,confidence:reading.confidence,reason:'BALL_HUD_MULTIPLE'};
+    }
+    ctx.putImageData(pixels,0,0);
     if (reading.line) {
       const {x1,y1,x2,y2}=reading.line;
       ctx.strokeStyle='#ffcf59';

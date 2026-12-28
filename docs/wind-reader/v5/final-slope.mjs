@@ -30,6 +30,9 @@ export function finalSlopeCorrection({club,shot,ps,fullRange,powerPercent,tiltDe
       notes:['Experimental · 0.93y/° เฉพาะ 1W 338y Tomahawk PS1',
         'ผลยิงอ้างอิงจากชุดเดียว · ยังไม่ยืนยันผลของ Power หรือ Spin นอกชุดทดสอบ']};
   }
+  if (Object.hasOwn(K,club) && shot==='tomahawk' && ps===1) {
+    return fail('ยังไม่มีสูตรองศาลูกเอียงสำหรับไม้และระยะ Tomahawk PS1 นี้ · กรอกระยะที่วัดเองได้');
+  }
   if (!Object.hasOwn(K,club)||!['normal','dunk'].includes(shot)) return fail('ยังไม่มีสูตรองศาลูกเอียงสำหรับไม้หรือท่านี้ · กรอกระยะที่วัดเองได้ในรายละเอียด');
   if (![0,1,2].includes(ps)||!Number.isFinite(fullRange)||fullRange<=0||!Number.isFinite(powerPercent)||powerPercent<=0||powerPercent>100) return fail('ต้องมีระยะไม้เต็มหลอดและแรงตี 0–100% จากผลคำนวณ');
   const powerFactor=(powerPercent/100)**EXP;

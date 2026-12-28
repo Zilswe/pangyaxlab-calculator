@@ -86,6 +86,11 @@ function shotCard(result, spin, simulated) {
       select.dataset.tiltSpin = String(spin);
       select.addEventListener('click',()=>usePhysicsTilt(result));
       card.append(select);
+      const tiltPanel=document.createElement('p');
+      tiltPanel.className='shot-basis';
+      tiltPanel.hidden=true;
+      tiltPanel.dataset.cardTilt=JSON.stringify({yards:result.aimYards,power:result.percent});
+      card.append(tiltPanel);
     }
   } else {
     line('Aim ' + format(result.aimScreen, 3, '') + ' · Excel');
@@ -100,11 +105,13 @@ function showSelectedShot(result, simulated = false) {
   if (result.status !== 'Unsupported' && (simulated || spin !== null)) {
     $('selected-shot').append(shotCard(result, spin, simulated));
   }
+  $('shot-summary').dispatchEvent(new Event('tilt-cards'));
 }
 
 function showSpinCards(precision) {
   const options = $('actualSpin').value === '' ? precision?.options ?? [] : [];
   $('spin-cards').replaceChildren(...options.map(({spin, result}) => shotCard(result, spin, true)));
+  $('shot-summary').dispatchEvent(new Event('tilt-cards'));
   updateTiltSelection(JSON.parse($('final-slope-result').dataset.shotContext ?? '{}').spin ?? null);
   $('shot-summary-status').textContent = options.length
     ? 'ทางเลือก Spin จำนวนเต็ม · แบบจำลอง Physics'
