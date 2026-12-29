@@ -2,9 +2,10 @@ import {localStorage} from '../../scoped-storage.mjs';
 import {DEFAULT_PLAYER} from './native-flight.mjs';
 import {shotPlayer} from './player-context.mjs';
 import {parseSuperSSSlope} from './native-slope-input.mjs';
-import {readBallTilt} from '../../wind-reader/v5/ball-tilt.mjs?v=8.3';
+import {readBallTilt} from '../../wind-reader/v5/ball-tilt.mjs?v=8.3.1';
 import {captureFrame} from '../../wind-reader/v5/capture-frame.mjs';
-import {combineSphereFrames} from '../../wind-reader/v5/sphere-slope.mjs';
+import {createRealAnalyzer} from '../../wind-reader/real-regression.mjs?v=6.1.8';
+import {combineSphereFrames} from '../../wind-reader/v5/sphere-slope.mjs?v=8.3.1';
 
 const $=id=>document.getElementById(id);
 const summary=$('shot-summary'), output=$('native-cards'), status=$('native-status');
@@ -30,13 +31,11 @@ let sphereReading, sphereGeneration=0, correctionSource, acceptedSphere;
 const slopeField=$('native-slope-value'),confirm=$('native-slope-confirm');
 const angleField=$('final-slope-angle');
 const sphereConfirm=$('sphere-confirm'),sphereStatus=$('sphere-status');
+const readFrameWind=createRealAnalyzer({adaptive:true,gameHud:true,recoverRingArrow:true,loadImage:captureFrame});
 const scopeForShot=()=>JSON.stringify([summary.dataset.v8Shot,$('physics-slope').value,profile,hasNativeProfile]);
-function poseForShot() {
-  const input=summary.dataset.v8Shot?JSON.parse(summary.dataset.v8Shot):null;
-  // Re-selecting legal Spin changes a control, not the captured ground pose.
-  if(input) delete input.spin;
-  return JSON.stringify([input,$('physics-slope').value,profile,hasNativeProfile]);
-}
+// The capture generation changes only when the image/aim reference is
+// replaced or rejected. OCR, club/profile edits and Spin change the solve.
+const poseForShot=()=>sphereGeneration;
 
 function invalidateSlope() {
   slopeWorker?.terminate();
@@ -148,12 +147,16 @@ function refresh() {
         correctionStatus='กำลังคำนวณ Slope';
         request({...input,nativeSlope:keep.slope},shotPlayer(input,profile,hasNativeProfile),'slope');
       }
-    } else status.textContent='SuperSS · รอข้อมูลช็อตครบ';
+    } else {
+      acceptedSphere=keep;
+      status.textContent='SuperSS · รอข้อมูลช็อตครบ';
+    }
   }
   const supported=input && ['1W','2W','3W'].includes(input.club) &&
     ((input.shot==='dunk'&&input.ps===0)||(input.shot==='tomahawk'&&input.ps===1));
   confirm.disabled=!supported || !parseSuperSSSlope(slopeField.value);
-  sphereConfirm.disabled=!supported || !sphereReading;
+  sphereConfirm.disabled=!supported || !sphereReading || acceptedSphere?.pose===poseForShot();
+  sphereConfirm.textContent=acceptedSphere?.pose===poseForShot()?'ยืนยันภาพตรงพินแล้ว':'ยืนยันภาพเล็งตรงพิน · ทดลอง 3D';
   draw();
 }
 
@@ -161,6 +164,7 @@ function schedule() {clearTimeout(timer);timer=setTimeout(refresh,70);}
 new MutationObserver(schedule).observe(summary,{attributes:true,attributeFilter:['data-v8-shot']});
 $('physics-slope').addEventListener('input',schedule);
 angleField.addEventListener('tilt-reading',()=>{
+  if(acceptedSphere) return;
   invalidateSlope();
   slopeField.value='';
   const state=$('ball-tilt-status').dataset;
@@ -176,7 +180,7 @@ slopeField.addEventListener('input',()=>{
 });
 function applySlope(native,source) {
   const input=currentInput();
-  if(!input || !native || scope!==scopeForShot()) return;
+  if(!input || !native) return;
   invalidateSlope();
   correctionSource=source;
   if(source==='sphere') acceptedSphere={pose:poseForShot(),slope:native.nativeSlope};
@@ -185,10 +189,16 @@ function applySlope(native,source) {
   correctionStatus='กำลังคำนวณ Slope';
   draw();
   request({...input,...native},shotPlayer(input,profile,hasNativeProfile),'slope');
+  refresh();
 }
-confirm.addEventListener('click',()=>applySlope(parseSuperSSSlope(slopeField.value),'native'));
+confirm.addEventListener('click',()=>{
+  const native=parseSuperSSSlope(slopeField.value);
+  refresh();
+  if(!confirm.disabled && native) applySlope(native,'native');
+});
 sphereConfirm.addEventListener('click',()=>{
-  if(sphereReading)applySlope({nativeSlope:sphereReading.nativeSlope},'sphere');
+  refresh();
+  if(sphereReading && !sphereConfirm.disabled) applySlope({nativeSlope:sphereReading.nativeSlope},'sphere');
 });
 
 function setSphere(reading,message) {
@@ -200,20 +210,18 @@ function setSphere(reading,message) {
 }
 $('ball-tilt-card').addEventListener('sphere-reading',({detail})=>{
   sphereGeneration++;
+  invalidateSlope();
   if(detail?.stage==='main') setSphere(detail.sphere,'พบแนวทรงกลมจากภาพหลัก');
   else setSphere(null,detail?'ภาพหลังเผื่อลมไม่มีมุมอ้างอิงที่ยืนยัน · ใช้ Wind Aim':'ยังไม่มีแนวทรงกลมที่ยืนยันได้');
-});
-for(const type of ['input','change']) $('inputs').addEventListener(type,()=>{
-  if(!sphereReading) return;
-  sphereGeneration++;
-  setSphere(null,'ข้อมูลช็อตเปลี่ยน · ล้างผลทรงกลมเดิม');
+  draw();
 });
 $('sphere-files').addEventListener('change',async()=>{
   const files=[...$('sphere-files').files];
   $('sphere-files').value='';
-  const token=++sphereGeneration,key=scopeForShot();
+  const token=++sphereGeneration;
   invalidateSlope();
   setSphere(null,'กำลังอ่านภาพหลายใบ');
+  draw();
   if(files.length<2 || files.length>4) {setSphere(null,'เลือก 2–4 ภาพของช็อตเดียวกัน');return;}
   if(new Set(files.map(f=>[f.name,f.size,f.lastModified].join(':'))).size!==files.length) {
     setSphere(null,'มีไฟล์ซ้ำในชุดภาพ');return;
@@ -221,10 +229,20 @@ $('sphere-files').addEventListener('change',async()=>{
   try {
     const frames=[];
     for(const file of files) {
-      const r=await readBallTilt(file,captureFrame);
+      const [r,wind]=await Promise.all([readBallTilt(file,captureFrame),readFrameWind(file)]);
       if(token!==sphereGeneration) return;
-      if(key!==scopeForShot()) {setSphere(null,'ข้อมูลช็อตเปลี่ยนระหว่างอ่านภาพ');return;}
-      frames.push({sphere:r.sphere,radius:r.centre?.r,preview:r});
+      if(wind.status!=='Returned Angle' || !Number.isFinite(wind.currentAngle)) {
+        setSphere(null,'ตรวจทิศหน้าปัดลมในชุดภาพไม่ได้ · ใช้ภาพเดียว');
+        return;
+      }
+      frames.push({sphere:r.sphere,points:r.sphereCandidates,radius:r.centre?.r,preview:r,bearing:wind.currentAngle});
+    }
+    // The HUD arrow rotates with the view. A generous pixel-measurement
+    // tolerance rejects conflicting frames; the user still confirms the pin reference.
+    if(frames.some((frame,i)=>frames.slice(i+1).some(other=>
+      Math.abs((frame.bearing-other.bearing+540)%360-180)>2))) {
+      setSphere(null,'ทิศหน้าปัดลมต่างกัน · ใช้ภาพช็อตเดียวกันที่เล็งตรงพิน');
+      return;
     }
     const result=combineSphereFrames(frames);
     if(result) $('ball-tilt-card').dispatchEvent(new CustomEvent('sphere-preview',{

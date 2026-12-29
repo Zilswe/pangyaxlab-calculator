@@ -76,14 +76,40 @@ export function fitSphereLine(points,radius) {
   if(!sufficient(selected)||support<.48) return null;
   const {a,b}=model;
   const rms=Math.sqrt(selected.reduce((sum,p)=>sum+residual(model,p)**2,0)/selected.length);
-  return {a,b,rms,support,nativeSlope:-114.28*a/Math.hypot(1,a,b),points:selected.map(({x,y})=>({x,y}))};
+  const leftCount=selected.filter(p=>p.x<-.18).length;
+  const rightCount=selected.filter(p=>p.x>.18).length;
+  return {a,b,rms,support,leftCount,rightCount,nativeSlope:-114.28*a/Math.hypot(1,a,b),points:selected.map(({x,y})=>({x,y}))};
 }
 
 export function combineSphereFrames(frames) {
-  if(frames.length<2 || frames.some(f=>!f?.sphere||!Number.isFinite(f.radius))) return null;
-  const reference=frames[0].sphere;
-  if(frames.some(({sphere})=>Math.abs(sphere.a-reference.a)>.018||Math.abs(sphere.b-reference.b)>.024)) return null;
-  return fitSphereLine(frames.flatMap(f=>f.sphere.points),Math.min(...frames.map(f=>f.radius)));
+  if(frames.length<2) return null;
+  const samples=[];
+  for(const frame of frames) {
+    if(!Number.isFinite(frame?.radius)||frame.radius<15) return null;
+    const points=(frame.points??frame.sphere?.points??[]).filter(p=>
+      Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x*p.x+p.y*p.y<1);
+    const columns=new Set(points.map(p=>Math.round(p.x*frame.radius)));
+    if(columns.size<6) return null;
+    samples.push({...frame,points,columns});
+  }
+  // A complete fit is useful for rejecting contradictory frames, but is not
+  // required. Occluded frames can contribute opposite sides of the same ring.
+  const independent=samples.map(frame=>frame.sphere).filter(Boolean);
+  if(independent.some((a,i)=>independent.slice(i+1).some(b=>
+    Math.abs(a.a-b.a)>.018 || Math.abs(a.b-b.b)>.024))) return null;
+
+  const model=fitSphereLine(samples.flatMap(frame=>frame.points),Math.min(...samples.map(frame=>frame.radius)));
+  if(!model) return null;
+  // Require agreement from each frame, so a full frame cannot hide an
+  // unrelated partial frame. Only distinct x-columns count as evidence.
+  const consistent=samples.every(({points,radius,columns})=>{
+    const tolerance=Math.max(.009,1/radius);
+    const inliers=points.filter(p=>Math.abs(model.a*p.x+model.b*depth(p)-p.y)<tolerance);
+    const span=inliers.length?Math.max(...inliers.map(p=>p.x))-Math.min(...inliers.map(p=>p.x)):0;
+    const supported=new Set(inliers.map(p=>Math.round(p.x*radius)));
+    return supported.size>=Math.max(6,Math.ceil(columns.size*.48)) && span>=.20;
+  });
+  return consistent?model:null;
 }
 
 export function sphereOverlay({a,b}) {

@@ -2,7 +2,7 @@ import {hudLayout} from '../v4/shot-hud.mjs';
 import {loadScreenshot} from '../image-loader.mjs';
 import {locateBall,measureBallLine} from './ball-vision.mjs?v=8.2';
 import {measureGreenLine} from './tilt-line.mjs?v=8.2';
-import {fitSphereLine,spherePoints} from './sphere-slope.mjs';
+import {fitSphereLine,spherePoints} from './sphere-slope.mjs?v=8.3.1';
 export {measureGreenLine} from './tilt-line.mjs?v=8.2';
 
 function nativeCrop(image,x,y,width,height=width) {
@@ -47,7 +47,8 @@ export async function readBallTilt(file,loadImage=loadScreenshot) {
       const {canvas,pixels:fullBall}=nativeCrop(image,cropX,cropY,size);
       const centre={x:centreX-cropX,y:centreY-cropY,r:ball.r};
       const markerInCrop=ball.marker&&{...ball.marker,x:ball.marker.x+x-cropX,y:ball.marker.y+y-cropY};
-      const sphere=fitSphereLine(spherePoints(fullBall,centre,markerInCrop),ball.r);
+      const sphereCandidates=spherePoints(fullBall,centre,markerInCrop);
+      const sphere=fitSphereLine(sphereCandidates,ball.r);
       const reads=[diameter,Math.round(diameter*.96)].map(scale=>{
         const sx=Math.round(centreX-scale/2),sy=Math.round(centreY-scale/2);
         const {pixels}=nativeCrop(image,sx,sy,scale);
@@ -62,7 +63,7 @@ export async function readBallTilt(file,loadImage=loadScreenshot) {
       }
       // The full-diameter view must support the detection. A tighter view
       // is a cross-check, not an opportunity to clip a contradictory line.
-      candidates.push({...reading,sphere,centre,canvas,referenceY:centre.y,rim:ball.score,diameter});
+      candidates.push({...reading,sphere,sphereCandidates,centre,imageCentre:[centreX,centreY,ball.r],canvas,referenceY:centre.y,rim:ball.score,diameter});
     }
     candidates.sort((a,b)=>Number(b.angle!==null)-Number(a.angle!==null) || b.rim-a.rim);
     const best=candidates[0];
@@ -70,8 +71,11 @@ export async function readBallTilt(file,loadImage=loadScreenshot) {
     const conflict=best.angle!==null && candidates.some(r=>r.angle!==null && r.rim>=best.rim*.90 &&
       Math.abs(r.angle-best.angle)>3);
     const {canvas,...reading}=best;
+    const sphereConflict=candidates.some(r=>r.sphere&&best.sphere&&r.rim>=best.rim*.90&&Math.abs(r.sphere.a-best.sphere.a)>.035);
+    const ambiguous=conflict||sphereConflict||reading.reason==='GREEN_LINE_MULTIPLE';
     return {...reading,...(conflict?{angle:null,line:null,reason:'BALL_HUD_MULTIPLE'}:{}),
-      ...(candidates.some(r=>r.sphere&&best.sphere&&r.rim>=best.rim*.90&&Math.abs(r.sphere.a-best.sphere.a)>.035)?{sphere:null}:{}),
+      ...(conflict||sphereConflict?{sphere:null}:{}),
+      ...(ambiguous?{sphereCandidates:[]}:{}),
       crop:canvas.toDataURL(),cropSize:canvas.width};
   } finally {
     loaded.dispose();
