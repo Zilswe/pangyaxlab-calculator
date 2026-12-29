@@ -50,6 +50,24 @@ test('optional fusion accepts independent size-normalized fits and rejects confl
   assert.equal(combineSphereFrames([a,{sphere:null,radius:90}]),null);
 });
 
+test('fusion fits complementary incomplete frames and rejects incompatible fragments',()=>{
+  const frame=(a,b,r,keep)=>{
+    const {image,ball,marker}=synthetic(r,a,b);
+    const points=spherePoints(image,ball,marker).filter(keep);
+    return {points,radius:r,sphere:fitSphereLine(points,r)};
+  };
+  const left=frame(.024,.09,80,p=>p.x<-.20);
+  const right=frame(.024,.09,100,p=>p.x>.20);
+  const different=frame(-.11,-.05,100,p=>p.x>.20);
+  const full=frame(.024,.09,100,()=>true);
+  assert.equal(left.sphere,null);
+  assert.equal(right.sphere,null);
+  const joined=combineSphereFrames([left,right]);
+  assert.ok(joined && Math.abs(joined.a-.024)<.008 && Math.abs(joined.b-.09)<.008);
+  assert.equal(combineSphereFrames([full,different]),null);
+  assert.equal(combineSphereFrames([left,left]),null);
+});
+
 test('source scalar modifies the joint six-family solve without adding a yard offset',()=>{
   for(const [club,base] of [['1W',320],['2W',300],['3W',280]]) for(const [shot,ps] of [['dunk',0],['tomahawk',1]]) {
     const input={club,shot,ps,range:base+18*ps,distance:200,height:-9,angle:152,wind:4,lie:98,slope:0,spin:5};

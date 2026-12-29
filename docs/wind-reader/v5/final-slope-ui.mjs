@@ -1,6 +1,6 @@
 import {finalSlopeCorrection} from './final-slope.mjs?v=6.1.7';
-import {readBallTilt,sideToAimDegrees} from './ball-tilt.mjs?v=8.3';
-import {sphereOverlay} from './sphere-slope.mjs';
+import {readBallTilt,sideToAimDegrees} from './ball-tilt.mjs?v=8.3.1';
+import {sphereOverlay} from './sphere-slope.mjs?v=8.3.1';
 
 import {captureFrame} from './capture-frame.mjs?v=ocr1810';
 
@@ -215,14 +215,19 @@ function recordAngleEdit(label = 'มุมที่แก้ไขเอง') {
   $('ball-tilt-status').dataset.readState = 'manual';
   $('ball-tilt-status').dataset.stage = 'manual';
   $('ball-tilt-status').textContent = label;
-  notifyReading();
   $('ball-tilt-card').dispatchEvent(new CustomEvent('sphere-reading',{detail:null}));
+  notifyReading();
   saveReading();
   update();
 }
 
 $('final-slope-confirm').addEventListener('click', () => {
-  if (Number.isFinite(parse(fields[0]))) recordAngleEdit('ยืนยันมุมเดิมแล้ว');
+  if (!Number.isFinite(parse(fields[0]))) return;
+  const status=$('ball-tilt-status');
+  status.dataset.readState='confirmed';
+  status.textContent='ยืนยันมุมเดิมแล้ว';
+  saveReading();
+  update();
 });
 $('final-slope-flat').addEventListener('click', () => {
   clearMeasured();
@@ -305,8 +310,8 @@ function clearReading(newImage = false) {
   cropReading=undefined;
   $('ball-tilt-figure').hidden=$('ball-tilt-legend').hidden=true;
   $('ball-tilt-crop').removeAttribute('src');
-  notifyReading();
   $('ball-tilt-card').dispatchEvent(new CustomEvent('sphere-reading',{detail:null}));
+  notifyReading();
   saveReading();
   update();
 }
@@ -358,7 +363,6 @@ function reviewDirection() {
   if ($(fields[0]).value.trim() === '' && !cropReading?.sphere) return;
   $('ball-tilt-status').dataset.readState = 'review';
   notifyReading();
-  $('ball-tilt-card').dispatchEvent(new CustomEvent('sphere-reading',{detail:null}));
   saveReading();
   update();
 }
