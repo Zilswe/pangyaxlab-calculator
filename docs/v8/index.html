@@ -1,4 +1,4 @@
-<!doctype html><html lang="th" data-version="8.0.0"><meta charset="utf-8"><base href="./wind-reader/v5/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PangyaXlab V8 Candidate</title>
+<!doctype html><html lang="th" data-version="8.1.0"><meta charset="utf-8"><base href="./wind-reader/v5/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PangyaXlab V8.1</title>
 <style>
 html,body{overscroll-behavior-y:none}
 :root{color-scheme:dark;background:#101b29;color:#edf4ff}*{box-sizing:border-box}[hidden]{display:none!important}
@@ -99,7 +99,7 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
 .tilt-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}
 .tilt-shortcuts button{font-size:.85rem}
 </style>
-<header><div><h1>PangyaXlab V8 Candidate</h1><small id="build-id">Build · รอตรวจสอบ</small></div><a href="../../../wind-reader/v4/">V4 / คลังช็อต</a></header>
+<header><div><h1>PangyaXlab V8.1</h1><small id="build-id">Build · รอตรวจสอบ</small></div><a href="../../../wind-reader/v4/">V4 / คลังช็อต</a></header>
 <div class="quick-actions">
   <label class="capture-button">นำเข้าภาพ <input id="photo" type="file" aria-label="นำเข้าภาพ" accept="image/*"></label>
   <details id="quick-capture"><summary>อ่านลูกเอียง</summary><div id="quick-capture-options">  <div id="tilt-capture" aria-label="อ่านลูกเอียงหลังเผื่อลม">
@@ -122,15 +122,22 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
 
 <section id="shot-summary" aria-labelledby="shot-summary-title">
 <h2 id="shot-summary-title">ผลสำหรับยิง</h2>
-<p id="shot-summary-status" role="status">กรอกข้อมูลให้ครบ</p>
 <p id="native-status" class="metric-note" role="status">V8 Native Physics · Experimental</p>
 <div id="native-cards" class="spin-grid"></div>
+<details id="native-slope-comparison" hidden>
+  <summary>V8 SuperSS Native · ทดลองลูกเอียง Tomahawk PS1</summary>
+  <p class="metric-note">เทียบสองสมมติฐานทิศทาง โดยสมมติว่าภาพหลังเผื่อลมใช้แนว Wind Aim ของการ์ด V8 ที่แนะนำ หน่วย HUD → slope-break ยังไม่ยืนยัน ผลนี้ใช้ตรวจแบบจำลองเท่านั้น</p>
+  <button id="native-slope-run" type="button" disabled>เปรียบเทียบวิถี V8</button>
+  <output id="native-slope-results" aria-live="polite"></output>
+</details>
+<h3>Engine เดิม · Excel / Physics</h3>
+<p id="shot-summary-status" role="status">กรอกข้อมูลให้ครบ</p>
 <div id="selected-shot"></div>
 <div id="spin-cards" class="spin-grid"></div>
 <p id="shot-reliability" class="metric-note">Physics ยังไม่ยืนยันในเกม · Aim Excel ใช้หน่วยตามสูตรต้นฉบับ</p>
 </section>
 <section id="ball-tilt-card" aria-labelledby="ball-tilt-title">
-  <h2 id="ball-tilt-title">ชดเชยลูกเอียง · ทดลอง</h2>
+<h2 id="ball-tilt-title">ชดเชยลูกเอียง · Engine เดิม</h2>
   <div class="tilt-shortcuts"><button id="final-slope-confirm" type="button" disabled>ยืนยันมุมเดิม</button><button id="final-slope-flat" type="button">พื้นราบ 0°</button></div>
   <p class="metric-note">เผื่อลมก่อน แล้วอ่านเส้นเขียวหลังปรับแนวเล็ง · ขวาต่ำ (+) ชดเชยซ้าย</p>
 
