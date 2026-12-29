@@ -508,7 +508,7 @@ function render() {
   input.maxSpin = actualSpinLimit(clubSet[choice.club]);
   const result = evaluateClubShot(models,choice,direction,input,$('allow-estimates').checked);
   simulationInput = {...input, course:$('cal-course').value.trim(), hole:$('cal-hole').value.trim(), club:choice.club, shot:choice.shot, ps, psBonus:ps === 0 ? 0 : row?.[ps === 1 ? 'ps1' : 'ps2'], range:choice.distance, angle:direction};
-  $('shot-summary').dataset.v8Shot=JSON.stringify(simulationInput);
+  $('shot-summary').dataset.v8Shot=JSON.stringify({...simulationInput,activeClubProfile:row,rangeSource});
   simulationSeed = result.status === 'Unsupported' ? {} : result;
   simulationBaseline = result;
   privateReferences.update(simulationInput);
