@@ -1,4 +1,4 @@
-<!doctype html><html lang="th" data-version="6.1.12"><meta charset="utf-8"><base href="../wind-reader/v5/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PangyaXlab V6.1.12</title>
+<!doctype html><html lang="th" data-version="6.1.13"><meta charset="utf-8"><base href="../wind-reader/v5/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PangyaXlab V6.1.13</title>
 <style>
 html,body{overscroll-behavior-y:none}
 :root{color-scheme:dark;background:#101b29;color:#edf4ff}*{box-sizing:border-box}[hidden]{display:none!important}
@@ -82,7 +82,7 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
 #shot-summary-title{font-size:.95rem}
 .shot-card{padding:8px;border:1px solid #35516d}
 .shot-card :is(.quick-caliper,.quick-wind,.quick-final){font-size:1.24rem;font-weight:750}
-.shot-card .quick-wind{color:#8fdaff}
+.shot-card :is(h3,.quick-caliper,.quick-wind){color:#8fdaff}
 .shot-card .quick-final{color:#a6e9a0}
 .shot-card [data-card-tilt] p{overflow-wrap:normal}
 #ball-tilt-card{padding:7px;margin:6px 0}#ball-tilt-title{font-size:.95rem}
@@ -99,7 +99,7 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
 .tilt-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}
 .tilt-shortcuts button{font-size:.85rem}
 </style>
-<header><div><h1>PangyaXlab V6.1.12</h1><small id="build-id">Build · รอตรวจสอบ</small></div><a href="../v4/">V4 / คลังช็อต</a></header>
+<header><div><h1>PangyaXlab V6.1.13</h1><small id="build-id">Build · รอตรวจสอบ</small></div><a href="../v4/">V4 / คลังช็อต</a></header>
 <div class="quick-actions">
   <label class="capture-button">นำเข้าภาพ <input id="photo" type="file" aria-label="นำเข้าภาพ" accept="image/*"></label>
   <details id="quick-capture"><summary>อ่านลูกเอียง</summary><div id="quick-capture-options">  <div id="tilt-capture" aria-label="อ่านลูกเอียงหลังเผื่อลม">
@@ -129,6 +129,7 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
 </section>
 <section id="ball-tilt-card" aria-labelledby="ball-tilt-title">
   <h2 id="ball-tilt-title">ชดเชยลูกเอียง · ทดลอง</h2>
+  <div class="tilt-shortcuts"><button id="final-slope-confirm" type="button" disabled>ยืนยันมุมเดิม</button><button id="final-slope-flat" type="button">พื้นราบ 0°</button></div>
   <p class="metric-note">เผื่อลมก่อน แล้วอ่านเส้นเขียวหลังปรับแนวเล็ง · ขวาต่ำ (+) ชดเชยซ้าย</p>
 
   <div class="advanced-grid">
@@ -140,8 +141,6 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
     <button id="final-slope-sign" type="button" aria-label="สลับทิศเอียง">±</button>
     <button id="final-slope-less" type="button" aria-label="ลดขนาดองศา 0.1">− 0.1°</button><button id="final-slope-more" type="button" aria-label="เพิ่มขนาดองศา 0.1">+ 0.1°</button>
   </div>
-
-  <div class="tilt-shortcuts"><button id="final-slope-confirm" type="button" disabled>ยืนยันมุมเดิม</button><button id="final-slope-flat" type="button">พื้นราบ 0°</button></div>
 
   <p id="tilt-image-warning" class="metric-note" role="status"></p>
   <p id="final-slope-result" class="metric-note" role="status"></p>
