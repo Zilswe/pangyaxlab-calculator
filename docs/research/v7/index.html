@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="th" data-research="v7">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PangyaXlab V7 · ห้องทดสอบ</title>
+<style>
+  body{font:16px system-ui;background:#122033;color:#eef5ff;max-width:40rem;margin:auto;padding:1rem}
+  h1{font-size:1.5rem} fieldset{margin-block:1rem} label{display:grid;gap:.3rem;margin:.35rem 0}
+  input,select,button,textarea{font:inherit;min-height:44px;max-width:100%;box-sizing:border-box}
+  #crop:not([hidden]){position:relative;max-width:380px;margin:.6rem auto}
+  #crop img{display:block;width:100%} #crop svg{position:absolute;inset:0;width:100%;height:100%}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere} output{display:block}
+</style>
+<h1>PangyaXlab V7 · ห้องทดสอบ</h1>
+<p>Experimental · ผลในแบบจำลอง ใช้เทียบกับ V6 และข้อมูลยิงจริง</p>
+<fieldset><legend>เส้นเขียวจากภาพหลังเผื่อลม</legend>
+  <label>ภาพเกม<input id="photo" type="file" accept="image/*"></label>
+  <output id="vision" aria-live="polite"></output>
+  <div id="crop" hidden><img id="pixels" alt="ภาพครอปลูกกอล์ฟแบบขยาย"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 50H100" stroke="white" stroke-width=".25" stroke-dasharray="2 2"/><line id="guide" stroke="#ffcf59" stroke-width=".65"/></svg></div>
+  <label>มุมเส้น (°) · ขวาต่ำเป็นบวก<input id="tilt-angle" type="number" min="-89" max="89" step="any" inputmode="decimal"></label>
+  <label>ระดับเส้น (%)<input id="line-y" type="range" min="0" max="100" step=".1" value="50"></label>
+  <label><span><input id="post-wind" type="checkbox"> ยืนยันภาพหลังเผื่อลม</span></label>
+</fieldset>
+<fieldset><legend>ทดสอบ Power และ Aim ร่วมกัน</legend>
+  <label>ข้อมูลช็อต JSON<textarea id="shot" rows="5" spellcheck="false">{"club":"1W","shot":"dunk","ps":0,"range":320,"distance":210,"height":-15,"wind":4,"angle":160,"lie":100,"slope":0,"spin":10}</textarea></label>
+  <label>Wind Aim และ Power จาก V6 (ไม่บังคับ)<textarea id="seed" rows="2" spellcheck="false" placeholder='{"powerPercent":65,"aimDegrees":-0.3}'></textarea></label>
+  <label>SuperSS slope-break ที่ทราบ<input id="native" type="number" step="any" inputmode="decimal"></label>
+  <label>ตัวคูณพร้อมเครื่องหมายสำหรับทดสอบการแปลง HUD<input id="factor" type="number" step="any" inputmode="decimal" placeholder="เว้นว่างหากยังไม่มีหลักฐาน"></label>
+  <button id="run" type="button">จำลองช็อต</button><button id="cancel" type="button" disabled>ยกเลิก</button>
+  <pre id="result" aria-live="polite"></pre>
+</fieldset>
+<script type="module" src="./lab.mjs"></script>
