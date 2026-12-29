@@ -1,5 +1,5 @@
 import {finalSlopeCorrection} from './final-slope.mjs?v=6.1.7';
-import {readBallTilt,sideToAimDegrees} from './ball-tilt.mjs?v=ocr1810';
+import {lateralAngle,readBallTilt,sideToAimDegrees} from './ball-tilt.mjs?v=tilt-v2';
 
 import {captureFrame} from './capture-frame.mjs?v=ocr1810';
 
@@ -60,6 +60,13 @@ function directional(value,digits,unit) {
   return magnitude + unit + ' ' + direction;
 }
 
+function conflictingSlope(context) {
+  const physicsField=$('physics-slope');
+  const values=[parse('slope'),context.physicsSlope ?? 0,
+    physicsField.value.trim()===''?0:parse('physics-slope')];
+  return values.find(value=>value!==0) ?? 0;
+}
+
 function renderCardTilts(tilt) {
   const capture=$('ball-tilt-status').dataset;
   const scope=JSON.parse($('final-slope-result').dataset.shotContext ?? '{}');
@@ -67,6 +74,7 @@ function renderCardTilts(tilt) {
   for(const panel of $('shot-summary').querySelectorAll('[data-card-tilt]')) {
     const info=JSON.parse(panel.dataset.cardTilt);
     const select=panel.parentElement.querySelector('[data-tilt-spin]');
+    const wasOpen=Boolean(panel.querySelector('details[open]'));
     panel.hidden=false;
     panel.replaceChildren();
     select.hidden=true;
@@ -84,7 +92,7 @@ function renderCardTilts(tilt) {
     const result=finalSlopeCorrection({
       club:$('club').value,shot:$('shot').value,ps:parse('ps'),fullRange:parse('clubDistance'),
       powerPercent:info.power,tiltDegrees:tilt,
-      legacySlope:tilt===0?0:scope.physicsSlope || ($('physics-slope-confirmed').checked?parse('physics-slope'):0) || parse('slope'),
+      legacySlope:tilt===0?0:conflictingSlope(scope),
       currentSideYards:info.yards,
       measuredCorrectionYards:measuredScope?.spin===Number(select.dataset.tiltSpin)&&Number.isFinite(parse(measuredId))?parse(measuredId):null,
     });
@@ -94,10 +102,17 @@ function renderCardTilts(tilt) {
       continue;
     }
     const status=tilt===0?'พื้นราบ':({estimated:'Estimated',experimental:'Experimental',manual:'Manual'}[result.status]);
-    line(status+' · Tilt '+directional(result.correctionYards,2,'y')+' / '+directional(sideToAimDegrees(result.correctionYards,distance),4,'°'));
+    const details=document.createElement('details');
+    details.open=wasOpen;
+    const summary=document.createElement('summary');
+    summary.textContent='ลูกเอียง · '+status;
+    details.append(summary);
+    line(status+' · Tilt '+directional(result.correctionYards,2,'y')+' / '+directional(lateralAngle(result.correctionYards,distance,info.yards),4,'°'));
     line('Final Aim');
     line(directional(sideToAimDegrees(result.finalSideYards,distance),4,'°'),true);
     line('Aim Yards '+directional(result.finalSideYards,2,'y'));
+    details.append(...panel.children);
+    panel.append(details);
   }
 }
 
@@ -127,7 +142,7 @@ function update() {
     const result = finalSlopeCorrection({
       club:$('club').value,shot:$('shot').value,ps:parse('ps'),fullRange:parse('clubDistance'),
       powerPercent:power,tiltDegrees:tilt,measuredCorrectionYards,
-      legacySlope:tilt === 0 ? 0 : context.physicsSlope || parse('slope'),currentSideYards:base,
+      legacySlope:tilt === 0 ? 0 : conflictingSlope(context),currentSideYards:base,
     });
     if (result.status === 'unsupported') {
       message = 'Unsupported · ' + result.reason + (!Number.isFinite(power) && Number.isFinite(tilt) && result.reason.startsWith('ต้องมีระยะไม้')
@@ -162,7 +177,7 @@ function update() {
   if ($('ball-tilt-status').dataset.readState === 'review') message += ' · ยืนยันมุมลูกเอียงอีกครั้งหลังเปลี่ยนแนวเล็ง';
 
   $('tilt-yards').textContent = directional(correction,2,'y');
-  $('tilt-aim').textContent = directional(sideToAimDegrees(correction,distance),4,'°');
+  $('tilt-aim').textContent = directional(lateralAngle(correction,distance,base ?? 0),4,'°');
   $('tilt-final-yards').textContent = directional(finalYards,2,'y');
   $('tilt-final-aim').textContent = directional(sideToAimDegrees(finalYards,distance),4,'°');
   out.textContent = message;
@@ -302,6 +317,7 @@ async function readTiltCapture(input, replacesShot) {
     status.textContent = reading.angle === null
       ? 'อ่านไม่ได้ [' + reading.reason + '] · ' + reading.confidence + '/100'
       : (replacesShot ? 'มุมเส้นในภาพหลัก ' : 'มุมเส้นหลังเผื่อลม ') + reading.angle.toFixed(2) + '°'+(reading.angle===0?' · พื้นราบ':'')+' · ' + reading.confidence + '/100 · Experimental';
+    $('ball-tilt-card').dispatchEvent(new CustomEvent('tilt-crop',{detail:reading}));
   } catch {
     if (token !== generation) return;
     status.dataset.readState = 'failed';

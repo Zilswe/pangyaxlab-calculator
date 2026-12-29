@@ -93,6 +93,7 @@ function shotCard(result, spin, simulated) {
       tiltPanel.className='shot-basis';
       tiltPanel.hidden=true;
       tiltPanel.dataset.cardTilt=JSON.stringify({yards:result.aimYards,power:result.percent});
+      tiltPanel.dataset.tiltExperiment=JSON.stringify({input:simulationInput,spin});
       card.append(tiltPanel);
     }
   } else {

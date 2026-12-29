@@ -128,6 +128,7 @@ export async function readBallTilt(file,loadImage=loadScreenshot) {
       reading={angle:null,confidence:reading.confidence,reason:'BALL_HUD_MULTIPLE'};
     }
     ctx.putImageData(pixels,0,0);
+    const rawCrop=crop.toDataURL();
     if (reading.line) {
       const {x1,y1,x2,y2}=reading.line;
       ctx.strokeStyle='#ffcf59';
@@ -138,7 +139,7 @@ export async function readBallTilt(file,loadImage=loadScreenshot) {
       ctx.lineTo(x2,y2);
       ctx.stroke();
     }
-    return {...reading,crop:crop.toDataURL(),source};
+    return {...reading,crop:reading.line ? crop.toDataURL() : rawCrop,rawCrop,source};
   } finally {
     loaded.dispose();
   }
