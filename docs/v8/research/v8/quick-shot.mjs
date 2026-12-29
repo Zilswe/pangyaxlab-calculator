@@ -1,0 +1,69 @@
+import {localStorage} from '../../scoped-storage.mjs';
+import {DEFAULT_PLAYER} from './native-flight.mjs';
+
+const $=id=>document.getElementById(id);
+const summary=$('shot-summary'), output=$('native-cards'), status=$('native-status');
+const key='pangyaxlab.v8.player.v1';
+const fields=['power','maxSpin','curve','lie','card','psCard','psAuxpart','auxpart','mascot'];
+const clubs=['1W','2W','3W'];
+const control=id=>$('v8-'+id);
+let profile=DEFAULT_PLAYER;
+try {profile={...DEFAULT_PLAYER,...JSON.parse(localStorage.getItem(key)??'{}')};} catch {}
+for (const id of fields) control(id).value=profile[id];
+for (const club of clubs) control(club).value=profile.ranges?.[club]??'';
+control('rangeMode').value=profile.rangeMode;
+let fingerprint, worker, timer;
+
+function renderCard(row) {
+  const card=document.createElement('article');
+  card.className='shot-card';
+  const lines=[['h3',`Spin ${row.spin}`],['p',`Caliper ${row.caliper.toFixed(1)}y`,'quick-caliper'],
+    ['p',`Power ${(row.power*100).toFixed(2)}%`],
+    ['p',`Wind Aim ${Math.abs(row.aimDegrees).toFixed(4)}° ${row.aimDegrees<0?'← ซ้าย':row.aimDegrees>0?'ขวา →':'ตรง'}`,'quick-wind'],
+    ['p',`Aim Yards ${Math.abs(row.aimYards).toFixed(3)}y`],['p',`Experimental · residual ${row.miss.toFixed(4)}y`,'shot-basis']];
+  for (const [tag,text,css] of lines) {
+    const node=document.createElement(tag);
+    node.textContent=text;
+    if (css) node.className=css;
+    card.append(node);
+  }
+  return card;
+}
+
+function refresh() {
+  const shot=summary.dataset.v8Shot;
+  const physicsSlope=$('physics-slope').value.trim();
+  const reading=$('final-slope-angle');
+  const tilt=reading.value.trim()===''?null:Number(reading.dataset.preciseAngle??reading.value);
+  const next=JSON.stringify([shot,physicsSlope,profile,tilt]);
+  if (fingerprint===next) return;
+  fingerprint=next;
+  worker?.terminate();
+  output.replaceChildren();
+  if (!shot) {status.textContent='V8 · รอข้อมูลช็อตครบ';return;}
+  status.textContent='V8 · กำลังจำลองและจัดอันดับ Spin';
+  worker=new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'});
+  worker.onmessage=({data})=>{
+    if (fingerprint!==next) return;
+    worker.terminate();
+    if (data.status!=='Experimental') {status.textContent='V8 · '+data.reason;return;}
+    const label=data.rangeSource==='equipment inferred'?'ประมาณอุปกรณ์จากระยะรวม':'ใช้ Player Profile';
+    status.textContent='V8 SuperSS · Experimental · '+label+(tilt===0?' · สภาพราบ':' · Wind Aim เท่านั้น ยังไม่ชดเชยลูกเอียง');
+    output.replaceChildren(...[data.best,...data.alternatives].map(renderCard));
+  };
+  worker.onerror=()=>{if (fingerprint===next) {worker.terminate();status.textContent='V8 · เปิดตัวจำลองไม่ได้';}};
+  worker.postMessage({input:{...JSON.parse(shot),physicsSlope:physicsSlope===''?0:Number(physicsSlope)},player:profile});
+}
+
+function schedule() {clearTimeout(timer);timer=setTimeout(refresh,70);}
+new MutationObserver(schedule).observe(summary,{attributes:true,attributeFilter:['data-v8-shot']});
+$('physics-slope').addEventListener('input',schedule);
+$('final-slope-angle').addEventListener('tilt-reading',schedule);
+$('native-profile').addEventListener('change',()=>{
+  if (![...fields,...clubs].every(id=>control(id).validity.valid) || fields.some(id=>control(id).value==='')) return;
+  profile={...Object.fromEntries(fields.map(id=>[id,control(id).valueAsNumber])),
+    ranges:Object.fromEntries(clubs.filter(id=>control(id).value!=='').map(id=>[id,control(id).valueAsNumber])),rangeMode:control('rangeMode').value};
+  try {localStorage.setItem(key,JSON.stringify(profile));} catch {}
+  schedule();
+});
+schedule();
