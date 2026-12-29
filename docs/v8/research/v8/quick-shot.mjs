@@ -1,9 +1,11 @@
 import {localStorage} from '../../scoped-storage.mjs';
 import {DEFAULT_PLAYER} from './native-flight.mjs';
 import {shotPlayer} from './player-context.mjs';
+import {parseSuperSSSlope} from './native-slope-input.mjs';
 
 const $=id=>document.getElementById(id);
 const summary=$('shot-summary'), output=$('native-cards'), status=$('native-status');
+const legacy=$('legacy-results');
 const key='pangyaxlab.v8.player.v1';
 const fields=['power','maxSpin','curve','lie','card','psCard','psAuxpart','auxpart','mascot'];
 const clubs=['1W','2W','3W'];
@@ -20,117 +22,146 @@ try {
 for (const id of fields) control(id).value=profile[id];
 for (const club of clubs) control(club).value=profile.ranges?.[club]??'';
 control('rangeMode').value=profile.rangeMode;
-let fingerprint, worker, timer;
-const slopeDetails=$('native-slope-comparison'), slopeRun=$('native-slope-run'), slopeResults=$('native-slope-results');
-let slopeWorker, slopeRequest, capturedFor;
-const captureScope=()=>JSON.stringify([summary.dataset.v8Shot,$('physics-slope').value,profile,hasNativeProfile]);
+let timer,scope,windWorker,slopeWorker,windResult,corrected,confirmedFlat,correctionStatus,fallbackScope;
+const slopeField=$('native-slope-value'),confirm=$('native-slope-confirm');
+const angleField=$('final-slope-angle');
+const scopeForShot=()=>JSON.stringify([summary.dataset.v8Shot,$('physics-slope').value,profile,hasNativeProfile]);
 
-function clearSlopeExperiment() {
+function invalidateSlope() {
   slopeWorker?.terminate();
   slopeWorker=undefined;
-  slopeRequest=undefined;
-  slopeRun.disabled=true;
-  slopeResults.replaceChildren();
+  corrected=correctionStatus=undefined;
 }
 
-function showSlopeExperiment(data) {
-  if (data.status!=='Experimental') {slopeResults.textContent=data.reason;return;}
-  const heading=document.createElement('p');
-  heading.textContent=`Spin ${data.spin} · Power ฐาน ${(data.basePower*100).toFixed(2)}%`;
-  const sign=value=>`${value>0?'+':''}${value.toFixed(3)}`;
-  const rows=data.rows.map(row=>{
-    const block=document.createElement('p');
-    const landing=row.atFixedControls;
-    const solved=row.solved;
-    block.textContent=`สมมติฐาน ${row.sign>0?'+':'−'} · slope-break ${sign(row.nativeSlope)} · `+
-      (landing?`คง Power/Aim เดิม: ΔX ${sign(landing.deltaX)}y (ขวา +), ΔZ ${sign(landing.deltaZ)}y (ไกล +) · `:'ไม่พบจุดตัดที่ค่าฐาน · ')+
-      (solved?`คำนวณร่วมใหม่: Power ${(100*solved.power).toFixed(2)}% (Δ ${sign(100*(solved.power-data.basePower))} จุดเปอร์เซ็นต์), `+
-        `Caliper ${solved.caliper.toFixed(2)}y, Aim ${Math.abs(solved.aimDegrees).toFixed(4)}° ${solved.aimDegrees<0?'← ซ้าย':solved.aimDegrees>0?'ขวา →':'ตรง'}`:row.reason);
-    return block;
-  });
-  slopeResults.replaceChildren(heading,...rows);
-}
-
-slopeRun.addEventListener('click',()=>{
-  if (!slopeRequest || slopeWorker || capturedFor!==captureScope()) return;
-  const scope=capturedFor;
-  const owned=new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'});
-  slopeWorker=owned;
-  slopeRun.disabled=true;
-  slopeResults.textContent='กำลังจำลองทั้งสองทิศ';
-  const finish=()=>{
-    owned.terminate();
-    if (slopeWorker!==owned) return false;
-    slopeWorker=undefined;
-    if (capturedFor!==scope || scope!==captureScope()) return false;
-    slopeRun.disabled=false;
-    return true;
-  };
-  owned.onmessage=({data})=>{if(finish())showSlopeExperiment(data);};
-  owned.onerror=()=>{if(finish())slopeResults.textContent='เปิดตัวจำลองลูกเอียงไม่ได้';};
-  owned.postMessage(slopeRequest);
-});
-
-function renderCard(row) {
+function drawCard(row,windAngle,finalAngle) {
   const card=document.createElement('article');
   card.className='shot-card';
-  const lines=[['h3',`Spin ${row.spin}`],['p',`Caliper ${row.caliper.toFixed(1)}y`,'quick-caliper'],
+  const angle=value=>Number.isFinite(value)?
+    `${Math.abs(value).toFixed(4)}° ${value<0?'← ซ้าย':value>0?'ขวา →':'ตรง'}`:'—';
+  for(const [tag,text,css] of [
+    ['h3',`Spin ${row.spin}`],
+    ['p',`Caliper ${row.caliper.toFixed(1)}y`,'quick-caliper'],
     ['p',`Power ${(row.power*100).toFixed(2)}%`],
-    ['p',`Wind Aim ${Math.abs(row.aimDegrees).toFixed(4)}° ${row.aimDegrees<0?'← ซ้าย':row.aimDegrees>0?'ขวา →':'ตรง'}`,'quick-wind'],
-    ['p',`Aim Yards ${Math.abs(row.aimYards).toFixed(3)}y`],['p',`Experimental · residual ${row.miss.toFixed(4)}y`,'shot-basis']];
-  for (const [tag,text,css] of lines) {
-    const node=document.createElement(tag);
-    node.textContent=text;
-    if (css) node.className=css;
-    card.append(node);
+    ['p',`Wind Aim ${angle(windAngle)}`,'quick-wind'],
+    ['p',`Final Aim ${angle(finalAngle)}`,'quick-final'],
+    ['p',`Experimental · residual ${row.miss.toFixed(4)}y`,'shot-basis'],
+  ]) {
+    const line=document.createElement(tag);
+    line.textContent=text;
+    if(css) line.className=css;
+    card.append(line);
   }
   return card;
 }
 
-function refresh() {
-  const shot=summary.dataset.v8Shot;
-  const physicsSlope=$('physics-slope').value.trim();
-  const reading=$('final-slope-angle');
-  const tilt=reading.value.trim()===''?null:Number(reading.dataset.preciseAngle??reading.value);
-  const capture=$('ball-tilt-status').dataset;
-  const postWind=capture.stage==='post-wind' && capture.readState==='image' && capturedFor===captureScope();
-  const next=JSON.stringify([shot,physicsSlope,profile,hasNativeProfile,tilt,postWind]);
-  if (fingerprint===next) return;
-  fingerprint=next;
-  worker?.terminate();
-  clearSlopeExperiment();
-  output.replaceChildren();
-  const input=shot?{...JSON.parse(shot),physicsSlope:physicsSlope===''?0:Number(physicsSlope)}:null;
-  slopeDetails.hidden=input?.shot!=='tomahawk' || input.ps!==1;
-  if (!input) {status.textContent='V8 · รอข้อมูลช็อตครบ';return;}
-  const effectivePlayer=shotPlayer(input,profile,hasNativeProfile);
-  if (!slopeDetails.hidden) slopeResults.textContent='รอภาพหลังเผื่อลมของช็อตเดิมและการ์ด V8';
-  status.textContent='V8 · กำลังจำลองและจัดอันดับ Spin';
-  worker=new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'});
-  worker.onmessage=({data})=>{
-    if (fingerprint!==next) return;
-    worker.terminate();
-    if (data.status!=='Experimental') {status.textContent='V8 · '+data.reason;return;}
-    const label=data.rangeSource==='equipment inferred'?'ประมาณอุปกรณ์จากระยะรวม':'ใช้ Player Profile';
-    status.textContent='V8 SuperSS · Experimental · '+label+(tilt===0?' · สภาพราบ':' · Wind Aim เท่านั้น ยังไม่ชดเชยลูกเอียง');
-    output.replaceChildren(...[data.best,...data.alternatives].map(renderCard));
-    if (!slopeDetails.hidden && postWind && Number.isFinite(tilt) && Math.abs(tilt)<90) {
-      slopeRequest={input,player:effectivePlayer,flat:data.best,reading:{postWind,degrees:tilt,referenceAimDegrees:data.best.aimDegrees}};
-      slopeRun.disabled=false;
-      slopeResults.textContent='พร้อมเปรียบเทียบสองสมมติฐาน · ไม่ใช้ทับผลเดิม';
+function draw() {
+  if(!windResult) return;
+  if(windResult.status!=='Experimental' || corrected?.status==='Unsupported') {
+    const failed=windResult.status!=='Experimental'?windResult:corrected;
+    output.replaceChildren();
+    if(fallbackScope!==scope) {
+      fallbackScope=scope;
+      legacy.open=true;
     }
+    status.textContent='ใช้ Engine สำรอง · SuperSS: '+failed.reason;
+    return;
+  }
+  const withSlope=corrected?.status==='Experimental';
+  if(withSlope || fallbackScope===scope) {
+    if(fallbackScope===scope) legacy.open=false;
+    fallbackScope=undefined;
+  }
+  const result=withSlope?corrected:windResult;
+  const flat=confirmedFlat===scope;
+  const notes=[result.rangeSource==='equipment inferred'?'ประมาณอุปกรณ์จากระยะรวม':'ใช้ Player Profile'];
+  if(withSlope) notes.push('รวมลมและ Slope ในวิถีเดียว');
+  else if(correctionStatus) notes.push(correctionStatus);
+  else if(flat) notes.push('ยืนยันพื้นราบ');
+  else if(angleField.value.trim()!=='') notes.push('องศา HUD ยังแปลงหน่วยไม่ได้ · ใช้ Wind Aim');
+  else notes.push('ใช้ Wind Aim จนกว่าจะยืนยัน slope-break');
+  output.replaceChildren(...[result.best,...result.alternatives].slice(0,2).map(row=>
+    drawCard(row,windResult.windBySpin[row.spin],withSlope||flat?row.aimDegrees:null)));
+  status.textContent='SuperSS Native · Experimental · '+notes.join(' · ');
+}
+
+function request(input,player,operation) {
+  const key=scope;
+  const worker=new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'});
+  if(operation==='wind') windWorker=worker;
+  else slopeWorker=worker;
+  const finish=data=>{
+    worker.terminate();
+    if(key!==scopeForShot() || (operation==='wind'?windWorker:slopeWorker)!==worker) return;
+    if(operation==='wind') {
+      windWorker=undefined;
+      windResult=data;
+    } else {
+      slopeWorker=undefined;
+      corrected=data;
+      correctionStatus=data.status==='Experimental'?undefined:data.reason+' · ใช้ Wind Aim';
+    }
+    draw();
   };
-  worker.onerror=()=>{if (fingerprint===next) {worker.terminate();status.textContent='V8 · เปิดตัวจำลองไม่ได้';}};
-  worker.postMessage({input,player:effectivePlayer});
+  worker.onmessage=({data})=>finish(data);
+  worker.onerror=()=>finish({status:'Unsupported',reason:'เปิดตัวจำลองไม่ได้'});
+  worker.postMessage({input,player});
+}
+
+function currentInput() {
+  if(!summary.dataset.v8Shot) return null;
+  const slope=$('physics-slope').value.trim();
+  return {...JSON.parse(summary.dataset.v8Shot),physicsSlope:slope===''?0:Number(slope)};
+}
+
+function refresh() {
+  const key=scopeForShot();
+  const input=currentInput();
+  if(scope!==key) {
+    scope=key;
+    if(fallbackScope) legacy.open=false;
+    fallbackScope=undefined;
+    windWorker?.terminate();
+    windWorker=windResult=confirmedFlat=undefined;
+    invalidateSlope();
+    slopeField.value='';
+    output.replaceChildren();
+    if(input) {
+      status.textContent='SuperSS · กำลังคำนวณ Wind Aim';
+      request(input,shotPlayer(input,profile,hasNativeProfile),'wind');
+    } else status.textContent='SuperSS · รอข้อมูลช็อตครบ';
+  }
+  const supported=input && ['1W','2W','3W'].includes(input.club) &&
+    ((input.shot==='dunk'&&input.ps===0)||(input.shot==='tomahawk'&&input.ps===1));
+  confirm.disabled=!supported || !parseSuperSSSlope(slopeField.value);
+  draw();
 }
 
 function schedule() {clearTimeout(timer);timer=setTimeout(refresh,70);}
 new MutationObserver(schedule).observe(summary,{attributes:true,attributeFilter:['data-v8-shot']});
 $('physics-slope').addEventListener('input',schedule);
-$('final-slope-angle').addEventListener('tilt-reading',()=>{
-  const capture=$('ball-tilt-status').dataset;
-  capturedFor=capture.stage==='post-wind' && capture.readState==='image'?captureScope():undefined;
+angleField.addEventListener('tilt-reading',()=>{
+  invalidateSlope();
+  slopeField.value='';
+  const state=$('ball-tilt-status').dataset;
+  const raw=angleField.value.trim();
+  confirmedFlat=state.readState==='manual' && raw!=='' && Number(angleField.dataset.preciseAngle??raw)===0?
+    scopeForShot():undefined;
   schedule();
+});
+slopeField.addEventListener('input',()=>{
+  invalidateSlope();
+  confirmedFlat=undefined;
+  refresh();
+});
+confirm.addEventListener('click',()=>{
+  const input=currentInput(),native=parseSuperSSSlope(slopeField.value);
+  if(!input || !native || scope!==scopeForShot()) return;
+  invalidateSlope();
+  confirmedFlat=undefined;
+  legacy.open=false;
+  correctionStatus='กำลังคำนวณ Slope';
+  draw();
+  request({...input,...native},shotPlayer(input,profile,hasNativeProfile),'slope');
 });
 $('native-profile').addEventListener('change',()=>{
   if (![...fields,...clubs].every(id=>control(id).validity.valid) || fields.some(id=>control(id).value==='')) return;

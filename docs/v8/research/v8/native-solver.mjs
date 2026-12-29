@@ -56,6 +56,6 @@ export function solveNative(input,player) {
   }
   solutions.sort((a,b)=>(a.worst??Infinity)-(b.worst??Infinity) || a.miss-b.miss || a.spin-b.spin);
   return solutions.length?{status:'Experimental',best:solutions[0],alternatives:solutions.slice(1,2),
-    solvedSpins:solutions.length,evaluations,rangeSource:config.rangeSource}:
+    solvedSpins:solutions.length,evaluations,rangeSource:config.rangeSource,windBySpin:Object.fromEntries(solutions.map(r=>[r.spin,r.aimDegrees]))}:
     {status:'Unsupported',reason:'ตัวค้นหาไม่พบช็อตในช่วง Power และ Spin ที่ตรวจ',evaluations};
 }

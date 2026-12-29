@@ -45,17 +45,23 @@ export function prepareNative(input, player=DEFAULT_PLAYER) {
   const range=club.getRange(equipment,profile.power,input.ps);
   const nativeSlope=input.nativeSlope ?? 0;
   const nativeSlopeYaw=input.nativeSlopeYaw ?? 0;
+  const nativeSlopeVector=input.nativeSlopeVector;
   if (![nativeSlope,nativeSlopeYaw].every(Number.isFinite)) return unsupported('slope-break และแกนอ้างอิงต้องเป็นตัวเลข');
+  if (nativeSlopeVector!=null && (nativeSlope!==0 || ![nativeSlopeVector.x,nativeSlopeVector.z].every(Number.isFinite))) {
+    return unsupported('เลือก SuperSS slope-break แบบค่าเดียวหรือเวกเตอร์เพียงแบบเดียว');
+  }
   return {...input,range,lie,power,club,spins:input.spin==null?Array.from({length:profile.maxSpin+1},(_,i)=>i):[input.spin],
-    nativeSlope,nativeSlopeYaw,curve:profile.curve/30,rangeSource:Math.abs(impliedAux-profile.auxpart)>1e-8?'equipment inferred':'source profile'};
+    nativeSlope,nativeSlopeYaw,nativeSlopeVector,curve:profile.curve/30,rangeSource:Math.abs(impliedAux-profile.auxpart)>1e-8?'equipment inferred':'source profile'};
 }
 
 export function nativeCrossing(config,spin,fraction,yaw) {
-  const {club,ps,power,distance,lie,shot,curve,nativeSlope,nativeSlopeYaw=0}=config;
+  const {club,ps,power,distance,lie,shot,curve,nativeSlope,nativeSlopeYaw=0,nativeSlopeVector}=config;
   const ball=new Ball(), wind=new Wind(), tree=new QuadTree();
   wind.wind=config.wind;
   wind.degree=(360-config.angle)%360;
-  ball.slope=new Vector3D(-nativeSlope*0.00875,1,0);
+  ball.slope=nativeSlopeVector
+    ?new Vector3D(nativeSlopeVector.x*.00875,1,nativeSlopeVector.z*.00875)
+    :new Vector3D(-nativeSlope*.00875,1,0);
   tree.initShot(ball,club,wind,{position:new Vector3D(0,0,0),distance,percentShot:fraction,ground:lie,
     mira_rad:yaw,slope_mira_rad:nativeSlopeYaw,shot:SHOT_TYPE[shot.toUpperCase()],ps,spin:spin/30,curva:curve,power});
   const plane=config.height*1.094*3.2;

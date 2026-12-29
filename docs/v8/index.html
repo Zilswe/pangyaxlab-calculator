@@ -1,4 +1,4 @@
-<!doctype html><html lang="th" data-version="8.1.0"><meta charset="utf-8"><base href="./wind-reader/v5/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PangyaXlab V8.1</title>
+<!doctype html><html lang="th" data-version="8.2.0"><meta charset="utf-8"><base href="./wind-reader/v5/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PangyaXlab V8.2 · Experimental</title>
 <style>
 html,body{overscroll-behavior-y:none}
 :root{color-scheme:dark;background:#101b29;color:#edf4ff}*{box-sizing:border-box}[hidden]{display:none!important}
@@ -98,8 +98,12 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
 #quick-input-review{color:#ffd175}
 .tilt-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}
 .tilt-shortcuts button{font-size:.85rem}
+#ball-tilt-figure{position:relative;max-width:400px;margin:6px auto}
+#ball-tilt-crop{display:block;width:100%;height:auto}
+#ball-tilt-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#shot-summary:has(> #legacy-results[open]) > #native-cards{display:none}
 </style>
-<header><div><h1>PangyaXlab V8.1</h1><small id="build-id">Build · รอตรวจสอบ</small></div><a href="../../../wind-reader/v4/">V4 / คลังช็อต</a></header>
+<header><div><h1>PangyaXlab V8.2 · Experimental</h1><small id="build-id">Build · รอตรวจสอบ</small></div><a href="../../../wind-reader/v4/">V4 / คลังช็อต</a></header>
 <div class="quick-actions">
   <label class="capture-button">นำเข้าภาพ <input id="photo" type="file" aria-label="นำเข้าภาพ" accept="image/*"></label>
   <details id="quick-capture"><summary>อ่านลูกเอียง</summary><div id="quick-capture-options">  <div id="tilt-capture" aria-label="อ่านลูกเอียงหลังเผื่อลม">
@@ -121,25 +125,20 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
 </details>
 
 <section id="shot-summary" aria-labelledby="shot-summary-title">
-<h2 id="shot-summary-title">ผลสำหรับยิง</h2>
+<h2 id="shot-summary-title">ผลยิง · SuperSS Native</h2>
 <p id="native-status" class="metric-note" role="status">V8 Native Physics · Experimental</p>
 <div id="native-cards" class="spin-grid"></div>
-<details id="native-slope-comparison" hidden>
-  <summary>V8 SuperSS Native · ทดลองลูกเอียง Tomahawk PS1</summary>
-  <p class="metric-note">เทียบสองสมมติฐานทิศทาง โดยสมมติว่าภาพหลังเผื่อลมใช้แนว Wind Aim ของการ์ด V8 ที่แนะนำ หน่วย HUD → slope-break ยังไม่ยืนยัน ผลนี้ใช้ตรวจแบบจำลองเท่านั้น</p>
-  <button id="native-slope-run" type="button" disabled>เปรียบเทียบวิถี V8</button>
-  <output id="native-slope-results" aria-live="polite"></output>
-</details>
-<h3>Engine เดิม · Excel / Physics</h3>
+<details id="legacy-results"><summary>Engine สำรอง · Excel / Physics</summary>
 <p id="shot-summary-status" role="status">กรอกข้อมูลให้ครบ</p>
 <div id="selected-shot"></div>
 <div id="spin-cards" class="spin-grid"></div>
 <p id="shot-reliability" class="metric-note">Physics ยังไม่ยืนยันในเกม · Aim Excel ใช้หน่วยตามสูตรต้นฉบับ</p>
+</details>
 </section>
 <section id="ball-tilt-card" aria-labelledby="ball-tilt-title">
-<h2 id="ball-tilt-title">ชดเชยลูกเอียง · Engine เดิม</h2>
+<h2 id="ball-tilt-title">ภาพลูกเอียง · SuperSS Native</h2>
   <div class="tilt-shortcuts"><button id="final-slope-confirm" type="button" disabled>ยืนยันมุมเดิม</button><button id="final-slope-flat" type="button">พื้นราบ 0°</button></div>
-  <p class="metric-note">เผื่อลมก่อน แล้วอ่านเส้นเขียวหลังปรับแนวเล็ง · ขวาต่ำ (+) ชดเชยซ้าย</p>
+  <p class="metric-note">อ่านเส้นเขียวหลังเผื่อลม ขวาต่ำเป็นบวก หน่วยองศาของ HUD ยังไม่เท่ากับ slope-break</p>
 
   <div class="advanced-grid">
     <label>องศาลูกเอียง (°)<input id="final-slope-angle" type="text" inputmode="decimal" autocomplete="off" placeholder="เช่น 5"></label>
@@ -148,12 +147,27 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
   <div class="tilt-buttons" aria-label="ปรับองศาลูกเอียง">
     <button id="final-slope-left" type="button">ซ้ายต่ำ (−)</button><button id="final-slope-right" type="button">ขวาต่ำ (+)</button>
     <button id="final-slope-sign" type="button" aria-label="สลับทิศเอียง">±</button>
-    <button id="final-slope-less" type="button" aria-label="ลดขนาดองศา 0.1">− 0.1°</button><button id="final-slope-more" type="button" aria-label="เพิ่มขนาดองศา 0.1">+ 0.1°</button>
+    <button id="final-slope-less" type="button" aria-label="ลดขนาดองศา 0.05">− 0.05°</button><button id="final-slope-more" type="button" aria-label="เพิ่มขนาดองศา 0.05">+ 0.05°</button>
   </div>
 
   <p id="tilt-image-warning" class="metric-note" role="status"></p>
-  <p id="final-slope-result" class="metric-note" role="status"></p>
-  <details id="ball-tilt-details"><summary>ระยะชดเชยเองและภาพครอป</summary>
+  <p id="ball-tilt-status" role="status"></p>
+  <figure id="ball-tilt-figure" hidden>
+    <img id="ball-tilt-crop" alt="ภาพครอปลูกกอล์ฟจากพิกเซลต้นฉบับ">
+    <svg id="ball-tilt-overlay" viewBox="0 0 100 100" aria-hidden="true">
+      <line id="tilt-level-line" stroke="white" stroke-width=".35" stroke-dasharray="2 2"/>
+      <line id="tilt-detected-line" stroke="#ffe07b" stroke-width=".6"/>
+      <line id="tilt-manual-line" stroke="#82c9ff" stroke-width=".55" stroke-dasharray="3 2"/>
+    </svg>
+  </figure>
+  <p id="ball-tilt-legend" class="metric-note" hidden>ขาว: แนวราบ · เหลือง: แนวตรวจจับ · ฟ้า: มุมกรอกเอง</p>
+  <details id="native-slope-settings"><summary>หน่วย SuperSS ที่ทราบอยู่แล้ว (ไม่บังคับ)</summary>
+    <label>SuperSS slope-break<input id="native-slope-value" type="text" inputmode="text" autocomplete="off" placeholder="ค่าเดียว หรือ x, มุมอ้างอิง, z"></label>
+    <button id="native-slope-confirm" type="button" disabled>ยืนยัน Slope ในหน่วย SuperSS</button>
+    <p class="metric-note">ใช้เฉพาะค่าที่ทราบในหน่วย SuperSS หากมีเพียงองศาเส้นเขียว ระบบไม่เดาการแปลง ให้ใช้ Wind Aim หรือดู Engine สำรอง</p>
+  </details>
+  <details id="ball-tilt-details"><summary>การชดเชยลูกเอียง · Engine เดิม</summary>
+    <p id="final-slope-result" class="metric-note" role="status"></p>
     <label>ห่างพินก่อนชดเชย (y)<span class="history-control"><input id="final-slope-current" type="text" inputmode="decimal" autocomplete="off" placeholder="ซ้าย − / ขวา +"><button id="final-slope-current-sign" type="button" class="history-arrow" aria-label="สลับซ้าย–ขวาของระยะก่อนชดเชย">±</button></span></label>  <dl aria-label="ผลชดเชยลูกเอียง" aria-live="polite">
     <div><dt>Ball Tilt Yards</dt><dd id="tilt-yards">—</dd></div><div><dt>Ball Tilt Aim</dt><dd id="tilt-aim">—</dd></div>
     <div><dt>Final Aim Yards</dt><dd id="tilt-final-yards">—</dd></div><div><dt>Final Aim</dt><dd id="tilt-final-aim">—</dd></div>
@@ -162,8 +176,6 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
     <label>Power ที่ใช้ (%) · กรอกเองได้เมื่อไม่มีผลคำนวณ<input id="final-slope-power" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="ใช้ Power จาก Engine"></label>
     <label>ระยะชดเชยที่วัดเองสำหรับช็อตนี้ (y)<input id="final-slope-measured" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" placeholder="เว้นว่างเพื่อใช้สูตรที่รองรับ"></label>
     <p class="metric-note">ใส่เฉพาะขนาดระยะที่ทราบ ระบบเลือกด้านสูงจากเครื่องหมายของลูกเอียง</p>
-    <p id="ball-tilt-status" role="status"></p>
-    <img id="ball-tilt-crop" alt="ภาพครอปลูกกอล์ฟและแนวเส้นที่ตรวจพบ" width="160" hidden>
     <p id="ball-tilt-notes" class="metric-note"></p>
   </details>
 </section>
@@ -232,5 +244,5 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
 <div id="club-results" aria-live="polite"></div>
 </details>
 <p id="ocr" role="status"></p><output id="technical"></output></details>
-</details><script type="module" src="./ui.mjs?v=v8-candidate"></script><script type="module" src="./final-slope-ui.mjs?v=ocr1810"></script><script type="module" src="../../research/v8/quick-shot.mjs"></script><script type="module" src="./clipboard-image.mjs?v=6.1.10"></script></html>
+</details><script type="module" src="./ui.mjs?v=v8-candidate"></script><script type="module" src="./final-slope-ui.mjs?v=8.2"></script><script type="module" src="../../research/v8/quick-shot.mjs?v=8.2-experimental"></script><script type="module" src="./clipboard-image.mjs?v=6.1.10"></script></html>
 

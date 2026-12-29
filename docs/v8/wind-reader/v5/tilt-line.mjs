@@ -96,7 +96,7 @@ function follow(points,seed,columns,errors,tolerance) {
   return columns.filter(Boolean);
 }
 
-export function measureGreenLine(image, method='robust') {
+export function measureGreenLine(image, method='robust', {balanced=false}={}) {
   const {width,height}=image;
   const fail=(reason,confidence=0)=>({angle:null,confidence,reason});
   const points=columnRuns(image);
@@ -114,6 +114,14 @@ export function measureGreenLine(image, method='robust') {
         inliers.filter(p=>p.x>width*.54).length<width*.065) continue;
     let line=linearFit(inliers);
     if (method==='robust') for (let i=0;i<3;i++) line=linearFit(inliers,line,Math.max(.43,height*.0055));
+    if (balanced) {
+      const leftSide=inliers.filter(p=>p.x<width*.43),rightSide=inliers.filter(p=>p.x>width*.57);
+      const span=side=>side.length ? side.at(-1).x-side[0].x : 0;
+      if (span(leftSide)<width*.09 || span(rightSide)<width*.09 ||
+          Math.min(leftSide.length,rightSide.length)<width*.09) continue;
+      const slopeDifference=side=>Math.abs(Math.atan(linearFit(side).slope)-Math.atan(line.slope))*toDegrees;
+      if ([leftSide,rightSide].some(side=>span(side)>=width*.18 && slopeDifference(side)>5)) continue;
+    }
     const angle=Math.atan(line.slope)*toDegrees;
     if (!Number.isFinite(angle) || Math.abs(angle)>30 ||
         Math.abs(line.intercept+line.slope*width/2-height/2)>height*.15) continue;
