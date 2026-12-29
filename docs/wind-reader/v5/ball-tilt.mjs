@@ -2,6 +2,7 @@ import {hudLayout} from '../v4/shot-hud.mjs';
 import {loadScreenshot} from '../image-loader.mjs';
 import {locateBall,measureBallLine} from './ball-vision.mjs?v=8.2';
 import {measureGreenLine} from './tilt-line.mjs?v=8.2';
+import {fitSphereLine,spherePoints} from './sphere-slope.mjs';
 export {measureGreenLine} from './tilt-line.mjs?v=8.2';
 
 function nativeCrop(image,x,y,width,height=width) {
@@ -43,7 +44,10 @@ export async function readBallTilt(file,loadImage=loadScreenshot) {
       const size=Math.floor(diameter*ratio);
       if(size<Math.ceil(diameter*1.3)) continue;
       const cropX=Math.round(centreX-size/2),cropY=Math.round(centreY-size/2);
-      const {canvas}=nativeCrop(image,cropX,cropY,size);
+      const {canvas,pixels:fullBall}=nativeCrop(image,cropX,cropY,size);
+      const centre={x:centreX-cropX,y:centreY-cropY,r:ball.r};
+      const markerInCrop=ball.marker&&{...ball.marker,x:ball.marker.x+x-cropX,y:ball.marker.y+y-cropY};
+      const sphere=fitSphereLine(spherePoints(fullBall,centre,markerInCrop),ball.r);
       const reads=[diameter,Math.round(diameter*.96)].map(scale=>{
         const sx=Math.round(centreX-scale/2),sy=Math.round(centreY-scale/2);
         const {pixels}=nativeCrop(image,sx,sy,scale);
@@ -58,7 +62,7 @@ export async function readBallTilt(file,loadImage=loadScreenshot) {
       }
       // The full-diameter view must support the detection. A tighter view
       // is a cross-check, not an opportunity to clip a contradictory line.
-      candidates.push({...reading,canvas,referenceY:centreY-cropY,rim:ball.score,diameter});
+      candidates.push({...reading,sphere,centre,canvas,referenceY:centre.y,rim:ball.score,diameter});
     }
     candidates.sort((a,b)=>Number(b.angle!==null)-Number(a.angle!==null) || b.rim-a.rim);
     const best=candidates[0];
@@ -67,6 +71,7 @@ export async function readBallTilt(file,loadImage=loadScreenshot) {
       Math.abs(r.angle-best.angle)>3);
     const {canvas,...reading}=best;
     return {...reading,...(conflict?{angle:null,line:null,reason:'BALL_HUD_MULTIPLE'}:{}),
+      ...(candidates.some(r=>r.sphere&&best.sphere&&r.rim>=best.rim*.90&&Math.abs(r.sphere.a-best.sphere.a)>.035)?{sphere:null}:{}),
       crop:canvas.toDataURL(),cropSize:canvas.width};
   } finally {
     loaded.dispose();

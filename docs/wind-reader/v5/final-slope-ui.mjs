@@ -1,5 +1,6 @@
 import {finalSlopeCorrection} from './final-slope.mjs?v=6.1.7';
-import {readBallTilt,sideToAimDegrees} from './ball-tilt.mjs?v=8.2';
+import {readBallTilt,sideToAimDegrees} from './ball-tilt.mjs?v=8.3';
+import {sphereOverlay} from './sphere-slope.mjs';
 
 import {captureFrame} from './capture-frame.mjs?v=ocr1810';
 
@@ -26,11 +27,25 @@ function drawCropGuides() {
   const referenceY=size?100*cropReading.referenceY/size:50;
   draw('tilt-level-line',size?{x1:10,y1:referenceY,x2:90,y2:referenceY}:null);
   draw('tilt-detected-line',size&&detected?Object.fromEntries(Object.entries(detected).map(([key,value])=>[key,100*value/size])):null);
+  const curve=$('tilt-sphere-line');
+  const centre=cropReading?.centre;
+  curve.setAttribute('points',size&&centre&&cropReading.sphere?sphereOverlay(cropReading.sphere)
+    .map(({x,y})=>[100*(centre.x+x*centre.r)/size,100*(centre.y+y*centre.r)/size].join(',')).join(' '):'');
   const radians=angle*Math.PI/180;
   const dx=38*Math.cos(radians),dy=38*Math.sin(radians);
   draw('tilt-manual-line',size&&Number.isFinite(angle)&&$('ball-tilt-status').dataset.readState==='manual'?
     {x1:50-dx,y1:referenceY-dy,x2:50+dx,y2:referenceY+dy}:null);
 }
+
+function showBallCrop(reading) {
+  if(!reading?.crop) return;
+  cropReading=reading;
+  $('ball-tilt-crop').src=reading.crop;
+  $('ball-tilt-figure').hidden=false;
+  $('ball-tilt-legend').hidden=!reading.cropSize;
+  drawCropGuides();
+}
+$('ball-tilt-card').addEventListener('sphere-preview',({detail})=>showBallCrop(detail));
 
 function measuredKey() {
   return JSON.stringify([...scopeFields.map(id=>$(id).value),Math.abs(parse(fields[0])),$('physics-slope-confirmed').checked]);
@@ -201,6 +216,7 @@ function recordAngleEdit(label = 'มุมที่แก้ไขเอง') {
   $('ball-tilt-status').dataset.stage = 'manual';
   $('ball-tilt-status').textContent = label;
   notifyReading();
+  $('ball-tilt-card').dispatchEvent(new CustomEvent('sphere-reading',{detail:null}));
   saveReading();
   update();
 }
@@ -290,6 +306,7 @@ function clearReading(newImage = false) {
   $('ball-tilt-figure').hidden=$('ball-tilt-legend').hidden=true;
   $('ball-tilt-crop').removeAttribute('src');
   notifyReading();
+  $('ball-tilt-card').dispatchEvent(new CustomEvent('sphere-reading',{detail:null}));
   saveReading();
   update();
 }
@@ -308,12 +325,7 @@ async function readTiltCapture(input, replacesShot) {
     const start=performance.now();
     const reading = await readBallTilt(file,captureFrame);
     if (token !== generation) return;
-    if (reading.crop) {
-      cropReading=reading;
-      $('ball-tilt-crop').src = reading.crop;
-      $('ball-tilt-figure').hidden=false;
-      $('ball-tilt-legend').hidden=!reading.cropSize;
-    }
+    showBallCrop(reading);
     const angleField=$(fields[0]);
     angleField.value = reading.angle === null ? '' : reading.angle.toFixed(2);
     if (reading.angle!==null) angleField.dataset.preciseAngle=String(reading.angle);
@@ -331,6 +343,9 @@ async function readTiltCapture(input, replacesShot) {
     status.textContent = 'อ่านภาพลูกเอียงไม่ได้ · กรอกเองได้';
   }
   notifyReading();
+  $('ball-tilt-card').dispatchEvent(new CustomEvent('sphere-reading',{detail:cropReading?.sphere?{
+    sphere:cropReading.sphere,radius:cropReading.centre.r,stage:status.dataset.stage,
+  }:null}));
   saveReading();
   update();
 }
@@ -340,9 +355,10 @@ for (const [id,replacesShot] of [['photo',true],['tilt-photo',false]]) {
 }
 
 function reviewDirection() {
-  if ($(fields[0]).value.trim() === '') return;
+  if ($(fields[0]).value.trim() === '' && !cropReading?.sphere) return;
   $('ball-tilt-status').dataset.readState = 'review';
   notifyReading();
+  $('ball-tilt-card').dispatchEvent(new CustomEvent('sphere-reading',{detail:null}));
   saveReading();
   update();
 }
