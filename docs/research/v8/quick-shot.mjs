@@ -4,6 +4,7 @@ import {parseSuperSSSlope} from './native-slope-input.mjs';
 
 const $=id=>document.getElementById(id);
 const summary=$('shot-summary'), output=$('native-cards'), status=$('native-status');
+const legacy=$('legacy-results');
 const key='pangyaxlab.v8.player.v1';
 const fields=['power','maxSpin','curve','lie','card','psCard','psAuxpart','auxpart','mascot'];
 const clubs=['1W','2W','3W'];
@@ -20,7 +21,7 @@ try {
 for (const id of fields) control(id).value=profile[id];
 for (const club of clubs) control(club).value=profile.ranges?.[club]??'';
 control('rangeMode').value=profile.rangeMode;
-let timer,scope,windWorker,slopeWorker,windResult,corrected,confirmedFlat,correctionStatus;
+let timer,scope,windWorker,slopeWorker,windResult,corrected,confirmedFlat,correctionStatus,fallbackScope;
 const slopeField=$('native-slope-value'),confirm=$('native-slope-confirm');
 const angleField=$('final-slope-angle');
 const scopeForShot=()=>JSON.stringify([summary.dataset.v8Shot,$('physics-slope').value,profile,hasNativeProfile]);
@@ -54,11 +55,21 @@ function drawCard(row,windAngle,finalAngle) {
 
 function draw() {
   if(!windResult) return;
-  if(windResult.status!=='Experimental') {
-    status.textContent='SuperSS · '+windResult.reason;
+  if(windResult.status!=='Experimental' || corrected?.status==='Unsupported') {
+    const failed=windResult.status!=='Experimental'?windResult:corrected;
+    output.replaceChildren();
+    if(fallbackScope!==scope) {
+      fallbackScope=scope;
+      legacy.open=true;
+    }
+    status.textContent='ใช้ Engine สำรอง · SuperSS: '+failed.reason;
     return;
   }
   const withSlope=corrected?.status==='Experimental';
+  if(withSlope || fallbackScope===scope) {
+    if(fallbackScope===scope) legacy.open=false;
+    fallbackScope=undefined;
+  }
   const result=withSlope?corrected:windResult;
   const flat=confirmedFlat===scope;
   const notes=[result.rangeSource==='equipment inferred'?'ประมาณอุปกรณ์จากระยะรวม':'ใช้ Player Profile'];
@@ -67,7 +78,7 @@ function draw() {
   else if(flat) notes.push('ยืนยันพื้นราบ');
   else if(angleField.value.trim()!=='') notes.push('องศา HUD ยังแปลงหน่วยไม่ได้ · ใช้ Wind Aim');
   else notes.push('ใช้ Wind Aim จนกว่าจะยืนยัน slope-break');
-  output.replaceChildren(...[result.best,...result.alternatives].map(row=>
+  output.replaceChildren(...[result.best,...result.alternatives].slice(0,2).map(row=>
     drawCard(row,windResult.windBySpin[row.spin],withSlope||flat?row.aimDegrees:null)));
   status.textContent='SuperSS Native · Experimental · '+notes.join(' · ');
 }
@@ -106,6 +117,8 @@ function refresh() {
   const input=currentInput();
   if(scope!==key) {
     scope=key;
+    if(fallbackScope) legacy.open=false;
+    fallbackScope=undefined;
     windWorker?.terminate();
     windWorker=windResult=confirmedFlat=undefined;
     invalidateSlope();
@@ -144,6 +157,7 @@ confirm.addEventListener('click',()=>{
   if(!input || !native || scope!==scopeForShot()) return;
   invalidateSlope();
   confirmedFlat=undefined;
+  legacy.open=false;
   correctionStatus='กำลังคำนวณ Slope';
   draw();
   request({...input,...native},shotPlayer(input,profile,hasNativeProfile),'slope');

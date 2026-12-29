@@ -23,6 +23,10 @@ The two tilted records share one 1W Tomahawk PS1 setup, Spin 5 and 6, with displ
 
 The angle and grade columns are almost identical at this small angle. The narrow variation in Spin/Power and absence of any second tilted setup cannot distinguish the mappings or establish transfer across Club, Shot, or Power. The model comparisons are **Experimental** and the release mapping stays disabled. For non-zero HUD-only input V8.2 keeps Wind Aim and the legacy dropdown available. The existing Final Aim path remains available when a source-native slope is already known or the flat condition is explicitly confirmed.
 
+## Experimental release behavior
+
+The −3.24 result remains a local, same-setup reference. A missing original paired image means the archived optical report does not provide a verified same-frame mapping, even for the recorded setup. The reference is not embedded in the public application as a lookup or default. The primary SuperSS results contain at most two cards from one solve. A rejected native solve opens the legacy fallback and displays only its results. Opening the legacy panel also hides the native cards until that panel is closed. Neither path combines outputs from different engines.
+
 ## Reproduce
 
 Run `node scripts/audit-hud-inverse.mjs <consolidated-private-reference.json> <optional-case-001.json>`. `node --test --test-isolation=none tests/v82-hud-inverse.test.mjs` checks crop/scale invariance, known signed native slope recovery, and the grouped validation guard. The private inputs stay on the local machine.
