@@ -98,8 +98,11 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
 #quick-input-review{color:#ffd175}
 .tilt-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}
 .tilt-shortcuts button{font-size:.85rem}
+#ball-tilt-figure{position:relative;max-width:400px;margin:6px auto}
+#ball-tilt-crop{display:block;width:100%;height:auto}
+#ball-tilt-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 </style>
-<header><div><h1>PangyaXlab V8.1</h1><small id="build-id">Build · รอตรวจสอบ</small></div><a href="../v4/">V4 / คลังช็อต</a></header>
+<header><div><h1>PangyaXlab V8.2 Candidate</h1><small id="build-id">Build · รอตรวจสอบ</small></div><a href="../v4/">V4 / คลังช็อต</a></header>
 <div class="quick-actions">
   <label class="capture-button">นำเข้าภาพ <input id="photo" type="file" aria-label="นำเข้าภาพ" accept="image/*"></label>
   <details id="quick-capture"><summary>อ่านลูกเอียง</summary><div id="quick-capture-options">  <div id="tilt-capture" aria-label="อ่านลูกเอียงหลังเผื่อลม">
@@ -148,7 +151,7 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
   <div class="tilt-buttons" aria-label="ปรับองศาลูกเอียง">
     <button id="final-slope-left" type="button">ซ้ายต่ำ (−)</button><button id="final-slope-right" type="button">ขวาต่ำ (+)</button>
     <button id="final-slope-sign" type="button" aria-label="สลับทิศเอียง">±</button>
-    <button id="final-slope-less" type="button" aria-label="ลดขนาดองศา 0.1">− 0.1°</button><button id="final-slope-more" type="button" aria-label="เพิ่มขนาดองศา 0.1">+ 0.1°</button>
+    <button id="final-slope-less" type="button" aria-label="ลดขนาดองศา 0.05">− 0.05°</button><button id="final-slope-more" type="button" aria-label="เพิ่มขนาดองศา 0.05">+ 0.05°</button>
   </div>
 
   <p id="tilt-image-warning" class="metric-note" role="status"></p>
@@ -163,7 +166,15 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
     <label>ระยะชดเชยที่วัดเองสำหรับช็อตนี้ (y)<input id="final-slope-measured" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" placeholder="เว้นว่างเพื่อใช้สูตรที่รองรับ"></label>
     <p class="metric-note">ใส่เฉพาะขนาดระยะที่ทราบ ระบบเลือกด้านสูงจากเครื่องหมายของลูกเอียง</p>
     <p id="ball-tilt-status" role="status"></p>
-    <img id="ball-tilt-crop" alt="ภาพครอปลูกกอล์ฟและแนวเส้นที่ตรวจพบ" width="160" hidden>
+    <figure id="ball-tilt-figure" hidden>
+      <img id="ball-tilt-crop" alt="ภาพครอปลูกกอล์ฟจากพิกเซลต้นฉบับ">
+      <svg id="ball-tilt-overlay" viewBox="0 0 100 100" aria-hidden="true">
+        <line id="tilt-level-line" stroke="white" stroke-width=".35" stroke-dasharray="2 2"/>
+        <line id="tilt-detected-line" stroke="#ffe07b" stroke-width=".6"/>
+        <line id="tilt-manual-line" stroke="#82c9ff" stroke-width=".55" stroke-dasharray="3 2"/>
+      </svg>
+    </figure>
+    <p id="ball-tilt-legend" class="metric-note" hidden>ขาว: แนวราบ · เหลือง: แนวตรวจจับ · ฟ้า: มุมกรอกเอง</p>
     <p id="ball-tilt-notes" class="metric-note"></p>
   </details>
 </section>
@@ -232,5 +243,5 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
 <div id="club-results" aria-live="polite"></div>
 </details>
 <p id="ocr" role="status"></p><output id="technical"></output></details>
-</details><script type="module" src="./ui.mjs?v=v8-candidate"></script><script type="module" src="./final-slope-ui.mjs?v=ocr1810"></script><script type="module" src="../../research/v8/quick-shot.mjs"></script><script type="module" src="./clipboard-image.mjs?v=6.1.10"></script></html>
+</details><script type="module" src="./ui.mjs?v=v8-candidate"></script><script type="module" src="./final-slope-ui.mjs?v=8.2"></script><script type="module" src="../../research/v8/quick-shot.mjs?v=8.2"></script><script type="module" src="./clipboard-image.mjs?v=6.1.10"></script></html>
 

@@ -1,144 +1,73 @@
 import {hudLayout} from '../v4/shot-hud.mjs';
 import {loadScreenshot} from '../image-loader.mjs';
-import {measureGreenLine} from './tilt-line.mjs?v=6.1.8';
-export {measureGreenLine};
+import {locateBall,measureBallLine} from './ball-vision.mjs?v=8.2';
+import {measureGreenLine} from './tilt-line.mjs?v=8.2';
+export {measureGreenLine} from './tilt-line.mjs?v=8.2';
 
-function components({data,width,height}, matches) {
-  const mask = new Uint8Array(width*height);
-  for (let i=0;i<mask.length;i++) mask[i] = Number(matches(data[i*4],data[i*4+1],data[i*4+2],data[i*4+3]));
-  const found = [];
-  for (let i=0;i<mask.length;i++) {
-    if (!mask[i]) continue;
-    const queue = [i];
-    const points = [];
-    mask[i] = 0;
-    for (let at=0;at<queue.length;at++) {
-      const index = queue[at], x = index%width, y = Math.floor(index/width);
-      points.push({x,y});
-      for (let dy=-1;dy<=1;dy++) for (let dx=-1;dx<=1;dx++) {
-        const nx=x+dx, ny=y+dy, next=ny*width+nx;
-        if (nx>=0 && nx<width && ny>=0 && ny<height && mask[next]) {
-          mask[next]=0;
-          queue.push(next);
-        }
-      }
-    }
-    found.push(points);
-  }
-  return found;
+function nativeCrop(image,x,y,width,height=width) {
+  const canvas=Object.assign(document.createElement('canvas'),{width,height});
+  const context=canvas.getContext('2d',{willReadFrequently:true});
+  context.drawImage(image,x,y,width,height,0,0,width,height);
+  return {canvas,pixels:context.getImageData(0,0,width,height)};
 }
 
-function markerCentre(image) {
-  const {width,height} = image;
-  const blue = components(image,(r,g,b,a)=>a>220 && b>125 && b>r*1.5 && b>g*1.08);
-  const candidates = [];
-  for (const points of blue) {
-    if (points.length<width**2*.001 || points.length>width**2*.025) continue;
-    const x=points.reduce((s,p)=>s+p.x,0)/points.length;
-    const y=points.reduce((s,p)=>s+p.y,0)/points.length;
-    const dx=Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x))+1;
-    const dy=Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y))+1;
-    const distance=Math.hypot(x-width/2,y-height/2);
-    if (distance>width*.20 || Math.min(dx,dy)<Math.max(dx,dy)*.55 || points.length<dx*dy*.45) continue;
-    candidates.push({x,y,distance});
-  }
-  candidates.sort((a,b)=>a.distance-b.distance);
-  return candidates[0] ?? null;
-}
-
-// Measure a dark circular rim across sectors, allowing the gauge and text
-// to occlude part of the circle. Coordinates are in native pixels.
-function rimSupport({data,width,height}) {
-  const centre=(width-1)/2;
-  let strongest=0;
-  for (const scale of [.43,.46,.49]) {
-    let sectors=0;
-    for (let i=0;i<24;i++) {
-      const angle=i*Math.PI/12;
-      for (const offset of [-.025,0,.025]) {
-        const radius=(scale+offset)*width;
-        const x=Math.round(centre+radius*Math.cos(angle));
-        const y=Math.round(centre+radius*Math.sin(angle));
-        if (x<0||x>=width||y<0||y>=height) continue;
-        const index=(y*width+x)*4;
-        if (data[index+3]>180 && Math.max(data[index],data[index+1],data[index+2])<66) {
-          sectors++;
-          break;
-        }
-      }
-    }
-    strongest=Math.max(strongest,sectors/24);
-  }
-  return strongest;
-}
+const shiftLine=(line,x,y)=>line ? {x1:line.x1+x,y1:line.y1+y,x2:line.x2+x,y2:line.y2+y} : null;
 
 export async function readBallTilt(file,loadImage=loadScreenshot) {
-  const loaded = await loadImage(file,()=>{});
+  const loaded=await loadImage(file,()=>{});
   try {
     const image=loaded.image,w=image.naturalWidth,h=image.naturalHeight;
-    if (w<=h) return {angle:null,confidence:0,reason:'BALL_HUD_LAYOUT'};
+    if(w<=h) return {angle:null,confidence:0,reason:'BALL_HUD_LAYOUT'};
     const layout=loaded.layout??hudLayout(w,h);
-    const priors=layout ? [layout.name] : ['phone-landscape','desktop'];
-    const size=Math.max(32,Math.round(w*.057));
-    const crop=document.createElement('canvas');
-    crop.width=crop.height=size;
-    const ctx=crop.getContext('2d',{willReadFrequently:true});
-    const draw=(x,y)=> {
-      ctx.clearRect(0,0,size,size);
-      ctx.drawImage(image,Math.round(x-size/2),Math.round(y-size/2),size,size,0,0,size,size);
-      return ctx.getImageData(0,0,size,size);
-    };
+    const phonePriors=[layout?.ballCentre??[.117,.839],[.141,.787]];
+    const priors=layout?.name==='desktop' ? [[.040,.862]] :
+      layout ? phonePriors : [...phonePriors,[.040,.862]];
+    const nominal=Math.max(32,w*.057);
     const candidates=[];
-    for (const prior of priors) {
-      const phone=prior==='phone-landscape';
-      const [priorX,priorY]=layout?.ballCentre??(phone?[.117,.839]:[.040,.862]);
-      const cx=w*priorX, cy=h*priorY;
-      const nominal=draw(cx,cy);
-      const marker=markerCentre(nominal);
-      const consider=(pixels,source,requiresRim,minimum=82)=>{
-        const rim=rimSupport(pixels);
-        if (requiresRim && rim<.5) return;
-        const fit=measureGreenLine(pixels);
-        const reading=fit.angle!==null && fit.confidence<minimum
-          ? {angle:null,confidence:fit.confidence,reason:'GREEN_LINE_LOW_CONFIDENCE'} : fit;
-        candidates.push({pixels,reading,source,rim});
-        return reading;
-      };
-      const nominalReading=(layout || marker) && consider(nominal,'HUD layout',!layout);
-      if (marker) {
-        const centred=draw(cx+marker.x-size/2,cy+marker.y-size/2);
-        // Moving the crop must not settle competing directions by clipping
-        // an alternative out of view, especially beside the green lie text.
-        if (nominalReading?.reason!=='GREEN_LINE_MULTIPLE') {
-          // A shifted crop without agreement needs stronger evidence. A text
-          // edge can otherwise look continuous after the crop removes context.
-          const minimum=Number.isFinite(nominalReading?.angle) ? 82 : 88;
-          consider(centred,'HUD spin marker',!layout,minimum);
-        }
+    let diagnostic;
+    for(const [px,py] of priors) {
+      const cx=w*px,cy=h*py;
+      const x=Math.max(0,Math.round(cx-nominal*1.5)),y=Math.max(0,Math.round(cy-nominal*1.43));
+      const width=Math.min(w-x,Math.round(nominal*3)),height=Math.min(h-y,Math.round(nominal*2.86));
+      const tile=nativeCrop(image,x,y,width,height);
+      diagnostic??=tile.canvas;
+      const ball=locateBall(tile.pixels,{x:cx-x,y:cy-y},nominal);
+      if(!ball) continue;
+      const expected=Math.round(nominal);
+      const previousFit=measureGreenLine(nativeCrop(image,Math.round(cx-expected/2),Math.round(cy-expected/2),expected).pixels);
+      const minimum=previousFit.angle!==null && previousFit.confidence>=82 && ball.marker?82:88;
+      const centreX=x+ball.x,centreY=y+ball.y;
+      // At least 15% and at most 25% on each side where native bounds permit.
+      const diameter=Math.round(2*ball.r);
+      const ratio=Math.min(1.4,2*Math.min(centreX,w-centreX,centreY,h-centreY)/diameter);
+      const size=Math.floor(diameter*ratio);
+      if(size<Math.ceil(diameter*1.3)) continue;
+      const cropX=Math.round(centreX-size/2),cropY=Math.round(centreY-size/2);
+      const {canvas}=nativeCrop(image,cropX,cropY,size);
+      const reads=[diameter,Math.round(diameter*.96)].map(scale=>{
+        const sx=Math.round(centreX-scale/2),sy=Math.round(centreY-scale/2);
+        const {pixels}=nativeCrop(image,sx,sy,scale);
+        const marker=ball.marker && {...ball.marker,x:ball.marker.x+x-sx,y:ball.marker.y+y-sy};
+        const result=measureBallLine(pixels,marker,minimum);
+        return {...result,line:shiftLine(result.line,sx-cropX,sy-cropY)};
+      });
+      let reading=reads[0];
+      if(previousFit.reason==='GREEN_LINE_MULTIPLE' || reads.some(r=>r.reason==='GREEN_LINE_MULTIPLE') ||
+         (reads.every(r=>r.angle!==null) && Math.abs(reads[0].angle-reads[1].angle)>3)) {
+        reading={angle:null,confidence:Math.max(...reads.map(r=>r.confidence)),reason:'GREEN_LINE_MULTIPLE'};
       }
+      // The full-diameter view must support the detection. A tighter view
+      // is a cross-check, not an opportunity to clip a contradictory line.
+      candidates.push({...reading,canvas,referenceY:centreY-cropY,rim:ball.score,diameter});
     }
-    const usable=candidates.filter(item=>item.reading.angle!==null);
-    usable.sort((a,b)=>b.reading.score-a.reading.score || b.rim-a.rim);
-    const best=usable[0]??candidates[0];
-    if (!best) return {angle:null,confidence:0,reason:'BALL_HUD_LAYOUT'};
-    const {pixels,source}=best;
-    let {reading}=best;
-    if (usable.some(item=>item.reading.score>=reading.score*.90 &&
-        Math.abs(item.reading.angle-reading.angle)>3)) {
-      reading={angle:null,confidence:reading.confidence,reason:'BALL_HUD_MULTIPLE'};
-    }
-    ctx.putImageData(pixels,0,0);
-    if (reading.line) {
-      const {x1,y1,x2,y2}=reading.line;
-      ctx.strokeStyle='#ffcf59';
-      ctx.lineWidth=1.4;
-      ctx.setLineDash([5,3]);
-      ctx.beginPath();
-      ctx.moveTo(x1,y1);
-      ctx.lineTo(x2,y2);
-      ctx.stroke();
-    }
-    return {...reading,crop:crop.toDataURL(),source};
+    candidates.sort((a,b)=>Number(b.angle!==null)-Number(a.angle!==null) || b.rim-a.rim);
+    const best=candidates[0];
+    if(!best) return {angle:null,confidence:0,reason:'BALL_HUD_LAYOUT',crop:diagnostic?.toDataURL()};
+    const conflict=best.angle!==null && candidates.some(r=>r.angle!==null && r.rim>=best.rim*.90 &&
+      Math.abs(r.angle-best.angle)>3);
+    const {canvas,...reading}=best;
+    return {...reading,...(conflict?{angle:null,line:null,reason:'BALL_HUD_MULTIPLE'}:{}),
+      crop:canvas.toDataURL(),cropSize:canvas.width};
   } finally {
     loaded.dispose();
   }

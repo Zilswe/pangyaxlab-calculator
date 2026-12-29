@@ -19,7 +19,7 @@ try {
 for (const id of fields) control(id).value=profile[id];
 for (const club of clubs) control(club).value=profile.ranges?.[club]??'';
 control('rangeMode').value=profile.rangeMode;
-let fingerprint, worker, timer;
+let fingerprint, worker, timer, baseKey, baseResult;
 const slopeDetails=$('native-slope-comparison'), slopeRun=$('native-slope-run'), slopeResults=$('native-slope-results');
 let slopeWorker, slopeRequest, capturedFor;
 const captureScope=()=>JSON.stringify([summary.dataset.v8Shot,$('physics-slope').value,profile,hasNativeProfile]);
@@ -96,31 +96,45 @@ function refresh() {
   const next=JSON.stringify([shot,physicsSlope,profile,hasNativeProfile,tilt,postWind]);
   if (fingerprint===next) return;
   fingerprint=next;
-  worker?.terminate();
   clearSlopeExperiment();
-  output.replaceChildren();
   const input=shot?{...JSON.parse(shot),physicsSlope:physicsSlope===''?0:Number(physicsSlope)}:null;
   slopeDetails.hidden=input?.shot!=='tomahawk' || input.ps!==1;
-  if (!input) {status.textContent='V8 · รอข้อมูลช็อตครบ';return;}
-  const effectivePlayer=shotPlayer(input,profile,hasNativeProfile);
   if (!slopeDetails.hidden) slopeResults.textContent='รอภาพหลังเผื่อลมของช็อตเดิมและการ์ด V8';
-  status.textContent='V8 · กำลังจำลองและจัดอันดับ Spin';
-  worker=new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'});
-  worker.onmessage=({data})=>{
-    if (fingerprint!==next) return;
-    worker.terminate();
-    if (data.status!=='Experimental') {status.textContent='V8 · '+data.reason;return;}
-    const label=data.rangeSource==='equipment inferred'?'ประมาณอุปกรณ์จากระยะรวม':'ใช้ Player Profile';
-    status.textContent='V8 SuperSS · Experimental · '+label+(tilt===0?' · สภาพราบ':' · Wind Aim เท่านั้น ยังไม่ชดเชยลูกเอียง');
-    output.replaceChildren(...[data.best,...data.alternatives].map(renderCard));
-    if (!slopeDetails.hidden && postWind && Number.isFinite(tilt) && Math.abs(tilt)<90) {
-      slopeRequest={input,player:effectivePlayer,flat:data.best,reading:{postWind,degrees:tilt,referenceAimDegrees:data.best.aimDegrees}};
-      slopeRun.disabled=false;
-      slopeResults.textContent='พร้อมเปรียบเทียบสองสมมติฐาน · ไม่ใช้ทับผลเดิม';
-    }
-  };
-  worker.onerror=()=>{if (fingerprint===next) {worker.terminate();status.textContent='V8 · เปิดตัวจำลองไม่ได้';}};
-  worker.postMessage({input,player:effectivePlayer});
+  const keyForFlight=captureScope();
+  const effectivePlayer=input?shotPlayer(input,profile,hasNativeProfile):null;
+  if(baseKey!==keyForFlight) {
+    // Tilt is a separate input. Never clear or recompute wind-only cards on a
+    // post-wind upload, low-confidence reading, or manual angle edit.
+    baseKey=keyForFlight;
+    baseResult=undefined;
+    worker?.terminate();
+    output.replaceChildren();
+    if (!input) {status.textContent='V8 · รอข้อมูลช็อตครบ';return;}
+    status.textContent='V8 · กำลังจำลองและจัดอันดับ Spin';
+    const owned=new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'});
+    worker=owned;
+    const finish=data=>{
+      owned.terminate();
+      if(baseKey!==keyForFlight || worker!==owned) return;
+      if(data.status==='Experimental') output.replaceChildren(...[data.best,...data.alternatives].map(renderCard));
+      baseResult=data;
+      fingerprint=undefined;
+      schedule();
+    };
+    owned.onmessage=({data})=>finish(data);
+    owned.onerror=()=>finish({status:'Unsupported',reason:'เปิดตัวจำลองไม่ได้'});
+    owned.postMessage({input,player:effectivePlayer});
+  }
+  if (!baseResult) return;
+  if (baseResult.status!=='Experimental') {status.textContent='V8 · '+baseResult.reason;return;}
+  const label=baseResult.rangeSource==='equipment inferred'?'ประมาณอุปกรณ์จากระยะรวม':'ใช้ Player Profile';
+  status.textContent='V8 SuperSS · Experimental · '+label+(tilt===0?' · สภาพราบ':' · Wind Aim เท่านั้น ยังไม่ชดเชยลูกเอียง');
+  if (!slopeDetails.hidden && postWind && Number.isFinite(tilt) && Math.abs(tilt)<90) {
+    const flat=baseResult.best;
+    slopeRequest={input,player:effectivePlayer,flat,reading:{postWind,degrees:tilt,referenceAimDegrees:flat.aimDegrees}};
+    slopeRun.disabled=false;
+    slopeResults.textContent='พร้อมเปรียบเทียบสองสมมติฐาน · ไม่ใช้ทับผลเดิม';
+  }
 }
 
 function schedule() {clearTimeout(timer);timer=setTimeout(refresh,70);}

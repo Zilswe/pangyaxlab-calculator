@@ -1,5 +1,5 @@
 import {finalSlopeCorrection} from './final-slope.mjs?v=6.1.7';
-import {readBallTilt,sideToAimDegrees} from './ball-tilt.mjs?v=ocr1810';
+import {readBallTilt,sideToAimDegrees} from './ball-tilt.mjs?v=8.2';
 
 import {captureFrame} from './capture-frame.mjs?v=ocr1810';
 
@@ -12,6 +12,25 @@ const scopeFields = ['club','shot','ps','clubDistance','distance','height','wind
   'actualSpin','spin','resolution','screenMultiplier','engine-mode','physics-slope','final-slope-power'];
 let measuredScope;
 let generation = 0;
+let cropReading;
+
+function drawCropGuides() {
+  const draw=(id,values)=>{
+    const line=$(id);
+    line.style.visibility=values?'visible':'hidden';
+    if(values) for(const [name,value] of Object.entries(values)) line.setAttribute(name,value);
+  };
+  const size=cropReading?.cropSize;
+  const detected=cropReading?.line;
+  const angle=parse(fields[0]);
+  const referenceY=size?100*cropReading.referenceY/size:50;
+  draw('tilt-level-line',size?{x1:10,y1:referenceY,x2:90,y2:referenceY}:null);
+  draw('tilt-detected-line',size&&detected?Object.fromEntries(Object.entries(detected).map(([key,value])=>[key,100*value/size])):null);
+  const radians=angle*Math.PI/180;
+  const dx=38*Math.cos(radians),dy=38*Math.sin(radians);
+  draw('tilt-manual-line',size&&Number.isFinite(angle)&&$('ball-tilt-status').dataset.readState==='manual'?
+    {x1:50-dx,y1:referenceY-dy,x2:50+dx,y2:referenceY+dy}:null);
+}
 
 function measuredKey() {
   return JSON.stringify([...scopeFields.map(id=>$(id).value),Math.abs(parse(fields[0])),$('physics-slope-confirmed').checked]);
@@ -102,6 +121,7 @@ function renderCardTilts(tilt) {
 }
 
 function update() {
+  drawCropGuides();
   $('final-slope-confirm').disabled = !Number.isFinite(parse(fields[0]));
   const out = $('final-slope-result');
   const context = JSON.parse(out.dataset.shotContext ?? '{}');
@@ -167,7 +187,7 @@ function update() {
   $('tilt-final-aim').textContent = directional(sideToAimDegrees(finalYards,distance),4,'°');
   out.textContent = message;
   $('tilt-image-warning').textContent = $('ball-tilt-status').dataset.readState === 'failed'
-    ? 'อ่านเส้นเขียวไม่ได้ · กรอกมุมเองหรือใช้ภาพหลังเผื่อลมใหม่' : '';
+    ? 'อ่านเส้นเขียวไม่ได้ · ใช้ Wind Aim เดิม กรอกมุมเองได้' : '';
   renderCardTilts(tilt);
 }
 
@@ -236,7 +256,7 @@ $('final-slope-current-sign').addEventListener('click', () => {
   saveReading();
   update();
 });
-for (const [button,delta] of [['final-slope-less',-0.1],['final-slope-more',0.1]]) {
+for (const [button,delta] of [['final-slope-less',-0.05],['final-slope-more',0.05]]) {
   $(button).addEventListener('click', () => {
     const sign = $(fields[0]).value.trim().startsWith('-') ? -1 : 1;
     const amount = Math.abs(parse(fields[0])) || 0;
@@ -266,7 +286,8 @@ function clearReading(newImage = false) {
   status.textContent = '';
   delete status.dataset.readState;
   delete status.dataset.stage;
-  $('ball-tilt-crop').hidden = true;
+  cropReading=undefined;
+  $('ball-tilt-figure').hidden=$('ball-tilt-legend').hidden=true;
   $('ball-tilt-crop').removeAttribute('src');
   notifyReading();
   saveReading();
@@ -288,8 +309,10 @@ async function readTiltCapture(input, replacesShot) {
     const reading = await readBallTilt(file,captureFrame);
     if (token !== generation) return;
     if (reading.crop) {
+      cropReading=reading;
       $('ball-tilt-crop').src = reading.crop;
-      $('ball-tilt-crop').hidden = false;
+      $('ball-tilt-figure').hidden=false;
+      $('ball-tilt-legend').hidden=!reading.cropSize;
     }
     const angleField=$(fields[0]);
     angleField.value = reading.angle === null ? '' : reading.angle.toFixed(2);
