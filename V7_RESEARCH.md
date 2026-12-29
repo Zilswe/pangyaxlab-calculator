@@ -25,3 +25,7 @@ The two tilted shots share one setup. Back-solving the native slope to reproduce
 No coverage or 0.005y tolerance was lost in this matrix. These measurements do not establish a speed improvement, especially at P95. They do not establish better accuracy in the game.
 
 The image lab uses the existing native-pixel ROI and robust green-line fitter. It invokes no text OCR for Ball Tilt, like V6, and shows an enlarged raw crop with adjustable reference angle and offset. On Chromium and WebKit at 430×932, a private reference image produced the same optical angle and confidence, and the full flow processed a shot in a cancellable web worker. Single-image Cloud timings are not iPhone benchmarks. Text HUD OCR remains in V6 and was not replaced by this checkpoint.
+
+## Quick Shot candidate
+
+The experimental checkout also exposes the candidate at its local `/v5/` path. The automatic OCR, wind-arrow, club/range, power-bar and tilt readers are the V6 production baseline. It marks unresolved inputs in the existing Quick Input drawer and keeps the proven V6 result on the page. A bounded V7 worker runs automatically for eligible 1W–3W Dunk Normal and Tomahawk PS1 cards with confirmed flat data. Non-zero optical readings remain blocked for combined V7 simulation; no private calibration coefficient is applied. Source-native slope and explicit hypotheses remain available in the separate research lab. The calculator and aim corrections from V6 are not rewritten by V7.
