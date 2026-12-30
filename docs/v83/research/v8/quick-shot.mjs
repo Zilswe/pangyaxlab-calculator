@@ -30,7 +30,7 @@ let timer,scope,windWorker,slopeWorker,windResult,corrected,confirmedFlat,correc
 let sphereReading, sphereGeneration=0, correctionSource, acceptedSphere;
 const slopeField=$('native-slope-value'),confirm=$('native-slope-confirm');
 const angleField=$('final-slope-angle');
-const sphereConfirm=$('sphere-confirm'),sphereStatus=$('sphere-status');
+const sphereConfirm=$('sphere-confirm'),sphereStatus=$('sphere-status'),sphereBar=$('sphere-bar');
 const readFrameWind=createRealAnalyzer({adaptive:true,gameHud:true,recoverRingArrow:true,loadImage:captureFrame});
 const scopeForShot=()=>JSON.stringify([summary.dataset.v8Shot,$('physics-slope').value,profile,hasNativeProfile]);
 // The capture generation changes only when the image/aim reference is
@@ -53,7 +53,7 @@ function drawCard(row,windAngle,finalAngle) {
   for(const [tag,text,css] of [
     ['h3',`Spin ${row.spin}`],
     ['p',`Caliper ${row.caliper.toFixed(1)}y`,'quick-caliper'],
-    ['p',`Power ${(row.power*100).toFixed(2)}%`],
+    ['p',`Power ${(row.power*100).toFixed(2)}%`,'quick-power'],
     ['p',`Wind Aim ${angle(windAngle)}`,'quick-wind'],
     ['p',`Final Aim ${angle(finalAngle)}`,'quick-final'],
     ['p',`Experimental · residual ${row.miss.toFixed(4)}y`,'shot-basis'],
@@ -155,8 +155,10 @@ function refresh() {
   const supported=input && ['1W','2W','3W'].includes(input.club) &&
     ((input.shot==='dunk'&&input.ps===0)||(input.shot==='tomahawk'&&input.ps===1));
   confirm.disabled=!supported || !parseSuperSSSlope(slopeField.value);
-  sphereConfirm.disabled=!supported || !sphereReading || acceptedSphere?.pose===poseForShot();
-  sphereConfirm.textContent=acceptedSphere?.pose===poseForShot()?'ยืนยันภาพตรงพินแล้ว':'ยืนยันภาพเล็งตรงพิน · ทดลอง 3D';
+  const sphereConfirmed=acceptedSphere?.pose===poseForShot();
+  sphereConfirm.disabled=!supported || !sphereReading || sphereConfirmed;
+  sphereConfirm.textContent=sphereConfirmed?'✓ ยืนยันภาพตรงพินแล้ว':'ยืนยันภาพเล็งตรงพิน 3D';
+  sphereBar.dataset.state=sphereConfirmed?'confirmed':sphereConfirm.disabled?'waiting':'ready';
   draw();
 }
 
@@ -204,15 +206,15 @@ sphereConfirm.addEventListener('click',()=>{
 function setSphere(reading,message) {
   sphereReading=reading;
   sphereConfirm.disabled=true;
-  sphereStatus.textContent=reading?
-    message+' · slope-break '+reading.nativeSlope.toFixed(2)+' · Experimental · ยืนยันเฉพาะภาพที่เล็งตรงพิน':message;
+  sphereBar.dataset.state='waiting';
+  sphereStatus.textContent=reading?message+' · slope-break '+reading.nativeSlope.toFixed(2):message;
   schedule();
 }
 $('ball-tilt-card').addEventListener('sphere-reading',({detail})=>{
   sphereGeneration++;
   invalidateSlope();
-  if(detail?.stage==='main') setSphere(detail.sphere,'พบแนวทรงกลมจากภาพหลัก');
-  else setSphere(null,detail?'ภาพหลังเผื่อลมไม่มีมุมอ้างอิงที่ยืนยัน · ใช้ Wind Aim':'ยังไม่มีแนวทรงกลมที่ยืนยันได้');
+  if(detail?.stage==='main') setSphere(detail.sphere,'อ่าน 3D ได้');
+  else setSphere(null,detail?'ภาพหลังเผื่อลม · ใช้ Wind Aim':'ยังไม่มีผลอ่าน 3D');
   draw();
 });
 $('sphere-files').addEventListener('change',async()=>{

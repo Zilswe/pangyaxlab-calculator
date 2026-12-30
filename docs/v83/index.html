@@ -1,4 +1,4 @@
-<!doctype html><html lang="th" data-version="8.3.1"><meta charset="utf-8"><base href="./wind-reader/v5/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PangyaXlab V8.3.1 · Experimental</title>
+<!doctype html><html lang="th" data-version="8.3.2"><meta charset="utf-8"><base href="./wind-reader/v5/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PangyaXlab V8.3.2 · Experimental</title>
 <style>
 html,body{overscroll-behavior-y:none}
 :root{color-scheme:dark;background:#101b29;color:#edf4ff}*{box-sizing:border-box}[hidden]{display:none!important}
@@ -70,11 +70,13 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
   .tilt-buttons{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 
-.quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-items:start}
-.quick-actions button,.capture-button{min-height:44px;border:1px solid #4c6380;border-radius:7px;display:grid;place-content:center;text-align:center;font-size:.83rem;background:#203148;padding:4px}
+.quick-actions{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-items:start}
+.quick-actions>button,.capture-button,#quick-capture>summary{min-height:44px;border:1px solid #4c6380;border-radius:7px;display:grid;place-content:center;text-align:center;font-size:.83rem;background:#203148;padding:4px}
 .capture-button{position:relative;cursor:pointer}.capture-button input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}.capture-button:focus-within{outline:2px solid #82c9ff}
 #ball-tilt-options:not([open]) > :not(summary){display:none}
-#quick-capture-options{padding:8px;background:#172739;border:1px solid #64809f;border-radius:8px}
+#quick-capture{margin:0}
+#quick-capture:not([open]) #quick-capture-options{display:none}
+#quick-capture-options{position:absolute;inset-inline:0;top:100%;z-index:4;padding:8px;background:#172739;border:1px solid #64809f;border-radius:8px}
 #quick-capture-options button,#quick-capture-options .photo input{font-size:.84rem}
 #clipboard-paste,#tilt-paste{border:1px dashed #64809f;border-radius:6px;padding:8px;font-size:.85rem;margin-top:5px}
 #capture-preview{max-width:100%;max-height:180px;object-fit:contain}
@@ -103,13 +105,52 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
 #ball-tilt-crop{display:block;width:100%;height:auto}
 #ball-tilt-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #shot-summary:has(> #legacy-results[open]) > #native-cards{display:none}
+#sphere-bar{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:8px;margin:5px 0}
+#sphere-confirm{font-size:.85rem;font-weight:700;background:#146440;color:#fff;border-color:#4d9b72}
+#sphere-confirm:disabled{background:#283544;color:#c1cbd6;border-color:#526172;opacity:1}
+#sphere-bar[data-state="confirmed"] #sphere-confirm{background:#174d37;color:#c8f5da;border-color:#3c795b}
+#sphere-status{margin:0;overflow-wrap:anywhere}
+#sphere-bar[data-state="ready"] #sphere-status,#sphere-bar[data-state="confirmed"] #sphere-status{color:#a6e9a0}
+#native-cards .shot-card{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:4px;align-items:baseline}
+#native-cards :is(.quick-caliper,.quick-wind,.quick-final,.shot-basis){grid-column:1/-1}
+#native-cards .quick-power{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#native-cards .quick-wind{font-size:.82rem}
+#native-cards h3{margin:0}
+#native-status{margin:4px 0 0}
+#ball-tilt-options>summary{cursor:pointer;font-weight:650}
+@media (orientation:landscape) and (max-height:500px){
+  header>div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  #native-cards .shot-card{padding-block:5px}
+  #native-cards .shot-card p{margin-block:2px}
+}
 </style>
-<header><div><h1>PangyaXlab V8.3.1 · Experimental</h1><small id="build-id">Build · รอตรวจสอบ</small></div><a href="../../../wind-reader/v4/">V4 / คลังช็อต</a></header>
-<p class="metric-note">ถ่ายภาพขณะเล็งตรงพิน ก่อนเผื่อลม · นำเข้าภาพเดียว แล้วยืนยันภาพเพื่อดู Final Aim แบบ Experimental</p>
+<header><div><h1>PangyaXlab V8.3.2 · Experimental</h1><small id="build-id">Build · รอตรวจสอบ</small></div><a href="../../../wind-reader/v4/">V4 / คลังช็อต</a></header>
+<p class="metric-note">ถ่ายภาพขณะเล็งตรงพิน ก่อนเผื่อลม</p>
 <div class="quick-actions">
   <label class="capture-button">นำเข้าภาพ <input id="photo" type="file" aria-label="นำเข้าภาพ" accept="image/*"></label>
+  <details id="quick-capture"><summary>อ่านลูกเอียง</summary><div id="quick-capture-options">  <div id="tilt-capture" aria-label="อ่านลูกเอียงหลังเผื่อลม">
+    <label class="photo">เลือกภาพลูกเอียง <input id="tilt-photo" type="file" accept="image/*"></label>
+    <button id="tilt-clipboard" type="button">นำเข้าภาพลูกเอียงจากคลิปบอร์ด</button>
+    <div id="tilt-paste" contenteditable="true" role="textbox" aria-label="วางภาพลูกเอียง" tabindex="0" hidden>วางภาพลูกเอียงที่นี่</div>
+    <p id="tilt-clipboard-status" class="metric-note" role="status"></p>
+  </div></div></details>
   <button id="clipboard-image" type="button">คลิปบอร์ด</button>
 </div>
+<div id="sphere-bar" data-state="waiting">
+  <button id="sphere-confirm" type="button" aria-describedby="sphere-status" disabled>ยืนยันภาพเล็งตรงพิน 3D</button>
+  <p id="sphere-status" class="metric-note" role="status">รอภาพเกม</p>
+</div>
+<section id="shot-summary" aria-labelledby="shot-summary-title">
+<h2 id="shot-summary-title">ผลยิง · SuperSS Native</h2>
+<div id="native-cards" class="spin-grid"></div>
+<p id="native-status" class="metric-note" role="status">V8 Native Physics · Experimental</p>
+<details id="legacy-results"><summary>Engine สำรอง · Excel / Physics</summary>
+<p id="shot-summary-status" role="status">กรอกข้อมูลให้ครบ</p>
+<div id="selected-shot"></div>
+<div id="spin-cards" class="spin-grid"></div>
+<p id="shot-reliability" class="metric-note">Physics ยังไม่ยืนยันในเกม · Aim Excel ใช้หน่วยตามสูตรต้นฉบับ</p>
+</details>
+</section>
 <p id="clipboard-status" class="metric-note" role="status"></p>
 <div id="clipboard-paste" contenteditable="true" role="textbox" aria-label="ช่องวางภาพจากคลิปบอร์ด" hidden>แตะค้างเพื่อวางภาพ</div>
 <details id="capture-preview-panel" hidden><summary>ภาพตัวอย่าง</summary><img id="capture-preview" alt="ภาพตัวอย่างจากคลิปบอร์ด" hidden></details>
@@ -120,19 +161,9 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
 <button id="fold-shot-inputs" type="button">พับข้อมูล · ดูผลยิง</button>
 </details>
 
-<section id="shot-summary" aria-labelledby="shot-summary-title">
-<h2 id="shot-summary-title">ผลยิง · SuperSS Native</h2>
-<p id="native-status" class="metric-note" role="status">V8 Native Physics · Experimental</p>
-<div id="native-cards" class="spin-grid"></div>
-<details id="legacy-results"><summary>Engine สำรอง · Excel / Physics</summary>
-<p id="shot-summary-status" role="status">กรอกข้อมูลให้ครบ</p>
-<div id="selected-shot"></div>
-<div id="spin-cards" class="spin-grid"></div>
-<p id="shot-reliability" class="metric-note">Physics ยังไม่ยืนยันในเกม · Aim Excel ใช้หน่วยตามสูตรต้นฉบับ</p>
-</details>
-</section>
 <section id="ball-tilt-card" aria-labelledby="ball-tilt-title">
-<h2 id="ball-tilt-title">ภาพลูกเอียง · SuperSS Native</h2>
+<h2 id="ball-tilt-title">ลูกเอียง</h2>
+  <details id="ball-tilt-options"><summary>ภาพขยายและตั้งค่าลูกเอียง</summary>
   <p id="tilt-image-warning" class="metric-note" role="status"></p>
   <p id="ball-tilt-status" role="status"></p>
   <figure id="ball-tilt-figure" hidden>
@@ -145,16 +176,6 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
     </svg>
   </figure>
   <p id="ball-tilt-legend" class="metric-note" hidden>ขาว: แนวราบ · เหลือง: เส้น 2D · เขียวอ่อน: แนวทรงกลม 3D · ฟ้า: มุมกรอกเอง</p>
-  <p id="sphere-status" class="metric-note" role="status">รอภาพเกมแนวนอน</p>
-  <button id="sphere-confirm" type="button" disabled>ยืนยันภาพเล็งตรงพิน · ทดลอง 3D</button>
-  <details id="ball-tilt-options"><summary>ปรับมุม HUD และตัวเลือกลูกเอียง</summary>
-  <details id="quick-capture"><summary>อ่านลูกเอียง</summary><div id="quick-capture-options">  <div id="tilt-capture" aria-label="อ่านลูกเอียงหลังเผื่อลม">
-    <label class="photo">เลือกภาพลูกเอียง <input id="tilt-photo" type="file" accept="image/*"></label>
-    <button id="tilt-clipboard" type="button">นำเข้าภาพลูกเอียงจากคลิปบอร์ด</button>
-    <div id="tilt-paste" contenteditable="true" role="textbox" aria-label="วางภาพลูกเอียง" tabindex="0" hidden>วางภาพลูกเอียงที่นี่</div>
-    <p id="tilt-clipboard-status" class="metric-note" role="status"></p>
-  </div></div></details>
-
   <div class="tilt-shortcuts"><button id="final-slope-confirm" type="button" disabled>ยืนยันมุมเดิม</button><button id="final-slope-flat" type="button">พื้นราบ 0°</button></div>
   <p class="metric-note">ขวาต่ำเป็นบวก · มุม HUD กับ slope-break ใช้คนละหน่วย</p>
 
@@ -256,5 +277,5 @@ body[data-engine="physics"] section[aria-label="Aim Calibration"],body[data-hybr
 <div id="club-results" aria-live="polite"></div>
 </details>
 <p id="ocr" role="status"></p><output id="technical"></output></details>
-</details><script type="module" src="./ui.mjs?v=v8-candidate"></script><script type="module" src="./final-slope-ui.mjs?v=8.3.1"></script><script type="module" src="../../research/v8/quick-shot.mjs?v=8.3.1"></script><script type="module" src="./clipboard-image.mjs?v=6.1.10"></script></html>
+</details><script type="module" src="./ui.mjs?v=v8-candidate"></script><script type="module" src="./final-slope-ui.mjs?v=8.3.1"></script><script type="module" src="../../research/v8/quick-shot.mjs?v=8.3.2"></script><script type="module" src="./clipboard-image.mjs?v=6.1.10"></script></html>
 
