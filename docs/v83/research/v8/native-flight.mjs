@@ -3,6 +3,9 @@
 import {Ball, Club, CLUB_INFO, getPowerShotFactory, QuadTree, SHOT_TYPE, Vector3D, Wind}
   from '../../wind-reader/v5/vendor/superss-flight.mjs';
 
+export const NATIVE_MAX_POWER=80;
+export const NATIVE_MAX_SPIN=30;
+
 export const DEFAULT_PLAYER=Object.freeze({power:15,maxSpin:21,curve:0,lie:100,card:0,psCard:0,psAuxpart:0,auxpart:0,mascot:0,
   ranges:{},rangeMode:'hud'});
 
@@ -21,8 +24,8 @@ export function prepareNative(input, player=DEFAULT_PLAYER) {
   if (![input.distance,input.angle,input.wind,input.height,lie,profile.power,profile.maxSpin,profile.curve,
       profile.card,profile.psCard,profile.psAuxpart,profile.auxpart,profile.mascot].every(Number.isFinite) || input.distance<=0 ||
       input.angle<0 || input.angle>360 || input.wind<0 || input.wind>9 || input.height< -80 || input.height>20 ||
-      lie<75 || lie>100 || !Number.isInteger(profile.maxSpin) || profile.maxSpin<0 || profile.maxSpin>21 ||
-      Math.abs(profile.curve)>30 || !Number.isInteger(profile.power) || profile.power<0 || profile.power>60 ||
+      lie<75 || lie>100 || !Number.isInteger(profile.maxSpin) || profile.maxSpin<0 || profile.maxSpin>NATIVE_MAX_SPIN ||
+      Math.abs(profile.curve)>30 || !Number.isInteger(profile.power) || profile.power<0 || profile.power>NATIVE_MAX_POWER ||
       [profile.card,profile.psCard,profile.psAuxpart,profile.auxpart,profile.mascot].some(value=>value<0)) return unsupported('ข้อมูลช็อตหรือ Player Profile อยู่นอกช่วงทดลอง');
   if (input.spin!=null && (!Number.isInteger(input.spin) || input.spin<0 || input.spin>profile.maxSpin)) {
     return unsupported('Spin อยู่นอกขีดจำกัดของ Player Profile');
@@ -51,6 +54,8 @@ export function prepareNative(input, player=DEFAULT_PLAYER) {
     return unsupported('เลือก SuperSS slope-break แบบค่าเดียวหรือเวกเตอร์เพียงแบบเดียว');
   }
   return {...input,range,lie,power,club,spins:input.spin==null?Array.from({length:profile.maxSpin+1},(_,i)=>i):[input.spin],
+    // Preserve existing sensitivity probes for legacy profiles of 21 or less.
+    spinProbeLimit:Math.max(DEFAULT_PLAYER.maxSpin,profile.maxSpin),
     nativeSlope,nativeSlopeYaw,nativeSlopeVector,curve:profile.curve/30,rangeSource:Math.abs(impliedAux-profile.auxpart)>1e-8?'equipment inferred':'source profile'};
 }
 

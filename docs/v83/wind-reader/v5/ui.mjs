@@ -391,9 +391,17 @@ function synchronizeFormulaControls() {
     entry.disabled = entry.value !== '' && !resolved.groups.includes(Number(entry.value));
     if (entry.value === '') entry.textContent = 'Auto · เลือกสูตรตามช็อต';
   }
-  const limit = actualSpinLimit(clubSet[choice.club]);
+  synchronizeActualSpin();
+}
+
+function synchronizeActualSpin() {
+  const {club,shot,ps}=selected();
+  const nativeShot=['1W','2W','3W'].includes(club) && ((shot==='dunk' && ps===0) || (shot==='tomahawk' && ps===1));
+  const nativeLimit=nativeShot && Number($('native-profile').dataset.extendedSpinLimit);
+  const limit=nativeLimit || actualSpinLimit(clubSet[club]);
   for (const entry of $('actualSpin').options) entry.disabled = entry.value !== '' && Number(entry.value)>limit;
 }
+$('native-profile').addEventListener('native-spin-limit',synchronizeActualSpin);
 
 function refreshWindHistory() {
   const wind = $('wind');

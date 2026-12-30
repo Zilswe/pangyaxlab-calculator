@@ -1,6 +1,6 @@
 import {localStorage} from '../../scoped-storage.mjs';
-import {DEFAULT_PLAYER} from './native-flight.mjs';
-import {shotPlayer} from './player-context.mjs';
+import {DEFAULT_PLAYER} from './native-flight.mjs?v=8.3.3';
+import {extendedSpinLimit,shotPlayer} from './player-context.mjs?v=8.3.3';
 import {parseSuperSSSlope} from './native-slope-input.mjs';
 import {readBallTilt} from '../../wind-reader/v5/ball-tilt.mjs?v=8.3.1';
 import {captureFrame} from '../../wind-reader/v5/capture-frame.mjs';
@@ -26,6 +26,13 @@ try {
 for (const id of fields) control(id).value=profile[id];
 for (const club of clubs) control(club).value=profile.ranges?.[club]??'';
 control('rangeMode').value=profile.rangeMode;
+function exposeNativeSpinLimit() {
+  const node=$('native-profile');
+  node.dataset.extendedSpinLimit=String(extendedSpinLimit(profile));
+  node.dispatchEvent(new Event('native-spin-limit'));
+}
+exposeNativeSpinLimit();
+
 let timer,scope,windWorker,slopeWorker,windResult,corrected,confirmedFlat,correctionStatus,fallbackScope;
 let sphereReading, sphereGeneration=0, correctionSource, acceptedSphere;
 const slopeField=$('native-slope-value'),confirm=$('native-slope-confirm');
@@ -98,7 +105,7 @@ function draw() {
 
 function request(input,player,operation) {
   const key=scope;
-  const worker=new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./worker.mjs?v=8.3.3',import.meta.url),{type:'module'});
   if(operation==='wind') windWorker=worker;
   else slopeWorker=worker;
   const finish=data=>{
@@ -257,10 +264,11 @@ $('sphere-files').addEventListener('change',async()=>{
 });
 $('native-profile').addEventListener('change',()=>{
   if (![...fields,...clubs].every(id=>control(id).validity.valid) || fields.some(id=>control(id).value==='')) return;
-  profile={...Object.fromEntries(fields.map(id=>[id,control(id).valueAsNumber])),
+  profile={...profile,...Object.fromEntries(fields.map(id=>[id,control(id).valueAsNumber])),
     ranges:Object.fromEntries(clubs.filter(id=>control(id).value!=='').map(id=>[id,control(id).valueAsNumber])),rangeMode:control('rangeMode').value};
   hasNativeProfile=true;
   try {localStorage.setItem(key,JSON.stringify(profile));} catch {}
+  exposeNativeSpinLimit();
   schedule();
 });
 schedule();

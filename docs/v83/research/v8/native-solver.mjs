@@ -1,4 +1,4 @@
-import {nativeCrossing,prepareNative} from './native-flight.mjs';
+import {nativeCrossing,prepareNative} from './native-flight.mjs?v=8.3.3';
 
 const TARGET=.005;
 const rad=Math.PI/180;
@@ -50,7 +50,7 @@ export function solveNative(input,player) {
     if (!solution) continue;
     const {power,aim}=solution;
     const probes=[[-.001,0,0],[.001,0,0],[0,-.01*rad,0],[0,.01*rad,0],[0,0,-1],[0,0,1]]
-      .map(([dp,da,ds])=>power+dp<0||power+dp>1||spin+ds<0||spin+ds>21?null:shoot(spin+ds,power+dp,aim+da));
+      .map(([dp,da,ds])=>power+dp<0||power+dp>1||spin+ds<0||spin+ds>config.spinProbeLimit?null:shoot(spin+ds,power+dp,aim+da));
     const worst=probes.every(Boolean)?Math.max(...probes.map(row=>row.miss)):null;
     solutions.push({...solution,caliper:power*config.range,aimDegrees:-aim/rad,aimYards:config.distance*Math.tan(-aim),worst});
   }
