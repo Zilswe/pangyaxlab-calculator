@@ -1,4 +1,5 @@
 import {localStorage} from '../../scoped-storage.mjs';
+import {supportsNativeShot,ironProfileRange,DEFAULT_PLAYER} from '../../research/v8/native-flight.mjs?v=8.4';
 import {createPrivateReferenceUI} from './private-reference.mjs';
 import {caliperConsistency} from './precision-engine.mjs';
 import {preferExcel,resolveHybrid} from './hybrid-selection.mjs';
@@ -396,12 +397,18 @@ function synchronizeFormulaControls() {
 
 function synchronizeActualSpin() {
   const {club,shot,ps}=selected();
-  const nativeShot=['1W','2W','3W'].includes(club) && ((shot==='dunk' && ps===0) || (shot==='tomahawk' && ps===1));
-  const nativeLimit=nativeShot && Number($('native-profile').dataset.extendedSpinLimit);
+  const nativeLimit=supportsNativeShot({club,shot,ps}) && Number($('native-profile').dataset.extendedSpinLimit);
   const limit=nativeLimit || actualSpinLimit(clubSet[club]);
   for (const entry of $('actualSpin').options) entry.disabled = entry.value !== '' && Number(entry.value)>limit;
 }
-$('native-profile').addEventListener('native-spin-limit',synchronizeActualSpin);
+$('native-profile').addEventListener('native-profile-update',()=>{
+  synchronizeActualSpin();
+  const choice=selected();
+  if (choice.club==='6I' && supportsNativeShot(choice) && ['profile','unset'].includes(rangeSource)) {
+    useSavedClubDistance();
+    render();
+  }
+});
 
 function refreshWindHistory() {
   const wind = $('wind');
@@ -472,6 +479,7 @@ function render() {
   $('club-distance-status').textContent = rangeSource === 'pending' ? 'กำลังอ่านระยะไม้จากภาพ'
     : rangeSource === 'ocr' ? 'ระยะรวมจากภาพ'
     : rangeSource === 'manual' && Number.isFinite(choice.distance) ? 'ระยะรวมที่กรอกเอง'
+    : rangeSource === 'profile' && choice.club==='6I' && supportsNativeShot(choice) ? 'ระยะรวมจาก 6I Player Profile'
     : rangeSource === 'profile' && Number.isFinite(choice.distance) ? 'ระยะรวมจากชุดไม้ที่บันทึก'
     : !choice.club || !Number.isFinite(choice.ps) ? 'เลือกหัวไม้และ Power Shot หรือกรอกระยะรวมเอง'
     : !Number.isFinite(row?.base) ? 'ยังไม่มีระยะชุดไม้ที่บันทึกไว้ · กรอกระยะรวมเองได้'
@@ -582,8 +590,13 @@ let clubSet = loadClubSet(localStorage);
 let rangeSource = 'unset';
 
 function useSavedClubDistance() {
-  const club = $('club').value;
-  const distance = effectiveDistance(clubSet[club] ?? {},number('ps'));
+  const choice=selected();
+  const {club,ps}=choice;
+  const nativeIron=club==='6I' && supportsNativeShot(choice);
+  const nativeRange=Number($('native-profile').dataset[ps?'ironPS1':'ironNormal']);
+  const distance=nativeIron
+    ? (Number.isFinite(nativeRange) && nativeRange>0 ? nativeRange : ironProfileRange(DEFAULT_PLAYER,ps))
+    : effectiveDistance(clubSet[club] ?? {},ps);
   $('clubDistance').value = distance ?? '';
   manual.delete('clubDistance');
   rangeSource = 'profile';
@@ -663,17 +676,14 @@ showClubProfile();
 for (const id of ['resolution','screenMultiplier']) $(id).addEventListener('input', render);
 for (const id of ['club','shot','ps','spin']) {
   $(id).addEventListener('change', () => {
-    if (id === 'club') {
-      if ($('club').value === '6I') $('shot').value = 'iron';
-      else if ($('shot').value === 'iron') $('shot').value = 'dunk';
-    }
+    if (id === 'club' && $('club').value !== '6I' && $('shot').value === 'iron') $('shot').value = 'dunk';
     if (id === 'shot') {
       manual.add('shot');
       const shot = $('shot').value;
       // Apply the preset only when a shot is chosen. Rendering, restoring a
       // draft and switching clubs must respect a subsequent manual PS choice.
       let defaultPS;
-      if (shot === 'tomahawk' || shot === 'spike') defaultPS = '1';
+      if (shot === 'tomahawk' || shot === 'spike' || shot === 'cobra') defaultPS = '1';
       else if (shot === 'dunk') defaultPS = '0';
       else if ($('engine-mode').value === 'excel') {
         const supported = supportedPowerShots(selected());
@@ -682,6 +692,8 @@ for (const id of ['club','shot','ps','spin']) {
       if (defaultPS !== undefined && defaultPS !== $('ps').value) {
         $('ps').value = defaultPS;
         manual.add('ps');
+        useSavedClubDistance();
+      } else if ($('club').value==='6I' && !manual.has('clubDistance')) {
         useSavedClubDistance();
       }
     }
@@ -1029,7 +1041,7 @@ $('photo').addEventListener('change', async () => {
   }
   await Promise.all([ocr,detected]);
   if(current()) {
-    if(rangeSource==='pending'&&!manual.has('clubDistance')&&$('club').value) {
+    if((rangeSource==='pending'||($('club').value==='6I'&&rangeSource==='profile'))&&!manual.has('clubDistance')&&$('club').value) {
       const before=$('clubDistance').value;
       useSavedClubDistance();
       if($('clubDistance').value!==before)render();

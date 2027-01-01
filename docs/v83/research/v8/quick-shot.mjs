@@ -1,6 +1,6 @@
 import {localStorage} from '../../scoped-storage.mjs';
-import {DEFAULT_PLAYER} from './native-flight.mjs?v=8.3.3';
-import {extendedSpinLimit,shotPlayer} from './player-context.mjs?v=8.3.3';
+import {DEFAULT_PLAYER,ironProfileRange,supportsNativeShot} from './native-flight.mjs?v=8.4';
+import {extendedSpinLimit,shotPlayer} from './player-context.mjs?v=8.4';
 import {parseSuperSSSlope} from './native-slope-input.mjs';
 import {readBallTilt} from '../../wind-reader/v5/ball-tilt.mjs?v=8.3.1';
 import {captureFrame} from '../../wind-reader/v5/capture-frame.mjs';
@@ -12,7 +12,7 @@ const summary=$('shot-summary'), output=$('native-cards'), status=$('native-stat
 const legacy=$('legacy-results');
 const key='pangyaxlab.v8.player.v1';
 const fields=['power','maxSpin','curve','lie','card','psCard','psAuxpart','auxpart','mascot'];
-const clubs=['1W','2W','3W'];
+const clubs=['1W','2W','3W','6I'];
 const control=id=>$('v8-'+id);
 let profile=DEFAULT_PLAYER;
 let hasNativeProfile=false;
@@ -24,14 +24,16 @@ try {
   }
 } catch {}
 for (const id of fields) control(id).value=profile[id];
-for (const club of clubs) control(club).value=profile.ranges?.[club]??'';
+for (const club of clubs) control(club).value=profile.ranges?.[club]??DEFAULT_PLAYER.ranges[club]??'';
 control('rangeMode').value=profile.rangeMode;
-function exposeNativeSpinLimit() {
+function exposeNativeProfile() {
   const node=$('native-profile');
   node.dataset.extendedSpinLimit=String(extendedSpinLimit(profile));
-  node.dispatchEvent(new Event('native-spin-limit'));
+  node.dataset.ironNormal=String(ironProfileRange(profile,0));
+  node.dataset.ironPS1=String(ironProfileRange(profile,1));
+  node.dispatchEvent(new Event('native-profile-update'));
 }
-exposeNativeSpinLimit();
+exposeNativeProfile();
 
 let timer,scope,windWorker,slopeWorker,windResult,corrected,confirmedFlat,correctionStatus,fallbackScope;
 let sphereReading, sphereGeneration=0, correctionSource, acceptedSphere;
@@ -100,12 +102,15 @@ function draw() {
   else notes.push('ใช้ Wind Aim จนกว่าจะยืนยัน slope-break');
   output.replaceChildren(...[result.best,...result.alternatives].slice(0,2).map(row=>
     drawCard(row,windResult.windBySpin[row.spin],withSlope||flat?row.aimDegrees:null)));
+  if(currentInput()?.shot==='cobra' && [result.best,...result.alternatives].some(row=>row.power<.8)) {
+    notes.push('Cobra ต่ำกว่า 80% · ยังไม่ยืนยันว่าเกมมือถือกดได้');
+  }
   status.textContent='SuperSS Native · Experimental · '+notes.join(' · ');
 }
 
 function request(input,player,operation) {
   const key=scope;
-  const worker=new Worker(new URL('./worker.mjs?v=8.3.3',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./worker.mjs?v=8.4',import.meta.url),{type:'module'});
   if(operation==='wind') windWorker=worker;
   else slopeWorker=worker;
   const finish=data=>{
@@ -159,8 +164,7 @@ function refresh() {
       status.textContent='SuperSS · รอข้อมูลช็อตครบ';
     }
   }
-  const supported=input && ['1W','2W','3W'].includes(input.club) &&
-    ((input.shot==='dunk'&&input.ps===0)||(input.shot==='tomahawk'&&input.ps===1));
+  const supported=input && supportsNativeShot(input);
   confirm.disabled=!supported || !parseSuperSSSlope(slopeField.value);
   const sphereConfirmed=acceptedSphere?.pose===poseForShot();
   sphereConfirm.disabled=!supported || !sphereReading || sphereConfirmed;
@@ -268,7 +272,7 @@ $('native-profile').addEventListener('change',()=>{
     ranges:Object.fromEntries(clubs.filter(id=>control(id).value!=='').map(id=>[id,control(id).valueAsNumber])),rangeMode:control('rangeMode').value};
   hasNativeProfile=true;
   try {localStorage.setItem(key,JSON.stringify(profile));} catch {}
-  exposeNativeSpinLimit();
+  exposeNativeProfile();
   schedule();
 });
 schedule();

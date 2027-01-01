@@ -1,4 +1,4 @@
-import {DEFAULT_PLAYER,NATIVE_MAX_SPIN} from './native-flight.mjs?v=8.3.3';
+import {DEFAULT_PLAYER,NATIVE_MAX_SPIN} from './native-flight.mjs?v=8.4';
 
 // The V6 club row describes a PS-only card, unlike SuperSS's normal card field.
 // Use it only when no native character profile exists and the full range agrees.

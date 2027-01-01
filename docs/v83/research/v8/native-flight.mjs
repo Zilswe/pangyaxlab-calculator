@@ -7,12 +7,25 @@ export const NATIVE_MAX_POWER=80;
 export const NATIVE_MAX_SPIN=30;
 
 export const DEFAULT_PLAYER=Object.freeze({power:15,maxSpin:21,curve:0,lie:100,card:0,psCard:0,psAuxpart:0,auxpart:0,mascot:0,
-  ranges:{},rangeMode:'hud'});
+  ranges:Object.freeze({'6I':144}),rangeMode:'hud'});
+
+export function supportsNativeShot({club,shot,ps}) {
+  const wood=['1W','2W','3W'].includes(club);
+  return (wood || club==='6I') && ((shot==='dunk' && ps===0) ||
+    ((shot==='tomahawk' || (wood && shot==='cobra')) && ps===1));
+}
+
+function nativePowerShotBonus(profile,ps) {
+  return getPowerShotFactory(ps)+(ps?profile.psCard+profile.psAuxpart:0);
+}
+
+export function ironProfileRange(profile,ps) {
+  return (profile.ranges?.['6I']??DEFAULT_PLAYER.ranges['6I'])+nativePowerShotBonus(profile,ps);
+}
 
 export function prepareNative(input, player=DEFAULT_PLAYER) {
   const unsupported=reason=>({status:'Unsupported',reason});
-  if (!['1W','2W','3W'].includes(input.club) || !((input.shot==='dunk' && input.ps===0) ||
-      (input.shot==='tomahawk' && input.ps===1))) return unsupported('รองรับ 1W–3W: Dunk Normal และ Tomahawk PS1');
+  if (!supportsNativeShot(input)) return unsupported('SuperSS: 1W–3W / 6I Dunk Normal หรือ Tomahawk PS1 · Cobra PS1 เฉพาะ 1W–3W');
   if (input.slope!==0 || (input.physicsSlope!=null && input.physicsSlope!==0)) {
     return unsupported('Slope แบบ Excel/Physics เดิมใช้แทน slope-break ของ SuperSS ไม่ได้');
   }
@@ -32,12 +45,12 @@ export function prepareNative(input, player=DEFAULT_PLAYER) {
   }
   const club=new Club();
   club.init(CLUB_INFO['_'+input.club]);
-  const powerSlotRange=(profile.power-15)*2;
+  const powerSlotRange=input.club==='6I'?0:(profile.power-15)*2;
   const sourceNormal=club.power_base+powerSlotRange+profile.auxpart+profile.mascot+profile.card;
-  const profileRange=profile.ranges?.[input.club];
-  const psBonus=getPowerShotFactory(input.ps)+(input.ps?profile.psCard+profile.psAuxpart:0);
+  const profileRange=profile.ranges?.[input.club]??DEFAULT_PLAYER.ranges[input.club]??sourceNormal;
+  const psBonus=nativePowerShotBonus(profile,input.ps);
   const useHud=profile.rangeMode!=='profile';
-  const target=useHud?input.range:(profileRange ?? sourceNormal)+psBonus;
+  const target=useHud?input.range:profileRange+psBonus;
   if (!Number.isFinite(target) || target<=0) return unsupported('ไม่พบระยะรวมจาก HUD หรือโปรไฟล์');
   const impliedAux=profile.auxpart+target-(sourceNormal+psBonus);
   if (impliedAux< -1e-8) return unsupported('ระยะรวมไม่สอดคล้องกับ Power Slot และโบนัสที่กรอก');
