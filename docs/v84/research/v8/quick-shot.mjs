@@ -77,8 +77,12 @@ function drawCard(row,windAngle,finalAngle) {
 
 function draw() {
   if(!windResult) return;
-  if(windResult.status!=='Experimental' || corrected?.status==='Unsupported') {
-    const failed=windResult.status!=='Experimental'?windResult:corrected;
+  const withSlope=corrected?.status==='Experimental';
+  const hasWind=windResult.status==='Experimental';
+  const {club,shot}=currentInput()??{};
+  const iron=club==='6I';
+  if((!hasWind && !(iron && withSlope)) || corrected?.status==='Unsupported') {
+    const failed=iron && corrected?.status==='Unsupported'?corrected:!hasWind?windResult:corrected;
     output.replaceChildren();
     if(fallbackScope!==scope) {
       fallbackScope=scope;
@@ -87,7 +91,6 @@ function draw() {
     status.textContent='ใช้ Engine สำรอง · SuperSS: '+failed.reason;
     return;
   }
-  const withSlope=corrected?.status==='Experimental';
   if(withSlope || fallbackScope===scope) {
     if(fallbackScope===scope) legacy.open=false;
     fallbackScope=undefined;
@@ -95,14 +98,16 @@ function draw() {
   const result=withSlope?corrected:windResult;
   const flat=confirmedFlat===scope;
   const notes=[result.rangeSource==='equipment inferred'?'ประมาณอุปกรณ์จากระยะรวม':'ใช้ Player Profile'];
-  if(withSlope) notes.push('รวมลมและ Slope ในวิถีเดียว'+(correctionSource==='sphere'?' · 3D จากภาพ · ยังไม่ยืนยันในเกมมือถือ':''));
-  else if(correctionStatus) notes.push(correctionStatus);
+  if(withSlope) {
+    notes.push('รวมลมและ Slope ในวิถีเดียว'+(correctionSource==='sphere'?' · 3D จากภาพ · ยังไม่ยืนยันในเกมมือถือ':''));
+    if(iron && !hasWind) notes.push('พื้นราบไม่พบคำตอบ');
+  } else if(correctionStatus) notes.push(correctionStatus);
   else if(flat) notes.push('ยืนยันพื้นราบ');
   else if(angleField.value.trim()!=='') notes.push('องศา HUD ยังแปลงหน่วยไม่ได้ · ใช้ Wind Aim');
   else notes.push('ใช้ Wind Aim จนกว่าจะยืนยัน slope-break');
   output.replaceChildren(...[result.best,...result.alternatives].slice(0,2).map(row=>
-    drawCard(row,windResult.windBySpin[row.spin],withSlope||flat?row.aimDegrees:null)));
-  if(currentInput()?.shot==='cobra' && [result.best,...result.alternatives].some(row=>row.power<.8)) {
+    drawCard(row,windResult.windBySpin?.[row.spin],withSlope||flat?row.aimDegrees:null)));
+  if(shot==='cobra' && [result.best,...result.alternatives].some(row=>row.power<.8)) {
     notes.push('Cobra ต่ำกว่า 80% · ยังไม่ยืนยันว่าเกมมือถือกดได้');
   }
   status.textContent='SuperSS Native · Experimental · '+notes.join(' · ');
@@ -110,7 +115,7 @@ function draw() {
 
 function request(input,player,operation) {
   const key=scope;
-  const worker=new Worker(new URL('./worker.mjs?v=8.4',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./worker.mjs?v=8.4.1',import.meta.url),{type:'module'});
   if(operation==='wind') windWorker=worker;
   else slopeWorker=worker;
   const finish=data=>{
