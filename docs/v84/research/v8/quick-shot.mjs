@@ -16,10 +16,12 @@ const clubs=['1W','2W','3W','6I'];
 const control=id=>$('v8-'+id);
 let profile=DEFAULT_PLAYER;
 let hasNativeProfile=false;
+let defaultIronFields=['power','maxSpin'];
 try {
   const saved=JSON.parse(localStorage.getItem(key)??'null');
   if (saved && !Array.isArray(saved) && typeof saved==='object') {
     profile={...DEFAULT_PLAYER,...saved};
+    defaultIronFields=defaultIronFields.filter(field=>!Object.hasOwn(saved,field));
     hasNativeProfile=true;
   }
 } catch {}
@@ -77,17 +79,29 @@ function drawCard(row,windAngle,finalAngle) {
 
 function draw() {
   if(!windResult) return;
-  if(windResult.status!=='Experimental' || corrected?.status==='Unsupported') {
-    const failed=windResult.status!=='Experimental'?windResult:corrected;
+  const withSlope=corrected?.status==='Experimental';
+  const hasWind=windResult.status==='Experimental';
+  const input=currentInput();
+  const {club,shot}=input??{};
+  const iron=club==='6I';
+  let ironProfileNote='';
+  if(iron) {
+    const player=shotPlayer(input,profile,hasNativeProfile);
+    const defaults=defaultIronFields.map(field=>field==='power'?'Power Slot '+DEFAULT_PLAYER.power:'Max Spin '+DEFAULT_PLAYER.maxSpin);
+    ironProfileNote='Power Slot '+player.power+' · Max Spin '+player.maxSpin;
+    if(defaults.length) ironProfileNote+=' · ใช้ค่าเริ่มต้น '+defaults.join(' / ')+' เพราะยังไม่ได้บันทึก';
+    if(player.maxSpin!==profile.maxSpin) ironProfileNote+=' · จำกัด Spin ตามโปรไฟล์ชุดไม้';
+  }
+  if((!hasWind && !(iron && withSlope)) || corrected?.status==='Unsupported') {
+    const failed=iron && corrected?.status==='Unsupported'?corrected:!hasWind?windResult:corrected;
     output.replaceChildren();
     if(fallbackScope!==scope) {
       fallbackScope=scope;
       legacy.open=true;
     }
-    status.textContent='ใช้ Engine สำรอง · SuperSS: '+failed.reason;
+    status.textContent='ใช้ Engine สำรอง · SuperSS: '+[failed.reason,ironProfileNote].filter(Boolean).join(' · ');
     return;
   }
-  const withSlope=corrected?.status==='Experimental';
   if(withSlope || fallbackScope===scope) {
     if(fallbackScope===scope) legacy.open=false;
     fallbackScope=undefined;
@@ -95,22 +109,25 @@ function draw() {
   const result=withSlope?corrected:windResult;
   const flat=confirmedFlat===scope;
   const notes=[result.rangeSource==='equipment inferred'?'ประมาณอุปกรณ์จากระยะรวม':'ใช้ Player Profile'];
-  if(withSlope) notes.push('รวมลมและ Slope ในวิถีเดียว'+(correctionSource==='sphere'?' · 3D จากภาพ · ยังไม่ยืนยันในเกมมือถือ':''));
-  else if(correctionStatus) notes.push(correctionStatus);
+  if(withSlope) {
+    notes.push('รวมลมและ Slope ในวิถีเดียว'+(correctionSource==='sphere'?' · 3D จากภาพ · ยังไม่ยืนยันในเกมมือถือ':''));
+    if(iron && !hasWind) notes.push('พื้นราบไม่พบคำตอบ');
+  } else if(correctionStatus) notes.push(correctionStatus);
   else if(flat) notes.push('ยืนยันพื้นราบ');
   else if(angleField.value.trim()!=='') notes.push('องศา HUD ยังแปลงหน่วยไม่ได้ · ใช้ Wind Aim');
   else notes.push('ใช้ Wind Aim จนกว่าจะยืนยัน slope-break');
   output.replaceChildren(...[result.best,...result.alternatives].slice(0,2).map(row=>
-    drawCard(row,windResult.windBySpin[row.spin],withSlope||flat?row.aimDegrees:null)));
-  if(currentInput()?.shot==='cobra' && [result.best,...result.alternatives].some(row=>row.power<.8)) {
+    drawCard(row,windResult.windBySpin?.[row.spin],withSlope||flat?row.aimDegrees:null)));
+  if(shot==='cobra' && [result.best,...result.alternatives].some(row=>row.power<.8)) {
     notes.push('Cobra ต่ำกว่า 80% · ยังไม่ยืนยันว่าเกมมือถือกดได้');
   }
+  if(ironProfileNote) notes.push(ironProfileNote);
   status.textContent='SuperSS Native · Experimental · '+notes.join(' · ');
 }
 
 function request(input,player,operation) {
   const key=scope;
-  const worker=new Worker(new URL('./worker.mjs?v=8.4',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./worker.mjs?v=8.4.1',import.meta.url),{type:'module'});
   if(operation==='wind') windWorker=worker;
   else slopeWorker=worker;
   const finish=data=>{
@@ -271,6 +288,7 @@ $('native-profile').addEventListener('change',()=>{
   profile={...profile,...Object.fromEntries(fields.map(id=>[id,control(id).valueAsNumber])),
     ranges:Object.fromEntries(clubs.filter(id=>control(id).value!=='').map(id=>[id,control(id).valueAsNumber])),rangeMode:control('rangeMode').value};
   hasNativeProfile=true;
+  defaultIronFields=[];
   try {localStorage.setItem(key,JSON.stringify(profile));} catch {}
   exposeNativeProfile();
   schedule();

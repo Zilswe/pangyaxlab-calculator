@@ -4,6 +4,45 @@ const TARGET=.005;
 const rad=Math.PI/180;
 const clamp=value=>Math.max(0,Math.min(1,value));
 
+// A bounded second pass for Iron. Centre each descending crossing on the
+// pin line, then bracket the remaining distance error independently of Aim.
+function scanIron(config,spins,shoot,addSolution) {
+  let furthest;
+  function centred(spin,power,aim=0) {
+    for(let i=0;i<12;i++) {
+      const row=shoot(spin,power,aim);
+      if(!row) return null;
+      if(Math.abs(row.x)<=.001) {
+        if(!furthest || row.z>furthest.z) furthest=row;
+        return row;
+      }
+      aim+=Math.atan2(row.x,config.distance+row.z);
+      if(Math.abs(aim)>=Math.PI/2) return null;
+    }
+    return null;
+  }
+  for(const spin of spins) {
+    let previous;
+    for(let step=0;step<=32;step++) {
+      const current=centred(spin,step/32,previous?.aim);
+      if(current && current.miss<=TARGET) {addSolution(current);break;}
+      if(previous && current && previous.z*current.z<0) {
+        let lower=previous,upper=current,found;
+        for(let i=0;i<24;i++) {
+          const row=centred(spin,(lower.power+upper.power)/2,(lower.aim+upper.aim)/2);
+          if(!row) break;
+          if(row.miss<=TARGET) {found=row;break;}
+          if(Math.sign(lower.z)===Math.sign(row.z)) lower=row;
+          else upper=row;
+        }
+        if(found) {addSolution(found);break;}
+      }
+      previous=current;
+    }
+  }
+  return furthest;
+}
+
 export function solveNative(input,player) {
   const config=prepareNative(input,player);
   if (config.status) return config;
@@ -48,7 +87,19 @@ export function solveNative(input,player) {
       if (solution) break;
     }
     if (!solution) continue;
-    const {power,aim}=solution;
+    addSolution(solution);
+  }
+  const furthest=!solutions.length && input.club==='6I' ? scanIron(config,spins,shoot,addSolution) : null;
+  if(!solutions.length && input.club==='6I') {
+    const profile=`Power Slot ${config.power.pwr} · Spin ${config.spins[0]}${config.spins.length>1?'–'+config.spins.at(-1):''}`;
+    const reach=furthest?{yards:config.distance+furthest.z,power:furthest.power,spin:furthest.spin}:null;
+    const reason=reach
+      ? `6I ไม่พบคำตอบ · ไกลสุดที่ตรวจ ${reach.yards.toFixed(2)}y จากเป้า ${config.distance.toFixed(2)}y (Power ${(100*reach.power).toFixed(1)}% · Spin ${reach.spin})`
+      : '6I ไม่พบจุดตัดระดับหลุมขาลงที่เล็งเข้าหาพินในช่วงที่ตรวจ';
+    return {status:'Unsupported',reason:reason+' · '+profile,evaluations,reach};
+  }
+  function addSolution(solution) {
+    const {spin,power,aim}=solution;
     const probes=[[-.001,0,0],[.001,0,0],[0,-.01*rad,0],[0,.01*rad,0],[0,0,-1],[0,0,1]]
       .map(([dp,da,ds])=>power+dp<0||power+dp>1||spin+ds<0||spin+ds>config.spinProbeLimit?null:shoot(spin+ds,power+dp,aim+da));
     const worst=probes.every(Boolean)?Math.max(...probes.map(row=>row.miss)):null;

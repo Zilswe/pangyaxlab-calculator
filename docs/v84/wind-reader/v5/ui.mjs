@@ -415,7 +415,7 @@ function refreshWindHistory() {
   const value = wind.value;
   wind.querySelector('optgroup[data-history]')?.remove();
   const entries = smart.suggest('wind', '', $('historyOrder').value)
-    .filter(row => Number.isInteger(row.value) && row.value >= 0 && row.value <= 9);
+    .filter(row => Number.isInteger(row.value) && row.value >= 1 && row.value <= 9);
   if (!entries.length) return;
   const group = document.createElement('optgroup');
   group.dataset.history = '';
@@ -426,6 +426,7 @@ function refreshWindHistory() {
 }
 $('historyOrder').addEventListener('change', () => { refreshWindHistory(); saveDraft(); });
 $('wind').addEventListener('focus', refreshWindHistory);
+$('wind').addEventListener('input', () => { $('wind-speed-status').textContent=''; });
 
 const quickFields = ['club','shot','ps','clubDistance','distance','height','wind','angle'];
 const needsQuickInput = id => {
@@ -985,6 +986,7 @@ $('photo').addEventListener('change', async () => {
   $('ocr').textContent = 'กำลังอ่านภาพ';
   $('photo-shot-mode').textContent = 'กำลังอ่านแถบ Power';
   $('height-status').textContent = '';
+  $('wind-speed-status').textContent = '';
   $('capture-club-status').textContent='';
   void showWindCrop(null);
   pendingManualCrop=file;
@@ -1020,6 +1022,10 @@ $('photo').addEventListener('change', async () => {
   const ocr = inspectShotHud(file,()=>{},(field,result)=>{
     if(!current()) return;
     mark(field);
+    if(field==='wind' && result.value===0) result={...result,value:null,reason:'OCR_WIND_OUT_OF_RANGE'};
+    if(field==='wind' && !manual.has('wind')) {
+      $('wind-speed-status').textContent=result.value==null?'อ่านแรงลมไม่สำเร็จ · เลือก 1–9m':'';
+    }
     let changed=false;
     if(field==='range'&&checkClubRange(result.value)) changed=true;
     else if(field!=='range'||detectedMode==='normal') changed=applyOcrField(field,result.value);
